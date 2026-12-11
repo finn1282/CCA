@@ -335,7 +335,8 @@
      "hole": "BB2:a2"
     }
    ],
-   "note": "Silkscreen labels as printed on the stakeholder's board (photo, 12 Dec). GPIO2 drives the on-board blue LED."
+   "note": "Silkscreen labels as printed on the stakeholder's board (photo, 12 Dec). GPIO2 drives the on-board blue LED.",
+   "short": "ESP32"
   },
   {
    "id": "r_led_g",
@@ -346,7 +347,8 @@
    "holes": {
     "1": "BB2:d24",
     "2": "BB2:f24"
-   }
+   },
+   "short": "220 Ω (green LED)"
   },
   {
    "id": "led_g",
@@ -361,7 +363,8 @@
    "pin_labels": {
     "A": "anode (long leg)",
     "C": "cathode (short leg, flat side)"
-   }
+   },
+   "short": "Green LED"
   },
   {
    "id": "r_led_a",
@@ -372,7 +375,8 @@
    "holes": {
     "1": "BB2:d28",
     "2": "BB2:f28"
-   }
+   },
+   "short": "220 Ω (amber LED)"
   },
   {
    "id": "led_a",
@@ -387,7 +391,8 @@
    "pin_labels": {
     "A": "anode (long leg)",
     "C": "cathode (short leg, flat side)"
-   }
+   },
+   "short": "Amber LED"
   },
   {
    "id": "r_led_r",
@@ -398,7 +403,8 @@
    "holes": {
     "1": "BB2:d32",
     "2": "BB2:f32"
-   }
+   },
+   "short": "220 Ω (red LED)"
   },
   {
    "id": "led_r",
@@ -413,7 +419,8 @@
    "pin_labels": {
     "A": "anode (long leg)",
     "C": "cathode (short leg, flat side)"
-   }
+   },
+   "short": "Red LED"
   },
   {
    "id": "btn",
@@ -436,7 +443,8 @@
      "2b"
     ]
    ],
-   "note": "Wired on diagonal corners (e40 to GND, f42 to GPIO27), so it works whichever way round the internal leg pairs are."
+   "note": "Wired on diagonal corners (e40 to GND, f42 to GPIO27), so it works whichever way round the internal leg pairs are.",
+   "short": "Button"
   },
   {
    "id": "oled",
@@ -449,7 +457,8 @@
     "SCL": "BB2:j42",
     "SDA": "BB2:j43"
    },
-   "note": "GND-VCC-SCL-SDA is the common order. CHECK YOUR MODULE: some print VCC-GND-SCL-SDA; follow the printed labels."
+   "note": "GND-VCC-SCL-SDA is the common order. CHECK YOUR MODULE: some print VCC-GND-SCL-SDA; follow the printed labels.",
+   "short": "OLED"
   },
   {
    "id": "moist",
@@ -503,12 +512,13 @@
      ],
      "rot": [
       0,
-      0,
+      180,
       -90
      ]
     }
    },
-   "note": "Power from the 3V3 rail, never 5 V (5 V can push AOUT above the ESP32's 3.3 V limit)."
+   "note": "Power from the 3V3 rail, never 5 V (5 V can push AOUT above the ESP32's 3.3 V limit).",
+   "short": "Moisture v1.2"
   },
   {
    "id": "ds18",
@@ -580,7 +590,7 @@
      "rot": [
       0,
       0,
-      90
+      -90
      ]
     },
     "demo": {
@@ -595,7 +605,8 @@
       0
      ]
     }
-   }
+   },
+   "short": "DS18B20"
   },
   {
    "id": "r_pu",
@@ -606,7 +617,8 @@
    "holes": {
     "1": "BB2:i53",
     "2": "BB2:B+:54"
-   }
+   },
+   "short": "4.7 kΩ pull-up"
   },
   {
    "id": "dht",
@@ -618,7 +630,8 @@
     "OUT": "BB2:h58",
     "-": "BB2:h59"
    },
-   "note": "Module pin order varies (+ out − is common); follow the printed labels. Bare 4-pin DHT22: VCC, DATA, NC, GND, add 10 kΩ DATA to 3V3."
+   "note": "Module pin order varies (+ out − is common); follow the printed labels. Bare 4-pin DHT22: VCC, DATA, NC, GND, add 10 kΩ DATA to 3V3.",
+   "short": "DHT22"
   },
   {
    "id": "tds",
@@ -706,7 +719,8 @@
      ]
     }
    },
-   "note": "Label order varies between TDS boards; follow the printed +, −, A."
+   "note": "Label order varies between TDS boards; follow the printed +, −, A.",
+   "short": "TDS module"
   },
   {
    "id": "ph",
@@ -807,7 +821,7 @@
      "rot": [
       0,
       0,
-      90
+      -90
      ]
     },
     "demo": {
@@ -823,7 +837,8 @@
      ]
     }
    },
-   "note": "Po never goes straight to GPIO35: it goes through the 10 kΩ / 20 kΩ divider. Measure Po with a multimeter first (04_calibration.md §2.1)."
+   "note": "Po never goes straight to GPIO35: it goes through the 10 kΩ / 20 kΩ divider. Measure Po with a multimeter first (04_calibration.md §2.1).",
+   "short": "pH board"
   },
   {
    "id": "r_ph_top",
@@ -834,7 +849,8 @@
    "holes": {
     "1": "BB1:c24",
     "2": "BB1:c28"
-   }
+   },
+   "short": "10 kΩ divider top"
   },
   {
    "id": "r_ph_b1",
@@ -845,7 +861,8 @@
    "holes": {
     "1": "BB1:d28",
     "2": "BB1:d32"
-   }
+   },
+   "short": "10 kΩ divider bottom #1"
   },
   {
    "id": "r_ph_b2",
@@ -856,7 +873,8 @@
    "holes": {
     "1": "BB1:c32",
     "2": "BB1:T-:33"
-   }
+   },
+   "short": "10 kΩ divider bottom #2"
   },
   {
    "id": "cam",
@@ -888,9 +906,9 @@
    "pose": {
     "bench": {
      "pos": [
-      900,
+      820,
       -8.5,
-      170
+      225
      ],
      "rot": [
       0,
@@ -911,7 +929,8 @@
      ]
     }
    },
-   "note": "Plugs into the MB base; USB lead to the laptop (D26). No breadboard wiring. Flash LED = GPIO4."
+   "note": "Plugs into the MB base; USB lead to the laptop (D26). No breadboard wiring. Flash LED = GPIO4.",
+   "short": "ESP32-CAM"
   }
  ],
  "wires": [
@@ -1426,6 +1445,19 @@
    "r_bottom": 55,
    "h": 120,
    "soil_y": 100
+  },
+  "bench_cup": {
+   "label": "tap water (step 6 test)",
+   "pos": [
+    -60,
+    -8.5,
+    -60
+   ],
+   "steps": [
+    6,
+    7,
+    8
+   ]
   },
   "cups": [
    {

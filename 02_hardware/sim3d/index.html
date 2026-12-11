@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SawitSense — 3D assembly viewer (soil node, camera, demo table)</title>
+<style>
+  :root {
+    --bg: #0c2217; --surface: #173b28; --surface2: #1f4a33; --line: #2f6146;
+    --ink: #f7f1de; --muted: #c9cdb5; --leaf: #a6d25a; --ffb: #f5a028; --bad: #ef5a40; --gold: #f4c95d;
+    --font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--font); }
+  #app { position: fixed; inset: 0 0 0 400px; }
+  #app canvas { display: block; }
+  #panel { overflow-x: hidden; position: fixed; left: 0; top: 0; bottom: 0; width: 400px; overflow-y: auto; background: var(--surface);
+           border-right: 1px solid var(--line); padding: 14px 16px 24px; font-size: 14px; line-height: 1.4; }
+  h1 { font-size: 17px; margin: 0 0 2px; color: var(--leaf); }
+  .sub { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+  .nav { display: flex; gap: 6px; align-items: center; margin: 8px 0; }
+  button { background: var(--surface2); color: var(--ink); border: 1px solid var(--line); border-radius: 6px;
+           padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  button:hover { border-color: var(--leaf); }
+  button.on { background: var(--leaf); color: #10240f; border-color: var(--leaf); font-weight: 600; }
+  #stepSelect { flex: 1; min-width: 0; background: var(--surface2); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 6px; font: inherit; font-size: 13px; }
+  h2 { font-size: 16px; margin: 12px 0 4px; color: var(--gold); }
+  h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 12px 0 4px; }
+  ol, ul { margin: 0; padding-left: 20px; }
+  li { margin: 3px 0; }
+  code, .serial { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+  .serial { background: #06140c; color: #b8f28a; border: 1px solid var(--line); border-radius: 6px; padding: 8px; white-space: pre-wrap; }
+  .ref { color: var(--muted); font-size: 12px; }
+  .safety { background: rgba(239, 90, 64, .14); border: 1px solid var(--bad); border-radius: 6px; padding: 6px 8px; margin: 4px 0; }
+  .safety::before { content: "⚠ "; color: var(--bad); font-weight: 700; }
+  .wrong { color: var(--muted); }
+  .parts li.new { color: var(--leaf); font-weight: 600; }
+  .parts li.new::after { content: "  NEW"; color: var(--ffb); font-size: 11px; }
+  .toolbar { position: fixed; top: 10px; right: 12px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; z-index: 5; }
+  #tip { position: fixed; pointer-events: none; z-index: 10; background: rgba(6, 20, 12, .94); color: var(--ink);
+         border: 1px solid var(--leaf); border-radius: 6px; padding: 6px 9px; font-size: 13px; max-width: 420px; display: none; white-space: pre-line; }
+  #selected { margin-top: 6px; }
+  #selected .serial { color: var(--ink); }
+  .legend { position: fixed; bottom: 10px; right: 12px; background: rgba(23, 59, 40, .9); border: 1px solid var(--line);
+            border-radius: 6px; padding: 6px 10px; font-size: 12px; color: var(--muted); max-width: 520px; z-index: 5; }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 3px 0 8px; vertical-align: -1px; }
+  #err { color: var(--bad); }
+</style>
+<script type="importmap">
+  { "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+</head>
+<body>
+<div id="panel">
+  <h1>SawitSense — build it in 3D</h1>
+  <div class="sub">Soil node on two breadboards (30-pin ESP32 DevKit V1), ESP32-CAM, demo table. Data: <code>wiring.json</code>. Guide: <code>06_assembly_guide_beginner.md</code>.</div>
+  <div class="nav">
+    <button id="prev" title="Previous step (←)">◀</button>
+    <select id="stepSelect"></select>
+    <button id="next" title="Next step (→)">▶</button>
+  </div>
+  <h2 id="stepTitle"></h2>
+  <div class="ref" id="stepRef"></div>
+  <h3>Do this</h3>
+  <ol id="stepText"></ol>
+  <h3>Expected Serial (115200 baud)</h3>
+  <div class="serial" id="stepSerial"></div>
+  <h3>If wrong</h3>
+  <div class="wrong" id="stepWrong"></div>
+  <h3>Safety</h3>
+  <div id="stepSafety"></div>
+  <h3>Parts so far</h3>
+  <ul class="parts" id="stepParts"></ul>
+  <h3>Selected (click a wire or pin)</h3>
+  <div id="selected" class="ref">Hover or click any wire, pin or part.</div>
+  <h3>Why two breadboards?</h3>
+  <div class="ref" id="layoutWhy"></div>
+  <div id="err"></div>
+</div>
+<div id="app"></div>
+<div class="toolbar">
+  <button id="tLabels" class="on" title="Show/hide text labels (L)">Labels</button>
+  <button id="tMap" title="Top-down breadboard map (M)">Map view</button>
+  <button id="tAll" title="Show every wire and part regardless of step (A)">Show all</button>
+  <button id="tReset" title="Reset camera (R)">Reset view</button>
+</div>
+<div class="legend">Drag = orbit · right-drag = pan · wheel = zoom · ←/→ = steps. Highlighted (pulsing) = new in this step.
+  <span class="sw" style="background:#d22"></span>5V <span class="sw" style="background:#f80"></span>3V3 <span class="sw" style="background:#222;border:1px solid #888"></span>GND</div>
+<div id="tip"></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
