@@ -15,7 +15,7 @@
 | 7 | DS18B20 probe | 1 / 1 | GPIO4 | |
 | 8 | DHT22 | 1 / 1 | GPIO16 | |
 | 9 | Resistors: 3 × 10 kΩ, 1 × 4.7 kΩ, 3 × 220 Ω (330 Ω OK) | 7 / kit | Divider (10 k + 2×10 k), 1-Wire pull-up, LEDs | |
-| 10 | Breadboards (830-point) | 2 / 2–3 | Node build: the 30-pin DevKit V1 needs two boards, one rail strip removed (`sim3d/README.md`) | |
+| 10 | Breadboards (400-point half-size, 30 columns) | 2 / 2 | Node build: the 30-pin DevKit V1 straddles both boards, BB2's top rail strip removed, ≈ 7–8 mm gap set by the ESP32 (`sim3d/README.md`, guide §2) | |
 | 11 | Jumpers M-M, F-M | ~30 / set | | |
 | 12 | LEDs green / amber (or yellow) / red | 3 / ~4 | Recommendation | |
 | 13 | Push button | 1 / ~2 | Send / page / calibrate | |

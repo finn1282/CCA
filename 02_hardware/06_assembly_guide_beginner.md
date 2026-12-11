@@ -23,15 +23,19 @@
   | DallasTemperature | Miles Burton | soil |
   | DHT sensor library | Adafruit | soil |
   | Adafruit Unified Sensor | Adafruit | soil |
-  WiFi, HTTPClient, WebServer, Preferences and esp_camera come with the ESP32 board package.
+  | Adafruit BusIO | Adafruit | soil (needed by Adafruit GFX Library) |
+  The Library Manager offers to install dependencies (BusIO for GFX, Unified Sensor for DHT): click **Install all**. WiFi, HTTPClient, WebServer, Preferences and esp_camera come with the ESP32 board package.
 
 ## 2. Breadboard basics (2 minutes)
 - In the middle, each column of 5 holes (a–e, and f–j) is connected; the centre gap separates the two sides. The long red/blue rails along the edges are each connected end to end (if the printed line has a break in the middle, bridge it with a wire).
-- **The 30-pin DevKit V1 is too wide for one breadboard.** Its two header rows are 25.4 mm (10 holes) apart, so on a single board one header would have no free hole. **Use two breadboards** (`sim3d/README.md` explains why):
-  1. Slide the power-rail strip off the **top** edge of breadboard 2 (BB2), then push BB2 against the bottom edge of breadboard 1 (BB1) with the columns lined up. Stick both boards on a tray or a piece of cardboard.
-  2. Hold the ESP32 with the USB socket pointing **left**. Press the left header (`EN` … `VIN`) into **BB1 row j, columns 2–16** (`VIN` in j2) and the right header (`D23` … `3V3`) into **BB2 row a, columns 2–16** (`3V3` in a2).
-  3. Each pin now has 4 free holes in its column: BB1 rows f–i for the left header, BB2 rows b–e for the right header.
-- Rails: BB1 top red rail = **5V** (wire from `VIN`, used only by the pH board), BB2 bottom red rail = **3V3** (wire from `3V3`), both blue rails = **GND** (wire from each `GND` pin, and link the two GND rails). BB1's bottom rails sit under the ESP32: leave them unused.
+- **The 30-pin DevKit V1 is too wide for one breadboard.** Its two header rows are 25.4 mm (10 holes) apart, so on a single board one header would have no free hole. **Use your two half-size (400-point, 30-column) breadboards** (`sim3d/README.md` explains why):
+  0. **Check first:** lay the ESP32 lightly on one breadboard (don't press) and count the holes between its two header rows. Expect **10**. If you count **9** (or 11), stop and tell Hardware — the layout below would not fit.
+  1. Slide the power-rail strip off the **top** edge of breadboard 2 (BB2). **Do not push the boards together** — that makes them too close. Put BB2 below breadboard 1 (BB1) with the column numbers lined up and a gap of about 7–8 mm (≈ 3 holes).
+  2. Hold the ESP32 with the USB socket pointing off the board past column 30. Press the left header (`VIN` … `EN`) lightly into **BB1 row j, columns 29–15** (`VIN` in j29, `EN` in j15), then slide BB2 until its **row a, columns 29–15** sit under the right header (`3V3` in a29, `D23` in a15). Press both headers in: the ESP32's own pins set the gap. If the right header does not meet row a, **change the gap, not the columns**.
+  3. Tape or stick both boards to a tray or cardboard so the gap cannot change.
+  4. Each pin now has 4 free holes in its column: BB1 rows f–i for the left header, BB2 rows b–e for the right header. Modules that are not on the boards (moisture, pH board, TDS board, DHT22, DS18B20 leads) plug into these holes or the rails with female-to-male jumpers.
+- **Hole names in this guide** use the numbers printed on the stakeholder's boards (column 1 at the end away from the USB socket; rows a → j from the back of each board towards you). *If your board's numbers run the other way, use the viewer's hole positions, not the numbers.*
+- Rails: BB1 top red rail = **5V** (wire f29 → rail, from `VIN`; used only by the pH board), BB2 bottom red rail = **3V3** (wire e29 → rail), both blue rails = **GND** (wires f28 and e28 → rail, and one wire linking the two GND rails at column 14). BB1's bottom rails sit under the ESP32: leave them unused.
 - **Always unplug USB before changing wires.** Red = power, black = GND, other colours = signals.
 
 ## 3. Flash a test first
@@ -60,10 +64,24 @@ Open *Tools → Serial Monitor* at **115200** baud. For each step, flash `firmwa
 | 3 Moisture | VCC→**3V3**, GND, AOUT→GPIO34 (`D34`) | `moist=..% (2800mV)` in air, ~1300 mV in water (above ~2450 mV the ADC is less accurate — see `04_calibration.md` §1 step 5) | 0 mV → AOUT wire; 3300 mV → powered from 5 V or wrong pin |
 | 4 DS18B20 | Red→3V3, black→GND, yellow→GPIO4 (`D4`), **4.7 kΩ between yellow and 3V3** | `T=24.5` (room) | `nan` → pull-up missing; 85.0 → power glitch |
 | 5 DHT22 | + →3V3, − →GND, out→GPIO16 (labelled **`RX2`**) (bare sensor: add 10 kΩ out→3V3) | `air=27.3C/65%` | `nan` → wrong pin order, wait 2 s after boot |
-| 6 TDS | + → **GPIO25** (`D25`, not 3V3), − →GND, A→GPIO32 (`D32`); probe in a cup of tap water | `tds=150ppm (0.3V)` tap water, higher in NUTRIENT | 0 ppm always → probe not in water / + wire not on GPIO25 or loose / A wire not on GPIO32 |
+| 6 TDS | + → **GPIO25** (`D25`, not 3V3), − →GND, A→GPIO32 (`D32`); probe in a cup of tap water | `tds≈120ppm (0.30V)` in tap water (varies with your water), higher in NUTRIENT | 0 ppm always → probe not in water / + wire not on GPIO25 or loose / A wire not on GPIO32 |
 | 7 pH (careful) | First do `04_calibration.md` §2.1 with a multimeter. Board V+ → **5V rail (VIN)**, G → GND, PO → 10 kΩ → GPIO35 (`D35`), and GPIO35 → 20 kΩ (two 10 kΩ in series) → GND | `pH≈7.0 (PO 2.50V)` in 6.86 buffer before calibration (rough; defaults assume 2.50 V @ pH 7) | `nan` → board unpowered / PO > 4.9 V; never connect PO directly to GPIO35 |
 
-Type `raw` in the Serial Monitor to print raw millivolts any time.
+Type `raw` in the Serial Monitor to print raw millivolts any time. TDS mV in `raw` is 0 (the probe is unpowered between readings); read TDS volts from the `[read]` line.
+
+**Holes used on the two boards** (stakeholder numbering; the same as `sim3d/`):
+
+| Step | Holes |
+|---|---|
+| 0 Rails | `VIN` f29 → BB1 5V rail · `GND` f28 → BB1 GND rail · `3V3` e29 → BB2 3V3 rail · `GND` e28 → BB2 GND rail · BB1 GND rail ↔ BB2 GND rail at column 14 |
+| 1 LEDs | jumpers BB2 c21 → c13 (`D18`), c20 → c10 (`D19`), c15 → c7 (`D23`); 220 Ω d13→f13, d10→f10, d7→f7; LED long leg h13 / h10 / h7, short leg h12 / h9 / h6; black jumpers j12 / j9 / j6 → GND rail |
+| 1 Button | BB1 e13, f13, e11, f11 (straddles the gap); jumper g24 (`D27`) → h11; a13 → GND rail |
+| 2 OLED | BB2 j4 GND, j3 VCC, j2 SCL, j1 SDA (screen over the front edge); g4 → GND rail, g3 → 3V3 rail, h2 → e16 (`D22`), h1 → e19 (`D21`) |
+| 3 Moisture (off-board) | AOUT → BB1 g18 (`D34`); VCC → BB2 3V3 rail; GND → BB2 GND rail |
+| 4 DS18B20 (leads) | yellow → BB2 c25 (`D4`); 4.7 kΩ d25→f25 + jumper j25 → 3V3 rail; red → 3V3 rail; black → GND rail |
+| 5 DHT22 (off-board) | out → BB2 c24 (`RX2`); + → 3V3 rail; − → GND rail (bare sensor: 10 kΩ d24→f24 + jumper j24 → 3V3 rail) |
+| 6 TDS (off-board) | + → BB1 g22 (`D25`); A → BB1 g20 (`D32`); − → BB1 GND rail |
+| 7 pH (off-board board) | Po → BB1 a9; 10 kΩ c9→c5; jumper b5 → h19 (`D35`); 10 kΩ d5→d1; 10 kΩ c1 → BB1 GND rail; V+ → BB1 5V rail; both G → BB1 GND rail |
 The exact hole for every wire in these steps is shown in `sim3d/` (one 3D step per row above). The pot-based Wokwi version of the same circuit is in `wokwi/`.
 
 ## 5. Integrate and flash for the demo
@@ -79,7 +97,7 @@ CLI equivalent (full sequence from the repo root; nobody has run it yet — your
 arduino-cli config init
 arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
 arduino-cli core update-index && arduino-cli core install esp32:esp32
-arduino-cli lib install "ArduinoJson" "Adafruit SSD1306" "Adafruit GFX Library" "OneWire" "DallasTemperature" "DHT sensor library" "Adafruit Unified Sensor"
+arduino-cli lib install "ArduinoJson" "Adafruit SSD1306" "Adafruit GFX Library" "OneWire" "DallasTemperature" "DHT sensor library" "Adafruit Unified Sensor" "Adafruit BusIO"
 
 # secrets (then edit both files)
 cp 02_hardware/firmware/soil_node/secrets.h.example 02_hardware/firmware/soil_node/secrets.h
