@@ -37,14 +37,14 @@
 
 ## 5. Demo (draft — Hardware/Software finalise)
 - **Prop:** a small potted plant stands in for a palm (stakeholder choice).
-- **ESP32 soil node** (NodeMCU ESP32): capacitive soil moisture, pH probe **with signal board (stakeholder has it)**, TDS (EC proxy for nutrient level), DS18B20 soil temp, DHT22 air temp/humidity, 0.96" OLED, LEDs, push buttons, powered by power bank → WiFi → cloud/dashboard → live fertiliser/irrigation recommendation.
+- **ESP32 soil node** (30-pin ESP32 DevKit V1, D60): capacitive soil moisture, pH probe **with signal board (stakeholder has it)**, TDS (EC proxy for nutrient level), DS18B20 soil temp, DHT22 air temp/humidity, 0.96" OLED, LEDs, push buttons, powered by power bank → WiFi → cloud/dashboard → live fertiliser/irrigation recommendation.
 - **ESP32-CAM:** captures an image (e.g. printed FFB photo / leaf) → model returns ripeness / disease class live.
 - Satellite + drone analytics shown in dashboard as pre-computed results from real datasets.
 - Presenting laptop has WiFi; presentation runs from the laptop.
 - Extra components: **propose only, with price in MYR and justification; stakeholder chooses within budget.** pH buffer sachets 4.01/6.86 will be bought (D21).
 
 ## 6. Available hardware (`components.md`)
-NodeMCU ESP32 ×1 · ESP32-CAM + USB base ×1 · capacitive soil moisture ×1 · pH electrode E-201-C (+ signal board) ×1 · TDS module ×1 · 0.96" OLED ×1 · DS18B20 ×1 · DHT22 ×1 · resistor kit · 2–3 breadboards · jumpers M-M, F-M · ~4 LEDs · ~2 push buttons · power bank ×1.
+ESP32 DevKit V1 (30-pin) ×1 · ESP32-CAM + USB base ×1 · capacitive soil moisture ×1 · pH electrode E-201-C (+ signal board) ×1 · TDS module ×1 · 0.96" OLED ×1 · DS18B20 ×1 · DHT22 ×1 · resistor kit · 2 × 400-point breadboards · jumpers M-M, F-M · ~4 LEDs · ~2 push buttons · power bank ×1.
 
 ## 7. Team placeholders
 Members: `[Member 1 – Leader]`, `[Member 2]`, `[Member 3]`, `[Member 4]`, `[Member 5]`; Group No: `[GroupNo]`; Student IDs: `[ID]`.

@@ -14,7 +14,7 @@ Write `02_hardware/PLAN.md` (approach + task breakdown + dependencies, Ideas, Co
 
 ## Step 2 — Deliverables in 02_hardware/ (Markdown + Mermaid; code where noted)
 1. `01_requirements_and_specs.md` — demo objectives tied to outcomes (O3 fertiliser via soil sensing; ESP32-CAM capture for O1 ripeness / O2 disease inference), functional/non-functional requirements, per-component spec table, mapping each demo sensor to a real plantation deployment (e.g. LoRaWAN field nodes). Cited.
-2. `02_system_design.md` — block diagram, data-flow diagram, full NodeMCU ESP32 pin map (ADC1 only with WiFi, strapping pins, 3.3V levels — divider for pH board if needed), ESP32-CAM role, wiring diagram + netlist table, power budget, placement sketch around the plant.
+2. `02_system_design.md` — block diagram, data-flow diagram, full ESP32 DevKit V1 (30-pin, D60) pin map (ADC1 only with WiFi, strapping pins, 3.3V levels — divider for pH board if needed), ESP32-CAM role, wiring diagram + netlist table, power budget, placement sketch around the plant.
 3. `03_bom.md` — owned parts BOM + proposed purchases (MYR).
 4. `firmware/soil_node/soil_node.ino` (all sensors, calibration constants, OLED, status/recommendation LEDs, button for send/mode, WiFi + HTTP POST JSON per INTERFACES.md, configurable endpoint, offline buffer) and `firmware/cam_node/cam_node.ino` (JPEG on button/HTTP trigger → POST to inference endpoint). `config.h.example` for secrets (never commit real ones). Compile with `arduino-cli` if available, else note for Verification.
 5. `04_calibration.md` — moisture dry/wet, pH two-point (4.01/6.86), TDS temperature compensation via DS18B20.
