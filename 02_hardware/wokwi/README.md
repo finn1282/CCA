@@ -49,12 +49,12 @@ Keep the project **private**. The Wokwi gateway is monitored, so never paste rea
   SawitSense soil node fw 0.2.6 (soilnode-wokwi)
   [wifi] connected Wokwi-GUEST ip=10.… rssi=…
   [http] GET https://sawitsense-backend.invalid/api/v1/devices/soilnode-wokwi/calibration -> -1
-  [read] seq=11 moist=26.7% (2400mV) pH=5.50 (PO 2.768V) tds=355ppm (0.970V) T=25.0 air=27.3C/65%
+  [read] seq=11 moist=26.7% (2400mV) pH=5.50 (PO 2.768V) tds=356ppm (0.968V) T=25.0 air=27.3C/65%
   [http] POST https://sawitsense-backend.invalid/api/v1/readings -> -1
   [buf] stored seq=11 (1 buffered)
   ```
-  Exact numbers depend on Wokwi's ADC model. Read the **mV / V values** in the `[read]` line, not the pot position. The tables below give mV thresholds.
-- **Start state** (pot defaults): moisture ≈ 2400 mV → 26.7 % → red LED, OLED `IRRIGATE` / `moist 27%<30%` (demo plan 0:15 beat); pH ≈ 5.5 (OK); TDS ≈ 355 ppm.
+  WiFi may connect only on the 2nd cycle; that's fine. Exact numbers depend on Wokwi's ADC model (pot 300 → 0.968 V → 356 ppm). Read the **mV / V values** in the `[read]` line, not the pot position. The tables below give mV thresholds.
+- **Start state** (pot defaults): moisture ≈ 2400 mV → 26.7 % → red LED, OLED `IRRIGATE` / `moist 27%<30%` (demo plan 0:15 beat); pH ≈ 5.5 (OK); TDS ≈ 356 ppm.
 
 ### Threshold table (default calibration, DS18B20 at 25 °C)
 Moisture `% = (2800 − mV) / 15` (dry 2800 mV, wet 1300 mV). pH: `PO = pin / 0.667`, `pH = 6.86 + (2.525 − PO) / 0.1789` (Nernst-corrected by the DS18B20 temperature). The pot gives `value / 1023 × 3.3 V`.
@@ -65,7 +65,7 @@ Moisture `% = (2800 − mV) / 15` (dry 2800 mV, wet 1300 mV). pH: `PO = pin / 0.
 | moisture 30–80 % | OK | 1600–2350 mV | 496–728 |
 | moisture > 80 % | DRAIN, amber | < 1600 mV | < 496 |
 | moisture null | `--` / null | < 100 mV or > 3250 mV | ≈ 0–30 or ≈ 1008–1023 |
-| pH < 4.0 | LIME, red (beats WATCH; loses to IRRIGATE/DRAIN) | PO > 3.037 V (pin > 2.025 V) | > 628 |
+| pH < 4.0 | LIME, red (beats WATCH; loses to IRRIGATE/DRAIN) | PO > 3.046 V (pH < 3.95 after rounding) | ≥ 630 |
 | pH 4.0–4.2 | WATCH, amber | PO 3.001–3.037 V | 620–628 |
 | pH 4.2–6.5 | OK, green | PO 2.589–3.001 V | 535–620 |
 | pH > 6.5 | WATCH ("check / stop liming"), amber | PO < 2.589 V (pin < 1.726 V) | < 535 |
@@ -79,6 +79,7 @@ Mapped to the assembly-guide steps (`06_assembly_guide_beginner.md` §4) and the
 
 | # | Guide step | Test plan | Do in Wokwi | Expect | Where it counts |
 |---|---|---|---|---|---|
+| W-00 | — | — | Before anything else: type `raw` with each pot at 0, 512 and 1023 | Note the mV for each; this **mV column is authoritative** for all later rows (Wokwi's ADC model and `analogReadMilliVolts` cap near ~3.1 V) | Wokwi |
 | W-01 | §3 / step 1 | E-02, E-12 | Start the simulation | G, A, R LEDs flash once at boot; blue on-board LED (D2) on once WiFi connects | Wokwi |
 | W-02 | step 1 | B-16, E-13 | Short press (< 1.5 s) | Extra `[read]` line straight away | Wokwi |
 | W-03 | step 1 / step 2 | B-16 | Long press (≥ 1.5 s), repeat | OLED pages cycle: DECISION → READINGS → NETWORK → CALIB | Wokwi |
@@ -92,11 +93,11 @@ Mapped to the assembly-guide steps (`06_assembly_guide_beginner.md` §4) and the
 | W-11 | step 7 | E-04, E-05 | Sweep `potPh` through the table | LIME / WATCH / OK / WATCH bands at the PO voltages above | Wokwi (logic) |
 | W-12 | step 7 | B-01, B-02, B-07 | `cal ph686` / `cal ph401` / `cal show` with the pot at 2.525 V and 3.035 V PO | Slope ≈ 0.179 V/pH; `cal reset` restores defaults | Wokwi (command flow). **Accuracy, Po max, divider ratio: HW only** |
 | W-13 | — | C-12, INT-08…11 | Moisture 24 % and pH 3.8 together | IRRIGATE wins (priority 4 > 3); then moisture 50 % → LIME | Wokwi |
-| W-14 | — | B-11, C-10 | All three pots to maximum | Every soil value `--`/`nan` → amber `NO DATA` (never green) | Wokwi |
-| W-15 | — | C-11, INT-27 | pH pot for PO ≈ 3.036 V (pH 3.96) | Shows 4.0 → WATCH, not LIME | Wokwi |
+| W-14 | — | B-11, C-10 | potMoist to whichever end gave < 100 mV or > 3250 mV in W-00 (if neither, pull its SIG wire); potPh → 0; potTds → max | Every soil value `--`/`nan` → amber `NO DATA` (never green) | Wokwi |
+| W-15 | — | C-11, INT-27 | pH pot for PO ≈ 3.044 V (pot 629; pH ≈ 3.96) | Shows 4.0 → WATCH, not LIME | Wokwi |
 | W-16 | — | C-05 | Note `seq` in `[read]`; stop and restart | First seq after restart = 11 again (Wokwi starts with fresh flash each run; on hardware NVS keeps it monotonic) | HW for monotonic-over-reboot |
 | W-17 | — | B-18 (partial) | Let it run 1–2 min | `[buf] stored …` grows; `[buf] kept seq=… (HTTP -1)` each cycle; OLED `buf:n` | Wokwi (buffering). Replay-first order and dashboard: HW + backend |
-| W-18 | — | — | Type `raw`, `help`, `cal show`, `send` in the Serial Monitor | `[raw] moist … mV, pH pin … mV, TDS … mV`; help line; calibration dump; `send` forces a cycle | Wokwi |
+| W-18 | — | — | Type `raw`, `help`, `cal show`, `send` in the Serial Monitor | `[raw] moist … mV, pH pin … mV, TDS … mV` — TDS mV in `raw` is ~0 (probe unpowered: GPIO25 is off outside a reading); read TDS volts from the `[read]` line; help line; calibration dump; `send` forces a cycle | Wokwi |
 | W-19 | — | B-17, INT-19, INT-20 | — | CLOUD/LAN switching, TLS with pinned roots, stage network | **HW only** (no backend reachable) |
 | W-20 | §5 step 4 | B-14, C-14 | — | ESP32-CAM capture/upload | **HW only** (Wokwi has no ESP32-CAM/OV2640 board) |
 | W-21 | — | B-03, B-12, B-13, B-15 | — | 3V3 rail under load, power bank, battery, boot with wiring | **HW only** |
