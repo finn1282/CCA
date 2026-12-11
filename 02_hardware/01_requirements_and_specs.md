@@ -43,7 +43,7 @@ Out of scope: on-device ML inference, drone/satellite hardware, real fertiliser 
 ## 4. Component specifications
 | Part (owned) | Role | Supply | Signal / interface | Key limits & notes | Source |
 |---|---|---|---|---|---|
-| NodeMCU ESP32 (ESP32-WROOM-32) | Soil node MCU, WiFi | 5 V USB → 3.3 V LDO | ADC1 GPIO32–39, I²C, 1-Wire | ADC2 unusable with WiFi; ADC error up to ±6 % → use `analogReadMilliVolts()` + averaging | [ESPFAQ] |
+| ESP32 DevKit V1, 30-pin (ESP32-WROOM-32; D60) | Soil node MCU, WiFi | 5 V USB → 3.3 V LDO | ADC1 GPIO32–39, I²C, 1-Wire | ADC2 unusable with WiFi; ADC error up to ±6 % → use `analogReadMilliVolts()` + averaging | [ESPFAQ] |
 | Capacitive soil moisture v1.2 | Moisture | 3.3 V | Analog 0–3.0 V, inverse (dry = high) | Two-point dry/wet calibration; relative % only; protect PCB edge | [DFR-SEN0193] |
 | pH electrode E-201-C + PH-4502C board | Slurry pH | **5 V** (VIN) | PO analog, offset 2.50 V @ pH 7, ≈ −0.18 V/pH | PO may exceed 3.3 V → divider; ±0.1 pH, ≤60 s settling; glass bulb — never into soil; store wet | [RAW-PH] [CIRKIT-PH] |
 | TDS module (Gravity-style) | Nutrient proxy | 3.3 V (switched from GPIO25) | Analog 0–2.3 V | 0–1000 ppm, ±10 % FS @ 25 °C; needs external temperature; liquids only | [DFR-SEN0244] |

@@ -5,7 +5,7 @@
 ## 1. Block diagram
 ```mermaid
 flowchart LR
-  subgraph SN["Soil node (NodeMCU ESP32)"]
+  subgraph SN["Soil node (ESP32 DevKit V1, 30-pin)"]
     MCU[ESP32-WROOM-32]
     OLED[OLED SSD1306 I2C]
     LEDS[LEDs G/A/R + onboard status]
@@ -61,25 +61,31 @@ sequenceDiagram
 ```
 Note: `GET /api/v1/devices/{id}/calibration` returns `{tds_baseline_ppm, tds_margin, updated_at}` (INTERFACES v0.2.1, D30). Until a baseline has been received, LOCAL mode skips TDS rules (INTERFACES §4).
 
-## 3. Pin map — NodeMCU ESP32 (38-pin DevKit)
-| GPIO | Direction | Connected to | Notes |
-|---|---|---|---|
-| 34 | in (ADC1_CH6) | Moisture AO | input-only pin, fine for analog |
-| 35 | in (ADC1_CH7) | pH PO via divider node | ≤ ~2.5 V at pin |
-| 32 | in (ADC1_CH4) | TDS AO | 0–2.3 V |
-| 25 | out | TDS module VCC | sources ≈ 5 mA; LOW while pH is read |
-| 4 | in/out | DS18B20 DQ | 4.7 kΩ pull-up to 3V3 |
-| 16 | in/out | DHT22 DATA | 10 kΩ pull-up (often on module) |
-| 21 / 22 | I²C | OLED SDA / SCL | address 0x3C |
-| 18 | out | Green LED (OK) | 220 Ω |
-| 19 | out | Amber LED (watch/drain/fertilise/skip) | 220 Ω |
-| 23 | out | Red LED (irrigate/lime) | 220 Ω |
-| 2 | out | On-board blue LED = WiFi/upload status | strapping pin, output use only |
-| 27 | in (pull-up) | Push button to GND | |
-| 33, 26, 13, 14 | — | spare | 33 is ADC1 |
-| 0, 5, 12, 15 | — | **unused** | strapping [ESPFAQ] |
-| 6–11 | — | **unused** | SPI flash |
-| ADC2 (0, 2, 4, 12–15, 25–27) | — | **no analog** | ADC2 blocked by WiFi [ESPFAQ] |
+## 3. Pin map — ESP32 DevKit V1, 30-pin (DOIT-style, CP2102, micro-USB)
+The stakeholder's board (photo, 12 Dec, D60) is the **30-pin DevKit V1, 15 pins per side**, not a 38-pin DevKit. All firmware GPIOs exist on it, so the firmware is unchanged. **Silkscreen** is the label printed next to the pin: use it when wiring. Board layout (USB at the bottom, antenna at the top, components up): left column `EN, VP, VN, D34, D35, D32, D33, D25, D26, D27, D14, D12, D13, GND, VIN`, right column `D23, D22, TX0, RX0, D21, D19, D18, D5, TX2, RX2, D4, D2, D15, GND, 3V3`. There is no "5V" pin: **VIN** is the 5 V (USB) pin. Breadboard placement (two boards): `sim3d/README.md`.
+
+| GPIO | Silkscreen | Side · pos (top→bottom) | Direction | Connected to | Notes |
+|---|---|---|---|---|---|
+| 34 | `D34` | left · 4 | in (ADC1_CH6) | Moisture AO | input-only pin, fine for analog |
+| 35 | `D35` | left · 5 | in (ADC1_CH7) | pH PO via divider node | ≤ ~2.5 V at pin |
+| 32 | `D32` | left · 6 | in (ADC1_CH4) | TDS AO | 0–2.3 V |
+| 25 | `D25` | left · 8 | out | TDS module VCC | sources ≈ 5 mA; LOW while pH is read |
+| 4 | `D4` | right · 11 | in/out | DS18B20 DQ | 4.7 kΩ pull-up to 3V3 |
+| 16 | `RX2` | right · 10 | in/out | DHT22 DATA | 10 kΩ pull-up (often on module); labelled RX2, used as plain GPIO |
+| 21 / 22 | `D21` / `D22` | right · 5 / 2 | I²C | OLED SDA / SCL | address 0x3C |
+| 18 | `D18` | right · 7 | out | Green LED (OK) | 220 Ω |
+| 19 | `D19` | right · 6 | out | Amber LED (watch/drain/fertilise/skip) | 220 Ω |
+| 23 | `D23` | right · 1 | out | Red LED (irrigate/lime) | 220 Ω |
+| 2 | `D2` | right · 12 | out | On-board blue LED = WiFi/upload status | strapping pin, output use only |
+| 27 | `D27` | left · 10 | in (pull-up) | Push button to GND | |
+| — | `VIN` | left · 15 | power | 5V rail → pH board V+ | 5 V from USB / power bank |
+| — | `3V3` | right · 15 | power | 3V3 rail → OLED, moisture, DS18B20, DHT22 | |
+| — | `GND` | left · 14, right · 14 | power | GND rails | |
+| 33, 26, 13, 14 | `D33`, `D26`, `D13`, `D14` | — | — | spare | 33 is ADC1 |
+| 5, 12, 15 | `D5`, `D12`, `D15` | — | — | **unused** | strapping [ESPFAQ] |
+| 0, 6–11 | — | — | — | **not broken out** on the 30-pin board | GPIO0 = BOOT button; 6–11 = SPI flash |
+| 1 / 3, 17 | `TX0` / `RX0`, `TX2` | — | — | unused | USB serial / free |
+| ADC2 (0, 2, 4, 12–15, 25–27) | — | — | — | **no analog** | ADC2 blocked by WiFi [ESPFAQ] |
 
 LED colour follows the `led` field from the API in CLOUD/LAN mode, and the INTERFACES §4 table in LOCAL mode.
 
@@ -94,7 +100,7 @@ flowchart TB
     R5[5V rail from VIN]
     RG[GND rail]
   end
-  ESP[NodeMCU ESP32] -- 3V3 --> R33
+  ESP[ESP32 DevKit V1] -- 3V3 --> R33
   ESP -- VIN --> R5
   ESP -- GND --> RG
   R33 --> MOI[Moisture VCC]
@@ -115,20 +121,21 @@ flowchart TB
 | 3V3 | ESP 3V3, moisture VCC, DS18B20 VDD (red), DHT22 VCC, OLED VCC, 4.7 k pull-up top |
 | 5V | ESP VIN, pH board V+ |
 | GND | ESP GND, all module GND, pH board G (both G pins), 20 k bottom, LED cathodes, button side B |
-| MOIST | moisture AO → GPIO34 |
+| MOIST | moisture AO → GPIO34 (`D34`) |
 | PH_PO | pH PO → 10 k top |
-| PH_ADC | 10 k bottom, 20 k top → GPIO35 |
-| TDS_AO | TDS A → GPIO32 |
-| TDS_PWR | GPIO25 → TDS VCC (+) |
-| ONEWIRE | DS18B20 DQ (yellow) → GPIO4, 4.7 k bottom |
-| DHT | DHT22 DATA → GPIO16 |
+| PH_ADC | 10 k bottom, 20 k top → GPIO35 (`D35`) |
+| TDS_AO | TDS A → GPIO32 (`D32`) |
+| TDS_PWR | GPIO25 (`D25`) → TDS VCC (+) |
+| ONEWIRE | DS18B20 DQ (yellow) → GPIO4 (`D4`), 4.7 k bottom |
+| DHT | DHT22 DATA → GPIO16 (`RX2`) |
 | SDA / SCL | OLED SDA → GPIO21, SCL → GPIO22 |
 | LED_G/A/R | GPIO18/19/23 → 220 Ω → LED anode; cathode → GND |
-| BTN | GPIO27 → button side A |
-pH board TO and DO pins: not connected.
+| BTN | GPIO27 (`D27`) → button side A |
+pH board TO and DO pins: not connected. Hole-by-hole layout of every net: `sim3d/wiring.json` (3D: `sim3d/`; firmware test: `wokwi/`).
 
 ## 5. ESP32-CAM role
 Pure capture-and-upload node (no on-device inference [05_hardware_notes §2.5]). AI-Thinker board on its USB base, powered from the laptop USB with a short data cable (D26). SVGA (800×600) JPEG, quality 12 if PSRAM present, else VGA. Triggers per INTERFACES §3: command poll (primary), local `http://<cam-ip>/capture` page, capture on boot (press RST). The on-board flash LED (GPIO4) can light the print briefly (configurable, default off to avoid glare).
+Header labels on the stakeholder's board (D60; camera face up, SD slot at the top): left `5V, GND, IO12, IO13, IO15, IO14, IO2, IO4`, right `3V3, IO16, IO0, GND, VCC, U0R, U0T, GND`. It plugs into the ESP32-CAM-MB base, so no breadboard wiring is needed; see it in 3D in `sim3d/` (Step 8).
 
 ## 6. Power budget (estimates, typical datasheet-class values — verify with a USB meter)
 | Load | Supply | Typical mA @5 V-equivalent |

@@ -65,3 +65,27 @@ Rails: BB1 top red = **5V (VIN)** for the pH board only. BB2 bottom red = **3V3*
 - Fritzing forum (2018) *Doit esp32 devkit v1* (measured 28.2 × 51.8 mm). Available at: https://forum.fritzing.org/t/doit-esp32-devkit-v1/6158 (Accessed: 12 December 2026).
 - Wokwi (2026) *wokwi-elements: esp32-devkit-v1-element.ts*. Available at: https://github.com/wokwi/wokwi-elements/blob/main/src/esp32-devkit-v1-element.ts (Accessed: 12 December 2026).
 - [RAW-PH], [DFR-SEN0244], [DFR-SEN0193], [ESP32-DS], [ESPFAQ] — see `01_research/sources.md`.
+
+## Checker output (last run 12 Dec 2026)
+```
+$ python3 02_hardware/sim3d/check_consistency.py
+SawitSense consistency check — 02_hardware/sim3d/wiring.json | 02_hardware/wokwi/diagram.json | 02_hardware/firmware/soil_node/soil_node.ino
+
+signal       firmware  wiring.json  diagram.json
+PIN_MOIST      GPIO34  [34]         [34]        
+PIN_PH         GPIO35  [35]         [35]        
+PIN_TDS        GPIO32  [32]         [32]        
+PIN_TDS_PWR    GPIO25  [25]         [25]        
+PIN_DS18        GPIO4  [4]          [4]         
+PIN_DHT        GPIO16  [16]         [16]        
+PIN_LED_G      GPIO18  [18]         [18]        
+PIN_LED_A      GPIO19  [19]         [19]        
+PIN_LED_R      GPIO23  [23]         [23]        
+PIN_BTN        GPIO27  [27]         [27]        
+I2C SDA        GPIO21  [21]         [21]        
+I2C SCL        GPIO22  [22]         [22]        
+PIN_LED_NET     GPIO2  [2]          [2]         
+
+221/221 checks passed — all consistent
+```
+All 221 checks pass (`-v` lists each one). Mutation test: moving the moisture wire to the D35 strip, putting its VCC on 5V, and renaming two Wokwi pins produced 8 FAILs as expected.

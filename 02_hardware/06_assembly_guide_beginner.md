@@ -2,6 +2,9 @@
 
 > For any team member, no prior electronics needed. Build **one sensor at a time**, check the expected Serial
 > output, then add the next. Pin numbers: `02_system_design.md` §3. Calibration: `04_calibration.md`.
+> **See it in 3D: `sim3d/`** (every step, hole by hole: `cd 02_hardware/sim3d && python3 -m http.server 8000`, open http://localhost:8000). **Test the firmware: `wokwi/`** (Wokwi simulation, no hardware needed).
+>
+> **Your board** (D60): the soil node is a **30-pin ESP32 DevKit V1** (DOIT-style, CP2102, micro-USB, EN + BOOT buttons), 15 pins per side. Pins are labelled on the board by their **silkscreen** name, which this guide gives in brackets, e.g. GPIO34 (`D34`), GPIO16 (`RX2`). There is no pin labelled 5V: **VIN** is the 5 V pin. The camera is an AI-Thinker ESP32-CAM on its ESP32-CAM-MB USB base.
 
 ## 1. Tools & software
 - Laptop (Windows/macOS/Linux), the 2 micro-USB **data** cables (D27) — a charge-only cable shows no serial port.
@@ -23,14 +26,17 @@
   WiFi, HTTPClient, WebServer, Preferences and esp_camera come with the ESP32 board package.
 
 ## 2. Breadboard basics (2 minutes)
-- The long red/blue rails run along the edges: use one red rail = **3V3**, the other red rail = **5V**, both blue rails = **GND** (link the two GND rails).
-- In the middle, each column of 5 holes is connected; the centre gap separates the two sides.
-- The NodeMCU ESP32 is wide: straddle it across the centre gap (or across two boards) so one row of holes stays free on each side.
+- In the middle, each column of 5 holes (a–e, and f–j) is connected; the centre gap separates the two sides. The long red/blue rails along the edges are each connected end to end (if the printed line has a break in the middle, bridge it with a wire).
+- **The 30-pin DevKit V1 is too wide for one breadboard.** Its two header rows are 25.4 mm (10 holes) apart, so on a single board one header would have no free hole. **Use two breadboards** (`sim3d/README.md` explains why):
+  1. Slide the power-rail strip off the **top** edge of breadboard 2 (BB2), then push BB2 against the bottom edge of breadboard 1 (BB1) with the columns lined up. Stick both boards on a tray or a piece of cardboard.
+  2. Hold the ESP32 with the USB socket pointing **left**. Press the left header (`EN` … `VIN`) into **BB1 row j, columns 2–16** (`VIN` in j2) and the right header (`D23` … `3V3`) into **BB2 row a, columns 2–16** (`3V3` in a2).
+  3. Each pin now has 4 free holes in its column: BB1 rows f–i for the left header, BB2 rows b–e for the right header.
+- Rails: BB1 top red rail = **5V** (wire from `VIN`, used only by the pH board), BB2 bottom red rail = **3V3** (wire from `3V3`), both blue rails = **GND** (wire from each `GND` pin, and link the two GND rails). BB1's bottom rails sit under the ESP32: leave them unused.
 - **Always unplug USB before changing wires.** Red = power, black = GND, other colours = signals.
 
 ## 3. Flash a test first
-1. Plug in the NodeMCU, select *Board* **ESP32 Dev Module**, choose the new *Port*.
-2. *File → Examples → 01.Basics → Blink*, change `LED_BUILTIN` to `2`, Upload. The blue LED blinks → toolchain works.
+1. Plug in the ESP32 DevKit V1, select *Board* **ESP32 Dev Module** ("DOIT ESP32 DEVKIT V1" also works), choose the new *Port*.
+2. *File → Examples → 01.Basics → Blink*, change `LED_BUILTIN` to `2`, Upload. The blue on-board LED (GPIO2, `D2`) blinks → toolchain works.
    If upload stalls at "Connecting…", hold the **BOOT** button until it starts writing.
 
 ### 3.1 Compile safety — Verify first, then Upload
@@ -49,15 +55,16 @@ Open *Tools → Serial Monitor* at **115200** baud. For each step, flash `firmwa
 
 | Step | Wire | Expected Serial | If wrong |
 |---|---|---|---|
-| 1 LEDs + button | GPIO18/19/23 → 220 Ω → LED long leg; short leg → GND. Button: GPIO27 ↔ GND | At boot G, A, R flash once; short press triggers an extra `[read]` line | LED reversed → flip it |
-| 2 OLED | VCC→3V3, GND, SDA→21, SCL→22 | No `[oled] not found`; screen shows "SawitSense" | Swap SDA/SCL; some boards are 0x3D |
-| 3 Moisture | VCC→**3V3**, GND, AOUT→GPIO34 | `moist=..% (2800mV)` in air, ~1300 mV in water (above ~2450 mV the ADC is less accurate — see `04_calibration.md` §1 step 5) | 0 mV → AOUT wire; 3300 mV → powered from 5 V or wrong pin |
-| 4 DS18B20 | Red→3V3, black→GND, yellow→GPIO4, **4.7 kΩ between yellow and 3V3** | `T=24.5` (room) | `nan` → pull-up missing; 85.0 → power glitch |
-| 5 DHT22 | + →3V3, − →GND, out→GPIO16 (bare sensor: add 10 kΩ out→3V3) | `air=27.3C/65%` | `nan` → wrong pin order, wait 2 s after boot |
-| 6 TDS | + → **GPIO25** (not 3V3), − →GND, A→GPIO32; probe in a cup of tap water | `tds=150ppm (0.3V)` tap water, higher in NUTRIENT | 0 ppm always → probe not in water / + wire not on GPIO25 or loose / A wire not on GPIO32 |
-| 7 pH (careful) | First do `04_calibration.md` §2.1 with a multimeter. Board V+ → **5V rail (VIN)**, G → GND, PO → 10 kΩ → GPIO35, and GPIO35 → 20 kΩ (two 10 kΩ in series) → GND | `pH≈7.0 (PO 2.50V)` in 6.86 buffer before calibration (rough; defaults assume 2.50 V @ pH 7) | `nan` → board unpowered / PO > 4.9 V; never connect PO directly to GPIO35 |
+| 1 LEDs + button | GPIO18/19/23 (`D18`/`D19`/`D23`) → 220 Ω → LED long leg; short leg → GND. Button: GPIO27 (`D27`) ↔ GND | At boot G, A, R flash once; short press triggers an extra `[read]` line | LED reversed → flip it |
+| 2 OLED | VCC→3V3, GND, SDA→21 (`D21`), SCL→22 (`D22`). Pin order varies (GND VCC SCL SDA is common): follow your module's labels | No `[oled] not found`; screen shows "SawitSense" | Swap SDA/SCL; some boards are 0x3D |
+| 3 Moisture | VCC→**3V3**, GND, AOUT→GPIO34 (`D34`) | `moist=..% (2800mV)` in air, ~1300 mV in water (above ~2450 mV the ADC is less accurate — see `04_calibration.md` §1 step 5) | 0 mV → AOUT wire; 3300 mV → powered from 5 V or wrong pin |
+| 4 DS18B20 | Red→3V3, black→GND, yellow→GPIO4 (`D4`), **4.7 kΩ between yellow and 3V3** | `T=24.5` (room) | `nan` → pull-up missing; 85.0 → power glitch |
+| 5 DHT22 | + →3V3, − →GND, out→GPIO16 (labelled **`RX2`**) (bare sensor: add 10 kΩ out→3V3) | `air=27.3C/65%` | `nan` → wrong pin order, wait 2 s after boot |
+| 6 TDS | + → **GPIO25** (`D25`, not 3V3), − →GND, A→GPIO32 (`D32`); probe in a cup of tap water | `tds=150ppm (0.3V)` tap water, higher in NUTRIENT | 0 ppm always → probe not in water / + wire not on GPIO25 or loose / A wire not on GPIO32 |
+| 7 pH (careful) | First do `04_calibration.md` §2.1 with a multimeter. Board V+ → **5V rail (VIN)**, G → GND, PO → 10 kΩ → GPIO35 (`D35`), and GPIO35 → 20 kΩ (two 10 kΩ in series) → GND | `pH≈7.0 (PO 2.50V)` in 6.86 buffer before calibration (rough; defaults assume 2.50 V @ pH 7) | `nan` → board unpowered / PO > 4.9 V; never connect PO directly to GPIO35 |
 
 Type `raw` in the Serial Monitor to print raw millivolts any time.
+The exact hole for every wire in these steps is shown in `sim3d/` (one 3D step per row above). The pot-based Wokwi version of the same circuit is in `wokwi/`.
 
 ## 5. Integrate and flash for the demo
 1. In `firmware/soil_node/`, copy `secrets.h.example` → `secrets.h` and fill in hotspot SSID/password, `API_BASE`, `API_BASE_LOCAL` (laptop IP on the hotspot, port 8000), `DEVICE_KEY` (from Software — **one key for both backends**: start the laptop server with the same `SAWIT_DEVICE_KEYS` as the cloud app, otherwise the LAN fallback answers 401) and the root CA (instructions inside the file). **Never commit `secrets.h`** (it is git-ignored).
@@ -95,7 +102,7 @@ arduino-cli core list; arduino-cli lib list
 | Problem | Likely cause | Fix |
 |---|---|---|
 | No serial port | Charge-only cable / missing driver | Use a D27 data cable; install CP210x/CH340 driver |
-| `Failed to connect to ESP32` | Not in boot mode | Hold BOOT (NodeMCU) or IO0 (CAM base) while uploading |
+| `Failed to connect to ESP32` | Not in boot mode | Hold BOOT (DevKit V1) or IO0 (CAM base) while uploading |
 | `secrets.h: No such file` | Not created | Copy `secrets.h.example` → `secrets.h` |
 
 **Compile errors (Verify step)** — fix, then Verify again:

@@ -6,7 +6,7 @@
 ## 1. Owned parts (cost RM0 to the project)
 | # | Part | Qty used / owned | Used for | Design ref |
 |---|---|---|---|---|
-| 1 | NodeMCU ESP32 | 1 / 1 | Soil node MCU | `02_system_design.md` §3 |
+| 1 | ESP32 DevKit V1, 30-pin (DOIT-style, CP2102, micro-USB; D60) | 1 / 1 | Soil node MCU | `02_system_design.md` §3 |
 | 2 | ESP32-CAM + USB base (ESP32-CAM-MB) | 1 / 1 | Capture & upload | §5 |
 | 3 | Capacitive soil moisture sensor | 1 / 1 | GPIO34 | |
 | 4 | pH electrode E-201-C + signal board | 1 / 1 | GPIO35 via divider, 5 V | |
@@ -15,7 +15,7 @@
 | 7 | DS18B20 probe | 1 / 1 | GPIO4 | |
 | 8 | DHT22 | 1 / 1 | GPIO16 | |
 | 9 | Resistors: 3 × 10 kΩ, 1 × 4.7 kΩ, 3 × 220 Ω (330 Ω OK) | 7 / kit | Divider (10 k + 2×10 k), 1-Wire pull-up, LEDs | |
-| 10 | Breadboards | 1–2 / 2–3 | Node build | |
+| 10 | Breadboards (830-point) | 2 / 2–3 | Node build: the 30-pin DevKit V1 needs two boards, one rail strip removed (`sim3d/README.md`) | |
 | 11 | Jumpers M-M, F-M | ~30 / set | | |
 | 12 | LEDs green / amber (or yellow) / red | 3 / ~4 | Recommendation | |
 | 13 | Push button | 1 / ~2 | Send / page / calibrate | |

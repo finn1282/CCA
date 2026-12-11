@@ -4,10 +4,11 @@
 **Step 2 deliverables written and pushed (23 Nov 2026).** Contract: `00_lead/INTERFACES.md` **v0.2.6** (D25, D30, D33, D39, D46). Firmware 0.2.6 (both sketches). Verification Pass 1 fixes applied (see below).
 **Compile = stakeholder build step (D43):** no ESP32 core on the team machine; firmware reviewed statically by Verification (Pass 1–2). First compile follows `06_assembly_guide_beginner.md` §3.1. Bench test on real hardware still needed (only the person holding the parts can do it).
 Audience (D23): demo, Verification and presentation — hardware detail does not go into the report.
+**D60 (12 Dec 2026):** stakeholder's boards confirmed as a **30-pin ESP32 DevKit V1** (soil node) and an **AI-Thinker ESP32-CAM on the MB USB base**. Docs corrected (38-pin/NodeMCU → 30-pin DevKit V1, silkscreen labels added). Built: **`sim3d/`** 3D assembly viewer and **`wokwi/`** firmware simulation, plus a consistency checker (221/221 pass). Firmware unchanged. Visual check of `sim3d/` done on localhost (D53).
 
 ## Inputs used
 `00_lead/SPEC.md`, `PROJECT_PLAN.md`, `DECISIONS.md` (D17, D20, D21, D23–D46), `INTERFACES.md` v0.2.6, `07_verification/hardware/PASS_2_REPORT.md`, `07_verification/hardware/PASS_1_REPORT.md`, `components.md`,
-`01_research/00_baseline_brief.md`, `05_hardware_notes.md`, `sources.md`.
+`01_research/00_baseline_brief.md`, `05_hardware_notes.md`, `sources.md`, `00_lead/briefs/hardware_sim.md` (D60).
 
 ## Outputs
 | File | Content |
@@ -21,11 +22,14 @@ Audience (D23): demo, Verification and presentation — hardware detail does not
 | `firmware/.gitignore` | Keeps `secrets.h` out of git |
 | `04_calibration.md` | Moisture dry/wet, pH 6.86/4.01 two-point + temperature slope, TDS compensation + backend baseline, log table |
 | `05_demo_plan.md` | 2:30 script, setup timeline, fallbacks, pre-show checklist |
-| `06_assembly_guide_beginner.md` | Tools, IDE/core/libraries, breadboard basics, one-sensor-at-a-time tests, flashing, troubleshooting |
+| `06_assembly_guide_beginner.md` | Tools, IDE/core/libraries, breadboard basics (two-breadboard layout for the 30-pin board), one-sensor-at-a-time tests, flashing, troubleshooting |
+| `sim3d/` | **3D assembly viewer** (Three.js r170 vendored, offline): `index.html` + `app.js` render `wiring.json` (every part, hole and wire; steps 0–9 = setup, guide §4 steps 1–7, camera, demo table); hover/click shows the net, e.g. `DS18B20 yellow → hole BB2-h53 → GPIO4 (D4)`. Run: `python3 -m http.server` in the folder. README has the breadboard-layout decision with cited dimensions |
+| `sim3d/check_consistency.py` | Stdlib checker: `wiring.json` ⇔ `wokwi/diagram.json` ⇔ `const int PIN_*` in `soil_node.ino`; every GPIO exists on the 30-pin board; safety nets (pH Po never on a GPIO, moisture on 3V3) |
+| `wokwi/` | **Wokwi firmware test**: `diagram.json` (`wokwi-esp32-devkit-v1`, 3 pots for moisture/pH/TDS, SSD1306, DS18B20, DHT22, LEDs, button), `libraries.txt`, Wokwi-only `secrets.h` (no real secrets), README with beginner steps + test checklist W-01…W-21 mapped to guide steps and TEST_PLAN IDs |
 
-## Pin map summary (NodeMCU ESP32)
-Moisture 34 · pH (10 k/20 k divider) 35 · TDS 32 (power switched by 25) · DS18B20 4 · DHT22 16 · OLED 21/22 ·
-LEDs G/A/R 18/19/23 · status LED 2 · button 27. Analog only on ADC1; no strapping pins used for inputs.
+## Pin map summary (ESP32 DevKit V1, 30-pin — GPIO (`silkscreen`))
+Moisture 34 (`D34`) · pH (10 k/20 k divider) 35 (`D35`) · TDS 32 (`D32`, power switched by 25 `D25`) · DS18B20 4 (`D4`) · DHT22 16 (`RX2`) · OLED 21/22 (`D21`/`D22`) ·
+LEDs G/A/R 18/19/23 (`D18`/`D19`/`D23`) · status LED 2 (`D2`, on-board) · button 27 (`D27`) · 5 V = `VIN`. Analog only on ADC1; no strapping pins used for inputs.
 
 ## Interface assumptions
 - INTERFACES v0.2.2 as written; `GET /api/v1/devices/{id}/calibration` → `{tds_baseline_ppm, tds_margin, updated_at}` (D30); `tds_baseline_ppm: null` clears the node's cached baseline.
@@ -74,9 +78,15 @@ LEDs G/A/R 18/19/23 · status LED 2 · button 27. Analog only on ADC1; no strapp
 
 ## Open issues for Lead
 1. Bench tests B-01…B-16 need the person holding the hardware.
+2. (D60) **Two-breadboard layout needs BB2's top rail strip removed.** It is dovetailed on most MB-102-type 830 boards, but this is not verified on the stakeholder's boards. If the strip is fixed, the fallback is F-M jumpers on the header pins (`sim3d/README.md`). Stakeholder to confirm with the real boards and count 10 holes between the header rows.
+3. (D60) Brief named `wokwi-ssd1306`; Wokwi documents the 4-pin I²C OLED as **`board-ssd1306`**, which is what `diagram.json` uses. Nobody has run the Wokwi project yet (D31: stakeholder runs it).
+4. (D60) In Wokwi the TDS FERTILISE/SKIP rules cannot fire: the baseline only comes from the backend, which Wokwi cannot reach (placeholder URL → LOCAL mode). Covered on hardware by B-09 / INT-21…24.
+5. (D60) Cosmetic: the `soil_node.ino` header comment still says "NodeMCU ESP32". It was left unchanged so the firmware stays byte-identical (the Wokwi test uses it unchanged). No firmware contradiction found: every PIN_* GPIO exists on the 30-pin board (GPIO16 = RX2; WROOM-32, so 16/17 are free).
+6. (D60) Module pin orders (OLED, DHT22 module, TDS board) vary by seller; the viewer and guide flag "check your module's labels".
 
 ## Research requests
 - R-HW1 — answered in `01_research/07_field_evidence_and_naming.md`; citations used in `01_requirements_and_specs.md` §5.
 
 ## New sources used
 None beyond `01_research/sources.md` ([ESP32-DS] and [AZ-CA] were added there in research wave 3).
+(D60) Used in `sim3d/README.md` / `wokwi/README.md`, not yet in `01_research/sources.md` (Research to add if any reach a deliverable): Wokwi Docs (parts, ESP32 WiFi guide, libraries) and `wokwi-elements` source; BusBoard BB830 datasheet; DigiKey BB830 listing; espboards.dev DOIT ESP32 DevKit V1; Fritzing forum DevKit V1 measurement (2018). All accessed 12 Dec 2026, full Harvard entries in those READMEs.

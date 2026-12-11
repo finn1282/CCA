@@ -34,7 +34,7 @@ flowchart LR
     TDS[TDS probe]
   end
   DHT[DHT22 air T/RH]
-  Pot & Cup & DHT --> N[NodeMCU ESP32 soil node<br/>OLED + 3 rec LEDs + WiFi LED + button]
+  Pot & Cup & DHT --> N[ESP32 DevKit V1 30-pin soil node<br/>OLED + 3 rec LEDs + WiFi LED + button]
   N -- WiFi / HTTPS JSON --> API[(Cloud ingestion API<br/>Software)]
   API -- recommendation JSON --> N
   CAM[ESP32-CAM] -- image/jpeg --> INF[(Cloud ripeness model)]
