@@ -14,7 +14,6 @@ try {
 const P = data.pitch_mm;
 const HM = data.hole_model;
 const ROWS = HM.rows, RAILS = HM.rails;
-const RAIL_SKIP = new Set([8, 14, 20, 26, 32, 38, 44, 50, 56]);
 const BOARDS = Object.fromEntries(data.breadboards.map((b) => [b.id, b]));
 const PARTS = Object.fromEntries(data.parts.map((p) => [p.id, p]));
 const LAST_STEP = Math.max(...data.steps.map((s) => s.id));
@@ -51,7 +50,7 @@ function holePos(h) {
   const p = parseHole(h);
   const o = BOARDS[p.b].origin;
   const z = o[2] + (p.kind === 't' ? ROWS[p.r] : RAILS[p.r]) * P;
-  return new THREE.Vector3(o[0] + (p.c - 1) * P, 0, z);
+  return new THREE.Vector3(o[0] + (BOARDS[p.b].cols - p.c) * P, 0, z);
 }
 function holeName(h) { return 'hole ' + h.replace(':', '-').replace(':', ''); }
 function stripOf(h) {
@@ -159,57 +158,58 @@ function addLabel(s, step = 0, onlyIn = null) { if (onlyIn === 'demo') s.scale.m
 function pickable(obj, info, sel) { obj.userData.info = info; obj.userData.sel = sel || info; pickables.push(obj); return obj; }
 
 // ------------------------------------------------------------------ breadboards
-function railCols() { const r = []; for (let c = 3; c <= 61; c++) if (!RAIL_SKIP.has(c)) r.push(c); return r; }
+// Column 1 sits at the RIGHT end (+x), as printed on the stakeholder's boards: x = (cols − col) × P (see hole_model.numbering).
 function buildBoard(b) {
-  const o = b.origin;
-  const x0 = o[0] - 1.5 * P, x1 = o[0] + 63.5 * P;
-  const z0 = o[2] + (b.top_rails ? HM.body_rows[0] : -1.75) * P;
-  const z1 = o[2] + (b.bottom_rails ? HM.body_rows[1] : 12.75) * P;
+  const o = b.origin, N = b.cols;
+  const cx = (c) => o[0] + (N - c) * P;
+  const x0 = o[0] + HM.body_cols[0] * P, x1 = o[0] + HM.body_cols[1] * P;
+  const z0 = o[2] + (b.top_rails ? HM.body_rows[0] : -HM.removed_strip_block_margin_rows) * P;
+  const z1 = o[2] + (b.bottom_rails ? HM.body_rows[1] : 11 + HM.removed_strip_block_margin_rows) * P;
   const W = x1 - x0, D = z1 - z0;
   const body = box(W, 8.4, D, 0xf1eee4);
   body.position.set(x0 + W / 2, -4.25, z0 + D / 2);
   scene.add(body);
-  const tex = canvasTex(W, D, 12, (g) => {
+  const tex = canvasTex(W, D, 14, (g) => {
     const X = (x) => x - x0, Z = (z) => z - z0;
     g.fillStyle = '#f4f1e8'; g.fillRect(0, 0, W, D);
     g.fillStyle = '#dcd7c8'; g.fillRect(0, Z(o[2] + 4.6 * P), W, 1.8 * P);   // centre gap
-    const railLine = (rail, color, off) => {
-      g.fillStyle = color; g.fillRect(X(o[0] + 1.5 * P), Z(o[2] + (RAILS[rail] + off) * P) - .25, 58 * P, .5);
-    };
     const rails = [];
     if (b.top_rails) rails.push(['T+', '#d22', -0.6], ['T-', '#2257c8', 0.6]);
     if (b.bottom_rails) rails.push(['B-', '#2257c8', -0.6], ['B+', '#d22', 0.6]);
     const hole = (x, z) => { g.fillStyle = '#9b978c'; g.fillRect(X(x) - .75, Z(z) - .75, 1.5, 1.5); g.fillStyle = '#2b2b2b'; g.fillRect(X(x) - .5, Z(z) - .5, 1, 1); };
+    g.textAlign = 'center'; g.textBaseline = 'middle';
     for (const [rail, color, off] of rails) {
-      railLine(rail, color, off);
-      for (const c of railCols()) hole(o[0] + (c - 1) * P, o[2] + RAILS[rail] * P);
-      g.fillStyle = color; g.font = 'bold 2.4px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = color; g.fillRect(X(cx(N)) - 1, Z(o[2] + (RAILS[rail] + off) * P) - .25, (N - 1) * P + 2, .5);
+      for (const c of HM.rail_cols) hole(cx(c), o[2] + RAILS[rail] * P);
+      g.font = 'bold 2.4px sans-serif';
       const sym = rail[1] === '+' ? '+' : '−';
-      g.fillText(sym, X(o[0] - 0.8 * P), Z(o[2] + RAILS[rail] * P)); g.fillText(sym, X(o[0] + 62.8 * P), Z(o[2] + RAILS[rail] * P));
+      g.fillText(sym, X(cx(N) - 1.2 * P), Z(o[2] + RAILS[rail] * P)); g.fillText(sym, X(cx(1) + 1.2 * P), Z(o[2] + RAILS[rail] * P));
     }
     for (const [r, ri] of Object.entries(ROWS)) {
-      for (let c = 1; c <= 63; c++) hole(o[0] + (c - 1) * P, o[2] + ri * P);
-      g.fillStyle = '#555'; g.font = 'bold 1.7px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(r, X(o[0] - 0.85 * P), Z(o[2] + ri * P)); g.fillText(r, X(o[0] + 62.85 * P), Z(o[2] + ri * P));
+      for (let c = 1; c <= N; c++) hole(cx(c), o[2] + ri * P);
+      g.fillStyle = '#444'; g.font = 'bold 1.7px sans-serif';
+      g.fillText(r, X(cx(N) - 1.1 * P), Z(o[2] + ri * P)); g.fillText(r, X(cx(1) + 1.1 * P), Z(o[2] + ri * P));
     }
-    for (let c = 1; c <= 63; c++) {
-      g.fillStyle = c % 5 === 0 || c === 1 ? '#222' : '#888';
+    for (let c = 1; c <= N; c++) {
+      g.fillStyle = c % 5 === 0 || c === 1 ? '#222' : '#777';
       g.font = `${c % 5 === 0 || c === 1 ? 'bold ' : ''}1.15px sans-serif`;
-      g.fillText(String(c), X(o[0] + (c - 1) * P), Z(o[2] - 0.75 * P));
-      g.fillText(String(c), X(o[0] + (c - 1) * P), Z(o[2] + 11.75 * P));
+      g.fillText(String(c), X(cx(c)), Z(o[2] - 0.75 * P));
+      g.fillText(String(c), X(cx(c)), Z(o[2] + 11.75 * P));
     }
-    g.fillStyle = '#7a7466'; g.font = 'bold 2.6px sans-serif'; g.textAlign = 'left';
-    g.fillText(b.id, X(o[0] + 1.5 * P), Z(o[2] + 5.5 * P));
+    g.fillStyle = '#7a7466'; g.font = 'bold 1.6px sans-serif'; g.textAlign = 'left';
+    g.fillText(`${b.id} · rows a→j ↓`, X(cx(N)), Z(o[2] + 5.5 * P));
+    g.textAlign = 'right'; g.fillText('← col 1 this end', X(cx(1)), Z(o[2] + 5.5 * P));
   });
   scene.add(topPlane(W, D, tex, x0, z0, 0.02));
   const railTxt = Object.entries(b.rails).map(([k, v]) => `${k} ${v}`).join(' · ');
-  addLabel(textSprite(`${b.id}${b.note ? ' — ' + b.note : ''}: ${railTxt}`, 4.5), 0, 'bb').position.set(x0 + W * (b.top_rails ? .72 : .3), 10, b.top_rails ? z0 - 6 : z1 + 8);
+  addLabel(textSprite(`${b.id}${b.note ? ' — ' + b.note : ''}: ${railTxt}`, 3.6), 0, 'bb').position.set(x0 + W / 2, 10, b.top_rails ? z0 - 6 : z1 + 30);
 }
 data.breadboards.forEach(buildBoard);
-{ // the removed rail strip, lying behind BB1
-  const s = box(165.1, 8.4, 9, 0xf1eee4); s.position.set(78.7, -4.25, -40);
+{ // the removed rail strip, lying beside BB1 (past column 1)
+  const L = (HM.body_cols[1] - HM.body_cols[0]) * P;
+  const s = box(L, 8.4, 9, 0xf1eee4); s.position.set(130, -4.25, -20);
   scene.add(s);
-  addLabel(textSprite("BB2's top rail strip (removed)", 5), 0, 'bb').position.set(78.7, 8, -40);
+  addLabel(textSprite("BB2's top rail strip (removed)", 3.6), 0, 'bb').position.set(130, 8, -20);
 }
 
 // ------------------------------------------------------------------ ESP32 DevKit V1
@@ -384,6 +384,12 @@ function buildModule(part) {
       for (const dx of [-1.6, 1.6]) { const e = cyl(.5, .5, 6, 0xc0c4cc); e.position.set(dx, -2, 0); probe.add(e); }
       probeTop = new THREE.Vector3(0, 60, 0);
     }
+  } else if (part.type === 'dht22_module') {
+    const b = box(16, 1.6, 26, 0x1d4fa0); b.position.set(0, .8, 2); g.add(b);
+    const s2 = box(15.1, 7.7, 20, 0xf4f4f0); s2.position.set(0, 5.5, 5); g.add(s2);
+    const ft = canvasTex(15.1, 20, 20, (q) => { q.fillStyle = '#f4f4f0'; q.fillRect(0, 0, 15.1, 20); q.fillStyle = '#c8c8c0'; for (let y = 1.5; y < 13; y += 1.6) for (let x = 1.5; x < 14; x += 1.6) q.fillRect(x, y, 1, 1); q.fillStyle = '#222'; q.font = 'bold 1.6px sans-serif'; q.textAlign = 'center'; q.fillText('DHT22', 7.55, 15.5); q.fillText('+   out   −', 7.55, 18.6); });
+    const face = topPlane(15.1, 20, ft, -7.55, -5, 9.4); g.add(face);
+    header(g, part.pins); pick = s2;
   } else if (part.type === 'ds18b20_probe') {
     const sp = box(5, 3, 3, 0x111111); g.add(sp);
     cableFrom = new THREE.Vector3(0, 0, 2);
@@ -519,7 +525,7 @@ const inDemo = (s) => s === LAST_STEP;
   addItem(addLabel(textSprite('Soil node — OLED faces the audience', 16), 0, 'demo'), inDemo).position.set(80, 140, 60);
   addItem(addLabel(textSprite('AUDIENCE this side ↓', 18, { border: '#f4c95d' }), 0, 'demo'), inDemo).position.set(450, 30, 330);
 }
-const usbTag = addItem(addLabel(textSprite(SC.usb_soil.bench_label, 6, { border: '#ef5a40' }), 0, null), (s) => s < LAST_STEP);
+const usbTag = addItem(addLabel(textSprite(SC.usb_soil.bench_label, 3.6, { border: '#ef5a40' }), 0, null), (s) => s < LAST_STEP);
 
 // ------------------------------------------------------------------ wires
 const wireRecs = [];
@@ -555,7 +561,7 @@ function rebuildUsb(mode) {
   const b = mode === 'demo' ? new THREE.Vector3(SC.power_bank.pos[0] + SC.power_bank.size[0] / 2 + 2, SC.power_bank.pos[1] + 11, SC.power_bank.pos[2]) : new THREE.Vector3(...SC.usb_soil.bench);
   usbCable = tube([a, a.clone().add(new THREE.Vector3(-15, 0, 0)), new THREE.Vector3((a.x + b.x) / 2, 8, (a.z + b.z) / 2 + 10), b], 1.6, 0x222222);
   scene.add(usbCable);
-  usbTag.position.copy(b).add(new THREE.Vector3(0, 22, 0));
+  usbTag.position.set(-8, 16, -24);   // behind BB1's left end: stays visible beside the 400 px side panel (H60-09)
   if (CAM.cable) { scene.remove(CAM.cable); CAM.cable.geometry.dispose(); unpick(CAM.cable); }
   const c0 = CAM.g.localToWorld(CAM.usb.clone());
   const lap = new THREE.Vector3(SC.laptop.pos[0] - 165, SC.laptop.pos[1] + 9, SC.laptop.pos[2] + 40);
@@ -585,6 +591,7 @@ function setMode(mode) {
   ['g', 'a', 'r'].forEach((c) => { const m = PARTS['led_' + c]._mat; if (m) m.emissiveIntensity = (mode === 'demo' && c === 'r') ? 1.6 : .15; });
 }
 function render_step() {
+  tip.style.display = 'none'; if (typeof setHover === 'function') setHover(null);
   const s = data.steps.find((x) => x.id === step);
   const eff = showAll ? LAST_STEP : step;
   setMode(s.view === 'demo' || showAll ? 'demo' : 'bench');
@@ -619,14 +626,14 @@ function updateLabels() {
   }
 }
 const VIEWS = {
-  map: { target: [80, 0, 46], pos: [80, 190, 250] },
+  board: { target: [37, 0, 46], pos: [37, 130, 175] },
   cam: { target: [820, 10, 225], pos: [800, 170, 380] },
   demo: { target: [470, 60, 40], pos: [470, 950, 1650] },
 };
 function frame(view) {
-  const v = VIEWS[view] || VIEWS.map;
+  const v = VIEWS[view] || VIEWS.board;
   if (mapMode) {
-    const span = view === 'demo' ? 1700 : view === 'cam' ? 220 : 210;
+    const span = view === 'demo' ? 1700 : view === 'cam' ? 220 : 150;
     camera = ortho; controls.object = ortho; controls.enableRotate = false;
     ortho.position.set(v.target[0], 1000, v.target[2] + 0.001); ortho.up.set(0, 0, -1); ortho.zoom = 1;
     ortho.userData.span = span; resize();

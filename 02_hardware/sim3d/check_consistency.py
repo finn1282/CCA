@@ -82,7 +82,7 @@ check(all(32 <= g <= 39 for g in analog.values()), "analog inputs on ADC1 (GPIO3
 W = json.loads(WIRING.read_text(encoding="utf-8"))
 hm = W["hole_model"]
 ROWS = hm["rows"]
-RAIL_SKIP = {8, 14, 20, 26, 32, 38, 44, 50, 56}
+RAIL_COLS = set(hm["rail_cols"])
 boards = {b["id"]: b for b in W["breadboards"]}
 P = W["pitch_mm"]
 
@@ -96,7 +96,7 @@ def parse_hole(h):
     mm = re.fullmatch(r"(BB\d):([TB][+-]):(\d+)", h)
     if mm:
         b, rail, c = mm.group(1), mm.group(2), int(mm.group(3))
-        if b not in boards or not (3 <= c <= 61) or c in RAIL_SKIP:
+        if b not in boards or c not in RAIL_COLS or c > boards[b]["cols"]:
             return None
         if rail[0] == "T" and not boards[b]["top_rails"]:
             return None
@@ -166,7 +166,14 @@ for wi in W["wires"]:
             check(ok, f"wiring: wire {wi['id']} endpoint {end} is a real part pin")
     uf.union(wi["from"], wi["to"])
     check(wi["step"] in step_ids, f"wiring: wire {wi['id']} belongs to an existing step", str(wi["step"]))
-check(not bad_holes, "wiring: every hole exists (830-point model) and no hole is used twice", "; ".join(bad_holes) or "ok")
+check(not bad_holes, "wiring: every hole exists (400-point model) and no hole is used twice", "; ".join(bad_holes) or "ok")
+# column range: every referenced hole fits the stakeholder's half-size boards
+all_holes = list(occupied)
+max_col = max(parse_hole(h)[3] for h in all_holes)
+check(all(b["cols"] == 30 for b in boards.values()), "layout: both boards are 30-column (400-point half-size)")
+check(all(1 <= parse_hole(h)[3] <= boards[parse_hole(h)[0]]["cols"] for h in all_holes),
+      "layout: every used hole is within columns 1–30", f"max column used = {max_col}")
+check(len(RAIL_COLS) == 25 and max(RAIL_COLS) <= 30, "layout: 25 holes per rail (400-point board)", str(sorted(RAIL_COLS)))
 
 # ESP32 footprint vs the board in the photo
 lefts = sorted([p for p in esp["pins"] if p["side"] == "left"], key=lambda p: p["index"])
@@ -183,7 +190,14 @@ check(dz == {25.4}, "wiring: header rows 25.4 mm (10 holes) apart", f"{dz} mm")
 # Breadboard-fit arithmetic for the layout decision
 body = hm["body_rows"]                # outer row offsets of a full 54.6 mm board (rows a..j = 0..11)
 gap_with_rails = (body[1] - 11) + (0 - body[0])
-check(abs((body[1] - body[0]) * P - 54.6) < 0.1, "layout: board body = 54.6 mm (BB830)", f"{(body[1]-body[0])*P:.1f} mm")
+check(54.2 <= (body[1] - body[0]) * P <= 54.7, "layout: board body width 54.3–54.5 mm (400-point half-size)", f"{(body[1]-body[0])*P:.2f} mm")
+bcols = hm["body_cols"]
+check(83.0 <= (bcols[1] - bcols[0]) * P <= 84.5, "layout: board body length 83.5–84 mm (400-point half-size)", f"{(bcols[1]-bcols[0])*P:.1f} mm")
+# H60-01: with BB2's top rail strip removed the boards must NOT touch; the ESP32 sets a ~3-hole gap
+bb1_edge = boards["BB1"]["origin"][2] / P + body[1]
+bb2_edge = boards["BB2"]["origin"][2] / P - hm["removed_strip_block_margin_rows"]
+gap_mm = (bb2_edge - bb1_edge) * P
+check(6.0 <= gap_mm <= 9.0, "layout (H60-01): modelled air gap between the boards ≈ 7–8 mm (not butted)", f"{gap_mm:.1f} mm")
 check(gap_with_rails > 10, "layout: two boards WITH rails put BB1 j and BB2 a > 10 holes apart (pins cannot fit)",
       f"{gap_with_rails} holes = {gap_with_rails*P:.1f} mm vs 25.4 mm")
 check(not boards["BB2"]["top_rails"], "layout: BB2 top rail strip removed (chosen layout)")
