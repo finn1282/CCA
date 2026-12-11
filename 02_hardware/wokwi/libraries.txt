@@ -1,0 +1,10 @@
+# Wokwi library list for the SawitSense soil node (same libraries as 06_assembly_guide_beginner.md §1).
+# One library per line; Wokwi installs the latest version unless pinned with @version.
+# ArduinoJson must be 7.x (the latest release is 7.x; pin with e.g. ArduinoJson@7.x.y if a newer major appears).
+ArduinoJson
+Adafruit SSD1306
+Adafruit GFX Library
+OneWire
+DallasTemperature
+DHT sensor library
+Adafruit Unified Sensor

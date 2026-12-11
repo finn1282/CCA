@@ -1,0 +1,1505 @@
+{
+ "schema": "sawitsense-wiring/1",
+ "title": "SawitSense soil node + camera + demo table (D60)",
+ "units": "mm; x = along breadboard columns, y = up, z = across rows (towards the audience)",
+ "pitch_mm": 2.54,
+ "sources": {
+  "breadboard": "830 tie points = 630 terminal (63 columns × 10 rows a–j) + 4 rails × 50; 165.1 × 54.6 mm (BusBoard BB830 datasheet; DigiKey BB830 listing)",
+  "esp32_board": "DOIT ESP32 DevKit V1 30-pin ≈ 51.45 × 28.33 mm (espboards.dev); 28.2 × 51.8 mm measured (Fritzing forum, 2018)",
+  "esp32_row_spacing": "Wokwi wokwi-esp32-devkit-v1 element: 28.2 mm wide, viewBox 107 units, header x = 5 and 101.3 units → 25.4 mm (10 holes); pin pitch 9.5 units = 2.5 mm",
+  "pinout": "Stakeholder photo (12 Dec), read by the Lead: 00_lead/briefs/hardware_sim.md"
+ },
+ "layout_decision": {
+  "chosen": "two_breadboards",
+  "summary": "Two 830-point breadboards, BB2's top power-rail strip removed, BB2 pushed against BB1; ESP32 left header in BB1 row j, right header in BB2 row a (exactly 10 holes apart).",
+  "why": [
+   "Header rows are 25.4 mm = 10 holes apart; board 28.2–28.3 mm wide covers 11 holes.",
+   "On ONE breadboard rows a…j sit at hole offsets a0 b1 c2 d3 e4 | f7 g8 h9 i10 j11; only a+i or b+j are 10 apart. With a+i the left header has 0 free holes (b–e under the PCB) and the right header 1 (j); with b+j it is 1 (a) and 0. One header always has no free hole, and both headers carry signals (7 left, 9 right).",
+   "Two boards side by side with rails intact: BB1 j → BB2 a = 5.25 + 5.25 = 10.5 holes (54.6 mm board, 11-hole terminal area centred), 1.3 mm too far, so the pins cannot enter.",
+   "Removing BB2's top rail strip lets BB2's row a come exactly 10 holes from BB1 row j, giving 4 free holes per pin on both headers (BB1 f–i, BB2 b–e)."
+  ],
+  "fallback": "If the rail strip is not removable: ESP32 off the breadboard with female-to-male jumpers (BOM item 11) on each used header pin, or a 3rd breadboard trimmed of its rails."
+ },
+ "breadboards": [
+  {
+   "id": "BB1",
+   "label": "Breadboard 1 (top): left header, analog sensors, pH divider, button",
+   "origin": [
+    0,
+    0,
+    0
+   ],
+   "cols": 63,
+   "rails": {
+    "T+": "5V",
+    "T-": "GND",
+    "B+": "unused (under ESP32)",
+    "B-": "unused (under ESP32)"
+   },
+   "top_rails": true,
+   "bottom_rails": true
+  },
+  {
+   "id": "BB2",
+   "label": "Breadboard 2 (front): right header, LEDs, OLED, DS18B20, DHT22",
+   "origin": [
+    0,
+    0,
+    53.34
+   ],
+   "cols": 63,
+   "rails": {
+    "B+": "3V3",
+    "B-": "GND"
+   },
+   "top_rails": false,
+   "bottom_rails": true,
+   "note": "Top power-rail strip removed"
+  }
+ ],
+ "hole_model": {
+  "rows": {
+   "a": 0,
+   "b": 1,
+   "c": 2,
+   "d": 3,
+   "e": 4,
+   "f": 7,
+   "g": 8,
+   "h": 9,
+   "i": 10,
+   "j": 11
+  },
+  "rails": {
+   "T+": -3,
+   "T-": -2,
+   "B-": 13,
+   "B+": 14
+  },
+  "rail_columns": "3–61 in groups of 5 (no rail hole at columns 8, 14, 20, 26, 32, 38, 44, 50, 56) — a simplification; offsets vary by maker",
+  "strips": "a–e of one column connected; f–j of one column connected; each rail (T+, T-, B-, B+) connected along its length. Some boards split rails in the middle: bridge them if your red/blue line is broken.",
+  "body_rows": [
+   -5.25,
+   16.25
+  ]
+ },
+ "parts": [
+  {
+   "id": "esp32",
+   "type": "esp32_devkit_v1",
+   "label": "ESP32 DevKit V1 (30-pin, DOIT-style)",
+   "step": 0,
+   "size_mm": [
+    51.5,
+    28.3
+   ],
+   "pins": [
+    {
+     "name": "EN",
+     "silk": "EN",
+     "gpio": null,
+     "side": "left",
+     "index": 1,
+     "hole": "BB1:j16"
+    },
+    {
+     "name": "VP",
+     "silk": "VP",
+     "gpio": 36,
+     "side": "left",
+     "index": 2,
+     "hole": "BB1:j15"
+    },
+    {
+     "name": "VN",
+     "silk": "VN",
+     "gpio": 39,
+     "side": "left",
+     "index": 3,
+     "hole": "BB1:j14"
+    },
+    {
+     "name": "D34",
+     "silk": "D34",
+     "gpio": 34,
+     "side": "left",
+     "index": 4,
+     "hole": "BB1:j13"
+    },
+    {
+     "name": "D35",
+     "silk": "D35",
+     "gpio": 35,
+     "side": "left",
+     "index": 5,
+     "hole": "BB1:j12"
+    },
+    {
+     "name": "D32",
+     "silk": "D32",
+     "gpio": 32,
+     "side": "left",
+     "index": 6,
+     "hole": "BB1:j11"
+    },
+    {
+     "name": "D33",
+     "silk": "D33",
+     "gpio": 33,
+     "side": "left",
+     "index": 7,
+     "hole": "BB1:j10"
+    },
+    {
+     "name": "D25",
+     "silk": "D25",
+     "gpio": 25,
+     "side": "left",
+     "index": 8,
+     "hole": "BB1:j9"
+    },
+    {
+     "name": "D26",
+     "silk": "D26",
+     "gpio": 26,
+     "side": "left",
+     "index": 9,
+     "hole": "BB1:j8"
+    },
+    {
+     "name": "D27",
+     "silk": "D27",
+     "gpio": 27,
+     "side": "left",
+     "index": 10,
+     "hole": "BB1:j7"
+    },
+    {
+     "name": "D14",
+     "silk": "D14",
+     "gpio": 14,
+     "side": "left",
+     "index": 11,
+     "hole": "BB1:j6"
+    },
+    {
+     "name": "D12",
+     "silk": "D12",
+     "gpio": 12,
+     "side": "left",
+     "index": 12,
+     "hole": "BB1:j5"
+    },
+    {
+     "name": "D13",
+     "silk": "D13",
+     "gpio": 13,
+     "side": "left",
+     "index": 13,
+     "hole": "BB1:j4"
+    },
+    {
+     "name": "GND.L",
+     "silk": "GND",
+     "gpio": null,
+     "side": "left",
+     "index": 14,
+     "hole": "BB1:j3"
+    },
+    {
+     "name": "VIN",
+     "silk": "VIN",
+     "gpio": null,
+     "side": "left",
+     "index": 15,
+     "hole": "BB1:j2"
+    },
+    {
+     "name": "D23",
+     "silk": "D23",
+     "gpio": 23,
+     "side": "right",
+     "index": 1,
+     "hole": "BB2:a16"
+    },
+    {
+     "name": "D22",
+     "silk": "D22",
+     "gpio": 22,
+     "side": "right",
+     "index": 2,
+     "hole": "BB2:a15"
+    },
+    {
+     "name": "TX0",
+     "silk": "TX0",
+     "gpio": 1,
+     "side": "right",
+     "index": 3,
+     "hole": "BB2:a14"
+    },
+    {
+     "name": "RX0",
+     "silk": "RX0",
+     "gpio": 3,
+     "side": "right",
+     "index": 4,
+     "hole": "BB2:a13"
+    },
+    {
+     "name": "D21",
+     "silk": "D21",
+     "gpio": 21,
+     "side": "right",
+     "index": 5,
+     "hole": "BB2:a12"
+    },
+    {
+     "name": "D19",
+     "silk": "D19",
+     "gpio": 19,
+     "side": "right",
+     "index": 6,
+     "hole": "BB2:a11"
+    },
+    {
+     "name": "D18",
+     "silk": "D18",
+     "gpio": 18,
+     "side": "right",
+     "index": 7,
+     "hole": "BB2:a10"
+    },
+    {
+     "name": "D5",
+     "silk": "D5",
+     "gpio": 5,
+     "side": "right",
+     "index": 8,
+     "hole": "BB2:a9"
+    },
+    {
+     "name": "TX2",
+     "silk": "TX2",
+     "gpio": 17,
+     "side": "right",
+     "index": 9,
+     "hole": "BB2:a8"
+    },
+    {
+     "name": "RX2",
+     "silk": "RX2",
+     "gpio": 16,
+     "side": "right",
+     "index": 10,
+     "hole": "BB2:a7"
+    },
+    {
+     "name": "D4",
+     "silk": "D4",
+     "gpio": 4,
+     "side": "right",
+     "index": 11,
+     "hole": "BB2:a6"
+    },
+    {
+     "name": "D2",
+     "silk": "D2",
+     "gpio": 2,
+     "side": "right",
+     "index": 12,
+     "hole": "BB2:a5"
+    },
+    {
+     "name": "D15",
+     "silk": "D15",
+     "gpio": 15,
+     "side": "right",
+     "index": 13,
+     "hole": "BB2:a4"
+    },
+    {
+     "name": "GND.R",
+     "silk": "GND",
+     "gpio": null,
+     "side": "right",
+     "index": 14,
+     "hole": "BB2:a3"
+    },
+    {
+     "name": "3V3",
+     "silk": "3V3",
+     "gpio": null,
+     "side": "right",
+     "index": 15,
+     "hole": "BB2:a2"
+    }
+   ],
+   "note": "Silkscreen labels as printed on the stakeholder's board (photo, 12 Dec). GPIO2 drives the on-board blue LED."
+  },
+  {
+   "id": "r_led_g",
+   "type": "resistor",
+   "label": "220 Ω (green LED)",
+   "value_ohm": 220,
+   "step": 1,
+   "holes": {
+    "1": "BB2:d24",
+    "2": "BB2:f24"
+   }
+  },
+  {
+   "id": "led_g",
+   "type": "led",
+   "label": "LED green",
+   "color": "green",
+   "step": 1,
+   "holes": {
+    "A": "BB2:h24",
+    "C": "BB2:h25"
+   },
+   "pin_labels": {
+    "A": "anode (long leg)",
+    "C": "cathode (short leg, flat side)"
+   }
+  },
+  {
+   "id": "r_led_a",
+   "type": "resistor",
+   "label": "220 Ω (amber LED)",
+   "value_ohm": 220,
+   "step": 1,
+   "holes": {
+    "1": "BB2:d28",
+    "2": "BB2:f28"
+   }
+  },
+  {
+   "id": "led_a",
+   "type": "led",
+   "label": "LED amber",
+   "color": "amber",
+   "step": 1,
+   "holes": {
+    "A": "BB2:h28",
+    "C": "BB2:h29"
+   },
+   "pin_labels": {
+    "A": "anode (long leg)",
+    "C": "cathode (short leg, flat side)"
+   }
+  },
+  {
+   "id": "r_led_r",
+   "type": "resistor",
+   "label": "220 Ω (red LED)",
+   "value_ohm": 220,
+   "step": 1,
+   "holes": {
+    "1": "BB2:d32",
+    "2": "BB2:f32"
+   }
+  },
+  {
+   "id": "led_r",
+   "type": "led",
+   "label": "LED red",
+   "color": "red",
+   "step": 1,
+   "holes": {
+    "A": "BB2:h32",
+    "C": "BB2:h33"
+   },
+   "pin_labels": {
+    "A": "anode (long leg)",
+    "C": "cathode (short leg, flat side)"
+   }
+  },
+  {
+   "id": "btn",
+   "type": "button",
+   "label": "Push button (6×6 mm tactile)",
+   "step": 1,
+   "holes": {
+    "1a": "BB1:e40",
+    "1b": "BB1:f40",
+    "2a": "BB1:e42",
+    "2b": "BB1:f42"
+   },
+   "internal": [
+    [
+     "1a",
+     "1b"
+    ],
+    [
+     "2a",
+     "2b"
+    ]
+   ],
+   "note": "Wired on diagonal corners (e40 to GND, f42 to GPIO27), so it works whichever way round the internal leg pairs are."
+  },
+  {
+   "id": "oled",
+   "type": "oled_ssd1306",
+   "label": "SSD1306 0.96\" I²C OLED",
+   "step": 2,
+   "holes": {
+    "GND": "BB2:j40",
+    "VCC": "BB2:j41",
+    "SCL": "BB2:j42",
+    "SDA": "BB2:j43"
+   },
+   "note": "GND-VCC-SCL-SDA is the common order. CHECK YOUR MODULE: some print VCC-GND-SCL-SDA; follow the printed labels."
+  },
+  {
+   "id": "moist",
+   "type": "moisture_v12",
+   "label": "Capacitive soil moisture v1.2",
+   "step": 3,
+   "pins": [
+    {
+     "name": "AOUT",
+     "local": [
+      3.0,
+      6.0,
+      -2.54
+     ]
+    },
+    {
+     "name": "VCC",
+     "local": [
+      3.0,
+      6.0,
+      0.0
+     ]
+    },
+    {
+     "name": "GND",
+     "local": [
+      3.0,
+      6.0,
+      2.54
+     ]
+    }
+   ],
+   "pose": {
+    "bench": {
+     "pos": [
+      182,
+      -8.5,
+      128
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "demo": {
+     "pos": [
+      318,
+      150,
+      22
+     ],
+     "rot": [
+      0,
+      0,
+      -90
+     ]
+    }
+   },
+   "note": "Power from the 3V3 rail, never 5 V (5 V can push AOUT above the ESP32's 3.3 V limit)."
+  },
+  {
+   "id": "ds18",
+   "type": "ds18b20_probe",
+   "label": "DS18B20 waterproof probe",
+   "step": 4,
+   "pins": [
+    {
+     "name": "RED",
+     "label": "red = VDD",
+     "local": [
+      -1.5,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "YELLOW",
+     "label": "yellow = DQ (data)",
+     "local": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "BLACK",
+     "label": "black = GND",
+     "local": [
+      1.5,
+      0,
+      0
+     ]
+    }
+   ],
+   "pose": {
+    "bench": {
+     "pos": [
+      140,
+      6,
+      118
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "demo": {
+     "pos": [
+      140,
+      6,
+      118
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "probe": {
+    "bench": {
+     "pos": [
+      200,
+      -5,
+      150
+     ],
+     "rot": [
+      0,
+      0,
+      90
+     ]
+    },
+    "demo": {
+     "pos": [
+      492,
+      20,
+      62
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "id": "r_pu",
+   "type": "resistor",
+   "label": "4.7 kΩ pull-up (DQ to 3V3)",
+   "value_ohm": 4700,
+   "step": 4,
+   "holes": {
+    "1": "BB2:i53",
+    "2": "BB2:B+:54"
+   }
+  },
+  {
+   "id": "dht",
+   "type": "dht22_module",
+   "label": "DHT22 module (3-pin: + out −)",
+   "step": 5,
+   "holes": {
+    "+": "BB2:h57",
+    "OUT": "BB2:h58",
+    "-": "BB2:h59"
+   },
+   "note": "Module pin order varies (+ out − is common); follow the printed labels. Bare 4-pin DHT22: VCC, DATA, NC, GND, add 10 kΩ DATA to 3V3."
+  },
+  {
+   "id": "tds",
+   "type": "tds_module",
+   "label": "TDS module (+ / − / A) + probe",
+   "step": 6,
+   "pins": [
+    {
+     "name": "+",
+     "label": "+ (VCC, from GPIO25)",
+     "local": [
+      -2.54,
+      7.0,
+      15.0
+     ]
+    },
+    {
+     "name": "-",
+     "label": "− (GND)",
+     "local": [
+      0.0,
+      7.0,
+      15.0
+     ]
+    },
+    {
+     "name": "A",
+     "label": "A (analog out)",
+     "local": [
+      2.54,
+      7.0,
+      15.0
+     ]
+    }
+   ],
+   "pose": {
+    "bench": {
+     "pos": [
+      20,
+      -8.5,
+      -66
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "demo": {
+     "pos": [
+      20,
+      -8.5,
+      -66
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "probe": {
+    "bench": {
+     "pos": [
+      -60,
+      10,
+      -60
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "demo": {
+     "pos": [
+      470,
+      20,
+      52
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "note": "Label order varies between TDS boards; follow the printed +, −, A."
+  },
+  {
+   "id": "ph",
+   "type": "ph4502c",
+   "label": "pH board PH-4502C (To Do Po G G V+) + E-201-C probe",
+   "step": 7,
+   "pins": [
+    {
+     "name": "To",
+     "local": [
+      -6.35,
+      7.0,
+      16.0
+     ]
+    },
+    {
+     "name": "Do",
+     "local": [
+      -3.81,
+      7.0,
+      16.0
+     ]
+    },
+    {
+     "name": "Po",
+     "local": [
+      -1.27,
+      7.0,
+      16.0
+     ]
+    },
+    {
+     "name": "G1",
+     "local": [
+      1.27,
+      7.0,
+      16.0
+     ]
+    },
+    {
+     "name": "G2",
+     "local": [
+      3.81,
+      7.0,
+      16.0
+     ]
+    },
+    {
+     "name": "V+",
+     "local": [
+      6.35,
+      7.0,
+      16.0
+     ]
+    }
+   ],
+   "pin_labels": {
+    "To": "To (temperature out) — not connected",
+    "Do": "Do (comparator out) — not connected",
+    "Po": "Po (pH analog out, up to ~4.6 V)",
+    "G1": "G (ground)",
+    "G2": "G (ground)",
+    "V+": "V+ (5 V from VIN)"
+   },
+   "pose": {
+    "bench": {
+     "pos": [
+      80,
+      -8.5,
+      -68
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "demo": {
+     "pos": [
+      80,
+      -8.5,
+      -68
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "probe": {
+    "bench": {
+     "pos": [
+      150,
+      -4,
+      -75
+     ],
+     "rot": [
+      0,
+      0,
+      90
+     ]
+    },
+    "demo": {
+     "pos": [
+      478,
+      20,
+      72
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "note": "Po never goes straight to GPIO35: it goes through the 10 kΩ / 20 kΩ divider. Measure Po with a multimeter first (04_calibration.md §2.1)."
+  },
+  {
+   "id": "r_ph_top",
+   "type": "resistor",
+   "label": "10 kΩ divider top (Po to GPIO35 node)",
+   "value_ohm": 10000,
+   "step": 7,
+   "holes": {
+    "1": "BB1:c24",
+    "2": "BB1:c28"
+   }
+  },
+  {
+   "id": "r_ph_b1",
+   "type": "resistor",
+   "label": "10 kΩ divider bottom #1",
+   "value_ohm": 10000,
+   "step": 7,
+   "holes": {
+    "1": "BB1:d28",
+    "2": "BB1:d32"
+   }
+  },
+  {
+   "id": "r_ph_b2",
+   "type": "resistor",
+   "label": "10 kΩ divider bottom #2 (to GND)",
+   "value_ohm": 10000,
+   "step": 7,
+   "holes": {
+    "1": "BB1:c32",
+    "2": "BB1:T-:33"
+   }
+  },
+  {
+   "id": "cam",
+   "type": "esp32_cam_mb",
+   "label": "AI-Thinker ESP32-CAM on ESP32-CAM-MB USB base",
+   "step": 8,
+   "cam_pins": {
+    "left": [
+     "5V",
+     "GND",
+     "IO12",
+     "IO13",
+     "IO15",
+     "IO14",
+     "IO2",
+     "IO4"
+    ],
+    "right": [
+     "3V3",
+     "IO16",
+     "IO0",
+     "GND",
+     "VCC",
+     "U0R",
+     "U0T",
+     "GND"
+    ]
+   },
+   "pose": {
+    "bench": {
+     "pos": [
+      900,
+      -8.5,
+      170
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "demo": {
+     "pos": [
+      880,
+      300,
+      20
+     ],
+     "rot": [
+      180,
+      0,
+      0
+     ]
+    }
+   },
+   "note": "Plugs into the MB base; USB lead to the laptop (D26). No breadboard wiring. Flash LED = GPIO4."
+  }
+ ],
+ "wires": [
+  {
+   "id": "w01",
+   "step": 0,
+   "from": "BB1:f2",
+   "to": "BB1:T+:3",
+   "color": "red",
+   "net": "5V",
+   "label": "VIN → 5V rail (BB1 top red)"
+  },
+  {
+   "id": "w02",
+   "step": 0,
+   "from": "BB1:f3",
+   "to": "BB1:T-:4",
+   "color": "black",
+   "net": "GND",
+   "label": "GND (left header) → GND rail (BB1 top blue)"
+  },
+  {
+   "id": "w03",
+   "step": 0,
+   "from": "BB2:e2",
+   "to": "BB2:B+:3",
+   "color": "orange",
+   "net": "3V3",
+   "label": "3V3 → 3V3 rail (BB2 bottom red)"
+  },
+  {
+   "id": "w04",
+   "step": 0,
+   "from": "BB2:e3",
+   "to": "BB2:B-:4",
+   "color": "black",
+   "net": "GND",
+   "label": "GND (right header) → GND rail (BB2 bottom blue)"
+  },
+  {
+   "id": "w05",
+   "step": 0,
+   "from": "BB1:T-:61",
+   "to": "BB2:B-:61",
+   "color": "black",
+   "net": "GND",
+   "label": "Link the two GND rails"
+  },
+  {
+   "id": "w06",
+   "step": 1,
+   "from": "BB2:c10",
+   "to": "BB2:c24",
+   "color": "green",
+   "net": "LED_G",
+   "label": "GPIO18 (D18) → green LED resistor"
+  },
+  {
+   "id": "w07",
+   "step": 1,
+   "from": "BB2:c11",
+   "to": "BB2:c28",
+   "color": "yellow",
+   "net": "LED_A",
+   "label": "GPIO19 (D19) → amber LED resistor"
+  },
+  {
+   "id": "w08",
+   "step": 1,
+   "from": "BB2:c16",
+   "to": "BB2:c32",
+   "color": "red",
+   "net": "LED_R",
+   "label": "GPIO23 (D23) → red LED resistor"
+  },
+  {
+   "id": "w09",
+   "step": 1,
+   "from": "BB2:j25",
+   "to": "BB2:B-:25",
+   "color": "black",
+   "net": "GND",
+   "label": "Green LED cathode → GND"
+  },
+  {
+   "id": "w10",
+   "step": 1,
+   "from": "BB2:j29",
+   "to": "BB2:B-:29",
+   "color": "black",
+   "net": "GND",
+   "label": "Amber LED cathode → GND"
+  },
+  {
+   "id": "w11",
+   "step": 1,
+   "from": "BB2:j33",
+   "to": "BB2:B-:33",
+   "color": "black",
+   "net": "GND",
+   "label": "Red LED cathode → GND"
+  },
+  {
+   "id": "w12",
+   "step": 1,
+   "from": "BB1:g7",
+   "to": "BB1:h42",
+   "color": "white",
+   "net": "BTN",
+   "label": "GPIO27 (D27) → button"
+  },
+  {
+   "id": "w13",
+   "step": 1,
+   "from": "BB1:a40",
+   "to": "BB1:T-:40",
+   "color": "black",
+   "net": "GND",
+   "label": "Button other side → GND"
+  },
+  {
+   "id": "w14",
+   "step": 2,
+   "from": "BB2:g40",
+   "to": "BB2:B-:35",
+   "color": "black",
+   "net": "GND",
+   "label": "OLED GND → GND rail"
+  },
+  {
+   "id": "w15",
+   "step": 2,
+   "from": "BB2:g41",
+   "to": "BB2:B+:34",
+   "color": "orange",
+   "net": "3V3",
+   "label": "OLED VCC → 3V3 rail"
+  },
+  {
+   "id": "w16",
+   "step": 2,
+   "from": "BB2:h42",
+   "to": "BB2:e15",
+   "color": "blue",
+   "net": "SCL",
+   "label": "OLED SCL → GPIO22 (D22)"
+  },
+  {
+   "id": "w17",
+   "step": 2,
+   "from": "BB2:h43",
+   "to": "BB2:e12",
+   "color": "purple",
+   "net": "SDA",
+   "label": "OLED SDA → GPIO21 (D21)"
+  },
+  {
+   "id": "w18",
+   "step": 3,
+   "from": "moist:AOUT",
+   "to": "BB1:g13",
+   "color": "yellow",
+   "net": "MOIST",
+   "label": "Moisture AOUT → GPIO34 (D34)"
+  },
+  {
+   "id": "w19",
+   "step": 3,
+   "from": "moist:VCC",
+   "to": "BB2:B+:49",
+   "color": "orange",
+   "net": "3V3",
+   "label": "Moisture VCC → 3V3 rail (NOT 5 V)"
+  },
+  {
+   "id": "w20",
+   "step": 3,
+   "from": "moist:GND",
+   "to": "BB2:B-:48",
+   "color": "black",
+   "net": "GND",
+   "label": "Moisture GND → GND rail"
+  },
+  {
+   "id": "w21",
+   "step": 4,
+   "from": "ds18:YELLOW",
+   "to": "BB2:h53",
+   "color": "yellow",
+   "net": "ONEWIRE",
+   "label": "DS18B20 yellow (DQ)"
+  },
+  {
+   "id": "w22",
+   "step": 4,
+   "from": "ds18:RED",
+   "to": "BB2:B+:55",
+   "color": "red",
+   "net": "3V3",
+   "label": "DS18B20 red (VDD) → 3V3 rail"
+  },
+  {
+   "id": "w23",
+   "step": 4,
+   "from": "ds18:BLACK",
+   "to": "BB2:B-:52",
+   "color": "black",
+   "net": "GND",
+   "label": "DS18B20 black → GND rail"
+  },
+  {
+   "id": "w24",
+   "step": 4,
+   "from": "BB2:g53",
+   "to": "BB2:d6",
+   "color": "yellow",
+   "net": "ONEWIRE",
+   "label": "DQ strip → GPIO4 (D4)"
+  },
+  {
+   "id": "w25",
+   "step": 5,
+   "from": "BB2:j57",
+   "to": "BB2:B+:57",
+   "color": "orange",
+   "net": "3V3",
+   "label": "DHT22 + → 3V3 rail"
+  },
+  {
+   "id": "w26",
+   "step": 5,
+   "from": "BB2:j59",
+   "to": "BB2:B-:59",
+   "color": "black",
+   "net": "GND",
+   "label": "DHT22 − → GND rail"
+  },
+  {
+   "id": "w27",
+   "step": 5,
+   "from": "BB2:g58",
+   "to": "BB2:d7",
+   "color": "cyan",
+   "net": "DHT",
+   "label": "DHT22 out → GPIO16 (RX2)"
+  },
+  {
+   "id": "w28",
+   "step": 6,
+   "from": "tds:+",
+   "to": "BB1:g9",
+   "color": "brown",
+   "net": "TDS_PWR",
+   "label": "TDS + → GPIO25 (D25), not 3V3"
+  },
+  {
+   "id": "w29",
+   "step": 6,
+   "from": "tds:-",
+   "to": "BB1:T-:22",
+   "color": "black",
+   "net": "GND",
+   "label": "TDS − → GND rail"
+  },
+  {
+   "id": "w30",
+   "step": 6,
+   "from": "tds:A",
+   "to": "BB1:g11",
+   "color": "blue",
+   "net": "TDS_AO",
+   "label": "TDS A → GPIO32 (D32)"
+  },
+  {
+   "id": "w31",
+   "step": 7,
+   "from": "ph:V+",
+   "to": "BB1:T+:28",
+   "color": "red",
+   "net": "5V",
+   "label": "pH V+ → 5V rail (VIN)"
+  },
+  {
+   "id": "w32",
+   "step": 7,
+   "from": "ph:G1",
+   "to": "BB1:T-:29",
+   "color": "black",
+   "net": "GND",
+   "label": "pH G → GND rail"
+  },
+  {
+   "id": "w33",
+   "step": 7,
+   "from": "ph:G2",
+   "to": "BB1:T-:30",
+   "color": "black",
+   "net": "GND",
+   "label": "pH second G → GND rail"
+  },
+  {
+   "id": "w34",
+   "step": 7,
+   "from": "ph:Po",
+   "to": "BB1:a24",
+   "color": "green",
+   "net": "PH_PO",
+   "label": "pH Po → 10 kΩ divider top (NOT to GPIO35 directly)"
+  },
+  {
+   "id": "w35",
+   "step": 7,
+   "from": "BB1:b28",
+   "to": "BB1:h12",
+   "color": "green",
+   "net": "PH_ADC",
+   "label": "Divider node → GPIO35 (D35)"
+  }
+ ],
+ "steps": [
+  {
+   "id": 0,
+   "title": "Step 0 — Two breadboards, the ESP32 and the power rails",
+   "guide": "02_hardware/06_assembly_guide_beginner.md §2",
+   "instruction": [
+    "USB unplugged. Slide the power-rail strip off the TOP edge of breadboard 2 (BB2). On most 830-point boards it is a separate dovetailed strip; if yours is not removable, see sim3d/README.md (fallback).",
+    "Push BB2's top edge against BB1's bottom edge, columns lined up (column 1 above column 1). Stick both boards on a tray or cardboard so they cannot drift apart.",
+    "Hold the ESP32 with the USB socket pointing LEFT (off the board). Left header (EN … VIN) goes into BB1 row j, columns 2–16 (VIN in j2, EN in j16). Right header (D23 … 3V3) goes into BB2 row a, columns 2–16 (3V3 in a2, D23 in a16). The rows are exactly 10 holes (25.4 mm) apart.",
+    "Rails: BB1 top red rail = 5V (from VIN), BB2 bottom red rail = 3V3, both blue rails = GND, linked at column 61. BB1's bottom rails sit under the ESP32: leave them unused.",
+    "Each free hole next to an ESP32 pin belongs to that pin: BB1 rows f–i for the left header, BB2 rows b–e for the right header."
+   ],
+   "expected_serial": "Nothing wired yet. Do the Blink test from §3 first (blue LED on GPIO2 blinks).",
+   "if_wrong": "If the second header row does not line up with BB2 row a, the boards are not touching or a rail strip is still between them.",
+   "safety": [
+    "Always unplug USB before changing wires.",
+    "Red = power, black = GND; 5V rail (VIN) and 3V3 rail must never be linked."
+   ],
+   "view": "map"
+  },
+  {
+   "id": 1,
+   "title": "Step 1 — LEDs + button",
+   "guide": "02_hardware/06_assembly_guide_beginner.md §4 step 1",
+   "instruction": [
+    "GPIO18/19/23 → 220 Ω → LED long leg; short leg → GND. Button: GPIO27 ↔ GND.",
+    "Here: jumpers from the D18/D19/D23 strips on BB2 to columns 24/28/32; each 220 Ω resistor crosses BB2's centre gap; LED long leg (anode) in row h, short leg in the next column, then a black jumper to the GND rail.",
+    "Button straddles BB1's centre gap at columns 40–42; GPIO27 (D27, BB1 col 7) goes to one corner, GND to the diagonally opposite corner."
+   ],
+   "expected_serial": "At boot G, A, R flash once; short press triggers an extra `[read]` line",
+   "if_wrong": "LED reversed → flip it",
+   "safety": [
+    "Always unplug USB before changing wires."
+   ],
+   "view": "map"
+  },
+  {
+   "id": 2,
+   "title": "Step 2 — OLED",
+   "guide": "02_hardware/06_assembly_guide_beginner.md §4 step 2",
+   "instruction": [
+    "VCC→3V3, GND, SDA→21, SCL→22.",
+    "Here: OLED plugged into BB2 row j, columns 40–43, screen overhanging the front edge (towards the audience). SCL → D22, SDA → D21.",
+    "Pin order on OLED modules varies: GND VCC SCL SDA is common — check your module's printed labels and move the wires to match."
+   ],
+   "expected_serial": "No `[oled] not found`; screen shows \"SawitSense\"",
+   "if_wrong": "Swap SDA/SCL; some boards are 0x3D",
+   "safety": [
+    "OLED on 3V3."
+   ],
+   "view": "map"
+  },
+  {
+   "id": 3,
+   "title": "Step 3 — Capacitive moisture v1.2",
+   "guide": "02_hardware/06_assembly_guide_beginner.md §4 step 3",
+   "instruction": [
+    "VCC→3V3, GND, AOUT→GPIO34.",
+    "Here: AOUT → BB1 g13 (D34 strip), VCC → BB2 3V3 rail, GND → BB2 GND rail."
+   ],
+   "expected_serial": "`moist=..% (2800mV)` in air, ~1300 mV in water (above ~2450 mV the ADC is less accurate — see `04_calibration.md` §1 step 5)",
+   "if_wrong": "0 mV → AOUT wire; 3300 mV → powered from 5 V or wrong pin",
+   "safety": [
+    "Moisture sensor on 3V3, NOT 5V."
+   ],
+   "view": "map"
+  },
+  {
+   "id": 4,
+   "title": "Step 4 — DS18B20 probe + 4.7 kΩ pull-up",
+   "guide": "02_hardware/06_assembly_guide_beginner.md §4 step 4",
+   "instruction": [
+    "Red→3V3, black→GND, yellow→GPIO4, 4.7 kΩ between yellow and 3V3.",
+    "Here: yellow into BB2 h53, a jumper from g53 to the D4 strip (BB2 d6); 4.7 kΩ from i53 to the 3V3 rail."
+   ],
+   "expected_serial": "`T=24.5` (room)",
+   "if_wrong": "`nan` → pull-up missing; 85.0 → power glitch",
+   "safety": [
+    "Always unplug USB before changing wires."
+   ],
+   "view": "map"
+  },
+  {
+   "id": 5,
+   "title": "Step 5 — DHT22",
+   "guide": "02_hardware/06_assembly_guide_beginner.md §4 step 5",
+   "instruction": [
+    "+ →3V3, − →GND, out→GPIO16 (bare sensor: add 10 kΩ out→3V3).",
+    "Here: 3-pin module in BB2 h57–h59; out → RX2 strip (GPIO16 is labelled RX2 on this board)."
+   ],
+   "expected_serial": "`air=27.3C/65%`",
+   "if_wrong": "`nan` → wrong pin order, wait 2 s after boot",
+   "safety": [
+    "Check the module's printed + / out / − order."
+   ],
+   "view": "map"
+  },
+  {
+   "id": 6,
+   "title": "Step 6 — TDS module + probe",
+   "guide": "02_hardware/06_assembly_guide_beginner.md §4 step 6",
+   "instruction": [
+    "+ → GPIO25 (not 3V3), − →GND, A→GPIO32; probe in a cup of tap water.",
+    "Here: + → BB1 g9 (D25 strip), A → BB1 g11 (D32 strip), − → BB1 GND rail."
+   ],
+   "expected_serial": "`tds=150ppm (0.3V)` tap water, higher in NUTRIENT",
+   "if_wrong": "0 ppm always → probe not in water / + wire not on GPIO25 or loose / A wire not on GPIO32",
+   "safety": [
+    "TDS + goes to GPIO25 (switched power), not to the 3V3 rail."
+   ],
+   "view": "map"
+  },
+  {
+   "id": 7,
+   "title": "Step 7 — pH board (careful)",
+   "guide": "02_hardware/06_assembly_guide_beginner.md §4 step 7",
+   "instruction": [
+    "First do `04_calibration.md` §2.1 with a multimeter: board on 5 V + GND only, Po NOT connected, measure Po (≈2.50 V offset, ≤ 4.6 V max).",
+    "Board V+ → 5V rail (VIN), G → GND, PO → 10 kΩ → GPIO35, and GPIO35 → 20 kΩ (two 10 kΩ in series) → GND.",
+    "Here: Po → BB1 a24; 10 kΩ c24→c28; node column 28 → jumper b28 → h12 (D35 strip); 10 kΩ d28→d32; 10 kΩ c32 → GND rail. To and Do stay unconnected."
+   ],
+   "expected_serial": "`pH≈7.0 (PO 2.50V)` in 6.86 buffer before calibration (rough; defaults assume 2.50 V @ pH 7)",
+   "if_wrong": "`nan` → board unpowered / PO > 4.9 V; never connect PO directly to GPIO35",
+   "safety": [
+    "Measure PO with a multimeter BEFORE connecting it.",
+    "pH PO NEVER direct to GPIO35 — always through the divider.",
+    "pH board V+ on 5V (VIN), not 3V3."
+   ],
+   "view": "map"
+  },
+  {
+   "id": 8,
+   "title": "Step 8 — ESP32-CAM on its MB USB base",
+   "guide": "02_hardware/06_assembly_guide_beginner.md §5 step 4",
+   "instruction": [
+    "Seat the ESP32-CAM on its USB base (camera facing away from the USB socket). Board: AI Thinker ESP32-CAM. Upload; if it fails hold IO0 on the base, tap RST, release IO0. Press RST after upload.",
+    "USB lead from the MB base to the laptop (D26). No breadboard wiring."
+   ],
+   "expected_serial": "`[cam] ok`, `[wifi] … local page http://<ip>/` and a boot capture `[infer] ripe (0.87) …`",
+   "if_wrong": "\"Brownout detector was triggered\" → short cable, different port, or the 2-port ≥2 A bank (D27)",
+   "safety": [
+    "Use a data cable; charge-only cables show no serial port."
+   ],
+   "view": "cam"
+  },
+  {
+   "id": 9,
+   "title": "Step 9 — Demo table layout",
+   "guide": "02_hardware/05_demo_plan.md §2, §4; 02_system_design.md §7",
+   "instruction": [
+    "Left → right: power bank → soil node (OLED facing the audience) → potted plant (moisture probe in soil) → cups REFERENCE / PLAIN / NUTRIENT (+ rinse) on a tray → ESP32-CAM 25–30 cm above the A5 FFB print → laptop (dashboard on projector).",
+    "Start state (D-10): pot dry, pH + TDS + DS18B20 probes in REFERENCE, OLED shows IRRIGATE only.",
+    "Soil node on the power bank; ESP32-CAM on laptop USB (D26). Keep the breadboard away from the water side."
+   ],
+   "expected_serial": "OLED \"SawitSense CLOUD\" → red LED, IRRIGATE \"moist 24%<30%\"",
+   "if_wrong": "See 05_demo_plan.md §5 fallbacks",
+   "safety": [
+    "Tray under pot and cups; breadboard away from water.",
+    "pH probe never pushed into soil; rest it in its cap or a water cup."
+   ],
+   "view": "demo"
+  }
+ ],
+ "scene": {
+  "table": {
+   "x": [
+    -330,
+    1260
+   ],
+   "z": [
+    -230,
+    300
+   ],
+   "y": -8.5
+  },
+  "tray": {
+   "x": [
+    255,
+    790
+   ],
+   "z": [
+    -40,
+    150
+   ]
+  },
+  "pot": {
+   "pos": [
+    330,
+    -8.5,
+    30
+   ],
+   "r_top": 75,
+   "r_bottom": 55,
+   "h": 120,
+   "soil_y": 100
+  },
+  "cups": [
+   {
+    "label": "REFERENCE",
+    "pos": [
+     480,
+     -8.5,
+     62
+    ]
+   },
+   {
+    "label": "PLAIN",
+    "pos": [
+     575,
+     -8.5,
+     62
+    ]
+   },
+   {
+    "label": "NUTRIENT",
+    "pos": [
+     670,
+     -8.5,
+     62
+    ]
+   },
+   {
+    "label": "RINSE",
+    "pos": [
+     750,
+     -8.5,
+     0
+    ]
+   }
+  ],
+  "power_bank": {
+   "pos": [
+    -175,
+    -8.5,
+    40
+   ],
+   "size": [
+    140,
+    22,
+    70
+   ]
+  },
+  "laptop": {
+   "pos": [
+    1090,
+    -8.5,
+    60
+   ]
+  },
+  "cam_stand": {
+   "pos": [
+    880,
+    -8.5,
+    -40
+   ],
+   "print": [
+    880,
+    -8.0,
+    20
+   ]
+  },
+  "usb_soil": {
+   "bench": [
+    -110,
+    -8.5,
+    40
+   ],
+   "bench_label": "USB to laptop (Serial Monitor) — unplug before changing wires",
+   "demo": "power_bank"
+  }
+ }
+}
