@@ -15,9 +15,9 @@ Open **http://localhost:8000/** in Chrome, Edge or Firefox. It must be served ov
 |---|---|
 | ◀ / ▶ or ← / → | Previous / next step (Step 0 setup, guide §4 steps 1–7, Step 8 camera, Step 9 demo table) |
 | Drag / right-drag / wheel | Orbit / pan / zoom |
-| Hover or click a wire, pin or part | e.g. `DS18B20 yellow → hole BB2-h53 → GPIO4 (D4)`. Click copies it to "Selected" in the panel |
+| Hover or click a wire, pin or part | e.g. `DS18B20 yellow → hole BB2-c25 → GPIO4 (D4)`. Click copies it to "Selected" in the panel |
 | **Labels** (L) | Show or hide the text labels |
-| **Map view** (M) | Top-down "breadboard map" camera (rows a–j and columns 1–63 readable) |
+| **Map view** (M) | Top-down "breadboard map" camera (rows a–j and columns 1–30 readable) |
 | **Show all** (A) | Every wire and part at once, in the demo pose |
 | **Reset view** (R) | Re-frame the current step |
 
@@ -34,35 +34,39 @@ Each step shows only the wires placed so far. The new ones pulse. The panel show
 To change the wiring, edit `wiring.json`, then run `python3 check_consistency.py` (exit 0 = consistent).
 
 ## Geometry and sources
-- **Pitch 2.54 mm.** Standard **830-point** breadboard: 63 columns × rows a–j (630 tie points) + 4 power rails (2 × 100 tie points), 165.1 × 54.6 mm (BusBoard Prototype Systems, n.d.; DigiKey, 2026). Rail holes are drawn in groups of 5. Exact rail offsets vary by maker.
+- **Pitch 2.54 mm.** Half-size **400-point** breadboard: 30 columns × rows a–j (300 tie points) + 4 power rails on two 50-point distribution strips; ≈ 83.5–84.0 × 54.3–54.5 × 8.5 mm (BusBoard Prototype Systems, n.d.; DigiKey, 2026; SparkFun, 2026). Boards interlock with tabs/slots on their sides (Pololu, 2026; SparkFun, 2026). The model uses 84.0 × 54.46 mm and 25 rail holes per rail in groups of 5; exact rail offsets vary by maker.
+- **Column numbering = the stakeholder's boards.** Their printed numbers run the opposite way to a "column 1 on the left" drawing, so the viewer puts **column 1 at the right-hand end** (the end away from the ESP32's USB socket) and prints the numbers that way; row letters run **a → j from the back of each board towards the audience** (printed at both ends, and "rows a→j ↓" on each board's centre gap). Every hole in `wiring.json`, the tooltips, this README and the guide uses this numbering. With 15 pins per header, the headers occupy **columns 29–15** (VIN/3V3 at 29, EN/D23 at 15); the stakeholder's "29→17" note can only be 29→15, since 15 pins need 15 columns. If a board is numbered the other way, use the hole *positions* in the viewer, not the numbers.
 - **ESP32 DevKit V1, 30 pins, 15 per side**, ≈ 51.45 × 28.33 mm (espboards.dev, 2026). A measured board was 28.2 × 51.8 mm (Fritzing forum, 2018).
-- **Header row spacing = 25.4 mm (10 holes).** Wokwi's DevKit V1 model is 28.2 mm wide in a 107-unit viewBox, with the headers at x = 5 and 101.3 units: 96.3 × 28.2 / 107 = 25.4 mm. The pin pitch is 9.5 units = 2.5 mm (Wokwi, 2026). This matches the 1.0 in row pitch of the Espressif-style DevKit footprint. **Check it on your board with a ruler: count the holes between the two header rows once the board is lightly placed (10 holes).**
+- **Header row spacing = 25.4 mm (10 holes) — derived, not from a datasheet.** Wokwi's DevKit V1 drawing is 28.2 mm wide in a 107-unit viewBox with the headers at x = 5 and 101.3 units: 96.3 × 28.2 / 107 = 25.4 mm, consistent with a 28.2–28.3 mm board leaving ≈ 1.4 mm edges (Wokwi, 2026). The drawing is not to scale along the headers (pin spacing ≈ 9.61 units on average at 0.269 mm/unit vertically), so it is used only for the across-board distance. **Check it on your board: lay the ESP32 lightly on one breadboard and count the holes between the two header rows — expect 10. If you count 9 (or 11), stop and tell Hardware.**
 - Pin labels and order: the stakeholder's photo of the actual board, 12 Dec (`00_lead/briefs/hardware_sim.md`).
 - Module pin orders: pH board To/Do/Po/G/G/V+ (Eisele, 2026 [RAW-PH]). TDS +/−/A [DFR-SEN0244]. Moisture v1.2 AOUT/VCC/GND [DFR-SEN0193]. OLED GND/VCC/SCL/SDA is the common order, but **check your module**. DHT22 module + / out / − is shown; check your module's print.
 
-## Breadboard layout decision — two breadboards
-**Recommended:** two 830-point boards. Slide off **BB2's top power-rail strip**, push BB2 against BB1, then fit the ESP32 with the USB pointing left: left header (EN … VIN) in **BB1 row j, columns 2–16**, right header (D23 … 3V3) in **BB2 row a, columns 2–16**.
+## Breadboard layout decision — two 400-point boards with a gap
+**Recommended:** slide off **BB2's top power-rail strip** (the stakeholder confirmed their strips come off). **Do not butt the boards together.** Place BB2 below BB1 with the column numbers lined up, press the ESP32's left header (VIN … EN) lightly into **BB1 row j, columns 29–15** with the USB socket pointing off the board past column 30, slide BB2 until its **row a, columns 29–15** sits under the right header (3V3 … D23), press both headers in, then tape both boards to a tray or card. The ESP32's own pins set the ≈ 7–8 mm (≈ 3-hole) gap. If the right header does not meet row a, **adjust the gap, not the columns**.
 
 Why:
-1. The header rows are 10 holes apart, and the board (28.2–28.3 mm) covers 11 holes.
-2. **One breadboard does not work.** Rows sit at hole offsets a0 b1 c2 d3 e4 | f7 g8 h9 i10 j11, so only a+i or b+j are 10 apart. With a+i, the left header has **0** free holes (b–e are under the PCB) and the right header has 1 (j). With b+j it is 1 and 0. One header always ends up with no free hole, and both headers carry signals: 7 used pins on the left (VIN, GND, D25, D27, D32, D34, D35) and 9 on the right (3V3, GND, D4, RX2, D18, D19, D21, D22, D23).
-3. **Two boards with rails attached do not work either.** On a 54.6 mm board the 11-hole terminal area leaves (21.5 − 11) / 2 = 5.25 holes to each edge, so BB1 j → BB2 a is 10.5 holes (26.7 mm). That is 1.3 mm too far for the pins.
-4. **Removing BB2's top rail strip** lets BB2's row a sit exactly 10 holes from BB1 row j, with a small air gap. Stick both boards to a tray or cardboard. Every pin then has **4 free holes**: BB1 rows f–i for the left header and BB2 rows b–e for the right. BB1's bottom rails end up under the ESP32 and stay unused.
+1. The header rows are 10 holes apart (derived above), and the board (28.2–28.3 mm) covers 11 holes.
+2. **One breadboard does not work.** Rows sit at hole offsets a0 b1 c2 d3 e4 | f7 g8 h9 i10 j11, so only a+i or b+j are 10 apart. With a+i the left header has **0** free holes (b–e are under the PCB) and the right header 1 (j); with b+j it is 1 and 0. One header always has no free hole, and both headers carry signals: 7 used pins on the left (VIN, GND, D25, D27, D32, D34, D35) and 9 on the right (3V3, GND, D4, RX2, D18, D19, D21, D22, D23).
+3. **Two boards with rails attached, butted, do not work.** A 54.3–54.5 mm board is ≈ 21.4 holes deep; the 11-hole terminal area leaves ≈ 5.2 holes to each edge, so BB1 j → BB2 a ≈ 10.4–10.5 holes (≈ 26.5 mm): 1.1–1.3 mm too far for the pins.
+4. **Removing BB2's top rail strip and butting the boards is too close** (≤ 7.5 holes; the strip is ≥ 3 holes wide). Hence the gap set by the ESP32 itself. Every ESP32 pin then has **4 free holes**: BB1 rows f–i (left header) and BB2 rows b–e (right header). At most 2 of them are used on any pin (D4: probe lead + pull-up). BB1's bottom rails sit under the ESP32 and stay unused.
+5. **Space:** the headers take columns 29–15, leaving **columns 14–1** on each board. On-board: OLED (BB2 j4–j1), three LEDs + 220 Ω (BB2 columns 13–6), button (BB1 columns 13–11), pH divider (BB1 columns 9–1), DS18B20 4.7 kΩ pull-up (BB2 column 25, d→f). **Off-board on female-to-male jumpers** into the ESP32's strips or the rails: moisture sensor, pH board, TDS board, DHT22 module, DS18B20 probe leads. A bare 4-pin DHT22 would add a 10 kΩ at BB2 d24→f24 plus a jumper j24 → 3V3 rail.
 
-Rails: BB1 top red = **5V (VIN)** for the pH board only. BB2 bottom red = **3V3** for the OLED, moisture, DS18B20 and DHT22. Both blue rails = GND, linked at column 61. If your rails have a break in the middle (the red/blue line is interrupted), bridge it.
+Rails: BB1 top red = **5V (VIN, f29)** for the pH board only. BB2 bottom red = **3V3 (e29)** for the OLED, moisture, DS18B20 and DHT22. Both blue rails = GND (f28 / e28), linked by one wire at column 14. If your rails have a break in the middle (the red/blue line is interrupted), bridge it.
 
-**Fallback** if the rail strip is not removable: leave the ESP32 off the breadboard and put female-to-male jumpers (BOM item 11) on each used header pin, or use a third breadboard with its rail strip removed. The stakeholder has 2–3 boards.
+**Fallback** (if a strip ever will not come off): no two-board arrangement then reaches exactly 10 holes. Keep the ESP32 off the breadboards and push female-to-male jumpers (BOM item 11) onto the 16 used header pins; the two boards carry only components and rails.
 
 ## Assumptions / open points
-- Rail-strip removal applies to the common MB-102-style 830 boards (dovetailed strips). Check yours before the build.
 - Off-board module positions on the table are illustrative. Real jumper lengths (20 cm F-M) may need extension leads for the moisture probe in the pot.
 - The ESP32-CAM model shows the header labels from the photo. Its geometry is simplified (no breadboard wiring is needed).
+- The OLED module's body overhangs BB2's front edge and covers part of the 3V3/GND rails around columns 1–9; its wires use rail holes 10 and 13.
 
 ## References
-- BusBoard Prototype Systems (n.d.) *BB830 solderless breadboard datasheet*. Available at: https://ci.mines-stetienne.fr/m-info/iot/docs/Breadboard-BB830.pdf (Accessed: 12 December 2026).
-- DigiKey (2026) *BusBoard BB830 — Solderless Breadboard Terminal Strip 6.50" × 2.20" (165.1 mm × 54.6 mm)*. Available at: https://www.digikey.co.uk/product-detail/en/busboard-prototype-systems/BB830/19200392 (Accessed: 12 December 2026).
+- BusBoard Prototype Systems (n.d.) *BB400 solderless breadboard datasheet*. Available at: https://www.mouser.com/datasheet/2/58/BPS-DAT-(BB400)-Datasheet-932623.pdf (Accessed: 12 December 2026).
+- DigiKey (2026) *BusBoard BB400 solderless breadboard, 84.0 × 54.3 mm*. Available at: https://www.digikey.ca/en/products/detail/busboard-prototype-systems/BB400/19200389 (Accessed: 12 December 2026).
 - espboards.dev (2026) *DOIT ESP32 DEVKIT V1*. Available at: https://www.espboards.dev/esp32/esp32doit-devkit-v1/ (Accessed: 12 December 2026).
 - Fritzing forum (2018) *Doit esp32 devkit v1* (measured 28.2 × 51.8 mm). Available at: https://forum.fritzing.org/t/doit-esp32-devkit-v1/6158 (Accessed: 12 December 2026).
+- Pololu (2026) *400-point breadboard (#351)*. Available at: https://www.pololu.com/product/351 (Accessed: 12 December 2026).
+- SparkFun (2026) *Breadboard — self-adhesive (white), PRT-12002*. Available at: https://www.sparkfun.com/products/12002 (Accessed: 12 December 2026).
 - Wokwi (2026) *wokwi-elements: esp32-devkit-v1-element.ts*. Available at: https://github.com/wokwi/wokwi-elements/blob/main/src/esp32-devkit-v1-element.ts (Accessed: 12 December 2026).
 - [RAW-PH], [DFR-SEN0244], [DFR-SEN0193], [ESP32-DS], [ESPFAQ] — see `01_research/sources.md`.
 
@@ -86,6 +90,6 @@ I2C SDA        GPIO21  [21]         [21]
 I2C SCL        GPIO22  [22]         [22]        
 PIN_LED_NET     GPIO2  [2]          [2]         
 
-221/221 checks passed — all consistent
+229/229 checks passed — all consistent
 ```
-All 221 checks pass (`-v` lists each one). Mutation test: moving the moisture wire to the D35 strip, putting its VCC on 5V, and renaming two Wokwi pins produced 8 FAILs as expected.
+All 229 checks pass (incl. column range 1–30, 25 rail holes, board body 84.0 × 54.46 mm, modelled 7–8 mm gap) (`-v` lists each one). Mutation test: moving the moisture wire to the D35 strip, putting its VCC on 5V, and renaming two Wokwi pins produced 8 FAILs as expected.
