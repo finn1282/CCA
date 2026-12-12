@@ -190,16 +190,42 @@ check(dz == {25.4}, "wiring: header rows 25.4 mm (10 holes) apart", f"{dz} mm")
 # Breadboard-fit arithmetic for the layout decision
 body = hm["body_rows"]                # outer row offsets of a full 54.6 mm board (rows a..j = 0..11)
 gap_with_rails = (body[1] - 11) + (0 - body[0])
-check(54.2 <= (body[1] - body[0]) * P <= 54.7, "layout: board body width 54.3–54.5 mm (400-point half-size)", f"{(body[1]-body[0])*P:.2f} mm")
+check(53.2 <= (body[1] - body[0]) * P <= 54.7, "layout: modelled board width within 53.3–54.5 mm (400-point half-size, BB400/Pololu 53.3, SparkFun 54.5)", f"{(body[1]-body[0])*P:.2f} mm")
 bcols = hm["body_cols"]
-check(83.0 <= (bcols[1] - bcols[0]) * P <= 84.5, "layout: board body length 83.5–84 mm (400-point half-size)", f"{(bcols[1]-bcols[0])*P:.1f} mm")
+check(81.0 <= (bcols[1] - bcols[0]) * P <= 84.5, "layout: board body length 81.3–84 mm (400-point half-size)", f"{(bcols[1]-bcols[0])*P:.1f} mm")
 # H60-01: with BB2's top rail strip removed the boards must NOT touch; the ESP32 sets a ~3-hole gap
 bb1_edge = boards["BB1"]["origin"][2] / P + body[1]
 bb2_edge = boards["BB2"]["origin"][2] / P - hm["removed_strip_block_margin_rows"]
 gap_mm = (bb2_edge - bb1_edge) * P
 check(6.0 <= gap_mm <= 9.0, "layout (H60-01): modelled air gap between the boards ≈ 7–8 mm (not butted)", f"{gap_mm:.1f} mm")
-check(gap_with_rails > 10, "layout: two boards WITH rails put BB1 j and BB2 a > 10 holes apart (pins cannot fit)",
+# H60-12: rails attached + butted gives (width/P - 11) holes edge-to-edge: 54.5 mm -> 10.46 (no), 53.3 mm -> 9.98 (may fit)
+for wmm, fits in ((54.5, False), (53.3, True)):
+    g = wmm / P - 11
+    check((abs(g - 10) < 0.1) == fits, f"layout: {wmm} mm boards butted with rails -> BB1 j to BB2 a = {g:.2f} holes ({'may fit' if fits else 'does not fit'}; strip-off + gap works for both)")
+check(gap_with_rails > 10, "layout: modelled boards WITH rails put BB1 j and BB2 a > 10 holes apart",
       f"{gap_with_rails} holes = {gap_with_rails*P:.1f} mm vs 25.4 mm")
+
+# H60-11: footprint keep-out. No other part's leg inside a part body; no wire end within 0.4 hole (Dupont housing).
+def hole_xy(h):
+    b, kind, r, c = parse_hole(h)
+    return c, boards[b]["origin"][2] / P + (ROWS[r] if kind == "t" else hm["rails"][r])
+own = {}
+for p in W["parts"]:
+    for pin in p.get("pins", []):
+        if "hole" in pin: own[pin["hole"]] = p["id"]
+    for h in p.get("holes", {}).values(): own[h] = p["id"]
+fp_bad = []
+for p in W["parts"]:
+    fp = p.get("footprint")
+    if not fp: continue
+    for h, who in occupied.items():
+        if own.get(h) == p["id"]: continue
+        m = 0.4 if who.startswith("w") and who[1:].isdigit() else 0.0
+        c, r = hole_xy(h)
+        if fp["cols"][0] - m < c < fp["cols"][1] + m and fp["rows_abs"][0] - m < r < fp["rows_abs"][1] + m:
+            fp_bad.append(f"{h} ({who}) under/at {p['id']}")
+check(sum(1 for p in W["parts"] if p.get("footprint")) >= 3, "layout (H60-11): body outlines defined for the ESP32, OLED and button")
+check(not fp_bad, "layout (H60-11): no hole used under an on-board part's body (ESP32 incl. antenna end, OLED, button); wire ends ≥ 0.4 hole clear", "; ".join(fp_bad) or "ok")
 check(not boards["BB2"]["top_rails"], "layout: BB2 top rail strip removed (chosen layout)")
 
 

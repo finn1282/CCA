@@ -29,7 +29,7 @@
 ## 2. Breadboard basics (2 minutes)
 - In the middle, each column of 5 holes (a–e, and f–j) is connected; the centre gap separates the two sides. The long red/blue rails along the edges are each connected end to end (if the printed line has a break in the middle, bridge it with a wire).
 - **The 30-pin DevKit V1 is too wide for one breadboard.** Its two header rows are 25.4 mm (10 holes) apart, so on a single board one header would have no free hole. **Use your two half-size (400-point, 30-column) breadboards** (`sim3d/README.md` explains why):
-  0. **Check first:** lay the ESP32 lightly on one breadboard (don't press) and count the holes between its two header rows. Expect **10**. If you count **9** (or 11), stop and tell Hardware — the layout below would not fit.
+  0. **Check first:** lay the ESP32 lightly on one breadboard (don't press) and count the holes between its two header rows. Expect **10**. If you count **9** (or 11), stop and tell Hardware — the layout below would not fit. Also measure the boards' width: half-size boards are 53.3 mm or 54.5 mm wide. On ≈ 53 mm boards, a **dry fit** with both boards butted and all rails on may already put the right header over BB2 row a — if it does, you may keep all four rails. Otherwise (and on 54.5 mm boards) use the method below, which works for both widths.
   1. Slide the power-rail strip off the **top** edge of breadboard 2 (BB2). **Do not push the boards together** — that makes them too close. Put BB2 below breadboard 1 (BB1) with the column numbers lined up and a gap of about 7–8 mm (≈ 3 holes).
   2. Hold the ESP32 with the USB socket pointing off the board past column 30. Press the left header (`VIN` … `EN`) lightly into **BB1 row j, columns 29–15** (`VIN` in j29, `EN` in j15), then slide BB2 until its **row a, columns 29–15** sit under the right header (`3V3` in a29, `D23` in a15). Press both headers in: the ESP32's own pins set the gap. If the right header does not meet row a, **change the gap, not the columns**.
   3. Tape or stick both boards to a tray or cardboard so the gap cannot change.
@@ -74,7 +74,7 @@ Type `raw` in the Serial Monitor to print raw millivolts any time. TDS mV in `ra
 | Step | Holes |
 |---|---|
 | 0 Rails | `VIN` f29 → BB1 5V rail · `GND` f28 → BB1 GND rail · `3V3` e29 → BB2 3V3 rail · `GND` e28 → BB2 GND rail · BB1 GND rail ↔ BB2 GND rail at column 14 |
-| 1 LEDs | jumpers BB2 c21 → c13 (`D18`), c20 → c10 (`D19`), c15 → c7 (`D23`); 220 Ω d13→f13, d10→f10, d7→f7; LED long leg h13 / h10 / h7, short leg h12 / h9 / h6; black jumpers j12 / j9 / j6 → GND rail |
+| 1 LEDs | jumpers BB2 c21 → c13 (`D18`), c20 → c10 (`D19`), c15 → c7 (`D23`); 220 Ω d13→f13, d10→f10, d7→f7; LED long leg h13 / h10 / h7, short leg h12 / h9 / h6; black jumpers j12 → GND rail 11, j9 → rail 9, **g6 → rail 13** (row j and the rail holes at columns 1–8 are under the OLED) |
 | 1 Button | BB1 e13, f13, e11, f11 (straddles the gap); jumper g24 (`D27`) → h11; a13 → GND rail |
 | 2 OLED | BB2 j4 GND, j3 VCC, j2 SCL, j1 SDA (screen over the front edge); g4 → GND rail, g3 → 3V3 rail, h2 → e16 (`D22`), h1 → e19 (`D21`) |
 | 3 Moisture (off-board) | AOUT → BB1 g18 (`D34`); VCC → BB2 3V3 rail; GND → BB2 GND rail |
@@ -82,6 +82,7 @@ Type `raw` in the Serial Monitor to print raw millivolts any time. TDS mV in `ra
 | 5 DHT22 (off-board) | out → BB2 c24 (`RX2`); + → 3V3 rail; − → GND rail (bare sensor: 10 kΩ d24→f24 + jumper j24 → 3V3 rail) |
 | 6 TDS (off-board) | + → BB1 g22 (`D25`); A → BB1 g20 (`D32`); − → BB1 GND rail |
 | 7 pH (off-board board) | Po → BB1 a9; 10 kΩ c9→c5; jumper b5 → h19 (`D35`); 10 kΩ d5→d1; 10 kΩ c1 → BB1 GND rail; V+ → BB1 5V rail; both G → BB1 GND rail |
+
 The exact hole for every wire in these steps is shown in `sim3d/` (one 3D step per row above). The pot-based Wokwi version of the same circuit is in `wokwi/`.
 
 ## 5. Integrate and flash for the demo

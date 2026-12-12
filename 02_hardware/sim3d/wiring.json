@@ -4,7 +4,7 @@
  "units": "mm; x = along breadboard columns, y = up, z = across rows (towards the audience)",
  "pitch_mm": 2.54,
  "sources": {
-  "breadboard": "Half-size 400-point board: 30 columns × rows a–j (300 tie points) + 4 rails (2 × 50-point distribution strips); ≈ 83.5–84.0 × 54.3–54.5 × 8.5 mm (BusBoard BB400 datasheet/DigiKey 84.0 × 54.3 mm; SparkFun PRT-12002 83.5 × 54.5 × 8.5 mm, 30 rows × 10 columns). Interlocking tabs/slots on the sides (Pololu #351, SparkFun). Removable rail strips: NOT stated by these sources — check the actual boards.",
+  "breadboard": "Half-size 400-point board: 30 columns × rows a–j (300 tie points) + 4 rails (2 × 50-point distribution strips). Sizes vary by maker: BusBoard BB400 83.8 × 53.3 mm (DigiKey: 3.30 × 2.10 in), Pololu #351 3.2 × 2.1 in (≈ 81.3 × 53.3 mm, tabs/slots), SparkFun PRT-12002 83.5 × 54.5 × 8.5 mm (interlocking). The model uses 84.0 × 54.46 mm. Removable rail strips: not stated by these sources; the stakeholder confirmed theirs come off.",
   "esp32_board": "DOIT ESP32 DevKit V1 30-pin ≈ 51.45 × 28.33 mm (espboards.dev); 28.2 × 51.8 mm measured (Fritzing forum, 2018)",
   "esp32_row_spacing": "DERIVED, not from a datasheet: Wokwi's wokwi-esp32-devkit-v1 drawing (28.2 mm wide, 107-unit viewBox, headers at x = 5 and 101.3) gives 96.3 × 28.2/107 = 25.4 mm, consistent with a 28.2–28.3 mm board leaving ~1.4 mm edges. The drawing is not to scale vertically. Count 10 holes on the real board before pressing in.",
   "pinout": "Stakeholder photo (12 Dec), read by the Lead: 00_lead/briefs/hardware_sim.md"
@@ -15,11 +15,11 @@
   "why": [
    "Header rows are 25.4 mm = 10 holes apart (derived; check on the board); the 28.2–28.3 mm PCB covers 11 holes.",
    "On ONE breadboard rows a…j sit at hole offsets a0 b1 c2 d3 e4 | f7 g8 h9 i10 j11; only a+i or b+j are 10 apart. With a+i the left header has 0 free holes (b–e under the PCB) and the right header 1 (j); with b+j it is 1 and 0. One header always has no free hole, and both headers carry signals (7 left, 9 right).",
-   "Two boards with rails attached, butted: a 54.3–54.5 mm board leaves (21.4 − 11)/2 ≈ 5.2 holes from the outer row to each edge, so BB1 j → BB2 a ≈ 10.4–10.5 holes (≈ 26.5 mm): ≈ 1.1–1.3 mm too far for the pins.",
+   "Two boards with rails attached, butted: the 11-hole terminal area leaves (width/2.54 − 11)/2 holes to each edge, so BB1 j → BB2 a ≈ 10.46 holes on 54.5 mm boards (≈ 1.2 mm too far, does not fit) but ≈ 9.98 holes on 53.3 mm boards (may fit). So: measure your boards' width / dry-fit first; if the right header drops into BB2 row a with all rails on, keep them. The strip-off + ESP32-sets-the-gap method is the default because it works for both widths.",
    "Removing BB2's top rail strip makes it possible, but butting the boards then gives ≤ 7.5 holes (too close; the strip is ≥ 3 holes wide) — so leave a ≈ 3-hole gap set by the ESP32 itself and tape the boards down. Each pin then has 4 free holes (BB1 f–i, BB2 b–e).",
    "Half-size boards: the header takes columns 29–15 (stakeholder numbering), leaving columns 14–1 per board. On-board: OLED, LEDs + 220 Ω, button, pH divider, DS18B20 pull-up. Off-board on F-M jumpers into the ESP32 strips/rails: moisture, pH board, TDS board, DHT22 module, DS18B20 probe leads."
   ],
-  "fallback": "If neither facing rail strip (BB2 top or BB1 bottom) will come off, no two-board arrangement reaches exactly 10 holes. Fallback: keep the ESP32 off the breadboards and push female-to-male jumpers (BOM item 11; Dupont housings are 2.54 mm wide, so neighbours fit side by side) onto the 16 used header pins; the two boards then carry only the components and rails. Or get one more half-size board whose strip can be removed."
+  "fallback": "If no rail strip comes off and a butted dry fit does not reach row a (54.5 mm boards): keep the ESP32 off the breadboards and push female-to-male jumpers (BOM item 11) onto the 16 used header pins; the two boards then carry only the components and rails. (Stakeholder confirmed their strips come off, so this is not expected.)"
  },
  "breadboards": [
   {
@@ -116,7 +116,8 @@
    -2.05,
    31.05
   ],
-  "removed_strip_block_margin_rows": 1.75
+  "removed_strip_block_margin_rows": 1.75,
+  "footprint_note": "part.footprint = body outline in hole units (cols as numbered on the board, rows_abs = board origin z/pitch + row offset). No other part's leg may be inside; no jumper end within 0.4 hole (1 mm, Dupont housing) of it."
  },
  "parts": [
   {
@@ -371,7 +372,18 @@
     }
    ],
    "note": "Silkscreen labels as printed on the stakeholder's board (photo, 12 Dec). GPIO2 drives the on-board blue LED.",
-   "short": "ESP32"
+   "short": "ESP32",
+   "footprint": {
+    "cols": [
+     12.42,
+     32.7
+    ],
+    "rows_abs": [
+     10.43,
+     21.57
+    ],
+    "what": "ESP32 DevKit V1 PCB 51.5 × 28.3 mm incl. antenna end (cols ≈ 12.4–15)"
+   }
   },
   {
    "id": "r_led_g",
@@ -479,7 +491,18 @@
     ]
    ],
    "note": "Wired on diagonal corners (e13 to GND, f11 to GPIO27), so it works whichever way round the internal leg pairs are.",
-   "short": "Button"
+   "short": "Button",
+   "footprint": {
+    "cols": [
+     10.82,
+     13.18
+    ],
+    "rows_abs": [
+     4.32,
+     6.68
+    ],
+    "what": "6 × 6 mm tactile button body"
+   }
   },
   {
    "id": "oled",
@@ -493,7 +516,18 @@
     "SDA": "BB2:j1"
    },
    "note": "GND-VCC-SCL-SDA is the common order. CHECK YOUR MODULE: some print VCC-GND-SCL-SDA; follow the printed labels.",
-   "short": "OLED"
+   "short": "OLED",
+   "footprint": {
+    "cols": [
+     -3.09,
+     7.66
+    ],
+    "rows_abs": [
+     31.13,
+     42.08
+    ],
+    "what": "SSD1306 module 27.3 × 27.8 mm, ~2.5 mm above the board, header row j4–j1"
+   }
   },
   {
    "id": "moist",
@@ -1112,11 +1146,11 @@
   {
    "id": "w11",
    "step": 1,
-   "from": "BB2:j6",
-   "to": "BB2:B-:8",
+   "from": "BB2:g6",
+   "to": "BB2:B-:13",
    "color": "black",
    "net": "GND",
-   "label": "Red LED cathode → GND"
+   "label": "Red LED cathode (g6) → GND rail at column 13 (clear of the OLED)"
   },
   {
    "id": "w12",
@@ -1341,7 +1375,7 @@
    "title": "Step 0 — Two 400-point breadboards, the ESP32 and the power rails",
    "guide": "02_hardware/06_assembly_guide_beginner.md §2",
    "instruction": [
-    "USB unplugged. Check first: lay the ESP32 lightly on ONE breadboard and count the holes between its two header rows. Expect 10 (25.4 mm). If you count 9 or 11, stop and tell Hardware — this layout changes.",
+    "USB unplugged. Check first: lay the ESP32 lightly on ONE breadboard and count the holes between its two header rows. Expect 10 (25.4 mm). If you count 9 or 11, stop and tell Hardware — this layout changes. Also measure the boards' width: on ≈ 53 mm boards a butted dry fit with all rails on may already give row a — if it does, you may keep all four rails (see sim3d/README.md).",
     "Slide the power-rail strip off the TOP edge of breadboard 2 (BB2). On MB-102-style half boards it is usually a separate dovetailed strip; if yours will not come off, see sim3d/README.md (fallback).",
     "Do NOT butt the boards together. Put BB2 below BB1, column numbers lined up, with a gap of about 7–8 mm (≈ 3 holes). Press the ESP32's left header lightly into BB1 row j, columns 29–15 (VIN in j29, EN in j15; USB socket pointing off the board past column 30), then slide BB2 until its row a, columns 29–15 sit under the right header (3V3 in a29, D23 in a15). Press both headers in. The ESP32's own pins set the gap.",
     "Tape or stick both boards to a tray or cardboard (a strip of card in the gap helps) so the gap cannot change.",
@@ -1362,7 +1396,7 @@
    "guide": "02_hardware/06_assembly_guide_beginner.md §4 step 1",
    "instruction": [
     "GPIO18/19/23 → 220 Ω → LED long leg; short leg → GND. Button: GPIO27 ↔ GND.",
-    "Here: jumpers from the D18/D19/D23 strips (BB2 c21/c20/c15) to BB2 c13/c10/c7; each 220 Ω resistor goes from row d across the centre gap to row f (d13→f13, d10→f10, d7→f7); LED long leg (anode) in row h (h13/h10/h7), short leg one column lower (h12/h9/h6), then a black jumper from row j to the GND rail.",
+    "Here: jumpers from the D18/D19/D23 strips (BB2 c21/c20/c15) to BB2 c13/c10/c7; each 220 Ω resistor goes from row d across the centre gap to row f (d13→f13, d10→f10, d7→f7); LED long leg (anode) in row h (h13/h10/h7), short leg one column lower (h12/h9/h6), then a black jumper to the GND rail: green j12 → rail 11, amber j9 → rail 9, red g6 → rail 13 (column 6–8 row j and rail holes are under the OLED, so the red one starts in row g).",
     "Button straddles BB1's centre gap at columns 13–11; GPIO27 (D27, BB1 column 24) → h11, and a13 → GND rail (diagonally opposite corners)."
    ],
    "expected_serial": "At boot G, A, R flash once; short press triggers an extra `[read]` line",
