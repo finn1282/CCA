@@ -78,7 +78,7 @@ LEDs G/A/R 18/19/23 (`D18`/`D19`/`D23`) · status LED 2 (`D2`, on-board) · butt
 
 ## Open issues for Lead
 1. Bench tests B-01…B-16 need the person holding the hardware.
-2. (D60) **Two-breadboard layout:** BB2's top rail strip is removed (stakeholder confirmed the strips come off). The 10-hole header spacing is derived from Wokwi's drawing, not a datasheet: the stakeholder counts 10 holes before pressing in (guide §2 step 0; 9 holes → tell Hardware). Column numbers follow the stakeholder's boards (29→15 for the 15-pin header; their note "29→17" read as 29→15).
+2. (D60) **Two-breadboard layout:** BB2's top rail strip is removed (stakeholder confirmed the strips come off). The 10-hole header spacing is derived from Wokwi's drawing, not a datasheet: the stakeholder checks it before pressing in (guide §2 step 0): the two pin rows are 10 hole-steps apart: counting the holes both pins sit in, that's 11 holes (9 empty holes between). 10 or 12 counted that way means stop. Stakeholder's count: 11 holes inclusive = correct. Column numbers follow the stakeholder's boards (29→15 for the 15-pin header; their note "29→17" read as 29→15).
 2a. (D60, proposal for the Lead — firmware not changed) `raw` reads TDS with GPIO25 off, so it prints ~0 mV (H60-05). Option: power TDS for 800 ms inside the `raw` command. Docs now say to read TDS volts from the `[read]` line.
 3. (D60) Brief named `wokwi-ssd1306`; Wokwi documents the 4-pin I²C OLED as **`board-ssd1306`**, which is what `diagram.json` uses. Nobody has run the Wokwi project yet (D31: stakeholder runs it).
 4. (D60) In Wokwi the TDS FERTILISE/SKIP rules cannot fire: the baseline only comes from the backend, which Wokwi cannot reach (placeholder URL → LOCAL mode). Covered on hardware by B-09 / INT-21…24.

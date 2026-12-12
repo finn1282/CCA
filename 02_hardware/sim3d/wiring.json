@@ -6,14 +6,14 @@
  "sources": {
   "breadboard": "Half-size 400-point board: 30 columns × rows a–j (300 tie points) + 4 rails (2 × 50-point distribution strips). Sizes vary by maker: BusBoard BB400 83.8 × 53.3 mm (DigiKey: 3.30 × 2.10 in), Pololu #351 3.2 × 2.1 in (≈ 81.3 × 53.3 mm, tabs/slots), SparkFun PRT-12002 83.5 × 54.5 × 8.5 mm (interlocking). The model uses 84.0 × 54.46 mm. Removable rail strips: not stated by these sources; the stakeholder confirmed theirs come off.",
   "esp32_board": "DOIT ESP32 DevKit V1 30-pin ≈ 51.45 × 28.33 mm (espboards.dev); 28.2 × 51.8 mm measured (Fritzing forum, 2018)",
-  "esp32_row_spacing": "DERIVED, not from a datasheet: Wokwi's wokwi-esp32-devkit-v1 drawing (28.2 mm wide, 107-unit viewBox, headers at x = 5 and 101.3) gives 96.3 × 28.2/107 = 25.4 mm, consistent with a 28.2–28.3 mm board leaving ~1.4 mm edges. The drawing is not to scale vertically. Count 10 holes on the real board before pressing in.",
+  "esp32_row_spacing": "DERIVED, not from a datasheet: Wokwi's wokwi-esp32-devkit-v1 drawing (28.2 mm wide, 107-unit viewBox, headers at x = 5 and 101.3) gives 96.3 × 28.2/107 = 25.4 mm, consistent with a 28.2–28.3 mm board leaving ~1.4 mm edges. The drawing is not to scale vertically. Check on the real board before pressing in: the two pin rows are 10 hole-steps apart: counting the holes both pins sit in, that's 11 holes (9 empty holes between). 10 or 12 counted that way means stop.",
   "pinout": "Stakeholder photo (12 Dec), read by the Lead: 00_lead/briefs/hardware_sim.md"
  },
  "layout_decision": {
   "chosen": "two_400pt_boards_gap",
   "summary": "Two 400-point boards, BB2's top rail strip removed, boards NOT butted: a ≈ 7–8 mm (≈ 3-hole) gap set by the ESP32's own pins; ESP32 left header in BB1 row j, right header in BB2 row a (columns 29–15 in the stakeholder's numbering, exactly 10 holes apart). Everything else fits in columns 14–1 or goes off-board on F-M jumpers.",
   "why": [
-   "Header rows are 25.4 mm = 10 holes apart (derived; check on the board); the 28.2–28.3 mm PCB covers 11 holes.",
+   "Header rows are 25.4 mm = 10 hole-steps apart (derived; check on the board); the 28.2–28.3 mm PCB covers 11 holes.",
    "On ONE breadboard rows a…j sit at hole offsets a0 b1 c2 d3 e4 | f7 g8 h9 i10 j11; only a+i or b+j are 10 apart. With a+i the left header has 0 free holes (b–e under the PCB) and the right header 1 (j); with b+j it is 1 and 0. One header always has no free hole, and both headers carry signals (7 left, 9 right).",
    "Two boards with rails attached, butted: the 11-hole terminal area leaves (width/2.54 − 11)/2 holes to each edge, so BB1 j → BB2 a ≈ 10.46 holes on 54.5 mm boards (≈ 1.2 mm too far, does not fit) but ≈ 9.98 holes on 53.3 mm boards (may fit). So: measure your boards' width / dry-fit first; if the right header drops into BB2 row a with all rails on, keep them. The strip-off + ESP32-sets-the-gap method is the default because it works for both widths.",
    "Removing BB2's top rail strip makes it possible, but butting the boards then gives ≤ 7.5 holes (too close; the strip is ≥ 3 holes wide) — so leave a ≈ 3-hole gap set by the ESP32 itself and tape the boards down. Each pin then has 4 free holes (BB1 f–i, BB2 b–e).",
@@ -1375,7 +1375,7 @@
    "title": "Step 0 — Two 400-point breadboards, the ESP32 and the power rails",
    "guide": "02_hardware/06_assembly_guide_beginner.md §2",
    "instruction": [
-    "USB unplugged. Check first: lay the ESP32 lightly on ONE breadboard and count the holes between its two header rows. Expect 10 (25.4 mm). If you count 9 or 11, stop and tell Hardware — this layout changes. Also measure the boards' width: on ≈ 53 mm boards a butted dry fit with all rails on may already give row a — if it does, you may keep all four rails (see sim3d/README.md).",
+    "USB unplugged. Check first: lay the ESP32 lightly on ONE breadboard: the two pin rows are 10 hole-steps apart: counting the holes both pins sit in, that's 11 holes (9 empty holes between). 10 or 12 counted that way means stop and tell Hardware — this layout changes. Also measure the boards' width: on ≈ 53 mm boards a butted dry fit with all rails on may already give row a — if it does, you may keep all four rails (see sim3d/README.md).",
     "Slide the power-rail strip off the TOP edge of breadboard 2 (BB2). On MB-102-style half boards it is usually a separate dovetailed strip; if yours will not come off, see sim3d/README.md (fallback).",
     "Do NOT butt the boards together. Put BB2 below BB1, column numbers lined up, with a gap of about 7–8 mm (≈ 3 holes). Press the ESP32's left header lightly into BB1 row j, columns 29–15 (VIN in j29, EN in j15; USB socket pointing off the board past column 30), then slide BB2 until its row a, columns 29–15 sit under the right header (3V3 in a29, D23 in a15). Press both headers in. The ESP32's own pins set the gap.",
     "Tape or stick both boards to a tray or cardboard (a strip of card in the gap helps) so the gap cannot change.",
@@ -1383,7 +1383,7 @@
     "Each ESP32 pin has 4 free holes in its column: BB1 rows f–i for the left header, BB2 rows b–e for the right header. Off-board modules plug into these with female-to-male jumpers."
    ],
    "expected_serial": "Nothing wired yet. Do the Blink test from §3 first (blue LED on GPIO2 blinks).",
-   "if_wrong": "Right header does not meet BB2 row a → adjust the GAP between the boards, not the columns.",
+   "if_wrong": "Right header does not meet BB2 row a → adjust the GAP between the boards, not the columns. Pin rows not 11 holes apart counted inclusively (9 empty between) → stop, tell Hardware.",
    "safety": [
     "Always unplug USB before changing wires.",
     "Red = power, black = GND; 5V rail (VIN) and 3V3 rail must never be linked."

@@ -249,7 +249,7 @@ function buildEsp() {
   for (const dz of [-7.4, 7.4]) { const b = box(3, 1.6, 3, 0x333333); b.position.set(xUsb + 4.3, 4.9, zc + dz); g.add(b); }
   const led = box(1, .5, .6, 0x2a6fdb, { emissive: 0x2a6fdb, emissiveIntensity: .8 }); led.position.set(xUsb + 9, 4.4, zc + 3); g.add(led);
   scene.add(g);
-  pickable(pcb, 'ESP32 DevKit V1 (30-pin, DOIT-style, CP2102, micro-USB)\nUSB points left; left header in BB1 row j, right header in BB2 row a.\nHeader rows 25.4 mm apart = 10 holes.');
+  pickable(pcb, 'ESP32 DevKit V1 (30-pin, DOIT-style, CP2102, micro-USB)\nUSB points left; left header in BB1 row j, right header in BB2 row a.\nHeader rows 25.4 mm = 10 hole-steps apart: 11 holes counting both pin holes (9 empty between).');
   for (const pin of p.pins) {
     const hp = holePos(pin.hole);
     const t = new THREE.Mesh(new THREE.BoxGeometry(2.2, 5, 2.2), new THREE.MeshBasicMaterial({ visible: false }));
