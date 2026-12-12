@@ -11,7 +11,7 @@
  },
  "layout_decision": {
   "chosen": "two_400pt_boards_gap",
-  "summary": "Two 400-point boards, BB2's top rail strip removed, boards NOT butted: a ≈ 7–8 mm (≈ 3-hole) gap set by the ESP32's own pins; ESP32 left header in BB1 row j, right header in BB2 row a (columns 29–15 in the stakeholder's numbering, exactly 10 holes apart). Everything else fits in columns 14–1 or goes off-board on F-M jumpers.",
+  "summary": "Two 400-point boards, BB2's top rail strip removed, boards NOT butted: a ≈ 7–8 mm (≈ 3-hole) gap set by the ESP32's own pins; ESP32 left header in BB1 row j, right header in BB2 row a (columns 29–15 in the stakeholder's numbering, exactly 10 hole-steps apart = 11 holes counted inclusively). Everything else fits in columns 14–1 or goes off-board on F-M jumpers.",
   "why": [
    "Header rows are 25.4 mm = 10 hole-steps apart (derived; check on the board); the 28.2–28.3 mm PCB covers 11 holes.",
    "On ONE breadboard rows a…j sit at hole offsets a0 b1 c2 d3 e4 | f7 g8 h9 i10 j11; only a+i or b+j are 10 apart. With a+i the left header has 0 free holes (b–e under the PCB) and the right header 1 (j); with b+j it is 1 and 0. One header always has no free hole, and both headers carry signals (7 left, 9 right).",
