@@ -32,8 +32,10 @@ Deliverables: Markdown report (Parts 1–3 + progress report), interactive prese
 
 If using Claude Code: start a session in this repo and say *"You are the project lead. Read 00_lead/HANDOFF.md and continue from the current phase."*
 
-## 4. Current state (2026-11-24) — ALL TEAM WORK COMPLETE; waiting on stakeholder
-Decisions through **D58**; INTERFACES **v0.2.6**; no members running.
+## 4. Current state (2026-12-12) — team work complete; stakeholder building hardware
+**2026-12-12 update (D60–D62):** board variant confirmed (30-pin DevKit V1, 2 × 400-point breadboards), 3D viewer `02_hardware/sim3d/` + Wokwi `02_hardware/wokwi/` built and verified (PASS_D60), stakeholder started the physical build — progress in `00_lead/build_log.md`, coached via `briefs/build_coach.md`.
+
+Decisions through **D62**; INTERFACES **v0.2.6**; no members running.
 | Deliverable | Status | Location |
 |---|---|---|
 | Report | ✅ Content final (~4,560 words, 34 refs, est. ~27–28/30; audits 1–2) | `05_report/REPORT.md` |

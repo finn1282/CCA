@@ -22,6 +22,7 @@ subagents belong to the session that started them and cannot be resumed from ano
 | `presentation.md` | Presentation (storyboard → approval → build) | After report draft |
 | `compliance.md` | Compliance & rubric audit | After report draft; again after presentation |
 | `hardware_sim.md` | Hardware: 3D assembly viewer + Wokwi simulation (D60) | On request (done once; relaunch to resume) |
+| `build_coach.md` | Hands-on hardware build coach for the stakeholder (keeps `00_lead/build_log.md`, D62) | When the stakeholder is building |
 | `educator.md` | Project educator / tutor for the stakeholder (keeps `00_lead/learning_log.md`) | Any time the stakeholder wants to learn |
 
 Shared rules for every member live in `00_lead/PROJECT_PLAN.md` (working rules, citations, git, PLAN.md/proposals).
