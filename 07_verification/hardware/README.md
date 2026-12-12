@@ -1,11 +1,17 @@
 # 07_verification/hardware: README
 
 ## Status
-**D60 pass complete (12 Dec 2026): pass with 2 majors.** This pass checked the 3D viewer, the Wokwi kit and the 30-pin doc fixes: `PASS_D60.md` (defects H60-01…09). Pin truth, electrical safety, `diagram.json` and `secrets.h` pass. The checker scores 221/221 and caught all 14 mutations. The viewer renders on localhost with no CDN requests.
+**D60 Pass 2 complete (12 Dec 2026): pass with 1 major.** This re-checked the 400-point re-layout (D61) at `0d82046`. H60-01…10 are closed; H60-05 is closed as docs-only per D61.
 
-Major open defects:
-- **H60-10:** the layout assumes 830-point boards. The stakeholder has 2 × 400-point (30-column) boards, so a re-layout is pending; the geometry will be re-verified after it.
-- **H60-01:** the instruction to push BB2 against BB1 is wrong. The 10-hole header spacing needs a ~7–8 mm gap set by the ESP32, and this applies to any re-layout.
+New defects:
+- **H60-11 (major):** the red LED cathode jumper j6 sits under the OLED module, and its rail hole B−8 touches the OLED edge.
+- **H60-12…14 (minor):** BB400 width misquoted (53.3 mm boards may fit with rails attached); Wokwi W-14 fallback; a markdown table break in the guide.
+
+Checks: hole map ✓, checker 229/229 + 17 mutations ✓, viewer steps 0–9 ✓ on localhost. Details are in `PASS_D60.md` § "Pass 2".
+
+*Pass 1 of D60 (same day): pass with 2 majors.* This pass checked the 3D viewer, the Wokwi kit and the 30-pin doc fixes: `PASS_D60.md` (defects H60-01…09). Pin truth, electrical safety, `diagram.json` and `secrets.h` pass. The checker scores 221/221 and caught all 14 mutations. The viewer renders on localhost with no CDN requests.
+
+Its two majors were H60-10 (830-point layout) and H60-01 (boards butted); both are closed in D60 Pass 2.
 
 **Pass 2 complete (23 Nov 2026).** This pass re-ran the static review and the backend integration checks against INTERFACES **v0.2.4**.
 
@@ -28,20 +34,14 @@ Results:
 - 3-cup TDS demo logic matches the backend rules.
 
 ## Open defects
-**16 open: 3 major, 13 minor, 0 blockers** (D60: 2 major + 8 minor; Pass 2: 1 major + 5 minor).
+**10 open: 2 major, 8 minor, 0 blockers.** D60 Pass 2: 1 major + 3 minor. Pass 2 (Nov): 1 major + 5 minor. H60-01…10 closed.
 
 | ID | Sev | Owner | One line |
 |---|---|---|---|
-| H60-01 | major | Hardware | "Push BB2 against BB1" can't give 10 holes; it needs a ~7–8 mm gap set by the ESP32 (guide :31, sim3d README :44, wiring.json step 0) |
-| H60-10 | major | Hardware | Layout built for 830-point (cols to 61); the stakeholder has 2 × 400-point (30 cols). Re-layout, then re-verify |
-| H60-02 | minor | Hardware | 25.4 mm header spacing has no datasheet source; add a "count 10 holes" check to guide §2 |
-| H60-03 | minor | Hardware | BB830 datasheet link is 404; MB-102 is 55 mm |
-| H60-04 | minor | Hardware | Wokwi pot→mV assumed linear; W-14 NO DATA may show IRRIGATE. Add a W-00 `raw` calibration step |
-| H60-05 | minor | Hardware | `raw` reads TDS with excitation off, so TDS mV is always ≈ 0 |
-| H60-06 | minor | Hardware | W-15 PO/pH numbers; LIME edge ignores 1-dp rounding (pot ≥ 630) |
-| H60-07 | minor | Hardware | "tds=150ppm (0.3V)" vs formula 119 ppm (guide :63, viewer step 6) |
-| H60-08 | minor | Hardware | Wokwi boot-serial numbers; WiFi may connect on the 2nd cycle |
-| H60-09 | minor | Hardware | Viewer cosmetics: stale tooltip, step `view` not applied, clipped USB label |
+| H60-11 | major | Hardware | Red LED cathode jumper BB2 j6 is under the OLED body; B−8 touches its edge. Keep row-j/rail holes at column ≥ 9; add a footprint check |
+| H60-12 | minor | Hardware | DigiKey BB400 is 83.8 × 53.3 mm (cited as 84.0 × 54.3); on 53.3 mm boards rails-attached ≈ 10 holes may fit; fallback text unproven |
+| H60-13 | minor | Hardware | Wokwi W-14 "pull its SIG wire" won't give a null moisture reading |
+| H60-14 | minor | Hardware | Guide :84–85 has no blank line after the hole table, so the paragraph renders as a table row |
 | D-17 | major | Hardware | Beginner guide can't yet carry a first-time compile: no Verify step, no success line, no compile-error table, incomplete CLI |
 | D-13 | minor | Hardware | Any 4xx outranks a transport error, so readings are dropped (for example a stopped Azure app returns 403) |
 | D-14 | minor | Hardware | If the laptop is the primary in `API_BASE`, laptop results are tagged CLOUD |
@@ -57,7 +57,7 @@ Closed in Pass 2: D-01…D-06 and D-08…D-12. Accepted: D-07.
 | `TEST_PLAN.md` | All test cases with current status, including the stakeholder compile commands (§E) and bench tests B-01…B-18 |
 | `PASS_1_REPORT.md` | Pass 1 (v0.2.1) results and defects D-01…D-12 |
 | `PASS_2_REPORT.md` | Pass 2 (v0.2.4) re-check, new defects D-13…D-18, integration log |
-| `PASS_D60.md` | D60 pass: 3D viewer, Wokwi kit, 30-pin doc fixes, checker mutation test, defects H60-01…09, stakeholder physical checks |
+| `PASS_D60.md` | D60 Pass 1 (3D viewer, Wokwi kit, 30-pin doc fixes, H60-01…10) and Pass 2 (400-point re-layout re-check, H60-11…14), checker mutation tests, stakeholder physical checks |
 | `README.md` | This file |
 
 ## Inputs used
@@ -79,7 +79,8 @@ New source keys, still to be added to `01_research/sources.md`:
 - **Bench order.** B-01 (pH PO max, with PO disconnected) must come **before** PO is wired to GPIO35.
 - **D60 viewer check.** Run `python3 -m http.server 8765 --bind 127.0.0.1` in `02_hardware/sim3d`, open one tab on localhost only (D53), then stop the server. The checker mutation scripts ran on a scratch copy outside the repo. To repeat them, copy `sim3d/`, `wokwi/` and `firmware/` into a temporary `02_hardware/` and edit there.
 - **Outside 02_hardware: NodeMCU wording for the Lead** (D60): `components.md:3`, `04_technical/TECHNICAL_SUMMARY.md:140`, `01_research/05_hardware_notes.md:10,48`, `00_lead/SPEC.md:40,47`, `00_lead/briefs/hardware.md:17`.
-- **Next pass trigger.** The H60-10 re-layout (re-verify geometry, hole map, viewer and checker), the H60-01 fix, or the stakeholder's Wokwi or breadboard results. Also any of: the D-17/D-13/D-14/D-15 fixes, the Software D-16 fix, the stakeholder's compile logs, the Azure URL, or bench results.
+- **Outside 02_hardware, still "NodeMCU"** (after D61): `components.md:3`, `04_technical/TECHNICAL_SUMMARY.md:140`, `01_research/05_hardware_notes.md:10,48`. `00_lead/briefs/hardware_sim.md:23` ("830-point") is a historical brief.
+- **Next pass trigger.** The H60-11 fix (re-check the hole table, the viewer and the new footprint check), the stakeholder's board width, Wokwi W-00 or breadboard results. Also any of: the D-17/D-13/D-14/D-15 fixes, the Software D-16 fix, the stakeholder's compile logs, the Azure URL, or bench results.
 
 ## Open issues for Lead
 1. D-17 is rated major because, under D43, the stakeholder's compile is the firmware's first ever. The guide is the only safety net.

@@ -217,3 +217,177 @@ The checker keeps its own copy of the silkscreen order (lines 23–24). That cop
 - espboards.dev, *DOIT ESP32 DEVKIT V1* (51.45 × 28.33 mm): https://www.espboards.dev/esp32/esp32doit-devkit-v1/.
 - Fritzing forum (2018), measured 28.2 × 51.8 mm: https://forum.fritzing.org/t/doit-esp32-devkit-v1/6158.
 - [ESP32-DS] and [ESPFAQ] as in earlier passes.
+
+---
+
+# Pass 2: re-verify after the 400-point re-layout (D61)
+
+**Date:** 12 Dec 2026.
+**Scope:** `02_hardware` at `0d82046` (commits `0894fe4`…`0d82046`) and `00_lead/DECISIONS.md` D61.
+**Not changed since Pass 1:** the firmware (still 0.2.6, byte-identical) and `wokwi/diagram.json`.
+
+## Verdict
+**Pass 2: pass with 1 major and 3 minor new defects (H60-11…14).**
+- H60-01…10 are closed. H60-05 is closed as docs-only, accepted per D61.
+- The 400-point layout is electrically correct hole by hole and stays within columns 1–29.
+- The checker scores 229/229 and catches every mutation, including holes in column 31.
+- The viewer renders all ten steps on localhost with no errors.
+
+**The new major is physical:**
+- The red LED's cathode jumper sits in BB2 **j6**, which is underneath the OLED module.
+- Its GND rail hole, B−8, is about 0.9 mm from the OLED's edge.
+
+As written, the stakeholder cannot seat both the OLED and that jumper.
+
+## 1. Hole-by-hole layout (`wiring.json` vs viewer vs guide §2/§4): pass, except H60-11
+**Independent script** (not the checker): 112 distinct holes used, each exactly once.
+- Every column is in 1–29.
+- Every rail hole is in `rail_cols` (25 per rail, none at 6/12/18/24).
+- Nothing uses BB2's removed top rail.
+
+**ESP32** (stakeholder numbering: column 1 at the end away from the USB, `x = (30 − col) × P`):
+- Left header BB1 j15 (EN) … j29 (VIN).
+- Right header BB2 a15 (D23) … a29 (3V3).
+- Both match the silkscreen order in the brief, in order.
+- Header rows are 25.4 mm apart (BB2 origin 21 holes; row a vs BB1 row j at 11).
+- The modelled gap between the board bodies is (21 − 16.22 − 1.75) × 2.54 = **7.7 mm**, consistent with H60-01.
+
+| Net | Holes (verified strip by strip) | Result |
+|---|---|---|
+| 5V | VIN j29 → f29 → BB1 T+29; pH V+ → T+27 | only the pH board on 5V ✓ |
+| 3V3 | 3V3 a29 → e29 → BB2 B+29; OLED g3 → B+13; moisture B+17; DHT22 B+20; DS18B20 red B+22; pull-up j25 → B+25 | ✓ |
+| GND | GND j28 → f28 → BB1 T−28; GND a28 → e28 → BB2 B−28; **rail link BB1 T−14 ↔ BB2 B−14** (both rail holes exist; the wire arches over the ESP32's antenna end); LEDs B−11/9/8; OLED B−10; moisture B−16; DHT22 B−19; DS18B20 B−21; button a13 → T−13; TDS T−27; pH G T−26/T−25; divider c1 → T−2 | ✓ (half-size rails are not split) |
+| LEDs | D18 c21 → c13, 220 Ω d13 → f13, anode h13, cathode h12 → j12 → B−11. D19 c20 → c10 / d10 → f10 / h10 / h9 → j9 → B−9. D23 c15 → c7 / d7 → f7 / h7 / h6 → **j6** → B−8 | electrically ✓, physically ✗ (H60-11) |
+| Button | e13/f13/e11/f11 straddle the gap; D27 g24 → h11 (corner f11); a13 (corner e13) → T−13, diagonal | ✓ |
+| OLED | j4 GND, j3 VCC, j2 SCL, j1 SDA; g4 → B−10, g3 → B+13, h2 → e16 (D22), h1 → e19 (D21) | ✓ |
+| Moisture AOUT | → BB1 g18 (D34) | ✓ |
+| TDS | + → g22 (D25), A → g20 (D32) | ✓ |
+| DS18B20 | yellow → BB2 c25 (D4); 4.7 kΩ d25 → f25 + j25 → 3V3 rail | ✓ |
+| DHT22 | out → BB2 c24 (RX2) | ✓ |
+| pH Po | → BB1 a9; 10 k c9 → c5; node col 5 b5 → h19 (D35); 10 k d5 → d1; 10 k c1 → T−2 | 10 k + 20 k ✓, Po never direct ✓ |
+
+**Guide and viewer:**
+- The guide §4 "Holes used" table (lines 76–84) and the §2 rail bullet match `wiring.json` entry for entry.
+- The viewer's step 0–7 "Here:" texts match as well.
+- The optional bare-DHT22 holes (d24 → f24 + j24) are free.
+
+**ESP32 PCB footprint:**
+- The antenna end overhangs to about column 12.4.
+- In BB1 row j and BB2 row a, columns 13–14 are covered, but nothing is placed there.
+- Rows f–i (BB1) and b–e (BB2) stay clear.
+
+**The OLED question** (the Lead asked whether the OLED body overlapping BB2's rails is physically plausible):
+- **The overlap itself is plausible.** The viewer models a 27.3 × 27.8 mm module with its header centred, the common 0.96" size. It covers x 56.7–84.0 mm, i.e. columns ≈ −3.1 to 7.7, from 2.2 mm before row j to ~14 mm past BB2's front edge. It also overhangs the column-1 end by ~2.6 mm.
+- The module sits cantilevered on its 4 pins, about 2.5 mm above the board (header spacer).
+- Rail holes 1–5 and 7 underneath it are unused. That is fine.
+- **But:**
+  - **j6** (red LED cathode jumper) is inside the footprint, 4.2 mm in from its edge.
+  - **B−8** (that jumper's rail end) is 0.86 mm outside the edge, so a 2.54 mm Dupont housing overlaps it.
+  - The viewer shows this: the red cathode jumper starts under the OLED's corner in map view.
+- `sim3d/README.md:61` itself says the OLED "covers part of the 3V3/GND rails around columns 1–9", which includes B−8 and B−9, both used by LED cathodes.
+- The OLED's own power jumpers (g4 → B−10, g3 → B+13) pass over the module's header-side corner. That is acceptable if they are arched, but untidy.
+- The checker does not model part footprints. I confirmed this with a scratch mutation: a wire into BB2 a14 (under the ESP32's antenna) and one into j5 (under the OLED) both passed, 231/231.
+
+## 2. 400-point dimension sources
+| Source (as cited) | Fetched 12 Dec | Result |
+|---|---|---|
+| SparkFun PRT-12002 | "83.5 x 54.5 x 8.5mm", 30 rows × 10 columns, 2 power buses, interlocking | **confirmed** |
+| DigiKey BB400 | **"3.30" L x 2.10" W (83.8mm x 53.3mm)"** | **cited as 84.0 × 54.3 mm: misquoted** (H60-12) |
+| Pololu #351 | "3.2" x 2.1"" (81.3 × 53.3 mm), tabs and slots, discontinued | width confirms 53.3 mm |
+| Mouser BB400 datasheet | the URL returns an HTML page to a script | not verifiable here |
+
+**Consequence:**
+- Half-size boards come in 53.3 mm or 54.5 mm widths. With the terminal area centred, butting two boards with rails attached gives **9.98–10.46 holes**.
+- So the "rails attached cannot work" step (sim3d README :51, `wiring.json` why[2]) is established only for 54.5 mm boards. For 53.3 mm boards it may fit exactly.
+- This does not break the chosen method: strip removed, gap set by the ESP32, which works for either width.
+- It does make the fallback statement "no two-board arrangement reaches exactly 10 holes" (README :56) unproven.
+- The checker hard-codes a width of 54.2–54.7 mm (line 193).
+
+## 3. Each H60 fix
+| ID | Status | Evidence |
+|---|---|---|
+| H60-01 | **closed** | Guide §2 step 1–3: "Do not push the boards together", gap ≈ 7–8 mm, "change the gap, not the columns". Step 0 `if_wrong` rewritten; `layout_decision.summary` and README :45/:52 consistent. The model gap is 7.7 mm, and the new checker gap check (6–9 mm) caught my "butted" mutation. |
+| H60-02 | **closed** | Guide §2 step 0 "count 10 holes; 9 or 11 → stop"; viewer step 0; README :40 says "derived, not from a datasheet"; the 9.5-unit remark is replaced with 9.61. |
+| H60-03 | **closed → H60-12** | The 404 link is replaced with BB400, SparkFun and Pololu sources. The DigiKey figure is misquoted (see §2). |
+| H60-04 | **closed (residual H60-13)** | W-00 `raw` sweep added; the mV column is authoritative; W-14 reworked. |
+| H60-05 | **closed as docs-only (D61: firmware frozen)** | Guide :66, Wokwi W-18 and `02_hardware/README.md:82` say TDS mV in `raw` is ~0; read TDS from `[read]`. |
+| H60-06 | **closed** | Re-computed: pot 629 → pin 2.0290 V → PO 3.0435 V → pH 3.962 → 4.0 WATCH; pot 630 → PO 3.0484 V → pH 3.935 → 3.9 LIME. LIME edge PO > 3.0457 V (pH < 3.95). README :68 and W-15 now match. |
+| H60-07 | **closed** | Guide :63 and `wiring.json:1444` say `tds≈120ppm (0.30V)` (formula gives 118.9). |
+| H60-08 | **closed** | Boot example `tds=356ppm (0.968V)`; "WiFi may connect only on the 2nd cycle". |
+| H60-09 | **closed** | No stale tooltip after step changes; step `view` values now `board`/`cam`/`demo` and applied; USB label visible; `favicon.ico` no longer requested (server log: only `/`, `app.js`, vendor files, `wiring.json`). |
+| H60-10 | **closed** | 30-column boards, `rail_cols` 25 per rail, maximum column used 29. BOM item 10 says "400-point half-size, 30 columns, 2 / 2". No "830" is left in `02_hardware/` (outside the vendor bundle). |
+
+**Libraries:** `Adafruit BusIO` added to `libraries.txt` and to the guide §1 table ("needed by Adafruit GFX Library", with an "Install all" note). The name matches the Library Manager. ✓
+
+## 4. Wokwi README maths (W-00 / W-14 / W-15 / W-18)
+- **W-00:** sound. It makes the measured mV the reference, so it no longer matters whether Wokwi's ADC is linear.
+- **W-14:**
+  - potPh → 0 gives null either way: 0 mV → PO < 0.2 V, and even with an ADC offset of ~140 mV → PO 0.21 V → pH ≈ 19.8 > 14 → NAN.
+  - potTds → max gives null either way (> 2.6 V even with a ~3.1 V cap).
+  - potMoist "to whichever end gave < 100 mV or > 3250 mV" is right. The fallback "if neither, pull its SIG wire" probably does not help, because an unconnected ADC pin in Wokwi will read like pot 0 → H60-13.
+- **W-15:** correct (see H60-06 above).
+- **W-18:** correct, and matches the firmware: `raw` reads PIN_TDS while PIN_TDS_PWR is LOW.
+- **Other rows, re-checked:** moisture 2350/1600 mV edges (pots 728.5/496), pH 4.2/6.5 edges (PO 3.001/2.589 V), and TDS 0.3/1.0/2.3/2.6 V → 119/367/1121/1422 ppm. All ✓ against INTERFACES §4.
+
+## 5. Checker
+`python3 02_hardware/sim3d/check_consistency.py` → **229/229 passed**, exit 0. New checks: column range, 30 columns, 25 rail holes, body 54.2–54.7 × 83–84.5 mm, gap 6–9 mm.
+
+**Mutation test** on a scratch copy (`mut2/`, outside the repo); exit 1 on every mutation:
+
+| # | Mutation | Detected by |
+|---|---|---|
+| M1 | SDA wire to **BB2 e31** | "every hole exists (400-point model)" + I2C SDA mismatch |
+| M2 | red LED cathode at **h31** | hole check + LED check |
+| M3 | GND link to rail column 30 (no rail hole) | hole check + GND net split (6+ FAIL) |
+| M4 | wire into removed BB2 top rail | hole check + GND split |
+| M5 | D34 ⇄ D35 header holes | header pitch + PIN_MOIST/PIN_PH |
+| M6 | Po straight onto the D35 strip | SAFETY Po + net short |
+| M7 | moisture VCC on 5V rail | SAFETY moisture on 3V3 |
+| M8 | 5V rail jumpered to 3V3 rail | SAFETY 5V/3V3 separate + consumers |
+| M9 | SDA jumper into an LED strip hole (c13) | double-used hole + net short + SDA |
+| M10 | two wires in j12 | double-used hole |
+| M11 | green LED reversed | LED polarity |
+| M12 | rail link to 3V3 instead of GND | net short + GND split |
+| M13 | BB2 butted (origin 2 holes closer) | 25.4 mm header check + H60-01 gap check |
+| M14 | diagram LED G/A swapped | PIN_LED_G/A |
+| M15 | firmware PIN_DHT = 17 | PIN_DHT + unused GPIO |
+| M16 | diagram `dht:DATA` | PIN_DHT net empty |
+| M17 | pull-up lower end off the 3V3 strip | r_pu on 3V3 |
+| — | wire into BB2 a14 (under ESP32 antenna) and j5 (under OLED) | **not detected** (231/231): no footprint keep-out, see H60-11 |
+
+## 6. Viewer (localhost only, one tab, D53)
+- Served on 127.0.0.1:8765 and opened in one new tab; tab closed and server stopped afterwards.
+- A tab on `localhost:8000` already in the group belongs to another session and was left alone.
+- **Steps 0–9:** all walked. Programmatic sweep: no `error` events, no console messages, and the only resource host was `localhost:8765`. Screenshots taken of 0, 2 (map), 5, 7, 8 and 9.
+- **Step 0:** shows the two half boards with a visible gap, the removed strip lying aside, and "col 1 this end" labels.
+- **Hover:** `ESP32 pin D34 = GPIO34 · hole BB1-j18 / Connected: Moisture v1.2 AOUT` ✓.
+- **Step 2 map view:** the OLED body covers BB2's rails at the column-1 end, and the red-LED cathode jumper starts under it (H60-11).
+
+## 7. Doc leftovers
+- `00_lead/SPEC.md` and `00_lead/briefs/hardware.md` were fixed in `d392d1f`.
+- **Still "NodeMCU", for the Lead:**
+  - `components.md:3`
+  - `04_technical/TECHNICAL_SUMMARY.md:140`
+  - `01_research/05_hardware_notes.md:10, 48`
+- `00_lead/briefs/hardware_sim.md:23` still says "a standard 830-point breadboard". It is a historical brief, superseded by D61.
+- Inside `02_hardware/`, the only hit is the deliberate `soil_node.ino:2` comment.
+
+## New defects (Pass 2)
+| ID | Sev | File:line | Issue / evidence | Suggested fix | Owner | Status |
+|---|---|---|---|---|---|---|
+| H60-11 | **major** | `sim3d/wiring.json:1115–1116` (w11 `BB2:j6 → BB2:B-:8`); guide `06_assembly_guide_beginner.md:77`; `sim3d/README.md:61`; `check_consistency.py` (no footprint check) | The red LED cathode jumper hole **j6** lies under the OLED module: the OLED spans x 56.7–84.0 mm (≈ cols ≤ 7.7), j6 is at x 61.0 mm, and the body starts 2.2 mm before row j. Its rail hole **B−8** is 0.86 mm from the OLED edge, so a Dupont housing collides. The module sits ~2.5 mm above the board, so a jumper cannot pass under it. The OLED and this jumper cannot both be fitted as the hole table says. The README's own note ("covers … rails around columns 1–9") admits the overlap. The OLED power jumpers (g4 → B−10, g3 → B+13) also cross the module's header corner. | Keep every hole used in BB2 row j and the B−/B+ rails at **column ≥ 9** (≥ 10 for comfort). Examples: move the red LED group so its cathode is not in column ≤ 8, e.g. red cathode from g6 to a free B− hole (13/15/17); or shift the three LED groups up one column pair; or put the OLED on F-F/F-M jumpers. Add a footprint keep-out check (ESP32 PCB, OLED body) to `check_consistency.py`. Then re-run the guide §4 table and the viewer. | Hardware | open |
+| H60-12 | minor | `sim3d/README.md:38, 51, 56, 65`; `sim3d/wiring.json` `sources.breadboard`, `layout_decision.why[2]`; `check_consistency.py:193` | DigiKey's BB400 page says **83.8 × 53.3 mm**, not 84.0 × 54.3 as cited; Pololu #351 is also 2.1" = 53.3 mm. On 53.3 mm boards, butting two boards with rails attached gives ≈ 9.98 holes, i.e. the ESP32 may fit **without** removing a strip. "Rails attached do not work" and the fallback "no two-board arrangement reaches exactly 10 holes" are unproven for those boards. The chosen method still works for both widths. | Correct the quote. Change why[2]/README :51 to "54.5 mm boards: 10.5 holes, no; 53.3 mm boards: ≈ 10, may fit — try it first if your strip won't come off". Widen the checker's width check to 53.2–54.7 mm. | Hardware | open |
+| H60-13 | minor | `wokwi/README.md:96` (W-14) | "if neither [end gives < 100 / > 3250 mV], pull its SIG wire": an unconnected ADC pin in Wokwi most likely reads the same as pot 0, so this does not create a null moisture reading. | Replace with: "if neither end gives a null band, NO DATA cannot be shown in Wokwi; check potPh/potTds nulls here and NO DATA on hardware (B-11)". | Hardware | open |
+| H60-14 | minor | `06_assembly_guide_beginner.md:84–85` | No blank line between the "Holes used" table and the next paragraph, so GitHub-flavoured Markdown renders "The exact hole for every wire…" as an extra table row. | Insert a blank line after line 84. | Hardware | open |
+
+**Pass 2 totals:**
+- **Open:** H60-11 (major), H60-12, H60-13, H60-14 (minor).
+- **Closed:** H60-01…10 (H60-05 docs-only per D61).
+
+## Stakeholder physical checks (update)
+1. Count 10 holes between the header rows (unchanged).
+2. Measure your half boards' width.
+   - **≈ 53 mm:** try two boards butted with rails attached first. If the right header drops into BB2 row a, keep all four rails.
+   - **≈ 54.5 mm** (or if that doesn't fit): use the strip-off + gap method.
+3. **Don't wire the red LED cathode at j6 / B−8 until H60-11 is fixed.** Seat the OLED first and check which rail holes stay reachable.
+4. Items 4–8 from Pass 1 still apply: module labels, button seating, B-01 before Po, Wokwi W-00, BusIO (now in `libraries.txt`).
