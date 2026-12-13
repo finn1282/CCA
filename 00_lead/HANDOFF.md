@@ -45,6 +45,16 @@ Decisions through **D71**; **2026-12-13:** D67/D68 report wording applied + chec
 | Hardware | ✅ fw 0.2.6 compiled + running on real boards (D64); bench B-01/02/05/07/10 pass; D-13…D-18 retest + remaining B-tests after WiFi/backend | `02_hardware/` |
 | Research | ✅ 119 sources | `01_research/` |
 
+
+### D70 build status (2026-12-13, session wrap-up) — resume here
+Decisions through **D75**. SW-P9…P13 accepted (D72). Build started (D73); no full training on the laptop, Colab T4 only, tiny smoke tests OK (D74/D75).
+- **Phase 1 done** (12e08e7…55c1298): S-28 lock fix + golden device-contract test, Azure B1 deploy guide, NLP client (`src/app/nlp.py`, `SAWIT_LLM_*`, template fallback), `/models`, `/summary/*`, dashboard D2/D3/D8, Colab M1 notebook `03_software/training/colab/sawitsense_m1_colab.ipynb` (guide `training/RUN_ON_COLAB.md`).
+- **M3/M4 done** (dcbc560…3dce013): `src/app/drone.py`, notebook `training/colab/m34_drone_yolo.ipynb` (guide `RUN_M34_ON_COLAB.md`, incl. wiring note), tests.
+- **Phase 2** (drone wiring + panels D0/D1/D4–D7/D9, smoke, docs, screenshots) was in progress at wrap-up: see the "Build progress (D73)" checklist at the top of `03_software/README.md` for where it stopped; relaunch the Software member (`briefs/software.md`) to resume.
+- **SW Verification of Phase 1** written (possibly partial) in `07_verification/software/PASS_D70_P1.md`; fix its findings in Phase 2, then a full Phase 3 verification pass.
+- **Stakeholder now:** runs both notebooks on Colab T4 (M1 ≈ 45–75 min; M3/M4 ≈ 1–1.5 h); sends the M3/M4 cell-5 output (D4 annotation format / split) for a check; brings back `m1` outputs + `m34_outputs.zip` and metrics. Still to supply: Grafilab base URL + model ID + key (campus network blocks grafilab.ai — use a hotspot), Azure device keys/admin token.
+- **After results:** commit model json/metrics (ONNX per .gitignore/deploy rules), Phase 2 finish → Phase 3 SW Verification → presentation + technical summary D70 updates (not yet done) → software coach (`briefs/software_coach.md` S0–S12) for Azure deploy.
+
 **Stakeholder to-dos (in order):**
 1. **Report:** fill Appendix A contributions; add the cover page, TOC and declaration forms; export Figure 1 (Mermaid) as an image; format (TNR 12, 1.5 spacing, justified).
 2. **Presentation:**
