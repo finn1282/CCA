@@ -10,9 +10,9 @@ Malaysia produced record palm oil output in 2025, according to the Malaysian Pal
 
 In response, the report proposes SawitSense, a cognitive decision-support application. SawitSense applies computer vision, multisource anomaly detection and knowledge-based reasoning to satellite, drone and soil-sensor data. With these capabilities it plans harvests, screens palms for disease and gives explained fertiliser advice.
 
-Four enterprise platforms were evaluated. Amazon Web Services (AWS) scores marginally highest on generic capability, with 89 points against Microsoft Azure's 85. Microsoft Azure is nevertheless recommended, because it meets all three case-critical requirements: integration with estates that run SAP, resilience to long connectivity outages on remote blocks, and explanations that are ready for audit.
+Four enterprise platforms were evaluated against capability criteria derived from Part 1. Microsoft Azure (85 points out of 100) and Amazon Web Services (AWS) (83 points) are effectively tied on generic capability; AWS led until July 2026, when it closed two managed explainability and monitoring features to new customers. Microsoft Azure is recommended because it meets all three case-critical requirements with managed services: integration with estates that run SAP, resilience to long connectivity outages on remote blocks, and counterfactual explanations that compliance staff can file. AWS would need custom build for two of these requirements and has no documented evidence for the third.
 
-A three-phase roadmap scales SawitSense from a pilot on one estate to use across the whole group. The solution's main novelty is an explain-to-audit evidence log, which turns every decision into tamper-evident evidence for MSPO certification and for the European Union Deforestation Regulation (EUDR).
+A three-phase roadmap scales SawitSense from a pilot on one estate to use across the whole group. The solution's main novelty is an explain-to-audit evidence log, which keeps every decision as a tamper-evident record that supports MSPO certification and due diligence under the European Union Deforestation Regulation (EUDR).
 
 Introduction
 
@@ -172,7 +172,7 @@ P2 needs evidence at several scales, so the data layer combines complementary so
 
 2.2.3 Ingestion and Big Data
 
-The ingestion layer handles the volume and variety of these data. An MQTT broker handles device telemetry and commands, Event Hubs streams events, and the data lake stores both raw and curated imagery and readings. Azure IoT Operations feeds these services from each estate (Microsoft, 2026b).
+The ingestion layer handles the volume and variety of these data. The Event Grid MQTT broker handles device telemetry and commands. It is used instead of IoT Hub because it authenticates each device against a client registry with X.509 certificates (Microsoft, 2026c) and, unlike IoT Hub, is listed for Malaysia West (Microsoft, 2026a). Event Hubs streams events, and the data lake stores both raw and curated imagery and readings. Azure IoT Operations feeds these services from each estate (Microsoft, 2026e).
 
 2.2.4 Cognitive Services
 
@@ -184,19 +184,35 @@ Azure ML provides managed training, versioned models and monitored endpoints. It
 
 2.2.6 Edge Processing
 
-Azure IoT Operations keeps processing running locally during connectivity outages, and it has been validated after up to 45 days offline (Microsoft, 2026b). This capability matters for remote blocks where connectivity fails, as described in Section 1.1.1.
+Azure IoT Operations keeps processing running locally during connectivity outages, with recovery validated after up to 45 days offline in tested configurations (Microsoft, 2026e). This capability matters for remote blocks where connectivity fails, as described in Section 1.1.1.
 
 2.2.7 Natural Language Processing
 
-A language model rewrites the structured explanations into Bahasa Malaysia and English. Because this service runs outside Malaysia (indicative: Microsoft, 2026a), it receives only non-personal text. It also never makes the decision itself; it only rephrases an explanation that the reasoning layer has already produced.
+A language model rewrites the structured explanations into Bahasa Malaysia and English. Microsoft's price listing shows Azure OpenAI in Malaysia West only as global or data-zone deployments, whereas Southeast Asia also offers regional deployments (Microsoft, 2026a). The service is therefore deployed in Southeast Asia and receives only non-personal text. It also never makes the decision itself; it only rephrases an explanation that the reasoning layer has already produced.
+
+2.2.8 Technology Choices Against Their Main Alternatives
+
+Each main technology was chosen against a credible alternative, and the reasoning below records why.
+
+For sensor connectivity, LoRaWAN was preferred to cellular options such as 4G/LTE or Narrowband IoT (NB-IoT). IOI's 4G/LTE sites show that cellular coverage now reaches many estates (IOI Corporation Berhad, 2026), and NB-IoT modules could use that network directly. Cellular sensors, however, work only where the operator's signal reaches each block. LoRaWAN can instead run as an estate-owned private network, with a stated range of up to 15 km in rural areas and battery lives of more than ten years (LoRa Alliance, n.d.). A few gateways can therefore cover remote blocks and use whatever backhaul exists, including the LTE sites, while the edge buffers readings when backhaul fails (Section 2.2.6). Cellular modules remain the better choice for a block that already has reliable LTE coverage and needs only a few sensors.
+
+For imagery, satellite data were combined with drone imagery rather than relying on either alone. Sentinel-2 pixels are 10 to 60 m across (Microsoft Planetary Computer, n.d.), which is enough to flag a block but too coarse for an individual palm. Drones resolve individual crowns, and a Malaysian study found drone multispectral imagery more accurate than very-high-resolution satellite imagery for early BSR detection, although overall accuracy was only in the mid-60s per cent (Ahmadi et al., 2023). Drones are therefore flown only over blocks that satellite screening flags, which keeps flight hours, and the labour they need, in proportion to the risk.
+
+For harvest timing, a survival model was preferred to ordinary regression. Many bunches are harvested before they are seen to ripen, so their true time to ripeness is censored. Regression would either discard these bunches or treat the harvest date as the ripening date, which biases forecasts towards early ripening, whereas survival models are designed to use censored observations.
+
+For crew allocation, a greedy assignment rule was preferred to an integer linear program (ILP) or a vehicle routing problem (VRP) formulation for the first two phases. The daily decision is expected to be small, a few crews across tens of blocks on each estate, and its inputs are uncertain forecasts, so an exact solver's gain in optimality is likely to be smaller than the forecast error. A greedy rule is also easy for a mandore to understand and override, which matters for adoption (Section 2.5), and routing between blocks is left to the mandore. An ILP can replace the rule in the long term if logged plans show systematic gaps, without changing the interfaces.
+
+The data volumes and latency requirements are modest. Under the pilot assumptions in Section 2.5.3, sensors generate about 0.58 million messages a month and the imagery archive is about 2 terabytes. Harvest plans and fertiliser advice are daily decisions, so batch processing in the cloud is sufficient. Only bunch grading in the mobile application is interactive, and published detectors grade a frame in about 7.7 milliseconds (Che Hassan et al., 2026), which leaves ample margin.
 
 2.3 Evaluation of Enterprise Platforms and Recommendation
 
 2.3.1 Evaluation Approach
 
-Four platforms were compared: Microsoft Azure, AWS, Google Cloud's Gemini platform (formerly Vertex AI) and IBM watsonx. Price was excluded from the comparison, because at enterprise scale cost is managed as a risk, as discussed in Section 2.5.
+Four platforms were compared: Microsoft Azure, AWS, Google Cloud's Gemini Enterprise Agent Platform and IBM watsonx. Google launched the Gemini Enterprise Agent Platform in April 2026 as the evolution of Vertex AI, and all Vertex AI services are now delivered through it (Gerstenhaber and Bachman, 2026).
 
-The evaluation has two stages. Stage 1 measures the breadth of each platform's capability: seven criteria derived from the Part 1 problems are scored from 1 to 5 against vendor documentation and then weighted, as shown in Table 3. Stage 2 tests the case-critical requirements, as shown in Table 4. These are requirements that a weighted sum cannot trade off, because failing any one of them blocks the use case regardless of how well a platform scores elsewhere.
+The evaluation has two stages, and both were defined before any platform was scored. The seven Stage 1 criteria and the three Stage 2 requirements (R1 to R3) were derived from the Part 1 problems and case facts: estates that run SAP (Section 1.1.1), connectivity that estates must build for themselves (Section 1.1.1) and MSPO's demand for documented decisions (Section 1.2.4). Stage 1 measures breadth. Each criterion is scored from 1 to 5 against vendor documentation, using the score anchors in Appendix B, which also gives the evidence for every score, and the scores are then weighted as shown in Table 3. Stage 2 tests the case-critical requirements in Table 4. These are requirements that a weighted sum cannot trade off, because failing any one of them blocks the use case regardless of how well a platform scores elsewhere.
+
+Price is not a scoring criterion. At list prices, the pilot's cloud consumption is of the same order on the two leading platforms and is likely to be small compared with integration and change-management effort (Section 2.5.3). Cost is therefore managed as a risk rather than used to rank the platforms.
 
 2.3.2 Stage 1: Weighted Capability Matrix
 
@@ -208,37 +224,39 @@ C1 First-party IoT and device provisioning (15)	P3	5	5	2	1
 C2 In-country hosting and residency (15)	P1, P3	4	5	2	1
 C3 Vision model training (15)	P1, P2	4	5	5	3
 C4 Geospatial and satellite services (15)	P2, P3	3	3	5	2
-C5 Edge and offline operation (10)	P1–P3	5	4	2	2
-C6 Machine-learning operations (MLOps), monitoring and explainability (15)	P1–P3	4	5	4	5
-C7 Integration with estate ERP (15)	P1, P3	5	4	3	3
-Total out of 100 (base weights)	–	85	89	67	49
-Total with equal weights / geospatial-heavy weights	–	86 / 80	89 / 84	66 / 75	49 / 50
+C5 Edge and offline operation (10)	P1–P3	5	4	3	3
+C6 Machine-learning operations (MLOps), monitoring and explainability (15)	P1–P3	4	3	3	5
+C7 Integration with estate ERP (15)	P1, P3	5	4	5	5
+Total out of 100 (base weights)	–	85	83	72	57
+Total with equal weights / geospatial-heavy weights	–	86 / 80	83 / 78	71 / 78	57 / 56
 
-As Table 3 shows, AWS ranks first on breadth under every weighting, three to four points ahead of Azure. That margin, however, lies within the subjectivity of scoring on a scale of 1 to 5. AWS is a strong runner-up for two reasons. First, its Malaysian region hosts IoT Core, Greengrass, SageMaker and Rekognition (Amazon Web Services, 2025), whereas Azure's IoT Hub and Azure ML do not appear in the Malaysia West listings (indicative: Microsoft, 2026a). Second, SageMaker Clarify explains image models as well as tabular ones (Amazon Web Services, n.d.a). This is why AWS scores higher on C6, which measures the breadth of explainability alongside MLOps and monitoring.
+As Table 3 shows, Azure and AWS are effectively tied on breadth. Azure leads by two or three points under every weighting, a margin that lies within the subjectivity of scoring on a scale of 1 to 5. The order has changed during this evaluation. AWS previously led by three or four points, because SageMaker Clarify explains image models as well as tabular ones (Amazon Web Services, n.d.c). From 30 July 2026, however, AWS closed Clarify and SageMaker Model Monitor to new customers. Existing customers keep them, but new adopters are directed to self-managed SHapley Additive exPlanations (SHAP) code and published reference solutions (Amazon Web Services, n.d.b; 2026b). An estate group adopting AWS now would therefore build its own explanation and monitoring layer, which lowers AWS's C6 score from 5 to 3. Had Clarify remained open to new customers, AWS would still lead by 89 points to 85, so Stage 1 should not be read as showing a capability gap in Azure's favour.
 
-Google leads on vision and geospatial data, but it has retired Cloud IoT Core (Google Cloud, n.d.) and lists no Malaysian region (Google Cloud, 2026). IBM has likewise retired its Watson IoT Platform (Clark, 2022). Both platforms would therefore leave the fleet of soil sensors without first-party device management, which is reflected in their low scores on C1 and their lower totals.
+AWS remains stronger on in-country hosting. Its Malaysian region hosts IoT Core, Greengrass, SageMaker and Rekognition (Amazon Web Services, 2025), whereas Microsoft's retail price listing shows no entries for IoT Hub or Azure ML in Malaysia West (Microsoft, 2026a). This listing is an indirect indicator, so availability must be confirmed against Microsoft's product-availability page at deployment (Microsoft, n.d.e). The gap explains why Azure scores 4 on C2 rather than 5: personal data and ingestion stay in Malaysia, but model training, the ledger and the language model run in Singapore with non-personal data only (Section 2.4.2).
+
+Google leads on vision and geospatial data, and both Google and IBM offer managed SAP connectors that support IDoc, BAPI and RFC interfaces (Google Cloud, n.d.d; IBM, n.d.d). Both, however, have retired their first-party IoT device services (Google Cloud, n.d.b; Clark, 2022), so the soil-sensor fleet would lack first-party device management. Google has not yet opened a Malaysian region: its nearest regions are in Singapore, Jakarta and Bangkok (Google Cloud, 2026), although it has announced an upcoming Malaysian region (Google, 2026). Google has also deprecated Vertex Explainable AI, which shuts down in March 2027 (Google Cloud, n.d.e), and IBM lists no Malaysian data centre (IBM, 2026). These gaps explain their lower totals. Under geospatial-heavy weights Google draws level with AWS, but it still trails Azure.
 
 2.3.3 Stage 2: Case-Critical Requirements
 
-Stage 2 compares the two leading platforms, Azure and AWS, against three requirements that follow directly from Part 1. Table 4 summarises the result: Azure fully meets all three requirements, whereas AWS meets each only partially.
+Stage 2 compares the two leading platforms, Azure and AWS, against three requirements that follow directly from Part 1. Table 4 summarises the result and states what AWS would need to meet each requirement.
 
 Table 4: Stage 2 case-critical requirements
-Requirement (Part 1 link)	Azure	AWS
-R1 Native integration with SAP-run estates (P1, P3)	Met: IDoc, BAPI and RFC on ECC and S/4HANA	Partially met: OData only; AppFlow not offered in the Malaysian region
-R2 Resilience to long outages on remote blocks (P1–P3)	Met: validated after 45 days offline	Partially met: local action, but no validated offline duration
-R3 Audit-ready counterfactuals for tabular decisions (P3)	Met: counterfactuals and PDF scorecard	Partially met: attributions without counterfactuals
+Requirement (Part 1 link)	Azure	AWS	What AWS would need
+R1 Native integration with SAP-run estates (P1, P3)	Met: managed connector for IDoc, BAPI and RFC on ECC and S/4HANA, listed for Malaysia West	Met with custom build: AWS Glue reads and writes SAP OData (version 2) in the Malaysian region; AppFlow is not offered there	Publish the required BAPI or RFC functions as OData services in SAP Gateway, or license third-party SAP middleware, and maintain those services
+R2 Resilience to long outages on remote blocks (P1–P3)	Met: recovery validated after up to 45 days offline in tested configurations	Partially met: local action, but no documented offline duration	Estate-specific testing of Greengrass under outages of several weeks, plus custom buffering and recovery logic
+R3 Audit-ready counterfactuals for tabular decisions (P3)	Met: managed counterfactuals and a PDF scorecard	Met with custom build: SHAP attributions; no managed counterfactuals	Run the open-source Diverse Counterfactual Explanations (DiCE) package in its own pipeline, build an auditor-facing report and own its maintenance
 
-The first requirement (R1) is native integration with SAP-run estates, which serves P1 and P3. IOI runs SAP S/4HANA across its estates and mills (IOI Corporation Berhad, 2020), and SD Guthrie holds its estate master data in SAP (BSI Services Malaysia, 2023). Harvest plans and fertiliser actions only take effect once they become ERP work orders. Azure's Logic Apps SAP connector supports the Intermediate Document (IDoc), Business Application Programming Interface (BAPI) and Remote Function Call (RFC) interfaces on both SAP ERP Central Component (ECC) and S/4HANA (Microsoft, n.d.b), and Logic Apps is listed in Malaysia West (indicative: Microsoft, 2026a). By contrast, AWS's managed SAP connector, AppFlow, uses the Open Data Protocol (OData) only (Amazon Web Services, n.d.b) and is not offered in AWS's Malaysian region (Amazon Web Services, 2025).
+The first requirement (R1) is native integration with SAP-run estates, which serves P1 and P3. IOI runs SAP S/4HANA across its estates and mills (IOI Corporation Berhad, 2020), and SD Guthrie holds its estate master data in SAP (BSI Services Malaysia, 2023). Harvest plans and fertiliser actions only take effect once they become ERP work orders. Azure's Logic Apps SAP connector supports the Intermediate Document (IDoc), Business Application Programming Interface (BAPI) and Remote Function Call (RFC) interfaces on both SAP ERP Central Component (ECC) and S/4HANA (Microsoft, n.d.b), so existing SAP interfaces can be reused. AWS's managed connector for SAP, AppFlow, uses the Open Data Protocol (OData) and is not offered in AWS's Malaysian region (Amazon Web Services, n.d.e; 2025). AWS Glue, which is offered there, can read and write SAP OData services (Amazon Web Services, n.d.a; 2025), but each function must first be exposed as an OData service on the SAP side. Vendor-neutral middleware could close the gap on any platform, at the price of another product to license and run.
 
-The second requirement (R2) is resilience to long outages on remote blocks, which affects all three problems. Estates must build their own connectivity (IOI Corporation Berhad, 2026). Azure IoT Operations is validated to recover after up to 45 days offline (Microsoft, 2026b), whereas the Greengrass documentation describes local action but gives no validated offline duration (Amazon Web Services, n.d.c).
+The second requirement (R2) is resilience to long outages on remote blocks, which affects all three problems. Estates must build their own connectivity (IOI Corporation Berhad, 2026). Azure IoT Operations has documented recovery after up to 45 days offline in tested configurations (Microsoft, 2026e), whereas the Greengrass documentation describes local action but states no offline duration (Amazon Web Services, n.d.g). Greengrass may well cope with long outages, but the estate group would have to establish this through its own testing.
 
-The third requirement (R3) is audit-ready explanation, which serves P3. MSPO decisions are tabular, in the sense that soil readings lead to an action. Azure's Responsible AI dashboard provides counterfactual what-if explanations and a scorecard in PDF format that compliance staff can file (Microsoft, 2025). SageMaker Clarify, in contrast, provides attributions without counterfactuals (Amazon Web Services, n.d.a).
+The third requirement (R3) is audit-ready explanation, which serves P3. MSPO does not require counterfactuals as such: it requires implementation records for practices such as fertilising (MPOCC, 2023a). Counterfactuals are proposed because they show an agronomist or auditor what would have changed the advice, which makes a challenged recommendation easier to defend. Azure's counterfactual analysis is built on the open-source DiCE package (Microsoft, 2026b), so AWS users could produce the same explanations by running DiCE themselves. The difference is that Azure provides counterfactuals as a managed, documented component with a scorecard in PDF format that compliance staff can file (Microsoft, 2025).
 
 2.3.4 Recommendation
 
-Microsoft Azure is recommended on the basis of its fit to the case. Azure meets all three case-critical requirements, whereas AWS meets each only partially, and each requirement is tied directly to the Part 1 problems: R1 to the work orders that put harvest plans (P1) and fertiliser actions (P3) into effect, R2 to operation on remote blocks for all three problems, and R3 to MSPO audit evidence (P3).
+Microsoft Azure is recommended on the basis of its fit to the case. Stage 1 does not separate Azure from AWS. Stage 2 does: Azure meets all three case-critical requirements with managed, documented services, whereas AWS would meet R1 and R3 only through custom build that the estate group must then own, and has no documented evidence for multi-week offline operation (R2). The recommendation therefore rests on lower integration effort and lower operating risk, not on a capability that AWS lacks outright. Each requirement is tied directly to the Part 1 problems: R1 to the work orders that put harvest plans (P1) and fertiliser actions (P3) into effect, R2 to operation on remote blocks for all three problems, and R3 to MSPO audit evidence (P3).
 
-Choosing Azure has acknowledged costs. Azure ML, Azure OpenAI and the confidential ledger run in the Southeast Asia (Singapore) region, under the safeguards described in Section 2.4.2. Image models are explained with Grad-CAM rather than with a managed service. For an estate group without SAP, or with reliable connectivity, AWS would be the better choice. The recommendation is therefore explicitly conditional on this case.
+Choosing Azure has acknowledged costs. Azure ML, Azure OpenAI and the confidential ledger run in the Southeast Asia (Singapore) region, under the safeguards described in Section 2.4.2. Image models are explained with Grad-CAM rather than with a managed service. For an estate group without SAP, or with reliable connectivity, AWS would be an equally strong or better choice. The recommendation is therefore explicitly conditional on this case.
 
 2.4 Integration with Existing IT and Phased Implementation Plan
 
@@ -246,7 +264,7 @@ Choosing Azure has acknowledged costs. Azure ML, Azure OpenAI and the confidenti
 
 SawitSense connects to the systems that estates already run rather than replacing them. The most important link is with SAP. The SAP connector (Microsoft, n.d.b) seeds the MSPO block reference from the SAP block master data. Approved fertiliser and lime actions become SAP work orders, and harvest tickets close the yield loop. For FGV, the same pattern applies to its estate ERP system.
 
-Other existing systems are integrated in the same way. Mill grading results return to SawitSense as ripeness feedback and as OER KPIs. For MSPO reporting, evidence packs and fertiliser quantities flow out to support traceability (clause 4.2.2) and GHG (clause 4.5.4) reporting (MPOCC, 2023a; 2023b). Within Microsoft 365, Power BI dashboards and Microsoft Teams alerts serve management. In the field, soil sensors reach the cloud through a LoRaWAN network server and an IoT Operations edge cluster on the estate network (Microsoft, 2026b).
+Other existing systems are integrated in the same way. Mill grading results return to SawitSense as ripeness feedback and as OER KPIs. For MSPO reporting, evidence packs and fertiliser quantities flow out to support traceability (clause 4.2.2) and GHG (clause 4.5.4) reporting (MPOCC, 2023a; 2023b). Within Microsoft 365, Power BI dashboards and Microsoft Teams alerts serve management. In the field, soil sensors reach the cloud through a LoRaWAN network server and an IoT Operations edge cluster on the estate network (Microsoft, 2026e).
 
 2.4.2 PDPA Data-Residency Split
 
@@ -254,7 +272,7 @@ The PDPA constrains where data can be processed, and this constraint shapes the 
 
 The Malaysia West region holds every service that touches personal data, such as the identities of workers and smallholders and plots linked to individuals. These services are the Event Grid MQTT broker, with devices registered by certificate, Event Hubs, Functions, App Service, Storage and Data Lake, Data Explorer and Fabric, Logic Apps and Azure Kubernetes Service (AKS). The IoT Operations edge remains on the estate itself.
 
-The Southeast Asia region runs Azure ML, the confidential ledger and Azure OpenAI. These services receive only non-personal or hashed data. This matters for the ledger in particular, because it always replicates to a paired region (Microsoft, n.d.c). Any transfer of personal data relies on the safeguards in section 129 of the amended PDPA, namely a transfer impact assessment and a record of each transfer (Mayer Brown, 2025).
+The Southeast Asia region runs Azure ML, the confidential ledger and Azure OpenAI. These services receive only non-personal or hashed data. This matters for the ledger in particular, because it always replicates to a paired region (Microsoft, n.d.d). Any transfer of personal data relies on the safeguards in section 129 of the amended PDPA, namely a transfer impact assessment and a record of each transfer (Mayer Brown, 2025).
 
 2.4.3 Phased Implementation Plan
 
@@ -284,7 +302,7 @@ Table 6: Prioritised risk register
 No.	Category	Risk	Likelihood × impact	Mitigation	Owner
 1	Technical	Cold start: no labelled estate data at launch; early-BSR accuracy only 64–84% in research (Kwang et al., 2025)	3 × 3	Rule-based agronomic baseline with human review; Ganoderma framed as screening with ground confirmation; cross-country validation before go-live; retraining on pilot data when drift is detected	Data science lead
 2	Operational	Low adoption and trust among a largely foreign, mixed-literacy workforce (Ramendran, 2026)	3 × 2	Multilingual counterfactual explanations; one-tap approve or override; mandore champions; paper fallback in the pilot	Estate manager
-3	Technical	Legacy SAP customisation and weak coverage on remote blocks	2 × 3	Read-only integration first, write-back in phase 2 (Microsoft, n.d.b); block-master clean-up; edge buffering with local rules (Microsoft, 2026b)	IT lead
+3	Technical	Legacy SAP customisation and weak coverage on remote blocks	2 × 3	Read-only integration first, write-back in phase 2 (Microsoft, n.d.b); block-master clean-up; edge buffering with local rules (Microsoft, 2026e)	IT lead
 4	Vendor and cost	Platform lock-in	2 × 2	Open formats (Open Neural Network Exchange (ONNX), STAC, Kafka protocol, MLflow); containerised API; AWS documented as fallback with in-country IoT and machine learning (Amazon Web Services, 2025)	Architecture board
 5	Vendor and cost	Enterprise spend growth from graphics processing unit (GPU) training, always-on endpoints and message volume	2 × 2	Budgets and alerts; edge aggregation; scheduled autoscaling; drift-triggered rather than calendar retraining; quarterly cloud financial operations (FinOps) review	Finance and IT
 6	Vendor and cost (service availability)	Key services not offered in Malaysia West; PDPA cross-border transfer	2 × 2	Residency split with only non-personal or hashed data offshore (indicative availability: Microsoft, 2026a); template text if the large language model (LLM) is unavailable; data protection officer (DPO) sign-off before phase 2 (Mayer Brown, 2025)	Data protection officer
@@ -293,7 +311,7 @@ No.	Category	Risk	Likelihood × impact	Mitigation	Owner
 
 As Table 6 shows, the highest-rated risk is the technical risk of a cold start. At launch there will be no labelled data from the estate, and research reports an accuracy of only 64 to 84% for early detection of BSR (Kwang et al., 2025). The mitigation is to begin with a rule-based agronomic baseline under human review, to frame Ganoderma detection as screening with ground confirmation, to carry out cross-country validation before go-live, and to retrain the models on pilot data when drift is detected. The data science lead owns this risk.
 
-The second technical risk, ranked third overall, combines legacy SAP customisation with weak connectivity coverage on remote blocks. It is mitigated by integrating on a read-only basis first and adding write-back only in phase 2 (Microsoft, n.d.b), by cleaning up the block master data, and by buffering data at the edge with local rules (Microsoft, 2026b). The IT lead owns this risk.
+The second technical risk, ranked third overall, combines legacy SAP customisation with weak connectivity coverage on remote blocks. It is mitigated by integrating on a read-only basis first and adding write-back only in phase 2 (Microsoft, n.d.b), by cleaning up the block master data, and by buffering data at the edge with local rules (Microsoft, 2026e). The IT lead owns this risk.
 
 2.5.3 Operational Risk
 
@@ -367,7 +385,7 @@ Malaysia's record palm oil output rests on fragile foundations: scarce harvester
 
 SawitSense applies three cognitive capabilities to these problems. Computer vision plans harvests, multisource anomaly detection screens for Ganoderma, and knowledge-based reasoning gives explained fertiliser advice. All three feed an explain-to-audit evidence log.
 
-The platform evaluation was reported transparently. AWS leads narrowly on generic capability, but Microsoft Azure best fits this case because it meets the case-critical requirements of SAP integration, resilience to long outages and audit-ready explanations (Microsoft, 2025; 2026b; n.d.b). A phased plan that begins with human review and a rule-based baseline contains the main risks, which are cold-start data and user trust. Beyond palm oil, the design offers EUDR-ready traceability for rubber and cocoa (European Commission, 2026).
+The platform evaluation was reported transparently. Azure and AWS are effectively tied on generic capability, at 85 and 83 points, after AWS closed two managed explainability and monitoring features to new customers (Amazon Web Services, 2026b). Microsoft Azure best fits this case because it meets the case-critical requirements of SAP integration, resilience to long outages and audit-ready explanations with managed services rather than custom build (Microsoft, 2025; 2026e; n.d.b). A phased plan that begins with human review and a rule-based baseline contains the main risks, which are cold-start data and user trust. Beyond palm oil, the design offers EUDR-ready traceability for rubber and cocoa (European Commission, 2026).
 
 References
 
@@ -377,11 +395,11 @@ Ahmad, M.R., Jamaludin, N., Jelani, A.R., Bakri, A. and Shuib, A.R. (2020) 'The 
 
 Amazon Web Services (2025) AWS regional services list (machine-readable table, source version 2025-11-13). Available at: https://api.regional-table.region-services.aws.a2z.com/index.json (Accessed: 23 November 2026).
 
-Amazon Web Services (n.d.a) Model explainability – Amazon SageMaker Clarify. Available at: https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-model-explainability.html (Accessed: 23 November 2026).
+Amazon Web Services (n.d.c) Model explainability – Amazon SageMaker Clarify. Available at: https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-model-explainability.html (Accessed: 23 November 2026).
 
-Amazon Web Services (n.d.b) SAP OData connector for Amazon AppFlow. Available at: https://docs.aws.amazon.com/appflow/latest/userguide/sapodata.html (Accessed: 23 November 2026).
+Amazon Web Services (n.d.e) SAP OData connector for Amazon AppFlow. Available at: https://docs.aws.amazon.com/appflow/latest/userguide/sapodata.html (Accessed: 23 November 2026).
 
-Amazon Web Services (n.d.c) What is AWS IoT Greengrass? – AWS IoT Greengrass V2 Developer Guide. Available at: https://docs.aws.amazon.com/greengrass/v2/developerguide/what-is-iot-greengrass.html (Accessed: 23 November 2026).
+Amazon Web Services (n.d.g) What is AWS IoT Greengrass? – AWS IoT Greengrass V2 Developer Guide. Available at: https://docs.aws.amazon.com/greengrass/v2/developerguide/what-is-iot-greengrass.html (Accessed: 23 November 2026).
 
 BSI Services Malaysia (2023) RSPO P&C public summary report – SD Hadapan POM (SOU 24), annual surveillance assessment 2_3 (Sime Darby Plantation / SD Guthrie). Available at: https://bsigroup.com/siteassets/pdf/en/about-us/rspo/rspo-pc-public-summary-report-sd-hadapan-pom-sou-24-asa-2-3.pdf (Accessed: 23 November 2026).
 
@@ -395,7 +413,7 @@ European Commission (2026) Regulation on deforestation-free products (Regulation
 
 Google Cloud (2026) Regions and zones (Compute Engine documentation). Available at: https://docs.cloud.google.com/compute/docs/regions-zones (Accessed: 23 November 2026).
 
-Google Cloud (n.d.) Google.Cloud.Iot.V1 .NET client library reference (deprecation notice). Available at: https://docs.cloud.google.com/dotnet/docs/reference/Google.Cloud.Iot.V1/latest (Accessed: 23 November 2026).
+Google Cloud (n.d.b) Google.Cloud.Iot.V1 .NET client library reference (deprecation notice). Available at: https://docs.cloud.google.com/dotnet/docs/reference/Google.Cloud.Iot.V1/latest (Accessed: 23 November 2026).
 
 Google Earth Engine (n.d.) Harmonized Sentinel-2 MSI: MultiSpectral Instrument, Level-2A (COPERNICUS/S2_SR_HARMONIZED). Available at: https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_SR_HARMONIZED (Accessed: 23 November 2026).
 
@@ -421,13 +439,13 @@ Microsoft (2025) Assess AI systems and make data-driven decisions with Azure Mac
 
 Microsoft (2026a) Azure Retail Prices REST API (used as a regional service-availability index; queried for armRegionName 'malaysiawest' and 'southeastasia'). Available at: https://prices.azure.com/api/retail/prices (Accessed: 23 November 2026).
 
-Microsoft (2026b) What is Azure IoT Operations? Microsoft Learn. Available at: https://learn.microsoft.com/en-us/azure/iot-operations/overview-iot-operations (Accessed: 23 November 2026).
+Microsoft (2026e) What is Azure IoT Operations? Microsoft Learn. Available at: https://learn.microsoft.com/en-us/azure/iot-operations/overview-iot-operations (Accessed: 23 November 2026).
 
 Microsoft (n.d.a) About Azure confidential ledger. Microsoft Learn. Available at: https://learn.microsoft.com/en-us/azure/confidential-ledger/overview (Accessed: 23 November 2026).
 
 Microsoft (n.d.b) Access SAP from workflows (Azure Logic Apps SAP connector). Microsoft Learn. Available at: https://learn.microsoft.com/en-us/azure/logic-apps/logic-apps-using-sap-connector (Accessed: 23 November 2026).
 
-Microsoft (n.d.c) Data residency for Azure confidential ledger. Microsoft Learn. Available at: https://learn.microsoft.com/en-us/azure/confidential-ledger/data-residency (Accessed: 23 November 2026).
+Microsoft (n.d.d) Data residency for Azure confidential ledger. Microsoft Learn. Available at: https://learn.microsoft.com/en-us/azure/confidential-ledger/data-residency (Accessed: 23 November 2026).
 
 New Straits Times (2019) 'Felda seeking investors for hitech agriculture and cash cropping', 25 February; republished by MPOB Palm News. Available at: https://prestasisawit.mpob.gov.my/en/palmnews/news/27078 (Accessed: 23 November 2026).
 
@@ -435,9 +453,9 @@ Ramendran, C. (2026) 'Plantation sector hit hard by labour shortage', The Star, 
 
 The Edge Malaysia (2025) 'Cover Story: Positioning SD Guthrie for next stage of growth', The Edge Malaysia Weekly, 15–21 December. Available at: https://theedgemalaysia.com/node/786139 (Accessed: 23 November 2026).
 
-The Edge Malaysia (2026) 'Cover Story 1: Can Malaysian planters avert another migrant worker crunch?', The Edge Malaysia Weekly, 9–15 November. Available at: https://theedgemalaysia.com/node/825330 (Accessed: 23 November 2026).
+The Edge Malaysia (2026a) 'Cover Story 1: Can Malaysian planters avert another migrant worker crunch?', The Edge Malaysia Weekly, 9–15 November. Available at: https://theedgemalaysia.com/node/825330 (Accessed: 23 November 2026).
 
-The Edge Malaysia (n.d.) 'Felda's road ahead in the spotlight', The Edge Malaysia. Available at: https://theedgemalaysia.com/node/820636 (Accessed: 23 November 2026).
+The Edge Malaysia (2026b) 'Felda's road ahead in the spotlight', The Edge Malaysia, 6 October. Available at: https://theedgemalaysia.com/node/820636 (Accessed: 13 December 2026).
 
 Appendix A Progress Report
 
@@ -464,3 +482,19 @@ Member	Student ID	Role	Main contribution
 [Member 3 name]	[Student ID]	[Role]	[Member 3 name – contribution]
 [Member 4 name]	[Student ID]	[Role]	[Member 4 name – contribution]
 [Member 5 name]	[Student ID]	[Role]	[Member 5 name – contribution]
+
+Appendix B Score Anchors and Evidence for Table 3
+
+This appendix makes the Stage 1 scores in Table 3 auditable. For each criterion, Table 11 states what a score of 1, 3 and 5 means; scores of 2 and 4 lie between those anchors. Each platform cell gives the score and one line of evidence. Scores were assigned from vendor documentation accessed in December 2026, and a missing capability was scored only where the documentation reviewed showed the gap.
+
+Table 11: Score anchors and evidence for the Stage 1 matrix
+Criterion	Anchors (1 / 3 / 5)	Azure	AWS	Google	IBM
+C1 First-party IoT and device provisioning	1: first-party IoT service retired with no direct replacement; 3: generic messaging only, device identity built by the customer; 5: managed MQTT broker with per-device certificate identity and provisioning	5: Event Grid MQTT broker authenticates devices against a client registry with X.509 certificates (Microsoft, 2026c)	5: IoT Core fleet provisioning issues device certificates on first connection (Amazon Web Services, n.d.d)	2: Cloud IoT Core retired (Google Cloud, n.d.b)	1: Watson IoT Platform retired without a direct replacement (Clark, 2022)
+C2 In-country hosting and residency	1: no Malaysian region and no announced plan found; 3: a Malaysian region exists, but personal data would have to leave the country for ingestion or storage; 5: every service in the design offered in a Malaysian region	4: ingestion, storage and integration services listed for Malaysia West; IoT Hub and Azure ML not listed, so training runs in Singapore on non-personal data (Microsoft, 2026a)	5: IoT Core, Greengrass, SageMaker AI and Rekognition listed for the Malaysian region (Amazon Web Services, 2025)	2: no Malaysian region in the region list (Google Cloud, 2026), but one announced as upcoming (Google, 2026)	1: no Malaysian location in IBM Cloud's regions and data centres; the nearest is Singapore (IBM, 2026)
+C3 Vision model training	1: no supported route to custom vision models; 3: custom training only, with no managed automated machine learning (AutoML) for images; 5: managed image AutoML for classification and detection with service-managed compute, plus custom training	4: AutoML for image classification, object detection and segmentation, but on customer-provisioned graphics processing unit (GPU) clusters (Microsoft, 2026d)	5: Rekognition Custom Labels classifies and detects objects after training on typically a few hundred images (Amazon Web Services, n.d.f)	5: AutoML for image classification and object detection (Google Cloud, n.d.a)	3: AutoAI automates model building for tabular data; no managed image AutoML found (IBM, n.d.a)
+C4 Geospatial and satellite services	1: no satellite data service; 3: open global Sentinel-2 archive in cloud-native formats, analysed on the customer's own compute; 5: planetary-scale imagery catalogue with server-side analysis	3: Planetary Computer hosts the global Sentinel-2 Level-2A archive as a STAC collection (Microsoft Planetary Computer, n.d.)	3: Sentinel-2 Level-2A held as cloud-optimised GeoTIFFs in the Registry of Open Data (Registry of Open Data on AWS, n.d.); SageMaker geospatial closed to new customers (Amazon Web Services, 2026b)	5: Earth Engine catalogue hosts harmonised Sentinel-2 Level-2A imagery for analysis within Earth Engine (Google Earth Engine, n.d.)	2: no first-party satellite catalogue found in the watsonx documentation reviewed
+C5 Edge and offline operation	1: no edge offering; 3: first-party edge platform without a first-party IoT device service, or with offline operation documented only for days; 5: edge runtime integrated with a first-party IoT service, with multi-week offline operation documented	5: IoT Operations recovery validated after up to 45 days offline in tested configurations (Microsoft, 2026e)	4: Greengrass acts locally on device data with IoT Core, but states no offline duration (Amazon Web Services, n.d.g)	3: Distributed Cloud connected keeps workloads running for up to seven days offline, but no IoT device service remains (Google Cloud, n.d.c)	3: Edge Application Manager 4.5 supported until April 2027 (IBM, n.d.c), but no IoT device service remains (Clark, 2022)
+C6 MLOps, monitoring and explainability	1: no MLOps support; 3: managed pipelines and registry, but monitoring or explanations self-built or being withdrawn; 5: managed monitoring, attributions and counterfactual or contrastive explanations with audit documentation, beyond tabular models	4: Responsible AI dashboard with counterfactuals and a PDF scorecard, for tabular models only (Microsoft, 2025)	3: Clarify and Model Monitor closed to new customers from 30 July 2026; replacements are self-managed (Amazon Web Services, n.d.b; 2026b)	3: Vertex Explainable AI deprecated, with shutdown on 16 March 2027 (Google Cloud, n.d.e)	5: watsonx.governance evaluates drift, fairness and quality and offers LIME, SHAP and contrastive explanations across machine-learning and generative models (IBM, n.d.b)
+C7 Integration with estate ERP	1: no route to SAP; 3: generic integration tools, with SAP access custom-built; 5: managed connector for SAP IDoc, BAPI and RFC interfaces	5: Logic Apps SAP connector supports IDoc, BAPI and RFC on ECC and S/4HANA (Microsoft, n.d.b)	4: Glue reads and writes SAP OData version 2 in the Malaysian region; AppFlow is not offered there (Amazon Web Services, n.d.a; 2025)	5: Integration Connectors SAP ERP connector supports BAPI, RFC and IDoc on ECC and on-premises S/4HANA (Google Cloud, n.d.d)	5: webMethods Integration SaaS SAP ERP connector supports RFC, BAPI and IDoc (IBM, n.d.d)
+
+As Table 11 shows, three rows changed after the first scoring round, all because of evidence published or found in December 2026: AWS and Google fell on C6 when their managed explanation services were closed or deprecated, Google and IBM rose on C7 once their SAP connectors were verified, and Google and IBM rose on C5 once their edge platforms were verified. None of these changes alters the Stage 2 comparison of Azure and AWS.
