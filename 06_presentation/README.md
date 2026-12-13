@@ -5,6 +5,7 @@
 |---|---|
 | Step 1: storyboard | Approved with changes (D48); `STORYBOARD.md` v3 records the changes (D48, D51, D57, Audit 1) |
 | Step 2: build | **Done**: interactive presentation, `SCRIPT.md`, `REHEARSAL.md` |
+| D69 fix | **Done**: scene 2 IOI bullet now "100+ 4G/LTE sites built with CelcomDigi" (no "private"), per `07_verification/compliance/CHECK_D69.md` |
 
 ## What this is
 The 15-minute group presentation for SawitSense (Case #4): a **12:30 interactive, animated web story** plus 2:30 of Q&A. It runs **offline** in Chrome, uses a palm-plantation theme, and has a live-demo scene that embeds the SawitSense dashboard. Fallbacks: laptop backend (F), new tab (O) and simulator (S).
