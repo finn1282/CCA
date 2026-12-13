@@ -25,6 +25,7 @@ The result is **relative moisture of the calibrated span, not volumetric water c
 1. pH board on 5 V and GND only, PO **not** connected to the ESP32.
 2. Short the BNC centre to its shield (or leave the probe in 6.86 buffer). Measure PO with a multimeter; turn the potentiometer next to the BNC (offset) until PO ≈ **2.50 V**.
 3. Put the probe in 4.01 buffer: PO should rise (≈ +0.5 V). Note the maximum you see. With the 10 k/20 k divider the pin voltage is PO × 0.667 — it must stay **≤ 3.1 V** (PO ≤ 4.6 V). Only then connect PO through the divider to GPIO35.
+4. **No multimeter? (D63)** Wire step 7 as in the guide, plus a **temporary jumper BB1 b1 → BB1 GND rail** (bypasses the bottom 10 k, so the pin sees PO ÷ 2: ≤ 2.5 V even if PO = 5 V). Type `raw` in Serial Monitor: PO = "pH pin" mV × 2. Do steps 2–3 with these numbers (offset: pin ≈ 1250 mV; 4.01 buffer: pin ≤ 2300 mV). Then remove the jumper.
 
 ### 2.2 Two-point calibration
 1. Rinse the probe in `RINSE`, blot (do not wipe) the bulb.
@@ -85,6 +86,6 @@ No calibration. Sanity check: both within ±1 °C of each other in still room ai
 ## 6. Calibration log (fill in)
 | Date | cal_id | Moist dry / wet (mV) | V6.86 / V4.01 (V) | Slope (V/pH) | T_cal (°C) | TDS K | TDS baseline (ppm) | By |
 |---|---|---|---|---|---|---|---|---|
-| | | | | | | | | |
+| 2026-12-12 | 2026-12-12 | 2308 / 1071 | 2.534 / 3.044 | 0.179 | 29.1 | 1.000 | — (set after backend, §3) | Stakeholder (bench, D63 B-01) |
 
 **Build versions (record after the first clean compile):** ESP32 core `____` · ArduinoJson `____` · Adafruit SSD1306 `____` · Adafruit GFX `____` · OneWire `____` · DallasTemperature `____` · DHT sensor library `____` · Adafruit Unified Sensor `____` · soil fw `0.2.6` · cam fw `0.2.6`

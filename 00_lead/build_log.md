@@ -2,7 +2,7 @@
 
 ## Setup
 - Computer: Arch Linux, Arduino IDE 2.x installed. ESP32 board package: confirm "esp32 by Espressif Systems" 3.x is installed.
-- Serial permission: `uucp` group (not yet confirmed).
+- Serial permission: working (uploads succeed).
 - Boards: 30-pin ESP32 DevKit V1 (soil), AI-Thinker ESP32-CAM + MB base (camera); 2 × 400-point breadboards (D60/D61).
 
 ## Parts on hand / to buy
@@ -17,16 +17,29 @@
 |---|---|---|---|
 | Header spacing check | ✅ 11 holes inclusive | 2026-12-12 | Measured by stakeholder |
 | Dry fit (rails on vs BB2 top strip removed) | ⏳ to do | | |
-| T0 Blink on GPIO2 | ⏳ in progress: Blink loaded, `LED_BUILTIN` → `2` explained | 2026-12-12 | |
-| T1 First Verify/Upload `soil_node.ino` | ⏳ | | |
+| T0 Blink on GPIO2 | ✅ | 2026-12-12 | Blue LED blinks |
+| T1 First Verify/Upload `soil_node.ino` | ✅ runs (core/library versions not yet recorded) | 2026-12-12 | `[read]` every 10 s, `[buf] stored` (no WiFi yet) |
 | 0 Boards + rails | ⏳ | | |
-| 1 LEDs + button | ⏳ stakeholder has started wiring LEDs (with 4.7k stand-ins) | 2026-12-12 | |
-| 2 OLED · 3 Moisture · 4 DS18B20 · 5 DHT22 · 6 TDS · 7 pH | ⏳ | | |
-| Calibration · WiFi/backend · Camera · Demo · B-01…B-16 | ⏳ | | |
+| 1 LEDs + button | ✅ | 2026-12-12 | Stakeholder confirmed (4.7k stand-ins) |
+| 2 OLED | ✅ | 2026-12-12 | Stakeholder confirmed |
+| 3 Moisture | ✅ | 2026-12-12 | air ≈2295–2308 mV (lower than guide's ≈2800), water 1120 mV (100%); spread ≈1180 mV (> 800 OK). Calibrate dry/wet in step C |
+| 4 DS18B20 | ✅ | 2026-12-12 | T=30.2 (pull-up placed d25 → BB2 3V3 rail directly) |
+| 5 DHT22 | ✅ | 2026-12-12 | air=30.4C/77% |
+| 6 TDS | ✅ (salt-rise check pending) | 2026-12-12 | tds=66ppm (0.176V) in tap water. Board is "TDS BOARD V1.0": signal is `AO` on the unpopulated 4-hole header (`AO T1 - +`); the 3-pin `- T +` JST is a temperature-probe input, not the output. First wiring to `T` read a fixed ≈0.95 V wet or dry |
+| 7 pH | ✅ B-01 ✅ B-02 ✅ (D63 method) | 2026-12-12 | After jumper removed, 4.01: pin 2028 mV (ratio 1.33 ✅), `pH=4.00 (PO 3.044V)` uncalibrated. Board PH-4502C type (offset pot = one next to BNC). 6.86: pin 1265–1272 mV → PO ≈ 2.53–2.54 V (pot at end of travel, cannot go lower; within ±0.05). 4.01: pin 1523–1527 mV → PO ≈ 3.05 V (≤ 4.6 V ✅), ≈ +0.5 V vs 6.86 |
+| C Calibration | ✅ moisture + pH (6.86 re-check OK per stakeholder, `cal id` set); TDS baseline pending (needs backend) | 2026-12-12 | dry 2308 / wet 1071 mV; V6.86 2.534 / V4.01 3.044 V; slope 0.179 V/pH @29.1 °C; tdsK 1.000 (logged in 04_calibration §6) |
+| K Camera | ⏳ `[cam] ok`, WiFi joined, `/preview` works ✅; `[infer]` pending backend | 2026-12-12 | First upload was soil_node.ino to the CAM by mistake (LoadProhibited boot loop); fixed by uploading cam_node.ino from its own IDE window |
+| WiFi/backend · Demo · B-tests | ⏳ | | |
 
 ## Open issues
+- After step 7 TDS read 302 ppm (0.904 V) vs 53–66 ppm (0.14–0.18 V) before: check AO contact (≈0.9 V = floating) and that TDS probe is in its own cup.
+- TDS `AO` connection: confirm soldered header vs temporary jumper pushed into hole; must be soldered before the demo.
+- ~~Guide step 6 `A` vs `AO`~~: note added to guide §4 step 6 (D64).
+- pH probe (Chinese manual, E-201-C type): 8 h KCl activation on first use; stakeholder says it shipped in storage solution, so proceeding without extra soak. If readings are slow/drifting, soak overnight in the cap.
+- No multimeter: B-01/B-02 via ESP32 `raw` + temporary b1 → GND jumper (D63).
 - LEDs will be dim with 4.7k; buy 220–330 Ω before the demo.
+- Record core/library versions + `Sketch uses …` lines in `04_calibration.md` §6 (K-01/K-02 evidence).
 - Viewer not visually re-checked since commit 1a96a39. Ask the stakeholder whether the holes in `sim3d/` match their boards.
 
 ## Next session
-- Finish T0 (Blink upload; hold BOOT if stuck at "Connecting…"), then T1, then step 0/1 checks.
+- W: WiFi + backend (guide §5, `secrets.h`), then TDS baseline + 3 cups (B-09), camera (K), demo run-through (D), remaining B-tests (V).

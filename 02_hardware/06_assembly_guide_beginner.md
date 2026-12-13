@@ -44,7 +44,7 @@
    If upload stalls at "Connecting…", hold the **BOOT** button until it starts writing.
 
 ### 3.1 Compile safety — Verify first, then Upload
-These sketches have **never been compiled before your build** (D43: no ESP32 toolchain on the team machine), so treat the first compile as a test step of its own.
+These sketches were first compiled on the stakeholder's machine on 12 Dec 2026 (D64; no ESP32 toolchain on the team machine, D43). If you compile on a new machine, still treat the first compile as a test step of its own.
 1. Create `secrets.h` first (§5 step 1) in the sketch folder — the sketch does not compile without it.
 2. Click **Verify (✓)**, not Upload. This separates *compile* errors (your code/libraries) from *upload* errors (cable/port/boot mode).
 3. Success looks like this at the end of the output:
@@ -61,10 +61,10 @@ Open *Tools → Serial Monitor* at **115200** baud. For each step, flash `firmwa
 |---|---|---|---|
 | 1 LEDs + button | GPIO18/19/23 (`D18`/`D19`/`D23`) → 220 Ω → LED long leg; short leg → GND. Button: GPIO27 (`D27`) ↔ GND | At boot G, A, R flash once; short press triggers an extra `[read]` line | LED reversed → flip it |
 | 2 OLED | VCC→3V3, GND, SDA→21 (`D21`), SCL→22 (`D22`). Pin order varies (GND VCC SCL SDA is common): follow your module's labels | No `[oled] not found`; screen shows "SawitSense" | Swap SDA/SCL; some boards are 0x3D |
-| 3 Moisture | VCC→**3V3**, GND, AOUT→GPIO34 (`D34`) | `moist=..% (2800mV)` in air, ~1300 mV in water (above ~2450 mV the ADC is less accurate — see `04_calibration.md` §1 step 5) | 0 mV → AOUT wire; 3300 mV → powered from 5 V or wrong pin |
+| 3 Moisture | VCC→**3V3**, GND, AOUT→GPIO34 (`D34`) | `moist=..% (2800mV)` in air (≈ 2300–2900 mV depending on the sensor; the stakeholder's reads ≈ 2300), ~1100–1300 mV in water (above ~2450 mV the ADC is less accurate — see `04_calibration.md` §1 step 5) | 0 mV → AOUT wire; 3300 mV → powered from 5 V or wrong pin |
 | 4 DS18B20 | Red→3V3, black→GND, yellow→GPIO4 (`D4`), **4.7 kΩ between yellow and 3V3** | `T=24.5` (room) | `nan` → pull-up missing; 85.0 → power glitch |
 | 5 DHT22 | + →3V3, − →GND, out→GPIO16 (labelled **`RX2`**) (bare sensor: add 10 kΩ out→3V3) | `air=27.3C/65%` | `nan` → wrong pin order, wait 2 s after boot |
-| 6 TDS | + → **GPIO25** (`D25`, not 3V3), − →GND, A→GPIO32 (`D32`); probe in a cup of tap water | `tds≈120ppm (0.30V)` in tap water (varies with your water), higher in NUTRIENT | 0 ppm always → probe not in water / + wire not on GPIO25 or loose / A wire not on GPIO32 |
+| 6 TDS | + → **GPIO25** (`D25`, not 3V3), − →GND, A→GPIO32 (`D32`); probe in a cup of tap water. *"TDS BOARD V1.0" variant (D64):* the signal is **`AO`** on the 4-hole header `AO T1 - +` (solder a header strip; a loose jumper reads ≈ 0.9 V floating). The 3-pin `- T +` connector is a temperature-probe input, **not** the output | `tds≈120ppm (0.30V)` in tap water (varies with your water), higher in NUTRIENT | 0 ppm always → probe not in water / + wire not on GPIO25 or loose / A wire not on GPIO32 |
 | 7 pH (careful) | First do `04_calibration.md` §2.1 with a multimeter. Board V+ → **5V rail (VIN)**, G → GND, PO → 10 kΩ → GPIO35 (`D35`), and GPIO35 → 20 kΩ (two 10 kΩ in series) → GND | `pH≈7.0 (PO 2.50V)` in 6.86 buffer before calibration (rough; defaults assume 2.50 V @ pH 7) | `nan` → board unpowered / PO > 4.9 V; never connect PO directly to GPIO35 |
 
 Type `raw` in the Serial Monitor to print raw millivolts any time. TDS mV in `raw` is 0 (the probe is unpowered between readings); read TDS volts from the `[read]` line.
@@ -89,7 +89,7 @@ The exact hole for every wire in these steps is shown in `sim3d/` (one 3D step p
 1. In `firmware/soil_node/`, copy `secrets.h.example` → `secrets.h` and fill in hotspot SSID/password, `API_BASE`, `API_BASE_LOCAL` (laptop IP on the hotspot, port 8000), `DEVICE_KEY` (from Software — **one key for both backends**: start the laptop server with the same `SAWIT_DEVICE_KEYS` as the cloud app, otherwise the LAN fallback answers 401) and the root CA (instructions inside the file). **Never commit `secrets.h`** (it is git-ignored).
 2. Verify (§3.1), then Upload; Serial must show `[wifi] connected …` and, once the backend is up, `[CLOUD] action=… ev=…` (or `[LAN] …` when the answering base is an `http://` laptop URL).
 3. Calibrate (`04_calibration.md`).
-4. **Camera:** in `firmware/cam_node/`, create `secrets.h` the same way (`DEVICE_ID "cam-01"`). Seat the ESP32-CAM on its USB base (camera facing away from the USB socket), *Board* **AI Thinker ESP32-CAM**, Upload (the base handles boot mode; if it fails, hold IO0 on the base, tap RST, release IO0). After upload press **RST**. Serial shows `[cam] ok`, `[wifi] … local page http://<ip>/` and a boot capture `[infer] ripe (0.87) …`.
+4. **Camera:** in `firmware/cam_node/`, create `secrets.h` the same way (`DEVICE_ID "cam-01"`). Seat the ESP32-CAM on its USB base (camera facing away from the USB socket), *Board* **AI Thinker ESP32-CAM**. Open `cam_node.ino` in **its own IDE window** and check the tab name says `cam_node` before you click Upload (flashing `soil_node` to the CAM gives a `LoadProhibited` boot loop; just re-upload `cam_node`, D64). Upload (the base handles boot mode; if it fails, hold IO0 on the base, tap RST, release IO0). After upload press **RST**. Serial shows `[cam] ok`, `[wifi] … local page http://<ip>/` and a boot capture `[infer] ripe (0.87) …`.
 5. Open `http://<cam-ip>/preview` to aim the camera, then use the dashboard **Capture** button.
 
 CLI equivalent (full sequence from the repo root; nobody has run it yet — your build is the first compile):

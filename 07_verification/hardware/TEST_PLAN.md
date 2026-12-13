@@ -4,7 +4,7 @@
 > Status values: **pass** · **fail** · **blocked** (missing input) · **needs-hardware** (bench test for the parts holder) · **stakeholder build step** (compile/flash on the stakeholder's machine, D43/D44).
 > Per-pass results are in `PASS_<n>_REPORT.md`.
 
-**Last updated: Pass 2, 23 Nov 2026.** Versions checked:
+**Stakeholder bench results 12 Dec 2026** (recorded by Lead from `00_lead/build_log.md`): K-01, K-02, B-01, B-02, B-05, B-07, B-10 pass. **Last verification pass: Pass 2, 23 Nov 2026.** Versions checked:
 - Firmware: `soil_node` 0.2.3 and `cam_node` 0.2.2 (`02_hardware` at `873a615`).
 - Docs: 04–06.
 - Backend: `03_software/src` at `47b18ff`.
@@ -43,16 +43,16 @@
 ## B. Bench tests (needs-hardware: the parts holder runs them and records values here)
 | ID | Area | Test | Method | Expected | Status | Evidence |
 |---|---|---|---|---|---|---|
-| B-01 | pH PO max | Measure PO in 4.01 buffer and with the BNC shorted, with **PO disconnected** from the ESP32 | multimeter | PO ≤ 4.6 V (pin ≤ 3.1 V); offset 2.50 ± 0.05 V | needs-hardware | |
-| B-02 | pH divider | Measure V35 with PO connected | multimeter | 0.667 × PO ± 2 % | needs-hardware | |
+| B-01 | pH PO max | Measure PO in 4.01 buffer and with the BNC shorted, with **PO disconnected** from the ESP32 | multimeter; **or, without one (D63):** step 7 wiring plus a temporary jumper BB1 b1 → GND rail (divider 1:1, pin ≤ 2.5 V even at PO = 5 V), Serial `raw`, PO = pH pin mV × 2 (pin ≤ 2300 mV in 4.01; ≈ 1250 mV offset in 6.86) | PO ≤ 4.6 V (pin ≤ 3.1 V); offset 2.50 ± 0.05 V | pass (D63 method) | 12 Dec 2026, stakeholder: 6.86 → PO ≈ 2.53–2.54 V (offset pot at end of travel; within ±0.05); 4.01 → PO ≈ 3.05 V ≤ 4.6 V |
+| B-02 | pH divider | Measure V35 with PO connected | multimeter; **or (D63):** `raw` pH pin mV in the same buffer before and after removing the b1 jumper: ratio ≈ 1.33 (0.667 / 0.5) ± 3 % | 0.667 × PO ± 2 % | pass (D63 method) | 4.01 buffer: pin 2028 mV without jumper vs 1523–1527 mV with jumper, ratio 1.33 |
 | B-03 | 3V3 rail | Measure under WiFi TX + TDS on | multimeter | 3.2–3.4 V | needs-hardware | |
 | B-04 | TDS supply | Measure VCC at GPIO25 and the module current | multimeter (series) | ≥ 3.1 V, ≤ 10 mA. If < 3.0 V or > 12 mA, add a high-side PNP/P-MOSFET | needs-hardware | |
-| B-05 | Moisture | `raw` in air / water | serial | Spread ≥ 800 mV; note whether dry is > 2450 mV | needs-hardware | |
+| B-05 | Moisture | `raw` in air / water | serial | Spread ≥ 800 mV; note whether dry is > 2450 mV | pass | air ≈ 2295–2308 mV (below 2450, so linear range), water 1071–1120 mV; spread ≈ 1200 mV |
 | B-06 | Moisture % | Dry pot vs watered pot | serial/OLED | < 30 % / > 50 % | needs-hardware | |
-| B-07 | pH 2-point | `cal ph686`, `cal ph401`, `cal show` | serial | Slope 0.16–0.19 V/pH; 6.86 re-read ± 0.1. Uncalibrated, PO 2.50 V reads pH ≈ 7.0 | needs-hardware | |
+| B-07 | pH 2-point | `cal ph686`, `cal ph401`, `cal show` | serial | Slope 0.16–0.19 V/pH; 6.86 re-read ± 0.1. Uncalibrated, PO 2.50 V reads pH ≈ 7.0 | pass | V6.86 2.534 / V4.01 3.044 V, slope 0.179 V/pH @ 29.1 °C; 6.86 re-check OK (stakeholder); 04_calibration §6 |
 | B-08 | pH/TDS interference | pH in 6.86 buffer with the TDS probe out of the cup vs in the cup but unpowered | serial | Δ ≤ 0.1 pH, else use separate cups | needs-hardware | |
 | B-09 | 3 TDS cups | REFERENCE → set baseline; PLAIN; NUTRIENT | OLED + dashboard | PLAIN < 0.7 × base → FERTILISE; NUTRIENT > 1.3 × base → SKIP FERTILISER; REFERENCE → OK. **REFERENCE pH 4.2–6.5** and **PLAIN pH ≥ 4.0** (D-15) | needs-hardware | |
-| B-10 | Temperatures | DS18B20 vs DHT22 in still air | serial | within ±1 °C | needs-hardware | |
+| B-10 | Temperatures | DS18B20 vs DHT22 in still air | serial | within ±1 °C | pass | DS18B20 30.2 °C vs DHT22 30.4 °C |
 | B-11 | Null on failure | Unplug each sensor; then all three soil sensors | OLED/payload | `--`/`null` per sensor; all three null → amber **NO DATA** in CLOUD/LAN/LOCAL | needs-hardware | |
 | B-12 | Power bank | 15 min idle | observe | Bank does not auto-off | needs-hardware | |
 | B-13 | Battery | 60 min, USB meter | meter | ≤ 300 mA average, no resets | needs-hardware | |
@@ -113,8 +113,8 @@ arduino-cli core list; arduino-cli lib list      # record versions in PASS repor
 
 | ID | Area | Test | Method | Expected | Status | Evidence |
 |---|---|---|---|---|---|---|
-| K-01 | soil_node | compile, ESP32 Dev Module | stakeholder build step | Ends with `Sketch uses N bytes (X%) of program storage space. Maximum is 1310720 bytes.` and no `error:`. Deprecation **warnings** (for example `ADC_11db`) are OK. If `Sketch too big`, choose Partition Scheme "Huge APP" (`--fqbn esp32:esp32:esp32:PartitionScheme=huge_app`) | stakeholder build step | record output + `core list`/`lib list` |
-| K-02 | cam_node | compile, AI Thinker ESP32-CAM | stakeholder build step | Same success line, no `error:` | stakeholder build step | |
+| K-01 | soil_node | compile, ESP32 Dev Module | stakeholder build step | Ends with `Sketch uses N bytes (X%) of program storage space. Maximum is 1310720 bytes.` and no `error:`. Deprecation **warnings** (for example `ADC_11db`) are OK. If `Sketch too big`, choose Partition Scheme "Huge APP" (`--fqbn esp32:esp32:esp32:PartitionScheme=huge_app`) | pass (stakeholder, 12 Dec 2026) | Compiled, uploaded and running on the 30-pin DevKit V1 (`[read]` every 10 s). Size line and core/library versions not yet recorded |
+| K-02 | cam_node | compile, AI Thinker ESP32-CAM | stakeholder build step | Same success line, no `error:` | pass (stakeholder, 12 Dec 2026) | Uploaded to ESP32-CAM: `[cam] ok`, WiFi joined, `/preview` works. Size line not recorded |
 | K-03 | Libraries | Sketch header = guide §1 table | static | match (ArduinoJson **7.x** required: `JsonDocument` without a size) | pass | soil_node.ino:13-14; guide §1 |
 | K-04 | Guide supports a first-time compile | Verify step, expected success line, error table | static | See D-17 | fail (D-17) | 06_assembly_guide_beginner.md §3, §5, §6 |
 

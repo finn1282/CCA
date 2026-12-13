@@ -33,16 +33,16 @@ Deliverables: Markdown report (Parts 1–3 + progress report), interactive prese
 If using Claude Code: start a session in this repo and say *"You are the project lead. Read 00_lead/HANDOFF.md and continue from the current phase."*
 
 ## 4. Current state (2026-12-12) — team work complete; stakeholder building hardware
-**2026-12-12 update (D60–D62):** board variant confirmed (30-pin DevKit V1, 2 × 400-point breadboards), 3D viewer `02_hardware/sim3d/` + Wokwi `02_hardware/wokwi/` built and verified (PASS_D60), stakeholder started the physical build — progress in `00_lead/build_log.md`, coached via `briefs/build_coach.md`.
+**2026-12-12 update (D60–D62):** board variant confirmed (30-pin DevKit V1, 2 × 400-point breadboards), 3D viewer `02_hardware/sim3d/` + Wokwi `02_hardware/wokwi/` built and verified (PASS_D60), stakeholder build (D63/D64): both sketches compile and run; soil steps 1–7 pass; moisture + pH calibrated; camera `[cam] ok`; next = WiFi/backend, TDS baseline, demo run, remaining B-tests — progress in `00_lead/build_log.md`, coached via `briefs/build_coach.md`.
 
-Decisions through **D62**; INTERFACES **v0.2.6**; no members running.
+Decisions through **D64**; INTERFACES **v0.2.6**; no members running.
 | Deliverable | Status | Location |
 |---|---|---|
 | Report | ✅ Content final (~4,560 words, 34 refs, est. ~27–28/30; audits 1–2) | `05_report/REPORT.md` |
 | Presentation | ✅ Built + audit fixes (12:30 talk, 5 speakers, Q&A bank, drills) | `06_presentation/` (index.html, SCRIPT.md, REHEARSAL.md) |
 | Technical summary | ✅ Current to D57 | `04_technical/TECHNICAL_SUMMARY.md` |
 | Software | ✅ 35/35 tests; SW verification pass 3 clean | `03_software/` |
-| Hardware | ✅ fw 0.2.6; HW verification pass 2 fixes landed (D-13…D-18 await retest after compile) | `02_hardware/` |
+| Hardware | ✅ fw 0.2.6 compiled + running on real boards (D64); bench B-01/02/05/07/10 pass; D-13…D-18 retest + remaining B-tests after WiFi/backend | `02_hardware/` |
 | Research | ✅ 119 sources | `01_research/` |
 
 **Stakeholder to-dos (in order):**

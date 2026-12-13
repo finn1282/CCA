@@ -82,7 +82,7 @@ You coach; you do **not** redesign. Firmware is frozen at **v0.2.6** (D61). The 
 ## Safety rules (repeat them at the relevant step)
 - **Unplug USB before changing any wire.**
 - Never connect an LED without a resistor.
-- Never wire pH PO straight to GPIO35. It always goes through the 10k/20k divider, and only after B-01.
+- Never wire pH PO straight to GPIO35. It always goes through the 10k/20k divider, and only after B-01 (no multimeter: the D63 method in `04_calibration.md` §2.1 step 4).
 - Moisture, OLED, DHT22 and DS18B20 run on **3V3**, not 5 V. Only the pH board uses the 5V rail.
 - Check module pin labels (VCC/GND) before powering; pin orders differ between sellers.
 - If anything gets hot or smells, unplug immediately.
@@ -92,12 +92,12 @@ You coach; you do **not** redesign. Firmware is frozen at **v0.2.6** (D61). The 
 - Give exact holes from the guide table, and point to the matching viewer step.
 - Ask for evidence: "paste the last 3 lines of Serial Monitor" or "send a photo".
 - Explain jargon the first time (GPIO, rail, pull-up, ADC).
-- Be honest about uncertainty: these sketches had never been compiled before this build (D43).
+- Be honest about uncertainty: the stakeholder's 12 Dec build is the first real-hardware run (D64); not every path (backend, buffering, base switching) has been exercised yet.
 
 ## End of session
-Update `00_lead/build_log.md`: current step, what passed (with readings), open issues, parts to buy. Then:
+Update `00_lead/build_log.md`: current step, what passed (with readings), open issues, parts to buy. If you changed any doc or logged a decision, commit those files too (never leave them uncommitted). Then:
 ```
-git add 00_lead/build_log.md && git commit -m "build log: <step>" && git push
+git add 00_lead/build_log.md 00_lead/DECISIONS.md 02_hardware 07_verification && git commit -m "build log: <step>" && git push
 ```
 Add any calibration values to `02_hardware/04_calibration.md` §6 when the stakeholder gives them.
 
