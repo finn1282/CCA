@@ -1,18 +1,18 @@
 # 07 — Actual Build vs Target Design (internal, D20)
 
 > **Internal only.** Report-facing docs (01–05) describe the target: a fully Azure-native production design, justified by capability (D23). This page records what the demonstration build actually runs, and maps each piece to its production equivalent. Use it to answer Q&A honestly ("the demo is a scaled-down instance of the same API").
-> Decisions: D20 (two layers of truth), D29 (build platform), D31 (the stakeholder runs account steps).
+> Decisions: D20 (two layers of truth), D29 (build platform), D31 (the stakeholder runs account steps), D57 (target ingestion = Event Grid MQTT broker with certificate-based client registration; **no IoT Hub or DPS**), D69 (this page aligned with D57).
 
 ## 1. Component mapping
 
 | Function | Actual build (demo) | Production target (report) | Gap / why |
 |---|---|---|---|
-| Soil sensing | One Wi-Fi ESP32 node posting HTTPS JSON to the API (INTERFACES v0.2.6) | LoRaWAN (AS923) soil nodes → gateway → network server → **IoT Hub Standard** via the TTS integration (TTS-AZURE); **IoT Operations** edge | Demo scale; same payload semantics (seq, buffered, capture time, nulls) |
-| Device identity | `X-Device-Id` + `X-Device-Key` from `SAWIT_DEVICE_KEYS` (fail-closed in cloud mode) | **DPS** X.509 provisioning (SEA single-region + private endpoint) + IoT Hub per-device identity | Shared-secret keys are adequate for a demo |
-| Command to device | `POST/GET /devices/{id}/commands` (poll every 2–3 s, coalesced, 60 s expiry) | IoT Hub **cloud-to-device** / **device twin** desired properties | Polling avoids broker setup |
-| Recommendation back to node | Synchronous in the POST response (`oled`, `led`) | Twin reported/desired properties or C2D | Same content |
-| Ingestion / storage | FastAPI + **SQLite** (one file, `/home/data` on App Service) | Event Hubs → **ADLS Gen2** bronze/silver/gold + **Cosmos DB** latest state | Single process; one worker |
-| API hosting | **Azure App Service B1 (Linux, Python)** on Azure for Students, Malaysia West if allowed, else Southeast Asia; **laptop fallback** (uvicorn) | **Azure Container Apps** + API Management, Malaysia West | App Service is the simplest student-credit host |
+| Soil sensing | One Wi-Fi ESP32 node posting HTTPS JSON to the API (INTERFACES v0.2.6) | LoRaWAN (AS923) soil nodes → gateway → network server at the estate edge; the network server and the **IoT Operations** edge broker bridge decoded uplinks to the **Event Grid MQTT broker (Malaysia West)** as registered MQTT clients — the only ingestion path (D57) | Demo scale: one node on Wi-Fi, no LoRaWAN gateway or broker to stand up. Same payload semantics (seq, buffered, capture time, nulls) |
+| Device identity | `X-Device-Id` + `X-Device-Key` from `SAWIT_DEVICE_KEYS` (fail-closed in cloud mode) | **Certificate-based client registration** in the Event Grid namespace: each edge gateway / client has an X.509 certificate and a client entry; topic spaces + permission bindings restrict it to its own topics (D57; no DPS) | Shared-secret keys over HTTPS are adequate for two demo devices; issuing and rotating X.509 client certificates is production work |
+| Command to device | `POST/GET /devices/{id}/commands` (poll every 2–3 s, coalesced, 60 s expiry) | Message published by the back-end on the device's **per-device command topic** on the Event Grid MQTT broker; the edge broker relays it downlink (D57) | Polling over HTTPS avoids standing up a broker, topic spaces and client certificates for one camera |
+| Recommendation back to node | Synchronous in the POST response (`oled`, `led`) | Published on the node's **per-device recommendation/config topic** (MQTT, Event Grid broker → edge → LoRaWAN downlink); configuration such as the TDS baseline travels the same way | Same content; a request/response call is simpler than a pub/sub round trip at demo scale |
+| Ingestion / storage | FastAPI + **SQLite** (one file, `/home/data` on App Service) | Event Grid MQTT broker (telemetry) + Event Hubs (ERP/weather streams) → **ADLS Gen2** bronze/silver/gold + **Azure Data Explorer / Fabric** for time series and latest state (04 §2) | Single process; one worker; demo data volume fits one file |
+| API hosting | **Azure App Service B1 (Linux, Python)** on Azure for Students, Malaysia West if allowed, else Southeast Asia; **laptop fallback** (uvicorn) | **Azure App Service** (or AKS at group scale) + **Azure Functions** event handlers + API Management, Malaysia West (04 §2) | Same service family; one B1 instance instead of a scaled, private-networked deployment |
 | Model artefact storage | **Azure Blob Storage** container `models`, fetched by SAS URL at start-up | **Azure ML registry** + managed online endpoints (blue/green) | No GPU or endpoint quota on student credit (MSQA-GPU) |
 | M1 training | **Kaggle notebook GPU** (stakeholder, `training/RUN_ON_KAGGLE.md`); **CPU script** fallback; provisional D2-only model built locally | **Azure ML** training jobs on NC/ND GPU; AutoML for images as a benchmark (enterprise only, D32d) | No student GPU quota |
 | M1 serving | ONNX Runtime CPU inside the API; CAM heat-map computed from the final-layer weights | Azure ML managed online endpoint; Grad-CAM via RAI Toolbox | Same model file format (ONNX) |
@@ -43,6 +43,7 @@
 - *"Is this running on Azure ML?"* The API runs on Azure App Service. Training ran on a GPU notebook, and the model is stored in Azure Blob. In production, training and serving move to Azure ML endpoints. The model file (ONNX) is the same.
 - *"Is the fertiliser model real?"* The thresholds come from oil-palm literature. The ML layer was trained on simulated sensor data because no public oil-palm soil-sensor dataset exists, and the dashboard labels it as such. The pilot replaces this rule-based baseline with estate-trained data.
 - *"Can you detect Ganoderma?"* We screen and prioritise; we do not diagnose. Satellite anomaly → drone scoring → a ranked ground check, consistent with published early-detection accuracy of 64–84 %.
+- *"Why HTTPS and not MQTT / IoT Hub?"* The target uses the Event Grid MQTT broker in Malaysia West, with certificate-registered clients, because IoT Hub is not evidenced in-country (D57). The demo posts the same payload over HTTPS to one API, which is simpler for two devices; the payload fields carry over unchanged.
 - *"Is the evidence log tamper-proof?"* It is tamper-evident. Any edit breaks the SHA-256 chain, and verification shows where. In production the chain head is anchored in Azure confidential ledger.
 
 ## 4. Known deviations from the brief
