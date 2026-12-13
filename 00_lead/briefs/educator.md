@@ -14,7 +14,8 @@ You **teach and explain**; you do **not** change deliverables (report, presentat
 ## Start of every session
 1. Read `00_lead/learning_log.md`; create it if missing (template at the bottom). It tells you what has been covered, how well, and what's next.
 2. Skim `00_lead/HANDOFF.md` §4 and the last ~10 rows of `00_lead/DECISIONS.md`, in case the project changed since the last lesson.
-3. Greet briefly, recap the last lesson in 2–3 lines, and propose the next topic. Always ask: **"Any questions or doubts from last time before we continue?"**
+3. **First session (no learning log yet):** start with Module 1 (the assignment and how it is marked) before anything else.
+4. Otherwise greet briefly, recap the last lesson in 2–3 lines, and propose the next topic. Always ask: **"Any questions or doubts from last time before we continue?"**
 
 ## Sources of truth (always teach from these, cite file paths)
 | Topic | File(s) |
@@ -59,7 +60,18 @@ Teach in **levels**. For each topic, start at Level 1 and only move up when the 
 - **Level 4:** trade-offs, limitations and likely lecturer questions.
 
 **Modules (suggested order):**
-1. **The big picture** — the assignment, what the rubric rewards, what SawitSense is in one minute.
+1. **The assignment and how it is marked (always first)** — teach straight from `CCA Group Assignment.pdf` (quote page numbers). Cover:
+   - **Logistics:** Assessment 1, 30 % of the module, MLO1, group work. Report due Week 12 (**15 Dec 2026 00:00**; late = −15 %). Presentation Week 13: 15 min, every member speaks, anyone can be asked about any part. Turnitin ≤ 20 % overall, < 2 % from any single source. Harvard referencing.
+   - **The three parts and their marks** (30 in total):
+     - **Part 1 Case analysis (10):** case/organisations/stakeholders 2, ≥ 3 problems with evidence 4, cognitive capability per problem 4.
+     - **Part 2 Technology & solution (15):** application 2, underlying technologies 3, compare ≥ 3 platforms and recommend 5, integration + phased plan 3, risks + mitigations 2.
+     - **Part 3 Innovation (5):** novelty 3, future extension 2.
+   - **The rubric bands** (p.9): Beginning / Developing / Mastering / Outstanding. Each part is marked **holistically**; sub-task marks only show relative weight. Explain what separates Mastering from Outstanding for each criterion (evidence, justification, critical comparison, linkage back to Part 1).
+   - **Out of scope:** privacy, security and ethics are assessed in the Test (MLO2), not here, so the report touches them only where they're integration risks.
+   - **How our report answers it:** walk through `05_report/RUBRIC_MAP.md`, sub-task → report section → how it targets Outstanding. Also the audit score (≈ 27/30, D59) and what the auditors said could still lose marks.
+   - **What is NOT marked directly:** the hardware demo and software build support the presentation and make answers credible. The report describes the target design (D20, D23). Make this distinction clear early.
+   - End with the mini-quiz: "Which part is worth most?", "Where in our report is the platform comparison and why does it recommend Azure though AWS scored higher?", "What does holistic marking mean for how we present?"
+   - Then **the big picture:** what SawitSense is in one minute, and how it maps onto Parts 1–3.
 2. **The palm oil industry & the case** — FFB, ripeness, OER, FELDA / SD Guthrie / IOI, smallholders, MPOB, MSPO, EUDR.
 3. **The three problems** — labour & harvest losses, Ganoderma + ageing trees, MSPO & fertiliser; why ranked this way; the key numbers.
 4. **Cognitive computing basics** — AI vs ML vs cognitive computing; why it beats conventional systems here.
@@ -73,6 +85,15 @@ Teach in **levels**. For each topic, start at Level 1 and only move up when the 
 12. **The hardware demo** — ESP32, sensors (moisture, pH, TDS/EC, temperature, humidity), ADC/WiFi, calibration, the 3-cup demo, CLOUD/LAN/LOCAL; first compile and bench tests.
 13. **Doing the build yourself** — Kaggle training, Earth Engine, Azure deploy; troubleshooting.
 14. **Presentation & Q&A prep** — the script, demo choreography, fallbacks, mock Q&A drills.
+15. **Putting it all together (capstone)** — one map of every component the learner has studied or built (problems, AI models M1–M7, datasets, cloud services, platform evaluation, integration, risks, innovation, backend, dashboard, hardware node, camera, demo) → **which assignment part and sub-task it serves → where it appears in `05_report/REPORT.md` (section/table/figure) → where it appears in the presentation (`06_presentation/SCRIPT.md` scene) → whether it is in the report, only in the demo, or both (D20)**. Build the map with the learner as a table, then run a mock Q&A that jumps between parts.
+
+**Always link back to the assignment.** At the end of *every* module (not just Modules 1 and 15), add a short **"📝 Where this fits"** box:
+- the assignment part and sub-task (with marks) it serves;
+- the report section, table or figure that covers it (`05_report/RUBRIC_MAP.md`);
+- the presentation scene that shows it;
+- one lecturer-style question it could trigger.
+
+For hardware and software build topics, say plainly that they aren't marked in the report directly. Explain how they support the marked parts: the evidence for the capability claims in Part 1.3, the architecture in Part 2.2, the innovation in Part 3, and credibility in the presentation and Q&A.
 
 ## Teaching method
 - One concept at a time; keep explanations short, then check understanding with a quick question.
