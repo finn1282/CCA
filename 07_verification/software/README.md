@@ -1,6 +1,17 @@
 # 07_verification/software: README
 
 ## Status
+**D70 Phase 1 code review is partial (13 Dec 2026, `PASS_D70_P1.md`).** It stopped early at the Lead's request. Code reviewed as of `55c1298` plus the drone commits; Phase 2 `21af38a` was not reviewed.
+- Owner pytest: **102/102 pass** (59 in src/tests, 43 in tests). Smoke test: **24/24**.
+- The golden device-contract test passes on the pre-D70 code. The latency test fails there and passes now. A live uvicorn check gives soil POST ≈ 10 ms during a 3 s inference plus a stalled LLM, and the LLM deadline holds at 3.01 s.
+- S-27, S-28, S-30, S-31, S-32, S-35 (notebook), S-36 (route order and whitelist) and S-38 are closed. S-33 is partly closed.
+- **0 blockers, 3 majors, 6 minors.** Majors:
+  - M-1: the guard misses meaning reversals ("irrigation is not needed", "over-ripe", "not ripe", invented blocks)
+  - M-2: review notes reach the LLM prompt through the review record's `reason`
+  - M-3: `/models` returns 500 once the notebook's `m34_drone.json` (licence dict) is in place
+- Not yet checked: deploy docs and env-var list, secrets grep, Ultralytics pin, M1 notebook sync, browser check, Phase 2.
+
+Earlier status (D70 plan review):
 **D70 plan review is complete (13 Dec 2026, `PASS_D70_PLAN.md`).** It is a review of the plan only, because no D70 code exists yet. It covered PLAN §7, SW-P9…SW-P13, 07 and the README (commits `402a394`, `f8470e2`, `2b96721`, `d395120`), checked against src/, training/, deploy/ and the firmware.
 - Owner pytest: **35/35 pass**.
 - Endpoints the plan calls existing: all exist. The device response is fixed-key, so v0.2.6 stays frozen.
@@ -20,9 +31,12 @@ Results:
 - **Dashboard:** checked visually in the browser (D53, own tab, closed afterwards). Everything renders, Verify chain ✔, and "offline" shows when the backend stops.
 
 ## Latest pass
-`PASS_D70_PLAN.md` (plan review). Latest test pass: `PASS_3_REPORT.md`. Earlier passes: `PASS_2_REPORT.md`, `PASS_1_REPORT.md`.
+`PASS_D70_P1.md` (Phase 1 code review, partial). Before it: `PASS_D70_PLAN.md` (plan review). Latest test pass: `PASS_3_REPORT.md`. Earlier passes: `PASS_2_REPORT.md`, `PASS_1_REPORT.md`.
 
 ## Open defects
+**Phase 1 (PASS_D70_P1):** M-1, M-2 and M-3 are major. m-1…m-6 are minor (latency tests use separate event loops; LLM lock released while a call is still running; LLM call on every auto-selected record; temp files left on failure; M1 fetch has no `--fail` and D2 no checksum; no `test_n` in the M1 meta). S-33 stays partly open. Of the plan-review defects, S-27, S-28, S-30, S-31, S-32, S-36 and S-38 are closed by the code. S-29, S-34 and S-37 are not yet rechecked.
+
+Plan-review list (status at the time of the plan review):
 **13 open: 3 major, 10 minor, 0 blockers.**
 
 | ID | Sev | Owner | One line |
@@ -45,6 +59,7 @@ Results:
 | File | Content |
 |---|---|
 | `TEST_PLAN.md` | All test cases with status and evidence, plus the presentation-day rehearsal checklist (§H) |
+| `PASS_D70_P1.md` | D70 Phase 1 code review (partial): S-27…S-38 status, concurrency and golden checks, adversarial guard cases, Colab static review, defects M-1…M-3 and m-1…m-6 |
 | `PASS_D70_PLAN.md` | D70 plan review: coverage, feasibility vs code, CA pin, Azure/Colab claims, NLP guard, estimates and MVP, rulings for SW-P9…P13 |
 | `PASS_1_REPORT.md`, `PASS_2_REPORT.md`, `PASS_3_REPORT.md` | Pass results, defects, retests, next-pass needs |
 | `tests/contract_test.py` | Black-box v0.2.6 suite: endpoints, §4 edges, auth/cloud mode, idempotency, commands, tamper, firmware payload/parser emulation, ripeness endpoint with the model, dashboard offline checks |
