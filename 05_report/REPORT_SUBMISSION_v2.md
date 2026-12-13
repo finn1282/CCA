@@ -18,7 +18,7 @@ Introduction
 
 In 2025 Malaysia's 5.70 million hectares of oil palm produced 20.28 million tonnes of crude palm oil (CPO), the highest output in ten years, and exports of palm products earned RM112.4 billion (Malaysian Palm Oil Board (MPOB), 2026). The case concerns three producers that typify the sector: the FELDA settlement scheme, the multinational SD Guthrie and the digitising IOI Corporation.
 
-All three producers face the same underlying difficulty. Their key field decisions depend on human judgement applied to images, sensor readings and regulations. Staff must decide when to harvest, which palms are diseased and how much fertiliser to apply. Yet the workforce that supplies this judgement is shrinking (The Edge Malaysia, 2026). Cognitive computing systems perceive patterns in data, reason over domain knowledge and explain their conclusions, and these abilities make them well suited to the task.
+All three producers face the same underlying difficulty. Their key field decisions depend on human judgement applied to images, sensor readings and regulations. Staff must decide when to harvest, which palms are diseased and how much fertiliser to apply. Yet the workforce that supplies this judgement is shrinking (The Edge Malaysia, 2026a). Cognitive computing systems perceive patterns in data, reason over domain knowledge and explain their conclusions, and these abilities make them well suited to the task.
 
 The report is organised in three parts. Part 1 analyses the case and identifies and ranks the key problems. Part 2 proposes the SawitSense application, evaluates enterprise platforms and plans integration and implementation. Part 3 explains what makes the solution novel and how it can be extended in future.
 
@@ -28,7 +28,7 @@ Part 1 Case Analysis and Problem Identification
 
 1.1.1 Organisations
 
-The case involves three organisations with markedly different operating models. FELDA, the national land-settlement agency, controls about 870,000 hectares (ha). Around 490,000 ha of this land are worked by settlers, while about 330,000 ha of commercial estates are run by FGV, which FELDA has taken private (The Edge Malaysia, n.d.). The scheme supports 112,635 settler families (New Straits Times, 2019).
+The case involves three organisations with markedly different operating models. FELDA, the national land-settlement agency, controls about 870,000 hectares (ha). Around 490,000 ha of this land are worked by settlers, while about 330,000 ha of commercial estates are run by FGV, which FELDA has taken private (The Edge Malaysia, 2026b). The scheme supports 112,635 settler families (New Straits Times, 2019).
 
 SD Guthrie, formerly Sime Darby Plantation, is a multinational estate group. It has raised its land-to-labour ratio from 10.7 to between 13 and 13.5 ha per worker, and it aims to reach 15 ha per worker by 2028. The company nevertheless states that harvesting still has no mechanised solution (The Edge Malaysia, 2025). Its estate master data are held in SAP, its enterprise resource planning (ERP) system (BSI Services Malaysia, 2023).
 
@@ -50,23 +50,23 @@ The sector is therefore high-performing but fragile. Its recent gains depend on 
 
 1.2.1 Prioritisation Criteria
 
-The problems named in the case brief were tested against published evidence and ranked on four criteria. The first criterion is the scale of loss. The second is urgency. The third is the extent to which today's remedy depends on scarce labour. The fourth is cognitive addressability, which asks whether the binding constraint on the problem is information and judgement, since these are what a cognitive system can supply.
+The problems named in the case brief were tested against published evidence and ranked on four criteria. The first criterion is the scale of loss. The second is urgency. The third is the extent to which today's remedy depends on scarce labour. The fourth is cognitive addressability, which asks whether the binding constraint on the problem is information and judgement, since these are what a cognitive system can supply. The ratings are qualitative judgements drawn from the cited evidence rather than outputs of a formal scoring model, and they were made before any solution or platform was considered. The ranking does not depend on the loss estimates alone: even if the employer estimate for P1 is heavily discounted, P1 still leads on urgency and on labour dependence.
 
 Table 1 summarises the evidence for each problem against these criteria and gives the resulting rank. As the table shows, all three problems are serious and cognitively addressable, but P1 combines large, quantified losses and high urgency with the heaviest dependence on scarce labour, which places it first.
 
 Table 1: Problem prioritisation
 Problem	Scale of loss	Urgency	Labour dependence of current remedy	Cognitive addressability	Rank
-P1 Labour shortage and harvest losses	RM7.5–20 billion a year (employer estimate); about RM2.2 billion per 0.5-point loss in oil extraction rate (OER)	High: 30,000 workers short (2026)	Very high: grading and harvesting rounds rely on scarce harvesters	High	1
+P1 Labour shortage and harvest losses	About RM1 billion of ripe fruit unharvested (2021); RM7.5–20 billion a year (employer estimate); illustrative sensitivity: about RM2.2 billion per 0.5-point loss in oil extraction rate (OER)	High: 30,000 workers short (2026)	Very high: grading and harvesting rounds rely on scarce harvesters	High	1
 P2 Ganoderma basal stem rot (with ageing stands)	43% loss of economic return within six months; 860,610 ha at risk by 2040	Medium to high: progressive and hidden	High: visual census	High for basal stem rot; low for ageing	2
 P3 MSPO compliance and fertiliser efficiency	Fertiliser about 30% of production cost; market access	High: EUDR applies from December 2026	Medium: clerical	High	3
 
 1.2.2 P1 Labour Shortage and Harvest Losses
 
-The labour shortage is the most labour-bound of the three problems and carries the largest quantified cost. About 80% of plantation workers are foreign, and employers estimate that shortages cost the sector between RM7.5 billion and RM20 billion a year (Ramendran, 2026). In October 2026 the sector was 30,000 workers short, and replacing a worker takes about six months. In 2021 about RM1 billion of ripe fruit went unharvested (The Edge Malaysia, 2026).
+The labour shortage is the most labour-bound of the three problems and carries the largest quantified cost. About 80% of plantation workers are foreign, and employers estimate that shortages cost the sector between RM7.5 billion and RM20 billion a year (Ramendran, 2026). In October 2026 the sector was 30,000 workers short, and replacing a worker takes about six months. In 2021 about RM1 billion of ripe fruit went unharvested (The Edge Malaysia, 2026a).
 
-The shortage damages quality as well as volume. When workers are scarce, harvesting rounds stretch from the recommended 7 to 13 days to between 20 and 25 days, which degrades the quality of the bunches (Ahmad et al., 2020). The OER is sensitive to that quality, and MPOB credits the OER gain of 2025 to a higher share of ripe fruit (MPOB, 2026). Mills processed about 103 million tonnes of fresh fruit bunches (FFB) in 2025, a figure obtained by dividing 20.28 million tonnes of CPO by the OER of 19.74%. Each loss of 0.5 percentage points in OER is therefore equivalent to about 0.51 million tonnes of CPO, or RM2.2 billion at a price of RM4,292.50 per tonne (authors' calculation from MPOB, 2026).
+The shortage damages quality as well as volume. MPOB engineers report estates where, for lack of workers, the harvesting round had to be stretched to about once every 20 to 25 days, against a recommended interval of 10 to 12 days (Jelani et al., 2018, pp. 276–277). Bunches left too long over-ripen, shed loose fruit and lose quality (Yee, 2026). The OER is sensitive to that quality: MPOB attributes the rise in OER from 19.67% in 2024 to 19.74% in 2025 mainly to a higher proportion of ripe, good-quality bunches (MPOB, 2026). The observed change was small, at 0.07 percentage points, so the unharvested fruit noted above is the better measure of the problem's scale. A sensitivity calculation nevertheless shows why quality matters. Mills processed about 103 million tonnes of fresh fruit bunches (FFB) in 2025, a figure obtained by dividing 20.28 million tonnes of CPO by the OER of 19.74%. A hypothetical loss of 0.5 percentage points in OER would therefore equal about 0.51 million tonnes of CPO, or RM2.2 billion at a price of RM4,292.50 per tonne (authors' calculation from MPOB, 2026). This figure is an illustration of exposure, not an observed loss.
 
-The shortage eased in 2024 and 2025 but is now returning (The Edge Malaysia, 2026). The need is therefore not a one-off fix but structural resilience against a recurring constraint.
+The shortage eased in 2024 and 2025 but is now returning (The Edge Malaysia, 2026a). The need is therefore not a one-off fix but structural resilience against a recurring constraint.
 
 1.2.3 P2 Declining Stand Productivity: Ganoderma (Primary) and Ageing
 
@@ -80,13 +80,13 @@ Ageing stands also depress yield, but the constraint there is different: it is t
 
 The third problem combines regulatory compliance with input efficiency. MSPO certification is mandatory and covers 87% of the planted area, and the 2022 version of the standard adds a deforestation cut-off date of 31 December 2019 (MSPO and EFI, 2025). Large estates of more than 500 ha are certified under MS 2530-3-2:2022, and mills under MS 2530-4-1:2022. The standard requires site-management standard operating procedures (SOPs) with implementation records, for example for fertilising (clause 4.1.3). It also requires traceability of FFB (clause 4.2.2) and annual reporting of greenhouse gas (GHG) emissions (clause 4.5.4) (MPOCC, 2023a; 2023b).
 
-Fertiliser efficiency is closely linked to these records. Fertiliser accounts for about 30% of production cost, and a 40% cut in fertiliser can reduce yields by at least 20% (Chong, 2026). Growers therefore need advice that is specific to each site rather than blanket cuts.
+Fertiliser efficiency is closely linked to these records. Fertiliser accounts for about 30% of production cost, and a 40% cut in fertiliser can reduce yields by at least 20% (Chong, 2026). Growers therefore need advice that is specific to each site rather than blanket cuts. This fertiliser evidence rests mainly on a single press report (Chong, 2026), so the cost share and the yield penalty are treated as indicative and will be re-measured against the pilot baseline (Section 2.4.3). Compliance and fertiliser efficiency are nevertheless treated as one problem because they share the same records: clause 4.1.3 requires implementation records for fertilising (MPOCC, 2023a), so the data that make advice site-specific are also the evidence that an auditor asks for.
 
-The EUDR adds further pressure, since it applies to large operators from 30 December 2026 (European Commission, 2026). The EU, however, takes only 6.8% of Malaysia's exports (MPOB, 2026). MSPO is therefore the driver that applies to every producer, while the EUDR is an additional requirement for those who export to the EU.
+The EUDR adds further pressure, since it applies to large operators from 30 December 2026 (European Commission, 2026). The EU, however, takes only 6.8% of Malaysia's palm oil exports (MPOB, 2026). MSPO is therefore the driver that applies to every producer, while the EUDR is an additional requirement for those who export to the EU.
 
 1.2.5 Interaction Between the Problems
 
-The three problems are not independent. The Ganoderma census and the compliance paperwork draw on the same scarce labour as harvesting does (Khoo and Chong, 2023; The Edge Malaysia, 2026). P1 is therefore the root priority, and one integrated system that relieves all three demands on labour is preferable to three separate tools.
+The three problems are not independent. The Ganoderma census and the compliance paperwork draw on the same scarce labour as harvesting does (Khoo and Chong, 2023; The Edge Malaysia, 2026a). P1 is therefore the root priority, and one integrated system that relieves all three demands on labour is preferable to three separate tools.
 
 1.3 Cognitive Computing Capabilities for Each Problem
 
@@ -112,7 +112,7 @@ For P3, a knowledge base encodes agronomic thresholds and MSPO criteria (MPOCC, 
 
 A conventional dashboard falls short because it can display an acidic reading but cannot infer that the block needs lime before fertiliser, nor record why. SawitSense adds counterfactual explanations, which state what would change the advice. An example is: "had pH been inside the knowledge base's optimal band, the advice would be to fertilise". Explanations of this kind let agronomists challenge the model, and the Azure Responsible AI dashboard generates them for tabular models such as this one (Microsoft, 2025).
 
-Finally, each recommendation is stored together with its input data and the MSPO clause it supports. Compliance evidence therefore becomes a by-product of normal work rather than a separate clerical task.
+Finally, each recommendation is stored together with its input data and the MSPO clause it supports. Much of the compliance evidence is therefore captured during normal work rather than compiled afterwards as a separate clerical task, although an auditor must still verify it.
 
 1.3.4 Comparison with Conventional Approaches
 
