@@ -5,6 +5,7 @@
 - **Length:** ≈ 2,750 words of prose, plus tables and 3 Mermaid diagrams (≈ 4,250 words in total).
 - **Citations:** every key cited resolves in `01_research/sources.md`.
 - **Checks re-run for this summary:** owner tests, 35/35 pass (24 Nov 2026).
+- **13 Dec 2026 (CHECK_D69 fix):** §9 roadmap now names the target M2 as a learned time-to-ripe **(survival)** model, matching D69; no other M2 wording said "regression". D70 build-scope change not yet reflected (waits for the Software plan).
 
 ## Outputs
 | File | Content |

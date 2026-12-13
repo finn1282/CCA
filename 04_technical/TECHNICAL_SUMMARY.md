@@ -340,4 +340,4 @@ There is no public data for harvest timing, oil-palm soil sensors or multispectr
 5a. Stakeholder items for the report/presentation (D54): Appendix A contributions, cover/TOC/forms, Figure 1 export, formatting.
 6. Full rehearsal R-01…R-14.
 7. Stretch: train M3/M4 on D4 on a GPU with the disjoint split kept.
-8. Target roadmap (report): estate-trained M6, a learned time-to-ripe model for M2, yield forecasting, multispectral BSR detection, SAP write-back and ledger anchoring [AZ-SAP] [AZ-ACL].
+8. Target roadmap (report): estate-trained M6, a learned time-to-ripe (survival) model for M2, yield forecasting, multispectral BSR detection, SAP write-back and ledger anchoring [AZ-SAP] [AZ-ACL].
