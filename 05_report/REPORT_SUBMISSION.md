@@ -14,7 +14,7 @@ Four enterprise platforms were evaluated. Amazon Web Services (AWS) scores margi
 
 A three-phase roadmap scales SawitSense from a pilot on one estate to use across the whole group. The solution's main novelty is an explain-to-audit evidence log, which turns every decision into tamper-evident evidence for MSPO certification and for the European Union Deforestation Regulation (EUDR).
 
-1 Introduction
+Introduction
 
 In 2025 Malaysia's 5.70 million hectares of oil palm produced 20.28 million tonnes of crude palm oil (CPO), the highest output in ten years, and exports of palm products earned RM112.4 billion (Malaysian Palm Oil Board (MPOB), 2026). The case concerns three producers that typify the sector: the FELDA settlement scheme, the multinational SD Guthrie and the digitising IOI Corporation.
 
@@ -266,7 +266,7 @@ Short term (0–6 months): pilot	One estate, two to three blocks, including one 
 Medium term (6–18 months): scale and integrate	All estates in one region	Rule-based baseline replaced by estate-trained models; harvest window learned from logged grades; F2 live; drift monitoring	SAP work-order write-back; Power BI and Teams; ledger anchoring	Rounds back within 7–13 days; fewer over-ripe bunches; fertiliser skipped where not needed
 Long term (18–36 months): optimise and extend	Whole group plus smallholder co-operatives	Yield forecasting; multispectral BSR detection; continuous learning from overrides; quarterly model-governance review	MSPO GHG export; EUDR geolocation package; APIs for co-operatives	Measurable OER gain; MSPO audits with zero record findings
 
-As Table 5 shows, the short-term pilot covers one estate and two to three blocks, including one with a history of BSR. It runs F1, F4 and F5 on a rule-based baseline, trials F3 screening and requires human approval of every action. Integration at this stage is limited to read-only ERP access and manual audit export. Success is measured by recording a baseline, such as round length against the 7 to 13-day norm, by agronomist agreement of at least 80%, and by acceptance of the audit pack by the internal auditor.
+As Table 5 shows, the short-term pilot covers one estate and two to three blocks, including one with a history of BSR. It runs F1, F4 and F5 on a rule-based baseline, trials F3 screening and requires human approval of every action. Integration at this stage is limited to read-only ERP access and manual audit export. Success is measured by recording a baseline, such as round length against the 7–13-day norm, by agronomist agreement of at least 80%, and by acceptance of the audit pack by the internal auditor.
 
 In the medium term the system scales to all estates in one region. Estate-trained models replace the rule-based baseline, the harvest window is learned from logged grades, F2 goes live and model drift is monitored. Integration extends to SAP work-order write-back, Power BI and Teams, and anchoring of records in the ledger. Success means harvesting rounds back within 7 to 13 days, fewer over-ripe bunches and fertiliser skipped where it is not needed.
 
