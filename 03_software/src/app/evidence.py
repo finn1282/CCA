@@ -76,6 +76,23 @@ def verify() -> dict:
     return {"ok": True, "checked": n, "head": prev, "message": f"All {n} records intact (SHA-256 chain)"}
 
 
+_verify_cache: dict = {}
+
+
+def verify_cached(max_age_s: float = 30.0) -> dict:
+    """S-32: polled panels reuse the last full verify while the chain head is unchanged (max 30 s).
+    /evidence/verify (the Verify button) always re-checks the whole chain."""
+    import time
+    head = db.q("SELECT id, hash FROM evidence ORDER BY id DESC LIMIT 1")
+    key = (head[0]["id"], head[0]["hash"]) if head else (0, GENESIS)
+    c = _verify_cache
+    if c.get("key") == key and time.monotonic() - c.get("t", 0) < max_age_s:
+        return {**c["res"], "cached": True}
+    res = verify()
+    _verify_cache.update(key=key, t=time.monotonic(), res=res)
+    return {**res, "cached": False}
+
+
 def reviews_for(evidence_id: str) -> list[dict]:
     rows = db.q("SELECT * FROM evidence WHERE kind='review' AND json_extract(record,'$.target')=? ORDER BY id",
                 (evidence_id,))

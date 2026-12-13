@@ -16,6 +16,9 @@ ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 _pkg_model = SRC_DIR / "models" / "m1_ripeness.onnx"
 MODEL_PATH = Path(os.getenv("SAWIT_MODEL", _pkg_model if _pkg_model.exists() else SW_DIR / "models" / "m1_ripeness.onnx"))
 MODEL_META_PATH = MODEL_PATH.with_suffix(".json")
+# M3/M4 drone model metadata (Phase 2; read only for the model card here)
+_pkg_drone = SRC_DIR / "models" / "m34_drone.json"
+DRONE_META_PATH = Path(os.getenv("SAWIT_DRONE_META", _pkg_drone if _pkg_drone.exists() else SW_DIR / "models" / "m34_drone.json"))
 
 # Device credentials: "soilnode-01:key1,cam-01:key2". Default keys are for the local demo only.
 # Where this server runs; shown on the dashboard ("cloud" on Azure, "local" on the laptop).

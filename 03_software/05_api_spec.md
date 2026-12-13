@@ -144,6 +144,21 @@ Body: raw JPEG (≤ 5 MB) with device headers. The block comes from the device m
 | `GET /health` | Liveness | `{"status":"ok","version":"0.2.6","mode":"local","ripeness_model":…,"fertiliser_model":true}` |
 | `GET /`, `GET /harvester` | Dashboard, mobile harvester view | HTML |
 
+### 3.1 Dashboard extensions (v0.2.6 + dashboard extensions)
+Dashboard-side only. Device endpoints (§2) are unchanged and their responses stay byte-identical to v0.2.6 (regression test on recorded responses, including the duplicate replay). Same auth as §3.
+
+| Method & path | Purpose | Response (main fields) |
+|---|---|---|
+| `GET /models?include_metrics=false` | Model cards for M1–M7, F2 and the summary service | `models[]` (`id, name, purpose, input, method, data, version, status, last_used, metrics, caveat`), `nlp` (service status), `metrics_policy`. `status` ∈ `REAL DATA, PROVISIONAL, SIMULATED, RULE-BASED, KNOWLEDGE-BASED, NOT AVAILABLE, AI-PHRASED, TEMPLATE`. `metrics` is `null` by default; with `include_metrics=true` a value appears only for a model whose figure has been independently reproduced on the serving path, labelled "internal test, not a field result" with `n` |
+| `GET /summary/estate?llm=true` | Plain-language estate brief (soil actions, crew shortfall, screening flags, chain status) | `scope, text, source, template, status, cached, summary_sha256` |
+| `GET /summary/{evidence_id}?llm=true` | Plain-language summary of one decision | as above + `evidence_id`; `404` if unknown |
+
+**Summary rules.** `text` is first produced from an English template over facts already decided by the rules and models. When a language-model endpoint is configured, the same facts are re-phrased by it (`source: "llm:<model>"`, else `"template"`). A **numeric/action guard** discards any reply that introduces a number not in the facts (after normalising `30`/`30.0`/`30 %`, fractions vs. percentages and spelled-out numbers; block IDs ignored), names a different action or ripeness class, negates the action, or omits it; the template is returned instead (`status: "guard-rejected:<reason>"`). The guard does not check added causes, so the summary is advisory text only. Calls run outside the request's database work, with an overall deadline (`status: "timeout"`), one at a time, rate-capped, and cached by SHA-256 of (model, prompt version, facts). Free-text review notes are never sent. Summary text is **not** part of the evidence chain; `?llm=false` returns the template immediately.
+
+**Review additions.** `POST /evidence/{id}/review` accepts optional `summary_source` (`template` or `llm:<model>`) and `summary_sha256` (64 hex), stored in the review record as `summary_seen`, so the text a reviewer saw is traceable without hashing it into the chain. For `ganoderma_screening` records, `override_action` ∈ `confirm_suspect | dismiss`.
+
+**Record additions.** New `soil_recommendation` records carry `output.ml.path[]` (`feature, threshold, value, went`): the M6 decision path shown in the decision-flow view. `GET /meta` thresholds add `ph_typical_top` (5.5) for the chart bands.
+
 ## 4. Evidence record (stored, hashed)
 
 ```json
@@ -171,3 +186,6 @@ Body: raw JPEG (≤ 5 MB) with device headers. The block comes from the device m
 | `SAWIT_MODEL` | `models/m1_ripeness.onnx` (+ `.json`), looked up next to `app/` first (deploy zip), then in `03_software/models/` | optional override |
 | `SAWIT_MODEL_URL` / `SAWIT_MODEL_META_URL` | unset | optional SAS URLs to download the model once if it is not on disk (user-delegation SAS ≤ 6 days, S-18). Not needed when the model ships in the zip |
 | `SAWIT_HARVEST_ROUND_DAYS` | 10 | — |
+| `SAWIT_PRELOAD_MODELS` | `0` | `1`: load models at start-up |
+| `SAWIT_LLM_BASE_URL` / `SAWIT_LLM_MODEL` / `SAWIT_LLM_API_KEY` | unset (templates only) | OpenAI-compatible chat-completions endpoint for summary phrasing; the key is a secret held in the platform's settings store, never in the repository or logs. All three are needed to enable it |
+| `SAWIT_LLM_TIMEOUT_S` / `SAWIT_LLM_MAX_TOKENS` | 6 / 160 | overall deadline per call / reply length |

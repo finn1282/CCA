@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import logging
 import uuid
+from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from typing import Literal
 
@@ -18,25 +19,28 @@ from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, field_validator
 
-from . import analytics, config as C, db, evidence, inference, recommender
+from . import analytics, config as C, db, evidence, inference, nlp, recommender
 
 APP_VERSION = "0.2.6"
 log = logging.getLogger("sawitsense")
-app = FastAPI(title="SawitSense API", version=APP_VERSION,
-              description="Smart palm oil plantation decision support — explain-to-audit build")
-# The presentation embeds the dashboard/API from another origin (06_presentation).
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
-C.ensure_dirs()
 
 
-@app.on_event("startup")
-def _preload() -> None:
-    if C.PRELOAD_MODELS:
+@asynccontextmanager
+async def _lifespan(_app):
+    if C.PRELOAD_MODELS:   # SAWIT_PRELOAD_MODELS=1 on Azure: the first call on stage is fast
         try:
             inference._load()
             log.info("M1 model preloaded")
         except inference.ModelUnavailable as e:
             log.warning("M1 preload skipped: %s", e)
+    yield
+
+
+app = FastAPI(title="SawitSense API", version=APP_VERSION, lifespan=_lifespan,
+              description="Smart palm oil plantation decision support — explain-to-audit build")
+# The presentation embeds the dashboard/API from another origin (06_presentation).
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+C.ensure_dirs()
 
 
 COMMAND_TTL_S = 60
@@ -124,6 +128,7 @@ class Command(BaseModel):
 
 SOIL_ACTIONS = ("ok", "irrigate", "drain", "lime", "fertilise", "skip_fertiliser", "watch")
 RIPENESS_CLASSES = ("unripe", "underripe", "ripe", "overripe")
+SCREENING_DECISIONS = ("confirm_suspect", "dismiss")   # S-30: ganoderma_screening reviews
 
 
 class Review(BaseModel):
@@ -131,6 +136,9 @@ class Review(BaseModel):
     by: str = Field("agronomist", max_length=64)
     note: str = Field("", max_length=500)
     override_action: str | None = None
+    # S-33: which summary the reviewer saw (source + SHA-256 only; the LLM text itself is never hashed in)
+    summary_source: str | None = Field(None, pattern=r"^(template|llm:[\w.\-/:@]{1,100})$")
+    summary_sha256: str | None = Field(None, pattern=r"^[0-9a-f]{64}$")
 
 
 # ---------------------------------------------------------------- ingestion: soil node
@@ -305,7 +313,7 @@ def _latest_ripeness() -> dict | None:
 
 
 @app.get("/api/v1/latest")
-def latest(_=Depends(read_auth)) -> dict:
+def latest(_=Depends(read_auth)) -> dict:   # also called directly by summary_estate
     # D-04 / D-16 (v0.2.6): "latest" = the most recently CAPTURED non-buffered reading per device, so a
     # buffered replay arriving after a fresh reading never replaces it, and a seq reset after a reboot
     # cannot pin an old reading. Devices that have sent only buffered rows fall back to their newest row.
@@ -360,7 +368,7 @@ def evidence_review(evidence_id: str, rv: Review, _=Depends(admin_auth)) -> dict
         raise HTTPException(404, "No such evidence record")
     if rv.decision == "override" and not rv.override_action:
         raise HTTPException(422, "override_action required when overriding")
-    allowed = RIPENESS_CLASSES if target["kind"] == "ripeness" else SOIL_ACTIONS
+    allowed = {"ripeness": RIPENESS_CLASSES, "ganoderma_screening": SCREENING_DECISIONS}.get(target["kind"], SOIL_ACTIONS)
     if rv.override_action is not None and rv.override_action not in allowed:
         raise HTTPException(422, f"override_action must be one of {list(allowed)} for a {target['kind']} record")
     orig = target["record"].get("output", {})
@@ -370,6 +378,8 @@ def evidence_review(evidence_id: str, rv: Review, _=Depends(admin_auth)) -> dict
                       "reason": f"{rv.decision} by {rv.by}: {rv.note}".strip(": ")},
            # Overrides become labelled examples for the retraining queue (human-in-the-loop, D28).
            "retraining_candidate": rv.decision == "override"}
+    if rv.summary_source:
+        rec["summary_seen"] = {"source": rv.summary_source, "sha256": rv.summary_sha256}
     ev = evidence.append("review", rec, target["device_id"], target["block_id"])
     return {"evidence_id": ev, **rec}
 
@@ -379,7 +389,7 @@ def compliance_coverage(block_id: str | None = None, _=Depends(read_auth)) -> di
     from . import compliance
     rows = list(reversed(evidence.listing(limit=100000, block_id=block_id)))
     return {"block_id": block_id, "records": len(rows), "criteria": compliance.coverage(rows),
-            "chain": evidence.verify()}
+            "chain": evidence.verify_cached()}
 
 
 @app.get("/api/v1/harvest/plan")
@@ -401,7 +411,8 @@ def satellite(_=Depends(read_auth)) -> dict:
 def meta(_=Depends(read_auth)) -> dict:
     return {"app": "SawitSense", "version": APP_VERSION, "mode": C.DEPLOYMENT_MODE,
             "thresholds": {"moisture_low": C.MOISTURE_LOW, "moisture_high": C.MOISTURE_HIGH, "ph_lime": C.PH_LIME,
-                           "ph_watch_top": C.PH_WATCH_TOP, "ph_high": C.PH_HIGH, "tds_default_margin": C.TDS_DEFAULT_MARGIN},
+                           "ph_watch_top": C.PH_WATCH_TOP,
+                           "ph_typical_top": C.PH_TYPICAL_TOP, "ph_high": C.PH_HIGH, "tds_default_margin": C.TDS_DEFAULT_MARGIN},
             "actions": list(recommender.rules.PRIORITY), "ripeness_model": inference.model_info(),
             "fertiliser_model": (recommender._tree() or {}).get("meta")}
 
@@ -413,6 +424,101 @@ def health() -> dict:
     return {"status": "ok", "version": APP_VERSION, "mode": C.DEPLOYMENT_MODE, "time": db.now(),
             "ripeness_model": m.get("model_version") if m.get("available", True) else None,
             "fertiliser_model": bool(recommender._tree())}
+
+
+# ---------------------------------------------------------------- D70 dashboard extensions (SW-P9; not device-facing)
+def _status_label(meta: dict | None, default: str) -> str:
+    if not meta or meta.get("available") is False:
+        return "NOT AVAILABLE"
+    if meta.get("provisional"):
+        return "PROVISIONAL"
+    return default
+
+
+def _metrics(meta: dict | None, include: bool) -> dict | None:
+    """S-27 / SW-P10: no metric number by default; only on request AND only once SW Verification has
+    reproduced it through the serving path (meta flag `serving_path_verified`)."""
+    if not include or not meta or not meta.get("serving_path_verified"):
+        return None
+    m = meta.get("metrics_summary_serving_path")
+    return {"values": m, "n": meta.get("test_n"), "note": "internal test, not a field result"} if m else None
+
+
+@app.get("/api/v1/models")
+def models(include_metrics: bool = False, _=Depends(read_auth)) -> dict:
+    m1 = inference.model_info()
+    tree = (recommender._tree() or {}).get("meta")
+    drone = json.loads(C.DRONE_META_PATH.read_text()) if C.DRONE_META_PATH.exists() else None
+    sat = analytics.satellite()
+    cas = analytics.cascade()
+    plan_ok = analytics.harvest_plan(None, None).get("available", False)
+    last = {k: (evidence.listing(limit=1, kind=k) or [{}])[0].get("created_at")
+            for k in ("soil_recommendation", "ripeness", "ganoderma_screening", "review")}
+    m1_data = (m1.get("data") or "")
+    cards = [
+        {"id": "M1", "name": "Ripeness grading", "purpose": "Grade a fresh fruit bunch from a camera image",
+         "input": "Bunch photo (camera node)", "method": m1.get("architecture", "CNN transfer learning") + "; CAM heat-map",
+         "data": m1_data or None, "version": m1.get("model_version"),
+         "status": "NOT AVAILABLE" if m1.get("available") is False else ("PROVISIONAL" if m1.get("provisional") else "REAL DATA"),
+         "last_used": last["ripeness"], "metrics": _metrics(m1, include_metrics),
+         "caveat": "Public-dataset images, not this estate; a grader reviews low-confidence results"},
+        {"id": "M2", "name": "Harvest timing", "purpose": "Turn the ripeness grade into harvest advice",
+         "input": "M1 grade + harvest round", "method": "Rule-based schedule", "data": "Harvest round assumption",
+         "version": "m2-rules-0.1", "status": "RULE-BASED", "last_used": last["ripeness"], "metrics": None,
+         "caveat": "Schedule is SIMULATED (round length is an assumption)"},
+        {"id": "M3", "name": "Ganoderma crown screening (drone)", "purpose": "Flag suspect palms on drone tiles",
+         "input": "Drone RGB tile", "method": (drone or {}).get("architecture", "Object detector (planned)"),
+         "data": (drone or {}).get("data"), "version": (drone or {}).get("model_version"),
+         "status": _status_label(drone, "REAL DATA"), "last_used": last["ganoderma_screening"],
+         "metrics": _metrics(drone, include_metrics),
+         "caveat": "Survey tiles from another country shown against a demo block; screening, not diagnosis"
+                   + ("; " + drone["licence"] if drone and drone.get("licence") else "")},
+        {"id": "M4", "name": "Palm counting (drone)", "purpose": "Count palms per tile", "input": "Drone RGB tile",
+         "method": "Same detector as M3 (all boxes)", "data": (drone or {}).get("data"),
+         "version": (drone or {}).get("model_version"), "status": _status_label(drone, "REAL DATA"),
+         "last_used": last["ganoderma_screening"], "metrics": None, "caveat": "Illustrative tiles"},
+        {"id": "M5", "name": "NDVI anomaly (satellite)", "purpose": "Find blocks whose canopy greenness drops",
+         "input": "Sentinel-2 NDVI per block", "method": "Per-block z-score against the estate",
+         "data": (cas.get("stage1_satellite") or {}).get("source") if cas.get("available") else None,
+         "version": "m5-z-0.1",
+         "status": "REAL DATA" if sat.get("available") and not sat.get("simulated") else "SIMULATED",
+         "last_used": None, "metrics": None, "caveat": "Screening signal only"},
+        {"id": "M6", "name": "Fertiliser/irrigation tree", "purpose": "Second opinion on the soil rules + confidence",
+         "input": "Moisture, pH, TDS ratio, soil temperature", "method": "Decision tree (JSON) + path attributions",
+         "data": (tree or {}).get("data"), "version": (tree or {}).get("model_version"),
+         "status": "SIMULATED" if tree else "NOT AVAILABLE", "last_used": last["soil_recommendation"], "metrics": None,
+         "caveat": "Rules decide; the tree only tempers confidence and flags disagreement"},
+        {"id": "M7", "name": "MSPO evidence mapping", "purpose": "Tag each decision with MS 2530 criteria",
+         "input": "Evidence records", "method": "Clause mapping + SHA-256 hash chain", "data": "MS 2530 clauses",
+         "version": "m7-map-0.1", "status": "KNOWLEDGE-BASED", "last_used": last["soil_recommendation"],
+         "metrics": None, "caveat": "Shows evidence coverage, not certification"},
+        {"id": "F2", "name": "Crew allocation", "purpose": "Assign harvesters to blocks by urgency",
+         "input": "Ripe bunch estimates, crew size, live grade", "method": "Greedy urgency allocation",
+         "data": "Demo estate", "version": "f2-0.1", "status": "SIMULATED" if plan_ok else "NOT AVAILABLE",
+         "last_used": None, "metrics": None, "caveat": "Estate figures are simulated"},
+        {"id": "NLP", "name": "Plain-language summaries", "purpose": "Phrase decisions for a supervisor",
+         "input": "Facts from the rules and models", "method": "Templates; optional LLM re-phrasing with a numeric/action guard",
+         "data": None, "version": nlp.PROMPT_VERSION, "status": nlp.status()["label"], "last_used": None,
+         "metrics": None, "caveat": "Never decides; falls back to the template on any failure"},
+    ]
+    return {"models": cards, "nlp": nlp.status(), "metrics_policy": "hidden by default (D51, S-27)"}
+
+
+@app.get("/api/v1/summary/estate")   # declared before /summary/{evidence_id} (S-36)
+def summary_estate(llm: bool = True, _=Depends(read_auth)) -> dict:
+    soil = latest(None)["soil"]
+    f = nlp.estate_facts(analytics.harvest_plan(None, _latest_ripeness()), analytics.cascade(),
+                         evidence.verify_cached(), soil)
+    return {"scope": "estate", **nlp.summarise(f, use_llm=llm)}
+
+
+@app.get("/api/v1/summary/{evidence_id}")
+def summary_record(evidence_id: str, llm: bool = True, _=Depends(read_auth)) -> dict:
+    e = evidence.get(evidence_id)
+    if not e:
+        raise HTTPException(404, "No such evidence record")
+    f = nlp.facts_for(e, evidence.reviews_for(evidence_id))
+    return {"scope": "record", "evidence_id": evidence_id, **nlp.summarise(f, use_llm=llm)}
 
 
 # ---------------------------------------------------------------- static

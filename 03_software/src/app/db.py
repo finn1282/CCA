@@ -31,6 +31,9 @@ CREATE TABLE IF NOT EXISTS evidence (
   kind TEXT NOT NULL, device_id TEXT, block_id TEXT, record TEXT NOT NULL,
   mspo TEXT NOT NULL, prev_hash TEXT NOT NULL, hash TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS summaries (  -- NLP cache (D70c); never part of the evidence chain
+  key TEXT PRIMARY KEY, source TEXT NOT NULL, text TEXT NOT NULL, created_at TEXT NOT NULL
+);
 """
 
 
