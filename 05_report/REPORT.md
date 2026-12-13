@@ -28,7 +28,7 @@ The report is in three parts. Part 1 analyses the case and ranks the problems. P
 - **FELDA**, the national land-settlement agency, controls about 870,000 ha. Around 490,000 ha are worked by settlers, and about 330,000 ha of commercial estates are run by FGV, which FELDA has taken private (The Edge Malaysia, n.d.). The scheme supports 112,635 settler families (New Straits Times, 2019).
 - **SD Guthrie** (formerly Sime Darby Plantation) has raised its land-to-labour ratio from 10.7 to 13–13.5 ha per worker, and its target is 15 ha by 2028. It states that harvesting still has no mechanised solution (The Edge Malaysia, 2025). Its estate master data are held in SAP (BSI Services Malaysia, 2023).
 - **IOI** has rolled out SAP S/4HANA across its estates, mills and refinery (IOI Corporation Berhad, 2020).
-- **Connectivity.** IOI had to build more than 100 private 4G/LTE sites across more than 100 estates to connect them for IoT and data-led management (IOI Corporation Berhad, 2026). Estate connectivity is therefore something producers must engineer themselves and cannot assume, and remote blocks remain exposed to outages.
+- **Connectivity.** IOI partnered with CelcomDigi to build more than 100 4G/LTE sites across more than 100 estates to connect them for IoT and data-led management (IOI Corporation Berhad, 2026). Estate connectivity is therefore something producers must engineer themselves and cannot assume, and remote blocks remain exposed to outages.
 
 These are three distinct operating models: a settler scheme, a multinational estate group and a digitising estate group. A useful solution must work for smallholders as well as for ERP-integrated estates.
 
@@ -94,7 +94,7 @@ Each problem is matched to the capability that removes its binding constraint (T
 
 **P1: computer-vision pattern recognition with forecasting and optimisation.**
 - *Capability.* Deep-learning detectors classify bunch ripeness from drone and ground images. A YOLO11 model trained on 11,613 drone images reached 98.3 % mAP at about 7.7 ms per frame (Che Hassan et al., 2026).
-- *From grades to a plan.* Per-block counts of ripe bunches feed a time-to-ripe regression model, which starts from an agronomic rule baseline and learns from logged grades. A greedy assignment optimiser then allocates the available crews to the blocks where the most ripe bunches would otherwise over-ripen.
+- *From grades to a plan.* Per-block counts of ripe bunches feed a time-to-ripe survival model, which starts from an agronomic rule baseline and learns from logged grades. A greedy assignment optimiser then allocates the available crews to the blocks where the most ripe bunches would otherwise over-ripen.
 - *Why conventional methods fall short.* Human grading needs the workers who are missing, samples under 0.4 % of each load and invites disputes (Abdul Hadi et al., 2026). An ERP system cannot read images at all.
 - *Explanation.* Grad-CAM heat-maps and confidence scores explain each grade.
 

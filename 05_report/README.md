@@ -2,6 +2,8 @@
 
 ## Status (24 Nov 2026, revision 2 after compliance audit 2: N-01…N-11 applied; body prose 3,715 + tables 767 ≈ 4,480 words, ≈4,560 with Figure 1; 34 references; 6 tables + 1 figure plus Table 4)
 
+**13 Dec 2026 (D69):** D67 and D68 applied. §1.1 now reads "IOI partnered with CelcomDigi to build more than 100 4G/LTE sites" ("private" removed); §1.3 now reads "time-to-ripe survival model". Net +1 word (body prose ≈3,716; whole file 6,044 → 6,045). No other mentions of private 4G/LTE or an M2 regression model were found. Report re-frozen (D59).
+
 ### Previous status (revision 1)
 REPORT.md has been revised against REPORT_AUDIT_1 (C-01…C-23), research file 10, D49, D50 and D51. OUTLINE.md is at v4.
 
