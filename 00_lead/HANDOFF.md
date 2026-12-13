@@ -33,9 +33,9 @@ Deliverables: Markdown report (Parts 1–3 + progress report), interactive prese
 If using Claude Code: start a session in this repo and say *"You are the project lead. Read 00_lead/HANDOFF.md and continue from the current phase."*
 
 ## 4. Current state (2026-12-12) — team work complete; stakeholder building hardware
-**2026-12-12 update (D60–D62):** board variant confirmed (30-pin DevKit V1, 2 × 400-point breadboards), 3D viewer `02_hardware/sim3d/` + Wokwi `02_hardware/wokwi/` built and verified (PASS_D60), stakeholder build (D63/D64): both sketches compile and run; soil steps 1–7 pass; moisture + pH calibrated; camera `[cam] ok`; next = WiFi/backend, TDS baseline, demo run, remaining B-tests — progress in `00_lead/build_log.md`, coached via `briefs/build_coach.md`.
+**2026-12-12 update (D60–D62):** board variant confirmed (30-pin DevKit V1, 2 × 400-point breadboards), 3D viewer `02_hardware/sim3d/` + Wokwi `02_hardware/wokwi/` built and verified (PASS_D60), stakeholder build (D63/D64): both sketches compile and run; soil steps 1–7 pass; moisture + pH calibrated; camera `[cam] ok`; next = WiFi/backend, TDS baseline, demo run, remaining B-tests — progress in `00_lead/build_log.md`, coached via `briefs/build_coach.md`; backend/cloud/AI setup coached via `briefs/software_coach.md` (log `00_lead/software_log.md`, D65).
 
-Decisions through **D64**; INTERFACES **v0.2.6**; no members running.
+Decisions through **D65**; INTERFACES **v0.2.6**; no members running.
 | Deliverable | Status | Location |
 |---|---|---|
 | Report | ✅ Content final (~4,560 words, 34 refs, est. ~27–28/30; audits 1–2) | `05_report/REPORT.md` |

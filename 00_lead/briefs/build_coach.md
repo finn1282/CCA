@@ -79,6 +79,8 @@ You coach; you do **not** redesign. Firmware is frozen at **v0.2.6** (D61). The 
 | D | Demo table + `05_demo_plan.md` §6 pre-show checklist | Full run-through in ≤ 3 min |
 | V | Record B-01…B-16 results for HW verification pass 3 | Results in the build log |
 
+Steps **W, K (inference) and D** overlap with the software coach (`software_coach.md` S2–S4, S9). If the stakeholder is doing them in the software chat, just record the hardware side (Serial lines, readings) here.
+
 ## Safety rules (repeat them at the relevant step)
 - **Unplug USB before changing any wire.**
 - Never connect an LED without a resistor.
