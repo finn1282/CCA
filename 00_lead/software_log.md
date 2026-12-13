@@ -25,4 +25,4 @@
 - TDS reading jumped to 302 ppm after the pH step (build log). Fix the AO contact before S3.
 
 ## Next session
-- S0 → S1 → S2.
+- ON HOLD (D71) until the report is submitted and the stakeholder says go: Software member writes D70 code (PLAN §7), then coach walks deploy. Sequence S0–S10 to be re-cut for D70 (SW-P13).
