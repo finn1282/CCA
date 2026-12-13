@@ -52,19 +52,19 @@ The sector is therefore high-performing but fragile. Its recent gains depend on 
 
 The problems named in the case brief were tested against published evidence and ranked on four criteria. The first criterion is the scale of loss. The second is urgency. The third is the extent to which today's remedy depends on scarce labour. The fourth is cognitive addressability, which asks whether the binding constraint on the problem is information and judgement, since these are what a cognitive system can supply.
 
-Table 1 summarises the evidence for each problem against these criteria and gives the resulting rank. As the table shows, all three problems are serious and cognitively addressable, but P1 combines the largest losses with the heaviest dependence on scarce labour, which places it first.
+Table 1 summarises the evidence for each problem against these criteria and gives the resulting rank. As the table shows, all three problems are serious and cognitively addressable, but P1 combines large, quantified losses and high urgency with the heaviest dependence on scarce labour, which places it first.
 
 Table 1: Problem prioritisation
 Problem	Scale of loss	Urgency	Labour dependence of current remedy	Cognitive addressability	Rank
-P1 Labour shortage and harvest losses	RM7.5–20 billion a year (employer estimate); about RM2.2 billion per 0.5-point OER loss	High: 30,000 workers short (2026)	Very high: grading and harvesting rounds rely on scarce harvesters	High	1
+P1 Labour shortage and harvest losses	RM7.5–20 billion a year (employer estimate); about RM2.2 billion per 0.5-point loss in oil extraction rate (OER)	High: 30,000 workers short (2026)	Very high: grading and harvesting rounds rely on scarce harvesters	High	1
 P2 Ganoderma basal stem rot (with ageing stands)	43% loss of economic return within six months; 860,610 ha at risk by 2040	Medium to high: progressive and hidden	High: visual census	High for basal stem rot; low for ageing	2
 P3 MSPO compliance and fertiliser efficiency	Fertiliser about 30% of production cost; market access	High: EUDR applies from December 2026	Medium: clerical	High	3
 
 1.2.2 P1 Labour Shortage and Harvest Losses
 
-The labour shortage is the most costly and most labour-bound of the three problems. About 80% of plantation workers are foreign, and employers estimate that shortages cost the sector between RM7.5 billion and RM20 billion a year (Ramendran, 2026). In October 2026 the sector was 30,000 workers short, and replacing a worker takes about six months. In 2021 about RM1 billion of ripe fruit went unharvested (The Edge Malaysia, 2026).
+The labour shortage is the most labour-bound of the three problems and carries the largest quantified cost. About 80% of plantation workers are foreign, and employers estimate that shortages cost the sector between RM7.5 billion and RM20 billion a year (Ramendran, 2026). In October 2026 the sector was 30,000 workers short, and replacing a worker takes about six months. In 2021 about RM1 billion of ripe fruit went unharvested (The Edge Malaysia, 2026).
 
-The shortage damages quality as well as volume. When workers are scarce, harvesting rounds stretch from the recommended 7 to 13 days to between 20 and 25 days, which degrades the quality of the bunches (Ahmad et al., 2020). The oil extraction rate (OER) is sensitive to that quality, and MPOB credits the OER gain of 2025 to a higher share of ripe fruit (MPOB, 2026). Mills processed about 103 million tonnes of fresh fruit bunches (FFB) in 2025, a figure obtained by dividing 20.28 million tonnes of CPO by the OER of 19.74%. Each loss of 0.5 percentage points in OER is therefore equivalent to about 0.51 million tonnes of CPO, or RM2.2 billion at a price of RM4,292.50 per tonne (authors' calculation from MPOB, 2026).
+The shortage damages quality as well as volume. When workers are scarce, harvesting rounds stretch from the recommended 7 to 13 days to between 20 and 25 days, which degrades the quality of the bunches (Ahmad et al., 2020). The OER is sensitive to that quality, and MPOB credits the OER gain of 2025 to a higher share of ripe fruit (MPOB, 2026). Mills processed about 103 million tonnes of fresh fruit bunches (FFB) in 2025, a figure obtained by dividing 20.28 million tonnes of CPO by the OER of 19.74%. Each loss of 0.5 percentage points in OER is therefore equivalent to about 0.51 million tonnes of CPO, or RM2.2 billion at a price of RM4,292.50 per tonne (authors' calculation from MPOB, 2026).
 
 The shortage eased in 2024 and 2025 but is now returning (The Edge Malaysia, 2026). The need is therefore not a one-off fix but structural resilience against a recurring constraint.
 
@@ -209,12 +209,12 @@ C2 In-country hosting and residency (15)	P1, P3	4	5	2	1
 C3 Vision model training (15)	P1, P2	4	5	5	3
 C4 Geospatial and satellite services (15)	P2, P3	3	3	5	2
 C5 Edge and offline operation (10)	P1–P3	5	4	2	2
-C6 MLOps, monitoring and explainability (15)	P1–P3	4	5	4	5
+C6 Machine-learning operations (MLOps), monitoring and explainability (15)	P1–P3	4	5	4	5
 C7 Integration with estate ERP (15)	P1, P3	5	4	3	3
 Total out of 100 (base weights)	–	85	89	67	49
 Total with equal weights / geospatial-heavy weights	–	86 / 80	89 / 84	66 / 75	49 / 50
 
-As Table 3 shows, AWS ranks first on breadth under every weighting, three to four points ahead of Azure. That margin, however, lies within the subjectivity of scoring on a scale of 1 to 5. AWS is a strong runner-up for two reasons. First, its Malaysian region hosts IoT Core, Greengrass, SageMaker and Rekognition (Amazon Web Services, 2025), whereas Azure's IoT Hub and Azure ML do not appear in the Malaysia West listings (indicative: Microsoft, 2026a). Second, SageMaker Clarify explains image models as well as tabular ones (Amazon Web Services, n.d.a). This is why AWS scores higher on C6, which measures the breadth of explainability alongside machine-learning operations (MLOps) and monitoring.
+As Table 3 shows, AWS ranks first on breadth under every weighting, three to four points ahead of Azure. That margin, however, lies within the subjectivity of scoring on a scale of 1 to 5. AWS is a strong runner-up for two reasons. First, its Malaysian region hosts IoT Core, Greengrass, SageMaker and Rekognition (Amazon Web Services, 2025), whereas Azure's IoT Hub and Azure ML do not appear in the Malaysia West listings (indicative: Microsoft, 2026a). Second, SageMaker Clarify explains image models as well as tabular ones (Amazon Web Services, n.d.a). This is why AWS scores higher on C6, which measures the breadth of explainability alongside MLOps and monitoring.
 
 Google leads on vision and geospatial data, but it has retired Cloud IoT Core (Google Cloud, n.d.) and lists no Malaysian region (Google Cloud, 2026). IBM has likewise retired its Watson IoT Platform (Clark, 2022). Both platforms would therefore leave the fleet of soil sensors without first-party device management, which is reflected in their low scores on C1 and their lower totals.
 
@@ -270,7 +270,7 @@ As Table 5 shows, the short-term pilot covers one estate and two to three blocks
 
 In the medium term the system scales to all estates in one region. Estate-trained models replace the rule-based baseline, the harvest window is learned from logged grades, F2 goes live and model drift is monitored. Integration extends to SAP work-order write-back, Power BI and Teams, and anchoring of records in the ledger. Success means harvesting rounds back within 7 to 13 days, fewer over-ripe bunches and fertiliser skipped where it is not needed.
 
-In the long term the system extends across the whole group and to smallholder co-operatives. It adds yield forecasting, multispectral BSR detection, continuous learning from human overrides and a quarterly review of model governance. Integration adds the MSPO GHG export, an EUDR geolocation package and APIs for co-operatives. Success is measured by a measurable gain in OER and by MSPO audits with zero findings on records.
+In the long term the system extends across the whole group and to smallholder co-operatives. It adds yield forecasting, multispectral BSR detection, continuous learning from human overrides and a quarterly review of model governance. Integration adds the MSPO GHG export, an EUDR geolocation package and APIs for co-operatives. Success is shown by a measurable gain in OER and by MSPO audits with zero findings on records.
 
 The success measures reuse the harvest-round evidence from Part 1 (Ahmad et al., 2020). Gains are therefore measured against a stated baseline rather than assumed.
 
@@ -285,9 +285,9 @@ No.	Category	Risk	Likelihood × impact	Mitigation	Owner
 1	Technical	Cold start: no labelled estate data at launch; early-BSR accuracy only 64–84% in research (Kwang et al., 2025)	3 × 3	Rule-based agronomic baseline with human review; Ganoderma framed as screening with ground confirmation; cross-country validation before go-live; retraining on pilot data when drift is detected	Data science lead
 2	Operational	Low adoption and trust among a largely foreign, mixed-literacy workforce (Ramendran, 2026)	3 × 2	Multilingual counterfactual explanations; one-tap approve or override; mandore champions; paper fallback in the pilot	Estate manager
 3	Technical	Legacy SAP customisation and weak coverage on remote blocks	2 × 3	Read-only integration first, write-back in phase 2 (Microsoft, n.d.b); block-master clean-up; edge buffering with local rules (Microsoft, 2026b)	IT lead
-4	Vendor and cost	Platform lock-in	2 × 2	Open formats (ONNX, STAC, Kafka protocol, MLflow); containerised API; AWS documented as fallback with in-country IoT and machine learning (Amazon Web Services, 2025)	Architecture board
-5	Vendor and cost	Enterprise spend growth from GPU training, always-on endpoints and message volume	2 × 2	Budgets and alerts; edge aggregation; scheduled autoscaling; drift-triggered rather than calendar retraining; quarterly FinOps review	Finance and IT
-6	Vendor and cost (service availability)	Key services not offered in Malaysia West; PDPA cross-border transfer	2 × 2	Residency split with only non-personal or hashed data offshore (indicative availability: Microsoft, 2026a); template text if the LLM is unavailable; DPO sign-off before phase 2 (Mayer Brown, 2025)	Data protection officer
+4	Vendor and cost	Platform lock-in	2 × 2	Open formats (Open Neural Network Exchange (ONNX), STAC, Kafka protocol, MLflow); containerised API; AWS documented as fallback with in-country IoT and machine learning (Amazon Web Services, 2025)	Architecture board
+5	Vendor and cost	Enterprise spend growth from graphics processing unit (GPU) training, always-on endpoints and message volume	2 × 2	Budgets and alerts; edge aggregation; scheduled autoscaling; drift-triggered rather than calendar retraining; quarterly cloud financial operations (FinOps) review	Finance and IT
+6	Vendor and cost (service availability)	Key services not offered in Malaysia West; PDPA cross-border transfer	2 × 2	Residency split with only non-personal or hashed data offshore (indicative availability: Microsoft, 2026a); template text if the large language model (LLM) is unavailable; data protection officer (DPO) sign-off before phase 2 (Mayer Brown, 2025)	Data protection officer
 
 2.5.2 Technical Risks
 
@@ -301,11 +301,11 @@ The main operational risk, ranked second overall, is low adoption and trust amon
 
 2.5.4 Vendor and Cost Risks
 
-Three risks fall into the vendor and cost category. The first is platform lock-in. It is mitigated by the use of open formats, namely Open Neural Network Exchange (ONNX), STAC, the Kafka protocol and MLflow, together with a containerised API. AWS is also documented as a fallback, since it offers in-country IoT and machine-learning services (Amazon Web Services, 2025). The architecture board owns this risk.
+Three risks fall into the vendor and cost category. The first is platform lock-in. It is mitigated by the use of open formats, namely ONNX, STAC, the Kafka protocol and MLflow, together with a containerised API. AWS is also documented as a fallback, since it offers in-country IoT and machine-learning services (Amazon Web Services, 2025). The architecture board owns this risk.
 
-The second vendor and cost risk is growth in enterprise spend, driven by training on graphics processing units (GPUs), always-on endpoints and message volume. It is mitigated by budgets and alerts, aggregation of data at the edge, scheduled autoscaling, retraining triggered by drift rather than by the calendar, and a quarterly review of cloud financial operations (FinOps). Finance and IT jointly own this risk.
+The second vendor and cost risk is growth in enterprise spend, driven by training on GPUs, always-on endpoints and message volume. It is mitigated by budgets and alerts, aggregation of data at the edge, scheduled autoscaling, retraining triggered by drift rather than by the calendar, and a quarterly FinOps review. Finance and IT jointly own this risk.
 
-The third concerns service availability: some key services are not offered in Malaysia West, and the PDPA regulates cross-border transfers. The mitigation is the residency split, under which only non-personal or hashed data are processed offshore (indicative availability: Microsoft, 2026a), template text as a fallback if the large language model (LLM) is unavailable, and sign-off by the data protection officer (DPO) before phase 2 (Mayer Brown, 2025). The DPO owns this risk.
+The third concerns service availability: some key services are not offered in Malaysia West, and the PDPA regulates cross-border transfers. The mitigations are the residency split, under which only non-personal or hashed data are processed offshore (indicative availability: Microsoft, 2026a), template text as a fallback if the LLM is unavailable, and sign-off by the DPO before phase 2 (Mayer Brown, 2025). The DPO owns this risk.
 
 2.5.5 Overall Assessment
 
