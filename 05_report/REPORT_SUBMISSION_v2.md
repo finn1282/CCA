@@ -234,7 +234,7 @@ As Table 3 shows, Azure and AWS are effectively tied on breadth. Azure leads by 
 
 AWS remains stronger on in-country hosting. Its Malaysian region hosts IoT Core, Greengrass, SageMaker and Rekognition (Amazon Web Services, 2025), whereas Microsoft's retail price listing shows no entries for IoT Hub or Azure ML in Malaysia West (Microsoft, 2026a). This listing is an indirect indicator, so availability must be confirmed against Microsoft's product-availability page at deployment (Microsoft, n.d.e). The gap explains why Azure scores 4 on C2 rather than 5: personal data and ingestion stay in Malaysia, but model training, the ledger and the language model run in Singapore with non-personal data only (Section 2.4.2).
 
-Google leads on vision and geospatial data, and both Google and IBM offer managed SAP connectors that support IDoc, BAPI and RFC interfaces (Google Cloud, n.d.d; IBM, n.d.d). Both, however, have retired their first-party IoT device services (Google Cloud, n.d.b; Clark, 2022), so the soil-sensor fleet would lack first-party device management. Google has not yet opened a Malaysian region: its nearest regions are in Singapore, Jakarta and Bangkok (Google Cloud, 2026), although it has announced an upcoming Malaysian region (Google, 2026). Google has also deprecated Vertex Explainable AI, which shuts down in March 2027 (Google Cloud, n.d.e), and IBM lists no Malaysian data centre (IBM, 2026). These gaps explain their lower totals. Under geospatial-heavy weights Google draws level with AWS, but it still trails Azure.
+Google leads on vision and geospatial data, and both Google and IBM offer managed SAP connectors that support the Intermediate Document (IDoc), Business Application Programming Interface (BAPI) and Remote Function Call (RFC) interfaces (Google Cloud, n.d.d; IBM, n.d.d). Both, however, have retired their first-party IoT device services (Google Cloud, n.d.b; Clark, 2022), so the soil-sensor fleet would lack first-party device management. Google has not yet opened a Malaysian region: its nearest regions are in Singapore, Jakarta and Bangkok (Google Cloud, 2026), although it has announced an upcoming Malaysian region (Google, 2026). Google has also deprecated Vertex Explainable AI, which shuts down in March 2027 (Google Cloud, n.d.e), and IBM lists no Malaysian data centre (IBM, 2026). These gaps explain their lower totals. Under geospatial-heavy weights Google draws level with AWS, but it still trails Azure.
 
 2.3.3 Stage 2: Case-Critical Requirements
 
@@ -242,11 +242,11 @@ Stage 2 compares the two leading platforms, Azure and AWS, against three require
 
 Table 4: Stage 2 case-critical requirements
 Requirement (Part 1 link)	Azure	AWS	What AWS would need
-R1 Native integration with SAP-run estates (P1, P3)	Met: managed connector for IDoc, BAPI and RFC on ECC and S/4HANA, listed for Malaysia West	Met with custom build: AWS Glue reads and writes SAP OData (version 2) in the Malaysian region; AppFlow is not offered there	Publish the required BAPI or RFC functions as OData services in SAP Gateway, or license third-party SAP middleware, and maintain those services
+R1 Native integration with SAP-run estates (P1, P3)	Met: managed connector for IDoc, BAPI and RFC on SAP ERP Central Component (ECC) and S/4HANA, listed for Malaysia West	Met with custom build: AWS Glue reads and writes SAP services over the Open Data Protocol (OData), version 2 in the Malaysian region; AppFlow is not offered there	Publish the required BAPI or RFC functions as OData services in SAP Gateway, or license third-party SAP middleware, and maintain those services
 R2 Resilience to long outages on remote blocks (P1–P3)	Met: recovery validated after up to 45 days offline in tested configurations	Partially met: local action, but no documented offline duration	Estate-specific testing of Greengrass under outages of several weeks, plus custom buffering and recovery logic
 R3 Audit-ready counterfactuals for tabular decisions (P3)	Met: managed counterfactuals and a PDF scorecard	Met with custom build: SHAP attributions; no managed counterfactuals	Run the open-source Diverse Counterfactual Explanations (DiCE) package in its own pipeline, build an auditor-facing report and own its maintenance
 
-The first requirement (R1) is native integration with SAP-run estates, which serves P1 and P3. IOI runs SAP S/4HANA across its estates and mills (IOI Corporation Berhad, 2020), and SD Guthrie holds its estate master data in SAP (BSI Services Malaysia, 2023). Harvest plans and fertiliser actions only take effect once they become ERP work orders. Azure's Logic Apps SAP connector supports the Intermediate Document (IDoc), Business Application Programming Interface (BAPI) and Remote Function Call (RFC) interfaces on both SAP ERP Central Component (ECC) and S/4HANA (Microsoft, n.d.b), so existing SAP interfaces can be reused. AWS's managed connector for SAP, AppFlow, uses the Open Data Protocol (OData) and is not offered in AWS's Malaysian region (Amazon Web Services, n.d.e; 2025). AWS Glue, which is offered there, can read and write SAP OData services (Amazon Web Services, n.d.a; 2025), but each function must first be exposed as an OData service on the SAP side. Vendor-neutral middleware could close the gap on any platform, at the price of another product to license and run.
+The first requirement (R1) is native integration with SAP-run estates, which serves P1 and P3. IOI runs SAP S/4HANA across its estates and mills (IOI Corporation Berhad, 2020), and SD Guthrie holds its estate master data in SAP (BSI Services Malaysia, 2023). Harvest plans and fertiliser actions only take effect once they become ERP work orders. Azure's Logic Apps SAP connector supports the IDoc, BAPI and RFC interfaces on both ECC and S/4HANA (Microsoft, n.d.b), and Logic Apps is listed for Malaysia West (Microsoft, 2026a), so existing SAP interfaces can be reused in-country. AWS's managed connector for SAP, AppFlow, uses OData and is not offered in AWS's Malaysian region (Amazon Web Services, n.d.e; 2025). AWS Glue, which is offered there, can read and write SAP OData services (Amazon Web Services, n.d.a; 2025), but each function must first be exposed as an OData service on the SAP side. Vendor-neutral middleware could close the gap on any platform, at the price of another product to license and run.
 
 The second requirement (R2) is resilience to long outages on remote blocks, which affects all three problems. Estates must build their own connectivity (IOI Corporation Berhad, 2026). Azure IoT Operations has documented recovery after up to 45 days offline in tested configurations (Microsoft, 2026e), whereas the Greengrass documentation describes local action but states no offline duration (Amazon Web Services, n.d.g). Greengrass may well cope with long outages, but the estate group would have to establish this through its own testing.
 
@@ -332,7 +332,7 @@ Existing tool	What it does	What SawitSense adds
 MSPO Trace (MSPO)	Publishes certification status, certified areas, plantation coordinates and audit summaries, and supports supply-chain traceability (MSPO and EFI, 2025, p. 6)	Records the field decisions behind certification, with their inputs, explanations and approvals
 Sawit Intelligent Management System (SIMS) (MPOB)	Automates daily records and traces FFB transactions from supplier to manufacturer (MSPO and EFI, 2025, p. 7)	Adds decision support and links each decision to an MSPO clause, rather than tracing transactions only
 GeoPalm portal (MPOB)	National oil palm map, with EUDR-aligned polygons being collected for plantations larger than 4 ha (MSPO and EFI, 2025, p. 7)	Uses such polygons as the block reference for screening and for the evidence log
-Satellite deforestation monitoring, for example Starling (Airbus and Earthworm Foundation)	Uses satellite imagery and AI to assess deforestation risk across buyers' supply chains (Earthworm Foundation, n.d.)	Works inside the estate on agronomic decisions; its plot records can complement buyers' deforestation checks
+Satellite deforestation monitoring, for example Starling (Airbus and Earthworm Foundation)	Uses satellite imagery and artificial intelligence (AI) to assess deforestation risk across buyers' supply chains (Earthworm Foundation, n.d.)	Works inside the estate on agronomic decisions; its plot records can complement buyers' deforestation checks
 SawitSCAN (MPOB)	Spectral scanning and grading of FFB at the mill (Abdul Hadi et al., 2026)	Grades in the field before harvest and turns grades into crew plans
 Published drone ripeness graders	Classify FFB ripeness from drone images with YOLO11 (Che Hassan et al., 2026)	Go beyond the grade to time-to-ripe forecasts and crew assignment
 
@@ -396,71 +396,127 @@ References
 
 Abdul Hadi, N., Amer, M.A., Che Mat, C.R., Jalani, N.F., Abu Bakar, N., Mohd Anwar, M.S. and Che Soh, M.N. (2026) SawitSCAN – Sawit (FFB) spectral capture and automatic scanning, MPOB Information Series TT No. 698, June. Available at: https://tot.mpob.gov.my/app/files/2026/07/TT698.pdf (Accessed: 23 November 2026).
 
-Ahmad, M.R., Jamaludin, N., Jelani, A.R., Bakri, A. and Shuib, A.R. (2020) 'The effect of design parameters on the force and energy requirement for cutting oil palm fronds using magnetic force', Jurnal Teknologi (Sciences & Engineering), 82(4), pp. 141–150. doi:10.11113/jt.v82.14236 (Accessed: 23 November 2026).
+Ahmadi, P., Mansor, S.B., Ahmadzadeh Araji, H. and Lu, B. (2023) 'Convolutional SVM networks for detection of Ganoderma boninense at early stage in oil palm using UAV and multispectral Pleiades images', ISPRS Annals of the Photogrammetry, Remote Sensing and Spatial Information Sciences, X-4/W1-2022, pp. 25–30. doi:10.5194/isprs-annals-X-4-W1-2022-25-2023.
 
-Amazon Web Services (2025) AWS regional services list (machine-readable table, source version 2025-11-13). Available at: https://api.regional-table.region-services.aws.a2z.com/index.json (Accessed: 23 November 2026).
+Amazon Web Services (2025) AWS regional services list (machine-readable table, source version 2025-11-13). Available at: https://api.regional-table.region-services.aws.a2z.com/index.json (Accessed: 13 December 2026).
 
-Amazon Web Services (n.d.c) Model explainability – Amazon SageMaker Clarify. Available at: https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-model-explainability.html (Accessed: 23 November 2026).
+Amazon Web Services (2026a) AWS Price List bulk offer files for Amazon SageMaker, AWS IoT Core and Amazon S3, Asia Pacific (Malaysia) region (ap-southeast-5). Available at: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/ (offer files AmazonSageMaker, AWSIoT and AmazonS3) (Accessed: 13 December 2026).
+
+Amazon Web Services (2026b) AWS service availability updates, 30 June. Available at: https://aws.amazon.com/about-aws/whats-new/2026/06/aws-service-availability/ (Accessed: 13 December 2026).
+
+Amazon Web Services (n.d.a) AWS Glue support for SAP OData – AWS Glue User Guide. Available at: https://docs.aws.amazon.com/glue/latest/dg/sap-odata-support.html (Accessed: 13 December 2026).
+
+Amazon Web Services (n.d.b) Clarify availability change – Amazon SageMaker AI Developer Guide. Available at: https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-availability-change.html (Accessed: 13 December 2026).
+
+Amazon Web Services (n.d.c) Model explainability – Amazon SageMaker Clarify. Available at: https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-model-explainability.html (Accessed: 13 December 2026).
+
+Amazon Web Services (n.d.d) Provisioning devices that don't have device certificates using fleet provisioning – AWS IoT Core Developer Guide. Available at: https://docs.aws.amazon.com/iot/latest/developerguide/provision-wo-cert.html (Accessed: 13 December 2026).
 
 Amazon Web Services (n.d.e) SAP OData connector for Amazon AppFlow. Available at: https://docs.aws.amazon.com/appflow/latest/userguide/sapodata.html (Accessed: 23 November 2026).
 
-Amazon Web Services (n.d.g) What is AWS IoT Greengrass? – AWS IoT Greengrass V2 Developer Guide. Available at: https://docs.aws.amazon.com/greengrass/v2/developerguide/what-is-iot-greengrass.html (Accessed: 23 November 2026).
+Amazon Web Services (n.d.f) What is Amazon Rekognition Custom Labels? Available at: https://docs.aws.amazon.com/rekognition/latest/customlabels-dg/what-is.html (Accessed: 13 December 2026).
+
+Amazon Web Services (n.d.g) What is AWS IoT Greengrass? – AWS IoT Greengrass V2 Developer Guide. Available at: https://docs.aws.amazon.com/greengrass/v2/developerguide/what-is-iot-greengrass.html (Accessed: 13 December 2026).
 
 BSI Services Malaysia (2023) RSPO P&C public summary report – SD Hadapan POM (SOU 24), annual surveillance assessment 2_3 (Sime Darby Plantation / SD Guthrie). Available at: https://bsigroup.com/siteassets/pdf/en/about-us/rspo/rspo-pc-public-summary-report-sd-hadapan-pom-sou-24-asa-2-3.pdf (Accessed: 23 November 2026).
 
-Che Hassan, C.A.Z., Muhammad Razif, M.R., Mohd, M.N., Abd Halim, A., Mohd Mustapha, N.H. and Azman, M.N. (2026) 'Real-time oil palm fresh fruit bunch drone image classification using YOLO11 architecture', Journal of Oil Palm Research (article in press, published online 17 August). doi:10.21894/jopr.2026.0033 (Accessed: 23 November 2026).
+Che Hassan, C.A.Z., Muhammad Razif, M.R., Mohd, M.N., Abd Halim, A., Mohd Mustapha, N.H. and Azman, M.N. (2026) 'Real-time oil palm fresh fruit bunch drone image classification using YOLO11 architecture', Journal of Oil Palm Research (article in press, published online 17 August). doi:10.21894/jopr.2026.0033.
 
 Chong, R. (2026) 'Lower palm oil yields loom as Sabah growers cut fertiliser', The Star, 20 August. Available at: https://www.thestar.com.my/news/nation/2026/08/20/lower-palm-oil-yields-loom-as-sabah-growers-cut-fertiliser (Accessed: 23 November 2026).
 
 Clark, L. (2022) 'IBM to fire Watson IoT Platform from its cloud', The Register, 15 November. Available at: https://www.theregister.com/2022/11/15/ibm_set_to_retire_watson/ (Accessed: 23 November 2026).
 
+Earthworm Foundation (n.d.) Starling: a monitoring tool to fight deforestation. Available at: https://earthworm.org/our-work/ventures/starling (Accessed: 13 December 2026).
+
 European Commission (2026) Regulation on deforestation-free products (Regulation (EU) 2023/1115). Available at: https://environment.ec.europa.eu/topics/forests/deforestation/regulation-deforestation-free-products_en (Accessed: 23 November 2026).
 
-Google Cloud (2026) Regions and zones (Compute Engine documentation). Available at: https://docs.cloud.google.com/compute/docs/regions-zones (Accessed: 23 November 2026).
+Gerstenhaber, M. and Bachman, M. (2026) 'Introducing Gemini Enterprise Agent Platform, powering the next wave of agents', Google Cloud Blog, 23 April. Available at: https://cloud.google.com/blog/products/ai-machine-learning/introducing-gemini-enterprise-agent-platform (Accessed: 13 December 2026).
+
+Google (2026) Google announces digital infrastructure expansion, local jobs, water replenishment, and clean energy initiatives with US$15 billion Malaysia investment [Press release], 4 November. Available at: https://www.googlecloudpresscorner.com/2026-11-04-Google-Announces-Digital-Infrastructure-Expansion-Local-Jobs-Water-Replenishment-and-Clean-Energy-Initiatives-with-US-15-Billion-Malaysia-Investment (Accessed: 13 December 2026).
+
+Google Cloud (2026) Regions and zones (Compute Engine documentation). Available at: https://docs.cloud.google.com/compute/docs/regions-zones (Accessed: 13 December 2026).
+
+Google Cloud (n.d.a) AutoML training overview – Gemini Enterprise Agent Platform documentation. Available at: https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/automl-training-overview (Accessed: 13 December 2026).
 
 Google Cloud (n.d.b) Google.Cloud.Iot.V1 .NET client library reference (deprecation notice). Available at: https://docs.cloud.google.com/dotnet/docs/reference/Google.Cloud.Iot.V1/latest (Accessed: 23 November 2026).
 
+Google Cloud (n.d.c) How Distributed Cloud connected works – Google Distributed Cloud documentation. Available at: https://docs.cloud.google.com/distributed-cloud/edge/latest/docs/how-it-works (Accessed: 13 December 2026).
+
+Google Cloud (n.d.d) SAP ERP – Integration Connectors documentation. Available at: https://docs.cloud.google.com/integration-connectors/docs/connectors/saperp/configure (Accessed: 13 December 2026).
+
+Google Cloud (n.d.e) Vertex AI deprecations – Google Cloud documentation. Available at: https://docs.cloud.google.com/vertex-ai/docs/deprecations (Accessed: 13 December 2026).
+
 Google Earth Engine (n.d.) Harmonized Sentinel-2 MSI: MultiSpectral Instrument, Level-2A (COPERNICUS/S2_SR_HARMONIZED). Available at: https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_SR_HARMONIZED (Accessed: 23 November 2026).
+
+IBM (2026) IBM Cloud regions and data centers for high availability. IBM Cloud Docs. Available at: https://cloud.ibm.com/docs/overview?topic=overview-locations (Accessed: 13 December 2026).
+
+IBM (n.d.a) AutoAI overview – IBM Cloud Pak for Data as a Service. Available at: https://dataplatform.cloud.ibm.com/docs/content/wsj/analyze-data/autoai-overview.html (Accessed: 13 December 2026).
+
+IBM (n.d.b) Evaluation metrics – IBM watsonx.governance documentation. Available at: https://www.ibm.com/docs/en/DSXDOC/wsj/model/wos-evaluation-metrics.html (Accessed: 13 December 2026).
+
+IBM (n.d.c) IBM Edge Application Manager 4.5.x – software lifecycle. IBM Support. Available at: https://www.ibm.com/support/pages/ibm-edge-application-manager45x (Accessed: 13 December 2026).
+
+IBM (n.d.d) SAP ERP – IBM Integration SaaS: webMethods Integration SaaS documentation. Available at: https://www.ibm.com/docs/en/SSGOVO/re-sap_erp.html (Accessed: 13 December 2026).
 
 IOI Corporation Berhad (2020) IOI Corp enhances operational efficiencies with S/4HANA (republished from New Straits Times, 29 July). Available at: https://www.ioigroup.com/news/ioi-corp-enhances-operational-efficiencies-with-s4hana (Accessed: 23 November 2026).
 
 IOI Corporation Berhad (2026) IOI accelerates digital transformation across our plantations with estate-wide high-speed connectivity [Media release], 15 January. Available at: https://www.ioigroup.com/media-releases/ioi-accelerates-digital-transformation-across-our-plantations-with-estate-wide-high-speed-connectivity (Accessed: 23 November 2026).
 
-Khoo, Y.W. and Chong, K.P. (2023) 'Ganoderma boninense: general characteristics of pathogenicity and methods of control', Frontiers in Plant Science, 14, 1156869. doi:10.3389/fpls.2023.1156869 (Accessed: 23 November 2026).
+Jelani, A.R., Ahmad, M.R., Azaman, M.I.H., Gono, Y., Mohamed, Z., Sukawai, S., Aduka, A., Aziz, A., Bakri, A., Mohamed, A., Selamat, M.B., Ismail, A., Deraman, M.S., Shuib, A.R., Kamarudin, N. and Kushairi, A. (2018) 'Development and evaluation of a new generation oil palm motorised cutter (Cantas Evo)', Journal of Oil Palm Research, 30(2), pp. 276–288. doi:10.21894/jopr.2018.0015.
+
+Khoo, Y.W. and Chong, K.P. (2023) 'Ganoderma boninense: general characteristics of pathogenicity and methods of control', Frontiers in Plant Science, 14, 1156869. doi:10.3389/fpls.2023.1156869.
 
 Kwang, C.S., Razak, S.F.A., Yogarayan, S., Bin Muhammad, A.M.M., Ling, C.A., Bakar, S.A. and Abidin, H. (2025) 'Ganoderma detection in oil palm plantations using UAV hyperspectral imaging and AI', in Proceedings of TENCON 2025 – IEEE Region 10 Conference. Kota Kinabalu, 27–30 October. Available at: https://shdl.mmu.edu.my/15767/ (Accessed: 23 November 2026).
 
-Malaysian Palm Oil Board (MPOB) (2026) Overview of the Malaysian Oil Palm Industry in 2025. Bangi: MPOB. Available at: https://bepi.mpob.gov.my/images/overview/Overview2025.pdf (Accessed: 23 November 2026).
+LoRa Alliance (n.d.) About LoRaWAN. Available at: https://lora-alliance.org/about-lorawan/ (Accessed: 13 December 2026).
+
+Malaysian Palm Oil Board (MPOB) (2026) Overview of the Malaysian Oil Palm Industry in 2025. Bangi: MPOB. Available at: https://bepi.mpob.gov.my/images/overview/Overview2025.pdf (Accessed: 13 December 2026).
 
 Malaysian Palm Oil Certification Council (MPOCC) (2023a) Guidance document for MS2530-3-2:2022 General principles for oil palm plantations (more than 500 hectares), Version 1.0, May. Available at: https://mspo.org.my/wp-content/uploads/2025/08/Guidance-document-for-MSPO-Part-3-2.pdf (Accessed: 23 November 2026).
 
 Malaysian Palm Oil Certification Council (MPOCC) (2023b) Guidance document for MS2530-4-1:2022 General principles for palm oil mill including supply chain requirements. Available at: https://mspo.org.my/wp-content/uploads/2025/08/Guidance-document-for-MSPO-Part-4-1.pdf (Accessed: 23 November 2026).
 
-Malaysian Sustainable Palm Oil (MSPO) and European Forest Institute (EFI) (2025) Joint gap assessment of the EUDR information needs and information availability from the Malaysian Sustainable Palm Oil (MSPO) certification. Available at: https://www.forest-trends.org/wp-content/uploads/2022/01/2025-MSPO_EUDR-Joint_Gap_Assessment.pdf (Accessed: 23 November 2026).
+Malaysian Sustainable Palm Oil (MSPO) and European Forest Institute (EFI) (2025) Joint gap assessment of the EUDR information needs and information availability from the Malaysian Sustainable Palm Oil (MSPO) certification. Joensuu: EFI. Available at: https://efi.int/sites/default/files/2026-06/mspo_joint_gap_assessment.pdf (Accessed: 13 December 2026).
 
 Mayer Brown (2025) From legislative reform to practical guidance: key amendments to Malaysia's PDPA and the launch of cross-border transfer guidelines, 25 July. Available at: https://www.mayerbrown.com/en/insights/publications/2025/07/from-legislative-reform-to-practical-guidance-key-amendments-to-malaysias-pdpa-and-the-launch-of-cross-border-transfer-guidelines (Accessed: 23 November 2026).
 
 Microsoft (2025) Assess AI systems and make data-driven decisions with Azure Machine Learning Responsible AI dashboard. Microsoft Learn. Available at: https://learn.microsoft.com/en-us/azure/machine-learning/concept-responsible-ai-dashboard (Accessed: 23 November 2026).
 
-Microsoft (2026a) Azure Retail Prices REST API (used as a regional service-availability index; queried for armRegionName 'malaysiawest' and 'southeastasia'). Available at: https://prices.azure.com/api/retail/prices (Accessed: 23 November 2026).
+Microsoft (2026a) Azure Retail Prices REST API (queried for the Malaysia West and Southeast Asia regions). Available at: https://prices.azure.com/api/retail/prices (Accessed: 13 December 2026).
 
-Microsoft (2026e) What is Azure IoT Operations? Microsoft Learn. Available at: https://learn.microsoft.com/en-us/azure/iot-operations/overview-iot-operations (Accessed: 23 November 2026).
+Microsoft (2026b) Counterfactuals analysis and what-if – Azure Machine Learning. Microsoft Learn. Available at: https://learn.microsoft.com/en-us/azure/machine-learning/concept-counterfactual-analysis (Accessed: 13 December 2026).
+
+Microsoft (2026c) MQTT (PubSub) broker – Azure Event Grid. Microsoft Learn. Available at: https://learn.microsoft.com/en-us/azure/event-grid/mqtt-overview (Accessed: 13 December 2026).
+
+Microsoft (2026d) Set up AutoML for computer vision – Azure Machine Learning. Microsoft Learn. Available at: https://learn.microsoft.com/en-us/azure/machine-learning/how-to-auto-train-image-models (Accessed: 13 December 2026).
+
+Microsoft (2026e) What is Azure IoT Operations? Microsoft Learn. Available at: https://learn.microsoft.com/en-us/azure/iot-operations/overview-iot-operations (Accessed: 13 December 2026).
 
 Microsoft (n.d.a) About Azure confidential ledger. Microsoft Learn. Available at: https://learn.microsoft.com/en-us/azure/confidential-ledger/overview (Accessed: 23 November 2026).
 
 Microsoft (n.d.b) Access SAP from workflows (Azure Logic Apps SAP connector). Microsoft Learn. Available at: https://learn.microsoft.com/en-us/azure/logic-apps/logic-apps-using-sap-connector (Accessed: 23 November 2026).
 
+Microsoft (n.d.c) Azure Machine Learning pricing. Available at: https://azure.microsoft.com/en-us/pricing/details/machine-learning/ (Accessed: 13 December 2026).
+
 Microsoft (n.d.d) Data residency for Azure confidential ledger. Microsoft Learn. Available at: https://learn.microsoft.com/en-us/azure/confidential-ledger/data-residency (Accessed: 23 November 2026).
+
+Microsoft (n.d.e) Product availability by region. Available at: https://azure.microsoft.com/en-us/explore/global-infrastructure/products-by-region/table (Accessed: 13 December 2026).
+
+Microsoft Planetary Computer (n.d.) Sentinel-2 Level-2A (STAC collection). Available at: https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a (Accessed: 13 December 2026).
 
 New Straits Times (2019) 'Felda seeking investors for hitech agriculture and cash cropping', 25 February; republished by MPOB Palm News. Available at: https://prestasisawit.mpob.gov.my/en/palmnews/news/27078 (Accessed: 23 November 2026).
 
 Ramendran, C. (2026) 'Plantation sector hit hard by labour shortage', The Star, 1 March. Available at: https://www.thestar.com.my/news/nation/2026/03/01/plantation-sector-hit-hard-by-labour-shortage (Accessed: 23 November 2026).
+
+Registry of Open Data on AWS (n.d.) Sentinel-2 cloud-optimized GeoTIFFs. Available at: https://registry.opendata.aws/sentinel-2-l2a-cogs/ (Accessed: 13 December 2026).
 
 The Edge Malaysia (2025) 'Cover Story: Positioning SD Guthrie for next stage of growth', The Edge Malaysia Weekly, 15–21 December. Available at: https://theedgemalaysia.com/node/786139 (Accessed: 23 November 2026).
 
 The Edge Malaysia (2026a) 'Cover Story 1: Can Malaysian planters avert another migrant worker crunch?', The Edge Malaysia Weekly, 9–15 November. Available at: https://theedgemalaysia.com/node/825330 (Accessed: 23 November 2026).
 
 The Edge Malaysia (2026b) 'Felda's road ahead in the spotlight', The Edge Malaysia, 6 October. Available at: https://theedgemalaysia.com/node/820636 (Accessed: 13 December 2026).
+
+Yee, J.T.C. (2026) 'When oil palm estates run short of hands', The Star, 17 July. Available at: https://www.thestar.com.my/business/insight/2026/07/17/when-oil-palm-estates-run-short-of-hands (Accessed: 13 December 2026).
 
 Appendix A Progress Report
 
@@ -502,4 +558,4 @@ C5 Edge and offline operation	1: no edge offering; 3: first-party edge platform 
 C6 MLOps, monitoring and explainability	1: no MLOps support; 3: managed pipelines and registry, but monitoring or explanations self-built or being withdrawn; 5: managed monitoring, attributions and counterfactual or contrastive explanations with audit documentation, beyond tabular models	4: Responsible AI dashboard with counterfactuals and a PDF scorecard, for tabular models only (Microsoft, 2025)	3: Clarify and Model Monitor closed to new customers from 30 July 2026; replacements are self-managed (Amazon Web Services, n.d.b; 2026b)	3: Vertex Explainable AI deprecated, with shutdown on 16 March 2027 (Google Cloud, n.d.e)	5: watsonx.governance evaluates drift, fairness and quality and offers Local Interpretable Model-agnostic Explanations (LIME), SHAP and contrastive explanations across machine-learning and generative models (IBM, n.d.b)
 C7 Integration with estate ERP	1: no route to SAP; 3: generic integration tools, with SAP access custom-built; 5: managed connector for SAP IDoc, BAPI and RFC interfaces	5: Logic Apps SAP connector supports IDoc, BAPI and RFC on ECC and S/4HANA (Microsoft, n.d.b)	4: Glue reads and writes SAP OData version 2 in the Malaysian region; AppFlow is not offered there (Amazon Web Services, n.d.a; 2025)	5: Integration Connectors SAP ERP connector supports BAPI, RFC and IDoc on ECC and on-premises S/4HANA (Google Cloud, n.d.d)	5: webMethods Integration SaaS SAP ERP connector supports RFC, BAPI and IDoc (IBM, n.d.d)
 
-As Table 11 shows, three rows changed after the first scoring round, all because of evidence published or found in December 2026: AWS and Google fell on C6 when their managed explanation services were closed or deprecated, Google and IBM rose on C7 once their SAP connectors were verified, and Google and IBM rose on C5 once their edge platforms were verified. None of these changes alters the Stage 2 comparison of Azure and AWS.
+As Table 11 shows, three rows changed after the first scoring round, all because of vendor evidence verified in December 2026: AWS and Google fell on C6 when their managed explanation services were closed or deprecated, Google and IBM rose on C7 once their SAP connectors were verified, and Google and IBM rose on C5 once their edge platforms were verified. None of these changes alters the Stage 2 comparison of Azure and AWS.
