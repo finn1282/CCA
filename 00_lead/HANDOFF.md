@@ -46,7 +46,11 @@ Decisions through **D71**; **2026-12-13:** D67/D68 report wording applied + chec
 | Research | ✅ 119 sources | `01_research/` |
 
 
-### D70 build status (2026-12-13, session wrap-up) — resume here
+### 2026-12-14 session (paused at the stakeholder's request) — resume here
+- Done: PASS_D70_P1 M-1/M-2/M-3 + m-2…m-6 fixed (148 pytest pass); notebooks rebuilt with 403 browser hints + D4 sha256; smoke test covers D70 endpoints (32/32 with real models); 05 API spec drone rows. Details: `03_software/README.md` Build progress.
+- **Next:** rest of P2-3 (06 guide, DEPLOY_AZURE `SAWIT_DRONE_*`, 07 rows, RUN_* 403 notes) → P2-4 visual check → Phase 3 SW Verification (recheck M-1…m-6, finish PASS_D70_P1 §6) → software coach (Azure). m-1 deferred.
+
+### D70 build status (2026-12-13, session wrap-up)
 Decisions through **D75**. SW-P9…P13 accepted (D72). Build started (D73); no full training on the laptop, Colab T4 only, tiny smoke tests OK (D74/D75).
 - **Phase 1 done** (12e08e7…55c1298): S-28 lock fix + golden device-contract test, Azure B1 deploy guide, NLP client (`src/app/nlp.py`, `SAWIT_LLM_*`, template fallback), `/models`, `/summary/*`, dashboard D2/D3/D8, Colab M1 notebook `03_software/training/colab/sawitsense_m1_colab.ipynb` (guide `training/RUN_ON_COLAB.md`).
 - **M3/M4 done** (dcbc560…3dce013): `src/app/drone.py`, notebook `training/colab/m34_drone_yolo.ipynb` (guide `RUN_M34_ON_COLAB.md`, incl. wiring note), tests.

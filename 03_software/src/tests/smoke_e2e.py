@@ -109,6 +109,27 @@ print(f"     harvest: {hp['bunches_at_risk_total']} bunches at risk; " + ", ".jo
 st, sc = req("GET", "/api/v1/screening")
 check("screening cascade", st == 200 and sc["available"], sc)
 print("     satellite source:", sc["stage1_satellite"]["source"], "| flagged:", [b["block_id"] for b in sc["stage1_satellite"]["flagged"]])
+# D70 endpoints (P2-3): model cards, summaries, drone tiles + detector (503 path when no model is bundled)
+st, mc = req("GET", "/api/v1/models")
+check("model cards, no metric numbers by default (S-27)", st == 200 and all(x["metrics"] is None for x in mc["models"]), mc)
+st, se = req("GET", "/api/v1/summary/estate?llm=false")
+check("estate summary (template)", st == 200 and se["source"] == "template" and se["text"], se)
+st, s1 = req("GET", f"/api/v1/summary/{a['evidence_id']}?llm=false")
+check("record summary (template) + sha256", st == 200 and len(s1.get("summary_sha256", "")) == 64, s1)
+st, tl = req("GET", "/api/v1/drone/tiles")
+check("drone tiles list", st == 200 and isinstance(tl.get("tiles"), list), tl)
+st, bad = req("POST", "/api/v1/infer/drone", {"tile": "../etc/passwd"})
+check("drone: bad tile name → 400", st == 400, (st, bad))
+drone_ok = next((x for x in mc["models"] if x["id"] == "M3"), {}).get("status") != "NOT AVAILABLE"
+if tl.get("tiles") and drone_ok:
+    name = tl["tiles"][0]["name"] if isinstance(tl["tiles"][0], dict) else tl["tiles"][0]
+    st, dr = req("POST", "/api/v1/infer/drone", {"tile": name})
+    check("drone detector on a bundled tile", st == 200 and dr.get("evidence_id"), (st, dr))
+    print(f"     drone: {name} palms {dr.get('palm_count')} suspects {dr.get('ganoderma_suspects')}")
+else:
+    st, dr = req("POST", "/api/v1/infer/drone", {"tile": "no_such_tile"})
+    check("drone without model/tile → 503 or 404", st in (503, 404), (st, dr))
+
 for path in ("/", "/harvester", "/static/app.js", "/static/vendor/chart.umd.min.js"):
     st, _ = req("GET", path)
     check(f"GET {path} 200", st == 200)

@@ -69,7 +69,7 @@ ACTION_TEXT = {"ok": "no action needed", "irrigate": "irrigate", "drain": "impro
                "calibrate": "TDS sensor calibrated"}
 
 
-_BLOCK_RE = re.compile(r"^[A-Z]{2,8}-[A-Z]\d{1,2}$")      # estate block pattern, e.g. DEMO-A1 (M-2)
+_BLOCK_RE = re.compile(r"^(?:[A-Z]{2,8}-)?[A-Z]\d{1,2}$")   # estate block pattern: DEMO-A1 or B1 (M-2)
 
 
 def facts_for(ev: dict, reviews: list[dict]) -> dict:

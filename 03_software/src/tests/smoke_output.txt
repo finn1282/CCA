@@ -1,3 +1,7 @@
+<frozen site>:101: RuntimeWarning: Unexpected value in sys.prefix, expected /home/zhen/Documents/taylors/CCA/03_software/.venv, got /home/zhen/Documents/taylors/CCA/03_software/src/../.venv
+<frozen site>:101: RuntimeWarning: Unexpected value in sys.exec_prefix, expected /home/zhen/Documents/taylors/CCA/03_software/.venv, got /home/zhen/Documents/taylors/CCA/03_software/src/../.venv
+<frozen site>:101: RuntimeWarning: Unexpected value in sys.prefix, expected /home/zhen/Documents/taylors/CCA/03_software/.venv, got /home/zhen/Documents/taylors/CCA/03_software/src/../.venv
+<frozen site>:101: RuntimeWarning: Unexpected value in sys.exec_prefix, expected /home/zhen/Documents/taylors/CCA/03_software/.venv, got /home/zhen/Documents/taylors/CCA/03_software/src/../.venv
 PASS health 200 + ok
 PASS normal readings → ok/green
 PASS calibrate from latest
@@ -13,16 +17,23 @@ PASS repeat (device_id, seq) idempotent
 PASS calibration GET as device
 PASS command delivered once
 PASS ripeness inference
-     camera: ripe 0.999 | Harvest this round | ev_000024
+     camera: unripe 0.374 | Not ready — re-check in about two harvest rounds (~20 days) | ev_000023
 PASS heat-map PNG served
 PASS latest shows sim-01
 PASS evidence chain verified
-     All 24 records intact (SHA-256 chain)
+     All 23 records intact (SHA-256 chain)
 PASS audit pack VERIFIED + head hash + clauses
 PASS harvest plan
      harvest: 424 bunches at risk; A2:2, C1:3, A3:2, C2:1, B3:2, C3:2, DEMO-A1:6, B1:12, B2:0
 PASS screening cascade
      satellite source: SIMULATED (satellite pre-compute not yet available) | flagged: ['B2', 'C1']
+PASS model cards, no metric numbers by default (S-27)
+PASS estate summary (template)
+PASS record summary (template) + sha256
+PASS drone tiles list
+PASS drone: bad tile name → 400
+PASS drone detector on a bundled tile
+     drone: d4-test-01 palms 5 suspects 1
 PASS GET / 200
 PASS GET /harvester 200
 PASS GET /static/app.js 200
