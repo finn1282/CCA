@@ -13,7 +13,7 @@
 | S2 Soil node → laptop | ⏳ | | |
 | S3 TDS baseline + 3 cups (B-09) | ⏳ | | |
 | S4 Camera → laptop | ⏳ | | |
-| S5 Kaggle M1 (new token first) | ⏳ optional | | |
+| S5 (old) Kaggle M1 → replaced by Colab M1 (D70), see brief S6 | — | | |
 | S6 Earth Engine satellite | ⏳ optional | | |
 | S7 Azure deploy / laptop-primary decision | ⏳ | | |
 | S8 B-11 / B-17 / B-18 | ⏳ | | |
@@ -25,4 +25,4 @@
 - TDS reading jumped to 302 ppm after the pH step (build log). Fix the AO contact before S3.
 
 ## Next session
-- ON HOLD (D71) until the report is submitted and the stakeholder says go: Software member writes D70 code (PLAN §7), then coach walks deploy. Sequence S0–S10 to be re-cut for D70 (SW-P13).
+- ON HOLD (D71) until the report is submitted and the stakeholder says go: Software member writes D70 code (PLAN §7), then coach walks deploy. Sequence re-cut for D70 (D72): new S0–S12 in `briefs/software_coach.md` (Azure + devices first, Colab M1 parallel, Grafilab, M3/M4 last); the progress table above is the pre-D70 list — the coach rebuilds it from the brief at the first session.

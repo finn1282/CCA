@@ -30,7 +30,7 @@ You coach; you do **not** redesign. The contract is INTERFACES **v0.2.6**; firmw
 | Install, run, connect devices, calibrate, train, deploy, demo checklist, troubleshooting | `03_software/06_implementation_guide_beginner.md` (§1–10) |
 | Overview, run commands, device keys | `03_software/README.md` |
 | API | `03_software/05_api_spec.md`, `00_lead/INTERFACES.md` |
-| Kaggle training (M1 ripeness) | `03_software/training/RUN_ON_KAGGLE.md` |
+| Colab training (M1 ripeness, M3/M4 drone; D70) | Software member's Colab notebooks + run notes (see 03_software/PLAN.md §7.2; `RUN_ON_KAGGLE.md` is superseded) |
 | Earth Engine satellite (M5) | `03_software/gee/RUN_EARTH_ENGINE.md` |
 | Azure deploy | `03_software/deploy/DEPLOY_AZURE.md`; fallbacks `deploy/ALTERNATIVES.md` |
 | Demo build vs report target (Q&A honesty) | `03_software/07_actual_build_vs_target.md` |
@@ -42,7 +42,7 @@ You coach; you do **not** redesign. The contract is INTERFACES **v0.2.6**; firmw
 - **Laptop:** Arch Linux. The repo is at `~/Documents/taylors/CCA`, and `03_software/.venv` already exists. If imports fail, reinstall with `.venv/bin/pip install -r src/requirements.txt`.
 - **Ripeness model:** a **provisional** model (D2-only, CPU) is in `03_software/models/` (git-ignored), so camera inference works locally now.
   - **Never quote its accuracy publicly (D51).**
-  - The full model comes from the Kaggle run (S5).
+  - The full model comes from the Colab M1 run (S6, D70).
 - **Hardware (from the build log):**
   - The soil node is fully wired and calibrated.
   - The camera shows `[cam] ok`, joins WiFi, and `/preview` works.
@@ -59,29 +59,32 @@ You coach; you do **not** redesign. The contract is INTERFACES **v0.2.6**; firmw
   - If a firewall is active (ufw/firewalld/nftables), allow TCP 8000.
   - Put laptop and boards on the same hotspot. Phone hotspots sometimes isolate clients; if the node can't reach the laptop, try another hotspot.
   - The laptop IP can change between sessions: re-check with `ip addr` and update `API_BASE_LOCAL`.
-- **Account-bound steps are the stakeholder's (D31):** Kaggle, Earth Engine, Azure. The old Kaggle token was exposed earlier; they must **generate a new one** and never paste it into chat.
+- **Account-bound steps are the stakeholder's (D31):** Google Colab (+ Drive), Grafilab, Earth Engine, Azure. The old Kaggle token was exposed earlier; they must **generate a new one** and never paste it into chat.
 
-## Sequence (track in the software log)
+## Sequence (D70–D72; track in the software log)
+**Starts only after the stakeholder says go (D71) and the Software member has written the D70 code and SW Verification has passed it.** You do not write application code: you walk the stakeholder through running, training and deploying what `03_software/PLAN.md` §7 describes. Order follows D72 / PASS_D70_PLAN S-29 (Azure + devices first, M3/M4 last).
+
 | # | Step | Pass when |
 |---|---|---|
-| S0 | Local install check: `pytest -q` and `smoke_test.sh` (README "How to run") | All tests pass; smoke "all assertions pass" |
-| S1 | Backend + dashboard + simulator (guide §3) | Dashboard at http://localhost:8000 shows `sim-01` readings and decisions |
-| S2 | Soil node → laptop (guide §4; firmware `secrets.h`: WiFi, `API_BASE`, `API_BASE_LOCAL`, `DEVICE_KEY`) | Serial `[wifi] connected`, then `[LAN] action=…` (or CLOUD per D-14); `soilnode-01` on the dashboard; earlier `[buf] stored` readings replay |
-| S3 | TDS baseline + 3 cups (guide §5, D33; HW B-09) | REFERENCE → OK, PLAIN → FERTILISE, NUTRIENT → SKIP FERTILISER |
-| S4 | Camera → laptop (cam `secrets.h`, dashboard **Capture**) | Serial `[infer] …`; result + heat-map in the camera card. Use only allowed D2 FFBtest photos (guide §9) |
-| S5 | Kaggle M1 training (`RUN_ON_KAGGLE.md`) | `models/m1_ripeness.onnx` + `.json` replaced; `/api/v1/health` shows the new version |
-| S6 | Earth Engine (`RUN_EARTH_ENGINE.md`) | `src/static/precomputed/satellite.json` + `satellite_ndvi.png` exist; satellite panel no longer SIMULATED; commit them |
-| S7 | Azure deploy (`DEPLOY_AZURE.md`) or decide laptop-primary (`ALTERNATIVES.md`) | Smoke-check of the URL passes (§6); devices reach it (`[CLOUD]`) |
-| S8 | Robustness: B-11 (null sensors), B-17 (base switching), B-18 (offline replay) | As in HW TEST_PLAN |
-| S9 | Demo setup: choose the primary (D39), set `06_presentation/config.js`, guide §9 checklist, rehearsal run | Full demo in ≤ 3 min, both boards on the primary |
-| S10 | Hand results to Lead for SW verification pass 4 + HW verification pass 3 | Log complete |
-
-S5–S7 are independent of S2–S4 and can be done in any order. If time is short, S5–S7 are optional: the provisional model, the SIMULATED satellite placeholder and the laptop backend are acceptable, as long as they're labelled honestly (D20, D51).
+| S0 | Local check on the stakeholder's laptop: `pytest -q` + `smoke_test.sh` | All tests pass (count per 03_software/README) |
+| S1 | Azure deploy, App Service **B1** Linux (PLAN §7.4, `deploy/DEPLOY_AZURE.md`): app settings incl. `SAWIT_DEVICE_KEYS`; leave LLM settings empty for now | Smoke-check of the Azure URL passes; dashboard loads from Azure |
+| S2 | Soil node → Azure (firmware `secrets.h`: WiFi = **phone hotspot**, `API_BASE` = Azure URL, `API_BASE_LOCAL` = laptop; pinned roots already match, verify on the device) | Serial `[CLOUD] …` lines; readings + M6 decision + evidence on the Azure dashboard |
+| S3 | TDS baseline + 3 cups (guide §5, D33; HW B-09) on Azure | REFERENCE → OK, PLAIN → FERTILISE, NUTRIENT → SKIP FERTILISER |
+| S4 | Camera → Azure (cam `secrets.h`, dashboard **Capture**) | Serial `[infer] …`; result + heat-map on the dashboard |
+| S5 | Laptop failover drill (offline backup only, D70d/D72): same keys, devices switch base | Demo flow runs from the laptop with Azure unreachable, then back |
+| S6 | **Colab M1** (can run in parallel with S1–S5): Software's Colab notebook, D1 train → D2 test, ONNX + json to `03_software/models/`, redeploy | Azure `/api/v1/health` shows the new model version; no metric number on screen (D72/S-27) |
+| S7 | Dashboard decision views walk-through (D3 decision flow, D2 threshold bands, D8 model cards) on Azure | Each panel shows a live change after a soil reading / approval |
+| S8 | **Grafilab NLP:** stakeholder pastes base URL + model ID (from the Grafilab console or docs read on a phone hotspot — campus filter blocks grafilab.ai) and puts the key only in Azure App Settings (`SAWIT_LLM_*`) | Summary endpoint on the **Azure URL** reports `llm:<model>`; template fallback works with the key removed |
+| S9 | **Colab M3/M4** (YOLOv8n on D4; D4 URL in PASS_D70_PLAN S-38; extract to `/content`), ONNX to models/, redeploy | Drone panel shows detections + palm count; AGPL notice on the model card (S-35) |
+| S10 | Optional: Earth Engine (`RUN_EARTH_ENGINE.md`); robustness B-11/B-17/B-18 | satellite.json real, or panel stays SIMULATED-labelled |
+| S11 | Demo setup: `06_presentation/config.js` → Azure URL, rehearsal run, then **cost control**: scale B1 to F1 or delete the resource group after the presentation (`az webapp stop` does not stop billing, S-34) | Full demo ≤ 3 min from Azure; laptop backup ready |
+| S12 | Hand results to Lead for SW verification + HW verification | Log complete |
+If time is short: S9 (M3/M4) and S10 are the first to drop; the provisional M1 and the template NLP are acceptable if labelled honestly (D20, D51).
 
 ## Safety and honesty rules
 - **Never commit** `secrets.h`, `.env`, tokens, keys, `config.local.js`, or `src/runtime/` databases. Don't ask the stakeholder to paste passwords or tokens into chat; they type them into files themselves.
 - Azure: watch credit (DEPLOY_AZURE §9). Stop or delete resources after the demo if asked.
-- Label simulated or provisional parts honestly: fertiliser data is SIMULATED; the ripeness model is provisional until Kaggle runs; the satellite panel is a placeholder until Earth Engine runs; Ganoderma is screening only.
+- Label simulated or provisional parts honestly: fertiliser data is SIMULATED; the ripeness model is provisional until the Colab M1 run; the satellite panel is a placeholder until Earth Engine runs; Ganoderma is screening only.
 
 ## Style
 - One step at a time; at most ~200 words before pausing for their result.
