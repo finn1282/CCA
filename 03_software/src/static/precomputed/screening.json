@@ -1,0 +1,150 @@
+{
+ "source": "M3 YOLOv8n (D4 test tiles)",
+ "model_version": "m34-yolov8n-0.1-colab",
+ "block_id": "DEMO-A1",
+ "block_mapping": "illustrative: D4 test tile 'd4-test-01' (Indonesia) displayed against demo block DEMO-A1",
+ "image": "/static/precomputed/drone/d4-test-01.jpg",
+ "gsd_m": 0.04,
+ "spread_scale_m": 20.0,
+ "thresholds": {
+  "palm_conf": 0.5,
+  "ganoderma_conf": 0.7,
+  "nms_iou": 0.5,
+  "match_iou": 0.5
+ },
+ "metrics": {
+  "label": "internal test (D4 test split, n = 118 tiles), not a field result",
+  "ganoderma_recall": 0.8524590163934426,
+  "map50": 0.8636328759170087,
+  "palm_count_mae": 0.9322033898305084
+ },
+ "palms": [
+  {
+   "palm_id": "p001",
+   "x_m": 12.86,
+   "y_m": 13.42,
+   "p_ganoderma": 0.8228,
+   "confirmed": true,
+   "flag": "ganoderma_suspect",
+   "box_px": [
+    225.7,
+    240.3,
+    417.1,
+    430.9
+   ],
+   "label": "survey-recorded case"
+  },
+  {
+   "palm_id": "p002",
+   "x_m": 5.34,
+   "y_m": 8.37,
+   "p_ganoderma": 0.0005,
+   "confirmed": true,
+   "flag": "normal",
+   "box_px": [
+    40.5,
+    117.0,
+    226.5,
+    301.4
+   ],
+   "label": "survey-recorded case"
+  },
+  {
+   "palm_id": "p003",
+   "x_m": 4.18,
+   "y_m": 17.17,
+   "p_ganoderma": 0.0001,
+   "confirmed": false,
+   "flag": "normal",
+   "box_px": [
+    14.3,
+    342.0,
+    194.9,
+    516.4
+   ]
+  },
+  {
+   "palm_id": "p004",
+   "x_m": 21.28,
+   "y_m": 18.46,
+   "p_ganoderma": 0.0,
+   "confirmed": false,
+   "flag": "normal",
+   "box_px": [
+    435.0,
+    369.3,
+    628.9,
+    553.6
+   ]
+  },
+  {
+   "palm_id": "p005",
+   "x_m": 12.66,
+   "y_m": 22.07,
+   "p_ganoderma": 0.0,
+   "confirmed": false,
+   "flag": "normal",
+   "box_px": [
+    221.5,
+    463.5,
+    411.7,
+    640.0
+   ]
+  }
+ ],
+ "tiles": [
+  {
+   "name": "d4-test-01",
+   "caption": "D4 test tile 1 (Indonesia, field-survey labels)",
+   "dataset_file": "P6G_T000073_test_positive_context.png",
+   "split": "test",
+   "gt_palms": 6,
+   "gt_ganoderma": 2,
+   "pred_palms": 5,
+   "pred_suspects": 1
+  },
+  {
+   "name": "d4-test-02",
+   "caption": "D4 test tile 2 (Indonesia, field-survey labels)",
+   "dataset_file": "P6G_T000062_test_positive_context.png",
+   "split": "test",
+   "gt_palms": 4,
+   "gt_ganoderma": 2,
+   "pred_palms": 3,
+   "pred_suspects": 1
+  },
+  {
+   "name": "d4-test-03",
+   "caption": "D4 test tile 3 (Indonesia, field-survey labels)",
+   "dataset_file": "P6G_T000076_test_positive_context.png",
+   "split": "test",
+   "gt_palms": 9,
+   "gt_ganoderma": 1,
+   "pred_palms": 5,
+   "pred_suspects": 1
+  },
+  {
+   "name": "d4-test-04",
+   "caption": "D4 test tile 4 (Indonesia, field-survey labels)",
+   "dataset_file": "P6G_T000012_test_negative_context.png",
+   "split": "test",
+   "gt_palms": 10,
+   "gt_ganoderma": 0,
+   "pred_palms": 7,
+   "pred_suspects": 0
+  },
+  {
+   "name": "d4-test-05",
+   "caption": "D4 test tile 5 (Indonesia, field-survey labels)",
+   "dataset_file": "P6G_T000027_test_negative_context.png",
+   "split": "test",
+   "gt_palms": 8,
+   "gt_ganoderma": 0,
+   "pred_palms": 5,
+   "pred_suspects": 0
+  }
+ ],
+ "attribution": "Mimboro, P., Soeparno, H., Soewito, B. and Budiharto, W. (2026) UAV RGB Image Dataset for Object Detection of Ganoderma-Affected Oil Palm Trees. Mendeley Data, v2. doi:10.17632/s23jvbpnr3.2 (CC BY 4.0)",
+ "caveat": "Screening, not diagnosis: suspects go to ground/GSM confirmation. Trained on D4 UAV tiles from Indonesia (field-survey labels); demo tiles are shown against a demo block for illustration only. Metrics are internal test results, not field results.",
+ "generated_at": "2026-12-13T16:19:08Z"
+}

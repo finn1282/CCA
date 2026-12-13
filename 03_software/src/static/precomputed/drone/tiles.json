@@ -1,0 +1,56 @@
+{
+ "attribution": "Mimboro, P., Soeparno, H., Soewito, B. and Budiharto, W. (2026) UAV RGB Image Dataset for Object Detection of Ganoderma-Affected Oil Palm Trees. Mendeley Data, v2. doi:10.17632/s23jvbpnr3.2 (CC BY 4.0)",
+ "note": "D4 tiles are Indonesian survey tiles shown against a demo block for illustration (SW-P10). Screening, not diagnosis.",
+ "tiles": [
+  {
+   "name": "d4-test-01",
+   "caption": "D4 test tile 1 (Indonesia, field-survey labels)",
+   "dataset_file": "P6G_T000073_test_positive_context.png",
+   "split": "test",
+   "gt_palms": 6,
+   "gt_ganoderma": 2,
+   "pred_palms": 5,
+   "pred_suspects": 1
+  },
+  {
+   "name": "d4-test-02",
+   "caption": "D4 test tile 2 (Indonesia, field-survey labels)",
+   "dataset_file": "P6G_T000062_test_positive_context.png",
+   "split": "test",
+   "gt_palms": 4,
+   "gt_ganoderma": 2,
+   "pred_palms": 3,
+   "pred_suspects": 1
+  },
+  {
+   "name": "d4-test-03",
+   "caption": "D4 test tile 3 (Indonesia, field-survey labels)",
+   "dataset_file": "P6G_T000076_test_positive_context.png",
+   "split": "test",
+   "gt_palms": 9,
+   "gt_ganoderma": 1,
+   "pred_palms": 5,
+   "pred_suspects": 1
+  },
+  {
+   "name": "d4-test-04",
+   "caption": "D4 test tile 4 (Indonesia, field-survey labels)",
+   "dataset_file": "P6G_T000012_test_negative_context.png",
+   "split": "test",
+   "gt_palms": 10,
+   "gt_ganoderma": 0,
+   "pred_palms": 7,
+   "pred_suspects": 0
+  },
+  {
+   "name": "d4-test-05",
+   "caption": "D4 test tile 5 (Indonesia, field-survey labels)",
+   "dataset_file": "P6G_T000027_test_negative_context.png",
+   "split": "test",
+   "gt_palms": 8,
+   "gt_ganoderma": 0,
+   "pred_palms": 5,
+   "pred_suspects": 0
+  }
+ ]
+}

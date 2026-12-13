@@ -1,0 +1,210 @@
+{
+ "model_version": "m34-yolov8n-0.1-colab",
+ "status_label": "REAL DATA",
+ "label": "internal test (D4 test split, n = 118 tiles), not a field result",
+ "evaluated_with": "src/app/drone.py (letterbox, decode, class-wise NMS) on the exported ONNX",
+ "test": {
+  "tiles": 118,
+  "map50": 0.8636328759170087,
+  "ap50_per_class": {
+   "ganoderma": 0.8911686023184702,
+   "normal": 0.836097149515547
+  },
+  "ganoderma": {
+   "recall": 0.8524590163934426,
+   "precision": 0.9122807017543859,
+   "gt": 61,
+   "suspects": 57,
+   "true_positives": 52
+  },
+  "palm_detection": {
+   "recall": 0.8,
+   "precision": 0.8421052631578947
+  },
+  "palm_count": {
+   "mae_per_tile": 0.9322033898305084,
+   "mean_signed_error": -0.2711864406779661,
+   "mape_percent": 17.559523809523807,
+   "total_predicted": 608,
+   "total_gt": 640
+  },
+  "thresholds": {
+   "palm_conf": 0.5,
+   "ganoderma_conf": 0.7,
+   "nms_iou": 0.5,
+   "match_iou": 0.5
+  }
+ },
+ "val": {
+  "tiles": 106,
+  "map50": 0.9506041128489154,
+  "ap50_per_class": {
+   "ganoderma": 0.9518690621211102,
+   "normal": 0.9493391635767207
+  },
+  "ganoderma": {
+   "recall": 0.8870967741935484,
+   "precision": 0.8461538461538461,
+   "gt": 62,
+   "suspects": 65,
+   "true_positives": 55
+  },
+  "palm_detection": {
+   "recall": 0.9631093544137023,
+   "precision": 0.8589894242068156
+  },
+  "palm_count": {
+   "mae_per_tile": 1.1320754716981132,
+   "mean_signed_error": 0.8679245283018868,
+   "mape_percent": 17.732105420784666,
+   "total_predicted": 851,
+   "total_gt": 759
+  },
+  "thresholds": {
+   "palm_conf": 0.5,
+   "ganoderma_conf": 0.7,
+   "nms_iou": 0.5,
+   "match_iou": 0.5
+  }
+ },
+ "threshold_tuning": {
+  "palm_conf": 0.5,
+  "ganoderma_conf": 0.7,
+  "rule": "highest ganoderma_conf with val recall \u2265 0.8",
+  "val_sweep": [
+   {
+    "ganoderma_conf": 0.05,
+    "recall": 0.9354838709677419,
+    "precision": 0.7532467532467533,
+    "f2": 0.8923076923076922
+   },
+   {
+    "ganoderma_conf": 0.1,
+    "recall": 0.9193548387096774,
+    "precision": 0.7808219178082192,
+    "f2": 0.8878504672897196
+   },
+   {
+    "ganoderma_conf": 0.15,
+    "recall": 0.9032258064516129,
+    "precision": 0.7887323943661971,
+    "f2": 0.877742946708464
+   },
+   {
+    "ganoderma_conf": 0.2,
+    "recall": 0.9032258064516129,
+    "precision": 0.7887323943661971,
+    "f2": 0.877742946708464
+   },
+   {
+    "ganoderma_conf": 0.25,
+    "recall": 0.9032258064516129,
+    "precision": 0.7887323943661971,
+    "f2": 0.877742946708464
+   },
+   {
+    "ganoderma_conf": 0.3,
+    "recall": 0.9032258064516129,
+    "precision": 0.7887323943661971,
+    "f2": 0.877742946708464
+   },
+   {
+    "ganoderma_conf": 0.35,
+    "recall": 0.9032258064516129,
+    "precision": 0.7887323943661971,
+    "f2": 0.877742946708464
+   },
+   {
+    "ganoderma_conf": 0.4,
+    "recall": 0.9032258064516129,
+    "precision": 0.7887323943661971,
+    "f2": 0.877742946708464
+   },
+   {
+    "ganoderma_conf": 0.45,
+    "recall": 0.9032258064516129,
+    "precision": 0.8,
+    "f2": 0.880503144654088
+   },
+   {
+    "ganoderma_conf": 0.5,
+    "recall": 0.9032258064516129,
+    "precision": 0.8,
+    "f2": 0.880503144654088
+   },
+   {
+    "ganoderma_conf": 0.55,
+    "recall": 0.8870967741935484,
+    "precision": 0.7971014492753623,
+    "f2": 0.8675078864353313
+   },
+   {
+    "ganoderma_conf": 0.6,
+    "recall": 0.8870967741935484,
+    "precision": 0.8088235294117647,
+    "f2": 0.8702531645569621
+   },
+   {
+    "ganoderma_conf": 0.65,
+    "recall": 0.8870967741935484,
+    "precision": 0.8333333333333334,
+    "f2": 0.875796178343949
+   },
+   {
+    "ganoderma_conf": 0.7,
+    "recall": 0.8870967741935484,
+    "precision": 0.8461538461538461,
+    "f2": 0.8785942492012779
+   }
+  ],
+  "palm_conf_sweep": [
+   {
+    "palm_conf": 0.15,
+    "count_mae": 2.688679245283019
+   },
+   {
+    "palm_conf": 0.2,
+    "count_mae": 2.3679245283018866
+   },
+   {
+    "palm_conf": 0.25,
+    "count_mae": 2.2169811320754715
+   },
+   {
+    "palm_conf": 0.3,
+    "count_mae": 1.9811320754716981
+   },
+   {
+    "palm_conf": 0.35,
+    "count_mae": 1.7075471698113207
+   },
+   {
+    "palm_conf": 0.4,
+    "count_mae": 1.5188679245283019
+   },
+   {
+    "palm_conf": 0.5,
+    "count_mae": 1.1320754716981132
+   }
+  ]
+ },
+ "latency_cpu": {
+  "tiles": 30,
+  "threads": 1,
+  "median_ms": 128.4,
+  "p95_ms": 162.7,
+  "cpu_count": 2,
+  "onnxruntime": "1.32.0",
+  "note": "Colab CPU; App Service B1 (1 vCPU) will differ"
+ },
+ "ultralytics_reference_test": {
+  "map50": 0.9153200415647142,
+  "map50_95": 0.4875864460918636,
+  "note": "Ultralytics val pipeline (PyTorch); the served-path numbers below are the ones reported",
+  "ap50_per_class": {
+   "ganoderma": 0.9355099464054547,
+   "normal": 0.8951301367239739
+  }
+ },
+ "dataset": "Mimboro, P., Soeparno, H., Soewito, B. and Budiharto, W. (2026) UAV RGB Image Dataset for Object Detection of Ganoderma-Affected Oil Palm Trees. Mendeley Data, v2. doi:10.17632/s23jvbpnr3.2 (CC BY 4.0)"
+}
