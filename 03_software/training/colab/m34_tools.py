@@ -489,8 +489,14 @@ def notebook_cells(drone_src: str, tools_src: str) -> list[dict]:
             "`models/m34_drone.onnx`, `models/m34_drone.json`, `models/m34_metrics.json`, "
             "`training/ganoderma/m34_metrics_colab.json`, `src/static/precomputed/screening.json`, "
             "`src/static/precomputed/drone/*.jpg` + `tiles.json`.".replace("@REPO@", REPO_URL)),
-        c("# 1. GPU + pinned packages (Ultralytics pinned for reproducibility)\n"
-          "!nvidia-smi -L || echo 'No GPU: Runtime > Change runtime type > T4 GPU'\n"
+        c("# 0. GPU required (D74: training runs on a Colab T4 GPU only; no CPU fallback)\n"
+          "import torch\n"
+          "if not torch.cuda.is_available():\n"
+          "    raise SystemExit('STOP: no GPU. Runtime > Change runtime type > T4 GPU, then Runtime > Restart and run all. '\n"
+          "                     'This notebook does not train on CPU.')\n"
+          "print('GPU:', torch.cuda.get_device_name(0))"),
+        c("# 1. Pinned packages (Ultralytics pinned for reproducibility)\n"
+          "!nvidia-smi -L\n"
           "!pip -q install ultralytics==@PIN@ onnx onnxslim onnxruntime\n"
           "import ultralytics, onnxruntime, numpy; print('ultralytics', ultralytics.__version__, '| onnxruntime', "
           "onnxruntime.__version__, '| numpy', numpy.__version__)"),
@@ -565,6 +571,7 @@ def notebook_cells(drone_src: str, tools_src: str) -> list[dict]:
           "def finished(p):\n"
           "    ck = torch.load(p, map_location='cpu', weights_only=False)\n"
           "    return ck.get('optimizer') is None or ck.get('epoch', -1) == -1\n"
+          "assert torch.cuda.is_available(), 'STOP: no GPU (D74) - switch the runtime to T4 GPU'\n"
           "t0 = time.time()\n"
           "if last.exists() and not finished(last):\n"
           "    print('Resuming from', last)\n"
@@ -574,7 +581,7 @@ def notebook_cells(drone_src: str, tools_src: str) -> list[dict]:
           "else:\n"
           "    YOLO('yolov8n.pt').train(data=str(DATA), imgsz=IMGSZ, epochs=EPOCHS, patience=PATIENCE, batch=BATCH,\n"
           "                             project=str(RUNS), name='m34', exist_ok=True, save_period=5, seed=0,\n"
-          "                             workers=2, plots=True)\n"
+          "                             workers=2, plots=True, device=0)\n"
           "print(f'train cell {(time.time() - t0) / 60:.1f} min'); assert best.exists()"),
         c("# 8. Reference only: Ultralytics' own test-split validation (conf 0.001, its own pipeline)\n"
           "ref = YOLO(str(best)).val(data=str(DATA), split='test', imgsz=IMGSZ, batch=16, conf=0.001, iou=0.6, plots=False)\n"
