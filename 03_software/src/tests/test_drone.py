@@ -1,6 +1,6 @@
 """Tests for src/app/drone.py (M3/M4 post-processing, absent model, tile whitelist).
 
-Run: 03_software/.venv/bin/python -m pytest 03_software/tests -q
+Run from 03_software/src: ../.venv/bin/python -m pytest -q
 A tiny synthetic ONNX graph (constant YOLO-style output) stands in for the trained model.
 """
 from __future__ import annotations
@@ -15,7 +15,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-SRC = Path(__file__).resolve().parents[1] / "src"
+SRC = Path(__file__).resolve().parents[1]   # 03_software/src
 sys.path.insert(0, str(SRC))
 from app import drone  # noqa: E402
 

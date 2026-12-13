@@ -14,12 +14,12 @@ from typing import Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, field_validator
 
-from . import analytics, config as C, db, evidence, inference, nlp, recommender
+from . import analytics, config as C, db, drone, evidence, inference, nlp, recommender
 
 APP_VERSION = "0.2.6"
 log = logging.getLogger("sawitsense")
@@ -399,7 +399,20 @@ def harvest_plan(crew: int | None = Query(None, ge=1, le=500), _=Depends(read_au
 
 @app.get("/api/v1/screening")
 def screening(z: float = -1.5, p: float = 0.3, _=Depends(read_auth)) -> dict:
-    return analytics.cascade(z, p)
+    c = analytics.cascade(z, p)
+    if c.get("available"):
+        # S-36(3): stages 2/3 rank the PRE-COMPUTED screening file; a live /infer/drone run is shown next to
+        # it (latest ganoderma_screening record) but does not re-rank the ground-check list.
+        c["stage3_ground"]["basis"] = ("pre-computed screening.json" if c["stage2_drone"]["source"]
+                                       else "none (screening.json not yet available)")
+        last = evidence.listing(limit=1, kind=drone.EVIDENCE_KIND)
+        if last:
+            o = last[0]["record"].get("output", {})
+            c["stage2_drone"]["latest_live"] = {
+                "evidence_id": last[0]["evidence_id"], "created_at": last[0]["created_at"],
+                "palm_count": o.get("palm_count"), "ganoderma_suspects": o.get("ganoderma_suspects"),
+                "tile": (o.get("source") or {}).get("tile"), "model_version": o.get("model_version")}
+    return c
 
 
 @app.get("/api/v1/satellite")
@@ -444,11 +457,35 @@ def _metrics(meta: dict | None, include: bool) -> dict | None:
     return {"values": m, "n": meta.get("test_n"), "note": "internal test, not a field result"} if m else None
 
 
+def _drone_metrics(include: bool) -> dict | None:
+    """S-27: drone metrics (models/m34_metrics.json) only on request and only once SW Verification has set
+    `serving_path_verified`; the dashboard keeps them collapsed."""
+    if not include:
+        return None
+    p = drone.MODEL_PATH.parent / "m34_metrics.json"
+    try:
+        m = json.loads(p.read_text()) if p.exists() else None
+    except (OSError, ValueError):
+        return None
+    if not m or not m.get("serving_path_verified"):
+        return None
+    t = m.get("test") or {}
+    vals = {"map50": t.get("map50"), "ganoderma_recall": (t.get("ganoderma") or {}).get("recall"),
+            "ganoderma_precision": (t.get("ganoderma") or {}).get("precision"),
+            "palm_count_mae": (t.get("palm_count") or {}).get("mae")}
+    return {"values": vals, "n": t.get("tiles"), "note": m.get("label", "internal test, not a field result")}
+
+
 @app.get("/api/v1/models")
 def models(include_metrics: bool = False, _=Depends(read_auth)) -> dict:
     m1 = inference.model_info()
     tree = (recommender._tree() or {}).get("meta")
-    drone = json.loads(C.DRONE_META_PATH.read_text()) if C.DRONE_META_PATH.exists() else None
+    dm = drone.model_info()          # cheap: reads the JSON only, never loads the ONNX session
+    dmeta = dm if dm.get("available") else None
+    dlic = (dmeta or {}).get("licence")
+    dlic = dlic.get("model") if isinstance(dlic, dict) else dlic
+    dset = (dmeta or {}).get("dataset")
+    dset = (dset.get("citation") or dset.get("id")) if isinstance(dset, dict) else dset
     sat = analytics.satellite()
     cas = analytics.cascade()
     plan_ok = analytics.harvest_plan(None, None).get("available", False)
@@ -467,15 +504,16 @@ def models(include_metrics: bool = False, _=Depends(read_auth)) -> dict:
          "version": "m2-rules-0.1", "status": "RULE-BASED", "last_used": last["ripeness"], "metrics": None,
          "caveat": "Schedule is SIMULATED (round length is an assumption)"},
         {"id": "M3", "name": "Ganoderma crown screening (drone)", "purpose": "Flag suspect palms on drone tiles",
-         "input": "Drone RGB tile", "method": (drone or {}).get("architecture", "Object detector (planned)"),
-         "data": (drone or {}).get("data"), "version": (drone or {}).get("model_version"),
-         "status": _status_label(drone, "REAL DATA"), "last_used": last["ganoderma_screening"],
-         "metrics": _metrics(drone, include_metrics),
+         "input": "Drone RGB tile", "method": (dmeta or {}).get("architecture", "Object detector (planned)")
+         + (" (ONNX, CPU)" if dmeta else ""),
+         "data": dset, "version": (dmeta or {}).get("version"),
+         "status": dm.get("status_label") or ("REAL DATA" if dmeta else "NOT AVAILABLE"),
+         "last_used": last["ganoderma_screening"], "metrics": _drone_metrics(include_metrics) if dmeta else None,
          "caveat": "Survey tiles from another country shown against a demo block; screening, not diagnosis"
-                   + ("; " + drone["licence"] if drone and drone.get("licence") else "")},
+                   + ("; " + dlic if dlic else "")},
         {"id": "M4", "name": "Palm counting (drone)", "purpose": "Count palms per tile", "input": "Drone RGB tile",
-         "method": "Same detector as M3 (all boxes)", "data": (drone or {}).get("data"),
-         "version": (drone or {}).get("model_version"), "status": _status_label(drone, "REAL DATA"),
+         "method": "Same detector as M3 (one box per crown)", "data": dset,
+         "version": (dmeta or {}).get("version"), "status": dm.get("status_label") or ("REAL DATA" if dmeta else "NOT AVAILABLE"),
          "last_used": last["ganoderma_screening"], "metrics": None, "caveat": "Illustrative tiles"},
         {"id": "M5", "name": "NDVI anomaly (satellite)", "purpose": "Find blocks whose canopy greenness drops",
          "input": "Sentinel-2 NDVI per block", "method": "Per-block z-score against the estate",
@@ -519,6 +557,68 @@ def summary_record(evidence_id: str, llm: bool = True, _=Depends(read_auth)) -> 
         raise HTTPException(404, "No such evidence record")
     f = nlp.facts_for(e, evidence.reviews_for(evidence_id))
     return {"scope": "record", "evidence_id": evidence_id, **nlp.summarise(f, use_llm=llm)}
+
+
+# ---------------------------------------------------------------- D70 drone: M3 screening + M4 palm count (SW-P9)
+DRONE_BLOCK = "DEMO-A1"      # D4 tiles (Indonesia) are shown against this demo block for illustration (SW-P10)
+DRONE_JSON_MAX = 4096
+DRONE_TOP_N = 25             # palms stored in the evidence record (the response carries all of them)
+
+
+async def _raw_body(request: Request) -> bytes:
+    """Read the body on the event loop; the handler itself stays a plain `def` (thread pool, S-28)."""
+    return await request.body()
+
+
+@app.get("/api/v1/drone/tiles")
+def drone_tiles(_=Depends(read_auth)) -> dict:
+    return drone.list_tiles()
+
+
+@app.post("/api/v1/infer/drone")
+def infer_drone(request: Request, _=Depends(admin_auth), body: bytes = Depends(_raw_body)):
+    """Two input kinds on one route, handled as separate branches (S-36):
+    - application/json {"tile": "<name>"}: a bundled tile, looked up by name in drone.py's whitelist;
+    - image/jpeg (≤ 5 MB): an uploaded tile.
+    Inference runs here in the thread pool WITHOUT db._lock; only the evidence append takes the lock (S-28)."""
+    ctype = (request.headers.get("content-type") or "").split(";")[0].strip().lower()
+    if ctype == "application/json":
+        if len(body) > DRONE_JSON_MAX:
+            raise HTTPException(413, "JSON body too large")
+        try:
+            name = json.loads(body or b"{}").get("tile")
+        except (ValueError, AttributeError) as e:
+            raise HTTPException(400, 'Body must be JSON {"tile": "<name>"}') from e
+        if not isinstance(name, str) or not drone.TILE_NAME_RE.fullmatch(name):
+            raise HTTPException(400, "tile must be a name from GET /api/v1/drone/tiles")
+        try:
+            res = drone.predict_tile(name)
+        except drone.UnknownTile as e:
+            raise HTTPException(404, str(e)) from e
+    elif ctype in ("image/jpeg", "image/jpg"):
+        if not body:
+            raise HTTPException(400, "Empty body — send raw image/jpeg")
+        if len(body) > drone.MAX_JPEG_BYTES:
+            raise HTTPException(413, "Image larger than 5 MB")
+        try:
+            res = drone.predict_jpeg(body)
+        except ValueError as e:
+            raise HTTPException(400, str(e)) from e
+    else:
+        raise HTTPException(415, 'Send application/json {"tile": "<name>"} or image/jpeg')
+    if not res.get("available"):
+        return JSONResponse(status_code=503, content=res)   # status "not_yet_available"; no evidence appended
+    src = res.get("source") or {}
+    record = {"output": {"action": "screen",
+                         "reason": f"{res['palm_count']} palms counted, {res['ganoderma_suspects']} Ganoderma suspects "
+                                   "(screening, not diagnosis)",
+                         "palm_count": res["palm_count"], "ganoderma_suspects": res["ganoderma_suspects"],
+                         "palms": res["palms"][:DRONE_TOP_N], "thresholds": res.get("thresholds"),
+                         "model_version": (res.get("model") or {}).get("version"), "source": src},
+              "image": src.get("url"),
+              "block_mapping": f"illustrative: D4 tile shown against demo block {DRONE_BLOCK}"}
+    ev = evidence.append(drone.EVIDENCE_KIND, record, None, DRONE_BLOCK)   # takes db._lock briefly
+    return {**res, "evidence_id": ev, "block_id": DRONE_BLOCK}
 
 
 # ---------------------------------------------------------------- static

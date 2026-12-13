@@ -1,7 +1,7 @@
 # 03_software — README
 
 ## Build progress (D73) — resume here
-Phase 1 (MVP) only; Phase 2 not started. Order and state:
+Phase 1 (MVP) done; **Phase 2 in progress** (checklist below Phase 1). Order and state:
 - [x] **1. S-28** ripeness inference off `db._lock` and off the event loop (`main.py` `_ripeness`); tests `tests/test_device_contract.py` (golden byte-identical device responses incl. duplicate replay, recorded before the change; soil POST < 1 s during a 2 s inference)
 - [x] **2. Azure readiness** (SW-P12, S-34): `deploy/DEPLOY_AZURE.md` rewritten (B1 Linux, SQLite on /home/data, models in zip, full app-settings table incl. `SAWIT_LLM_*` TO CONFIRM, F1-scale/delete-RG cost control, laptop = offline backup, phone hotspot, CA pin sentence, device E2E checklist); `make_package.sh` packs M1 + optional M3/M4; `.env.example`; `SAWIT_PRELOAD_MODELS`; ALTERNATIVES header
 - [x] **3. NLP + model cards**: `src/app/nlp.py` (stdlib OpenAI-compatible client, overall deadline in a worker thread, own lock not `db._lock`, 30/min cap, SQLite `summaries` cache, numeric/action guard with negation + spelled-out numbers, review notes excluded, template fallback); `/summary/estate` before `/summary/{id}` (S-36); `/models` cards with SW-P10 labels, metrics hidden (S-27); review stores `summary_seen` source+sha256; `ganoderma_screening` override set (S-30); M6 `output.ml.path`; `/meta` `ph_typical_top` (S-31); `evidence.verify_cached` (S-32); 05 §3.1 + §5 (provider-neutral, S-37); `tests/test_nlp.py` (fake server: success/cache, timeout, HTTP error, guard reject, unset, 12 adversarial guard cases, stalled-LLM soil latency)
@@ -9,7 +9,13 @@ Phase 1 (MVP) only; Phase 2 not started. Order and state:
 - [x] **5. Colab M1 notebook** (paths owned here: `training/colab/m1_build_notebook.py` → `training/colab/sawitsense_m1_colab.ipynb`, `training/RUN_ON_COLAB.md`). GPU check stops the notebook if there is no GPU (D74); Drive cache + checkpoints; `train_m1.py` gains `--ckpt-dir/--resume/--version/--require-gpu/--dry-run`; Kaggle notebook rebuilt with the same script. **Not run on Colab yet** (stakeholder step C1). Validated statically (cells compile, embedded script identical, dry run on D2) + a tiny CPU checkpoint/resume smoke run (D75, 6 images/class, 2 epochs, outputs discarded)
 - [x] **6. 07 updated** (hosting deploy-ready not deployed, Colab M1 written not run, NLP built but Grafilab not connected, dashboard phase-1 views built vs phase-2 planned, Q&A made conditional, metrics row per S-27)
 
-**Phase 1 complete. Next = Phase 2** (not started): remaining panels D0/D1/D4–D7/D9, `/drone/tiles` + `/infer/drone` wiring in `main.py` (needs the parallel instance's `drone.py`), M3/M4 notebook (parallel instance), extended smoke test for new endpoints, 06 guide updates
+**Phase 1 complete.** M3/M4 notebook + `drone.py` written by the parallel instance (`training/colab/RUN_M34_ON_COLAB.md`, not run yet).
+
+Phase 2:
+- [x] **P2-1. Drone wiring** (`main.py`, per RUN_M34 wiring note 1–5): `GET /drone/tiles` (read rule S-08); `POST /infer/drone` (admin token, plain `def` in the thread pool, JSON `{"tile"}` validated against `drone.py`'s whitelist → 400 bad name / 404 not bundled, `image/jpeg` ≤ 5 MB → 400/413, other types 415; inference outside `db._lock`; `ganoderma_screening` evidence only when `available`, else **503** with the `not_yet_available` body); review overrides `confirm_suspect|dismiss` tested; `/models` M3/M4 cards from `drone.model_info()` (metrics only with `include_metrics` AND `serving_path_verified`, S-27); `/screening` adds `stage3_ground.basis` (stage 3 ranks the pre-computed `screening.json`) + `stage2_drone.latest_live` (S-36(3)); NLP template for drone records; latency test (soil POST < 1 s during a 2 s drone inference). Drone tests moved `03_software/tests/` → `src/tests/`, so the usual `pytest -q` collects them: **116 pass**
+- [ ] P2-2. Dashboard panels D0, D1, D4, D5, D6, D7, D9
+- [ ] P2-3. Smoke test + 06/deploy/07 docs
+- [ ] P2-4. Visual check (headless browser)
 
 Parallel instance (Lead, D73) owns only: `training/colab/m34_*`, `src/app/drone.py`, `src/tests/test_drone*.py`.
 
@@ -62,6 +68,7 @@ cd src && ../.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000     # das
 ../.venv/bin/python simulator.py --scenario cycle --interval 2              # second terminal
 ../.venv/bin/python -m pytest -q && PY=../.venv/bin/python ./smoke_test.sh
 ```
+`pytest -q` (from `src/`) runs every suite, including the drone tests (`tests/test_drone*.py`, moved from `03_software/tests/` in Phase 2) and the frozen device contract (`tests/test_device_contract.py`).
 
 **Device keys (S-02).** Each device has **one** key, which it uses for both the cloud and the laptop. Locally, the demo keys (`soilnode-01:demo-soil-key`, `cam-01:demo-cam-key`, `sim-01:demo-sim-key`) are active unless `SAWIT_DEVICE_KEYS` is set. If the firmware carries the real cloud keys, export the **same** `SAWIT_DEVICE_KEYS` before starting the laptop backend, or the LAN fallback answers 401. In cloud mode (`SAWIT_MODE=cloud`), the demo keys are disabled and `SAWIT_ADMIN_TOKEN` is required for dashboard reads and writes.
 

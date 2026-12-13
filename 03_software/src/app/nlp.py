@@ -85,6 +85,9 @@ def facts_for(ev: dict, reviews: list[dict]) -> dict:
     elif kind == "ripeness":
         f.update(label=out.get("label"), confidence=out.get("confidence"), advice=out.get("harvest_advice"),
                  needs_review=out.get("needs_review"), simulated_schedule=True)
+    elif kind == "ganoderma_screening":
+        f.update(palm_count=out.get("palm_count"), suspects=out.get("ganoderma_suspects"),
+                 tile=(out.get("source") or {}).get("tile"), illustrative=True)
     else:
         f.update(action=out.get("action") or out.get("label"), reason=out.get("reason"))
     if reviews:
@@ -113,6 +116,13 @@ def template(f: dict) -> str:
         if f.get("needs_review"):
             t += " Low confidence, send to a grader."
         t += " The harvest schedule is simulated."
+    elif kind == "ganoderma_screening":
+        n = f.get("suspects") or 0
+        t = (f"Drone tile for block {block}: {f.get('palm_count')} palms counted, "
+             f"{n} Ganoderma suspect{'s' if n != 1 else ''}.")
+        t += (" Send the suspects for a ground check; this is screening, not diagnosis." if n
+              else " No palm needs a ground check from this tile.")
+        t += " The tile is a survey image shown for illustration."
     else:
         t = f"Block {block}: {f.get('action') or kind}. {f.get('reason') or ''}".strip()
     rv = f.get("review")

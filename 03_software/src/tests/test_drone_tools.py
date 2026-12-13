@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-SW = Path(__file__).resolve().parents[1]
+SW = Path(__file__).resolve().parents[2]   # 03_software
 sys.path.insert(0, str(SW / "src"))
 sys.path.insert(0, str(SW / "training" / "colab"))
 from app import analytics, drone  # noqa: E402
