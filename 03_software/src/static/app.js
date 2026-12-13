@@ -167,7 +167,7 @@ async function renderTimeline() {
   $("timeline").querySelectorAll(".dot").forEach((d) => (d.onclick = () => { $("flow-follow").checked = false; selectEv(d.dataset.ev); }));
   if ($("flow-follow").checked || !selectedEv) {
     const newest = [...evRows].reverse().find((e) => e.kind !== "review" && e.kind !== "calibration");
-    if (newest && newest.evidence_id !== selectedEv) selectEv(newest.evidence_id);
+    if (newest && newest.evidence_id !== selectedEv) selectEv(newest.evidence_id, true);
   }
 }
 
@@ -175,12 +175,13 @@ const step = (title, body, cls = "") => `<div class="step ${cls}"><h4>${title}</
 const ARROW = '<div class="arrow">→</div>';
 const chipFor = (src) => (src || "").startsWith("llm:") ? `<span class="chip ai" title="${esc(src)}">AI-PHRASED</span>` : '<span class="chip tpl">TEMPLATE</span>';
 
-async function selectEv(id) {
+async function selectEv(id, auto = false) {
   selectedEv = id;
   $("timeline").querySelectorAll(".dot").forEach((d) => d.classList.toggle("sel", d.dataset.ev === id));
   const e = await get(`/evidence/${id}`);
   flowSummary = await get(`/summary/${id}?llm=false`).catch(() => null);   // template at once
   drawFlow(e);
+  if (auto) return;   // PASS_D70_P1 m-3: follow-newest shows the template; the LLM is called only on a click
   get(`/summary/${id}`).then((s) => { if (selectedEv === id && s.source !== "template") { flowSummary = s; drawFlow(e); } }).catch(() => {});
 }
 

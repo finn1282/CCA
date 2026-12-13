@@ -405,6 +405,7 @@ def main():
         res["serving_path"][name] = metrics([i[1] for i in items], preds)
         print(f"serving path {name}: acc {res['serving_path'][name]['accuracy']}", flush=True)
     meta["metrics_summary_serving_path"] = {k: v["accuracy"] for k, v in res["serving_path"].items()}
+    meta["test_n"] = {k: v["n"] for k, v in res["serving_path"].items()}   # PASS_D70_P1 m-6
     (a.out / "m1_ripeness.json").write_text(json.dumps(meta))
     (a.out / "m1_metrics.json").write_text(json.dumps(res, indent=2))
 

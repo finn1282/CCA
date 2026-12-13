@@ -452,6 +452,7 @@ def export_demo(drone, model, test_recs, test_raws, out_static: str | Path, metr
 D4_URL = ("https://data.mendeley.com/public-files/datasets/s23jvbpnr3/files/"
           "2ea0895d-8b88-453d-8e53-9d7608ed41f6/file_downloaded")
 D4_BYTES = 1_119_535_606
+D4_SHA256 = "650c5f62ccd96c19844ad65367e349cce4753d345a27bbf78a26cb248e3fbe11"
 ULTRALYTICS_PIN = "8.3.253"
 REPO_URL = "https://github.com/finn1282/CCA"
 
@@ -465,7 +466,7 @@ def _code(t):
 
 
 def notebook_cells(drone_src: str, tools_src: str) -> list[dict]:
-    sub = {"@D4_URL@": D4_URL, "@D4_BYTES@": str(D4_BYTES), "@PIN@": ULTRALYTICS_PIN, "@REPO@": REPO_URL}
+    sub = {"@D4_URL@": D4_URL, "@D4_BYTES@": str(D4_BYTES), "@D4_SHA256@": D4_SHA256, "@PIN@": ULTRALYTICS_PIN, "@REPO@": REPO_URL}
 
     def c(t):
         for k, v in sub.items():
@@ -513,6 +514,7 @@ def notebook_cells(drone_src: str, tools_src: str) -> list[dict]:
           "PKG = pathlib.Path('/content/m34_out')   # mirrors 03_software/\n"
           "D4_URL = '@D4_URL@'\n"
           "D4_BYTES = @D4_BYTES@\n"
+          "D4_SHA256 = '@D4_SHA256@'\n"
           "EPOCHS, PATIENCE, BATCH, IMGSZ = 60, 15, 16, 640\n"
           "OVERSAMPLE = 3            # train tiles with a Ganoderma crown appear 3x (imbalance ~1:12)\n"
           "TARGET_RECALL = 0.80      # Ganoderma recall target when choosing the threshold on VAL\n"
@@ -537,10 +539,19 @@ def notebook_cells(drone_src: str, tools_src: str) -> list[dict]:
           "    if cached.exists():\n"
           "        print('copying cached zip from Drive'); shutil.copy(cached, ZIP)\n"
           "    else:\n"
-          "        subprocess.run(['curl', '-L', '--fail', '--retry', '5', '-C', '-', '-o', str(ZIP), D4_URL], check=True)\n"
+          "        r = subprocess.run(['curl', '-L', '--fail', '--retry', '5', '-C', '-', '-o', str(ZIP), D4_URL])\n"
+          "        if r.returncode != 0:\n"
+          "            raise SystemExit(f'D4 download failed (curl exit {r.returncode}; Mendeley answers HTTP 403 to scripts). '\n"
+          "                             'Download the zip in a browser from https://data.mendeley.com/datasets/s23jvbpnr3/2, '\n"
+          "                             'upload it to MyDrive/sawitsense/data/d4.zip and run this cell again.')\n"
           "size = ZIP.stat().st_size\n"
           "print(f'zip size {size:,} B (expected {D4_BYTES:,})')\n"
           "if size != D4_BYTES: print('WARNING: size differs — re-run this cell, or upload the zip to MyDrive/sawitsense/data/d4.zip')\n"
+          "import hashlib\n"
+          "h = hashlib.sha256()\n"
+          "with open(ZIP, 'rb') as f:\n"
+          "    for b in iter(lambda: f.read(1 << 20), b''): h.update(b)\n"
+          "print('sha256 ok' if h.hexdigest() == D4_SHA256 else f'WARNING: sha256 {h.hexdigest()} differs from {D4_SHA256}')\n"
           "if CACHE_ZIP_ON_DRIVE and not cached.exists():\n"
           "    cached.parent.mkdir(parents=True, exist_ok=True); shutil.copy(ZIP, cached)\n"
           "if not (RAW / '.done').exists():\n"

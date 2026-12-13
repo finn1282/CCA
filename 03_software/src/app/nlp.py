@@ -35,7 +35,8 @@ SYSTEM_PROMPT = (
     "given. If a fact is marked simulated, say 'simulated'. Reply with the sentence(s) only.")
 
 _call_lock = threading.Lock()          # one LLM call at a time (NOT db._lock)
-_recent: deque[float] = deque()        # timestamps of recent calls (rate cap)
+_recent: deque[float] = deque()        # timestamps of recent calls (rate cap), changed under _call_lock
+_inflight: list[threading.Thread] = []  # HTTP threads still alive after a timeout (m-2)
 RATE_PER_MIN = 30
 STATS = {"llm_calls": 0, "llm_ok": 0, "guard_rejected": 0, "timeouts": 0, "errors": 0, "cache_hits": 0}
 
@@ -352,20 +353,25 @@ def _llm(facts: dict) -> tuple[str | None, str]:
     s = settings()
     deadline = time.monotonic() + s["timeout"]
     now = time.monotonic()
-    while _recent and now - _recent[0] > 60:
-        _recent.popleft()
-    if len(_recent) >= RATE_PER_MIN:
-        return None, "rate-limited"
     if not _call_lock.acquire(timeout=max(0.0, min(1.0, deadline - now))):
         return None, "busy"
     try:
-        _recent.append(time.monotonic())
+        _inflight[:] = [t for t in _inflight if t.is_alive()]
+        if _inflight:                       # m-2: a timed-out call is still running → still "one at a time"
+            return None, "busy"
+        now = time.monotonic()
+        while _recent and now - _recent[0] > 60:
+            _recent.popleft()
+        if len(_recent) >= RATE_PER_MIN:
+            return None, "rate-limited"
+        _recent.append(now)
         STATS["llm_calls"] += 1
         box: dict = {}
         t = threading.Thread(target=_http_call, args=(s, facts, box), daemon=True)
         t.start()
         t.join(max(0.0, deadline - time.monotonic()))     # overall deadline, whatever the socket does
         if t.is_alive():
+            _inflight.append(t)
             STATS["timeouts"] += 1
             log.warning("LLM summary timed out after %.1fs; template used", s["timeout"])
             return None, "timeout"

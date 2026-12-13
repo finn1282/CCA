@@ -48,6 +48,7 @@ def fresh(tmp_path, monkeypatch):
     for k in ("SAWIT_LLM_BASE_URL", "SAWIT_LLM_MODEL", "SAWIT_LLM_API_KEY"):
         monkeypatch.delenv(k, raising=False)
     nlp._recent.clear()
+    nlp._inflight.clear()
     FAKE.update(reply="", delay=0.0, status=200, hits=0, last_body=None)
     yield
 
@@ -296,3 +297,10 @@ def test_models_card_with_notebook_shaped_drone_meta(tmp_path, monkeypatch):
     assert m3["version"] == "m34-yolov8n-0.1-colab"
     assert "AGPL-3.0" in json.dumps(m3) and "Mimboro" in (m3["data"] or "")
     assert m3["metrics"] is None
+
+
+def test_timed_out_call_still_counts_as_in_flight(llm_on):
+    """PASS_D70_P1 m-2: while a timed-out HTTP thread is alive, no second LLM call starts."""
+    FAKE.update(delay=2.0, reply="x")
+    assert nlp._llm({"kind": "x"})[1] == "timeout"
+    assert nlp._llm({"kind": "y"})[1] == "busy"

@@ -287,15 +287,21 @@ def _ripeness(body: bytes, device: str) -> dict:
     tmp_img = C.IMAGE_DIR / f"{tmp}.jpg"
     tmp_img.write_bytes(body)
     tmp_heat = C.HEATMAP_DIR / f"{tmp}.png"
-    with db._lock:   # short critical section: reserve the id, rename files, append evidence
-        nxt = (db.q("SELECT COALESCE(MAX(id),0)+1 AS n FROM evidence")[0]["n"])
-        name = f"ev_{nxt:06d}"   # heatmap/image name == evidence id
-        if res.get("heatmap_url") and tmp_heat.exists():
-            tmp_heat.replace(C.HEATMAP_DIR / f"{name}.png")
-            res["heatmap_url"] = f"/static/heatmaps/{name}.png"
-        tmp_img.replace(C.IMAGE_DIR / f"{name}.jpg")
-        ev = evidence.append("ripeness", {"output": res, "image": f"/media/images/{name}.jpg",
-                                          "harvest_rule": "M2 rule-based schedule (SIMULATED)"}, device, block)
+    try:
+        with db._lock:   # short critical section: reserve the id, rename files, append evidence
+            nxt = (db.q("SELECT COALESCE(MAX(id),0)+1 AS n FROM evidence")[0]["n"])
+            name = f"ev_{nxt:06d}"   # heatmap/image name == evidence id
+            if res.get("heatmap_url") and tmp_heat.exists():
+                tmp_heat.replace(C.HEATMAP_DIR / f"{name}.png")
+                res["heatmap_url"] = f"/static/heatmaps/{name}.png"
+            else:
+                res["heatmap_url"] = None          # PASS_D70_P1 m-4: never point at a tmp name
+            tmp_img.replace(C.IMAGE_DIR / f"{name}.jpg")
+            ev = evidence.append("ripeness", {"output": res, "image": f"/media/images/{name}.jpg",
+                                              "harvest_rule": "M2 rule-based schedule (SIMULATED)"}, device, block)
+    finally:                                       # m-4: no tmp_* files left behind if append raises
+        tmp_img.unlink(missing_ok=True)
+        tmp_heat.unlink(missing_ok=True)
     db.touch_device(device)
     return {**{k: res[k] for k in ("label", "confidence", "probs", "harvest_advice", "explanation",
                                    "heatmap_url", "model_version")}, "evidence_id": ev,
