@@ -1,37 +1,38 @@
 # 03_software — README
 
-## Status (23 Nov 2026)
+## Status (13 Dec 2026)
 | Milestone | State |
 |---|---|
 | Plan (SW-P1…P8) | All accepted (D24–D29) |
-| M1 milestone: backend + simulator + rules + dashboard | **Done.** INTERFACES **v0.2.6** implemented. 34/34 pytest pass. Asserted smoke test passes (`src/tests/smoke_output.txt`) |
+| M1 milestone: backend + simulator + rules + dashboard | **Done.** INTERFACES **v0.2.6** implemented. 35/35 pytest pass (team run 23 Nov). Asserted smoke test passes (`src/tests/smoke_output.txt`) |
 | HW verification pass 1 defects (D-04, D-12) | **Fixed** (b3cb4fe) with tests |
 | SW verification pass 1 defects (S-01…S-15) | **Fixed** (9bd2e04), see table below |
 | M2 milestone: M1 ripeness model | **Provisional model trained on CPU** (D2-only, see Training results). The full D1→D2 run is the stakeholder's Kaggle step (D31) |
 | Design docs 01–05 | **Done** (D32 applied). M1 numbers filled in 03 §9 |
 | Run guides (D31) | `training/RUN_ON_KAGGLE.md`, `deploy/DEPLOY_AZURE.md` + `deploy/ALTERNATIVES.md`, `gee/RUN_EARTH_ENGINE.md` |
 | 06 implementation guide, 07 build-vs-target | Done |
-| Open stretch | M3/M4 drone YOLO not trained (SW-P6) |
+| D69: 07 target ingestion | **Done.** `07_actual_build_vs_target.md` now maps the device rows to the D57 target (Event Grid MQTT broker, certificate-based client registration, no IoT Hub/DPS). Report-facing 01–05 were already D57-consistent; PLAN.md's original IoT Hub/DPS wording is annotated as superseded |
+| D70: presentation build | **Planned, not yet implemented** (`PLAN.md` §7): one visual dashboard linking M1–M7, F2 and NLP; M1 + M3/M4 trained on Colab (M3/M4 promoted from stretch); NLP via Grafilab with template fallback; Azure-only hosting (laptop = offline backup). Proposals **SW-P9–SW-P13 pending Lead rulings**. Starts after the report is submitted |
 
 ## Inputs used
-`00_lead/SPEC.md`, `PROJECT_PLAN.md`, `DECISIONS.md` (D1–D39), `INTERFACES.md` v0.2.6, assignment PDF pp.5–8, `01_research/00`–`08`, `sources.md`, `07_verification/hardware/PASS_1_REPORT.md`, `07_verification/software/PASS_1_REPORT.md`.
+`00_lead/SPEC.md`, `PROJECT_PLAN.md`, `DECISIONS.md` (D1–D70), `INTERFACES.md` v0.2.6, assignment PDF pp.5–8, `01_research/00`–`08`, `sources.md`, `07_verification/hardware/PASS_1_REPORT.md`, `07_verification/software/PASS_1_REPORT.md`.
 
 ## Outputs
 | Path | Content |
 |---|---|
-| `PLAN.md` | Approach, models M1–M7, tasks, ideas, conflicts, proposals (all ruled) |
+| `PLAN.md` | Approach, models M1–M7, tasks, ideas, conflicts, proposals (SW-P1–P8 ruled; SW-P9–P13 pending); §7 D70 build plan |
 | `01_solution_overview.md` | Name (SawitSense), problems → functions, users, user stories — report-facing |
 | `02_architecture.md` | Adapted Fig. 4 layers, components, data flow, demo sequence, deployment + PDPA residency, explainability per model — report-facing |
 | `03_ai_models.md` | M1–M7 + NLP: inputs, algorithm vs alternatives, data, metrics, explainability, MLOps; measured results — report-facing |
 | `04_cloud_design.md` | Why Azure, services per layer, residency, cost drivers (as risk), ERP integration, short/medium/long roadmap, prioritised risks — report-facing |
 | `05_api_spec.md` | API v0.2.6 (devices, dashboard, evidence, config) |
 | `06_implementation_guide_beginner.md` | Install, run, connect devices, calibrate, train, deploy, demo-day checklist |
-| `07_actual_build_vs_target.md` | **Internal**: demo component → production Azure equivalent; Q&A lines |
+| `07_actual_build_vs_target.md` | **Internal**: demo component → production Azure equivalent (D57 target; D70 planned rows marked); Q&A lines |
 | `src/app/` | FastAPI backend: `main.py` (endpoints), `rules.py`, `recommender.py` (rules + M6), `evidence.py` (hash chain, audit pack), `compliance.py` (M7, MS 2530 clauses), `inference.py` (M1 ONNX + CAM, M2), `analytics.py` (allocation, cascade), `db.py`, `config.py` |
 | `src/static/` | Dashboard (`index.html`, `app.js`, `style.css`, vendored Chart.js + licence), `harvester.html`, `precomputed/estate_blocks.json` (SIMULATED) |
 | `src/simulator.py` | Soil-node simulator (stdlib), 7 scenarios + cycle, optional camera image |
 | `src/smoke_test.sh` + `src/tests/smoke_e2e.py` | Asserted end-to-end smoke test (own server, temp DB, port 8791) |
-| `src/tests/test_api.py` | 34 tests (rules, contract, auth, calibration, commands, evidence tamper, v0.2.2/0.2.3, defects) |
+| `src/tests/test_api.py` | 35 tests (rules, contract, auth, calibration, commands, evidence tamper, v0.2.2/0.2.3, defects) |
 | `training/ripeness/train_m1.py` | M1 training (CPU or GPU; provisional D2-only mode), ONNX export + parity check |
 | `training/ripeness/m1_metrics_provisional.json`, `m1_ripeness_provisional.json` | Metrics + metadata of the provisional model (weights are git-ignored) |
 | `training/kaggle/` | `sawitsense_m1.ipynb` + `kernel-metadata.json` (built by `build_notebook.py`) |
@@ -107,7 +108,7 @@ Latest run (`src/tests/smoke_output.txt`): **all assertions pass.**
 | S-12 | Hardware-owned (firmware LOCAL rounding). No backend change needed |
 
 ## Interface changes requested
-None open. v0.2.6 implemented. Backend-only additions:
+No device-facing change (firmware frozen at 0.2.6, D61). Proposed for D70: **dashboard-only** endpoints `/models`, `/summary/{id}`, `/summary/estate`, `/drone/tiles`, `/infer/drone` (SW-P9, pending). v0.2.6 implemented. Backend-only additions so far:
 - `ALL_OK` rule ID.
 - `received_at`, `captured_at` and `duplicate` in the POST response.
 - `cal_id` in the calibration body.
@@ -121,7 +122,10 @@ None open. v0.2.6 implemented. Backend-only additions:
 
 ## Open issues for Lead
 1. **D1 not downloadable here** (Mendeley S3 at a few KB/s). The provisional M1 is D2-only. The final M1 depends on the stakeholder's Kaggle run, which is ready to go.
-3. M3/M4 (drone YOLO) not trained: a stretch item. The cascade's stage 2 shows "not yet available" until it exists.
+3. M3/M4 (drone YOLO) not trained yet. D70 puts it in scope via Colab (PLAN §7.2); until then the cascade's stage 2 shows "not yet available".
+6. **Rulings needed for D70:** SW-P9 (dashboard-only endpoints; does INTERFACES.md record them?), SW-P10 (status labels / which metrics may be shown), SW-P11 (NLP guard rails, LLM text outside the hash chain), SW-P12 (B1 + SQLite on `/home`, Azure primary, supersedes D39 laptop-primary in SW docs), SW-P13 (software-coach sequence: Colab, Grafilab, Azure primary — Lead edits `briefs/software_coach.md`).
+7. **Grafilab base URL and model ID: TO CONFIRM** from the stakeholder's Grafilab console (the docs site could not be fetched). The key goes only into App Settings / local `.env`.
+8. D4 Mendeley file URLs and the Ultralytics version to pin: TO CONFIRM on the first Colab run.
 4. Satellite panel shows a labelled SIMULATED placeholder until the stakeholder runs `gee/ndvi_estate.py`.
 5. Brief item 4 (student build and cost table in 04) conflicts with D23. Resolved by moving that content to 07 and `deploy/`, and keeping enterprise cost drivers as risk only in 04.
 
