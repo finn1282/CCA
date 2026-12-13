@@ -139,3 +139,20 @@ def test_committed_notebook_matches_builder(tmp_path):
     if committed.exists():
         assert json.loads(committed.read_text())["cells"] == built["cells"], \
             "notebook out of date: run python training/colab/m34_tools.py"
+
+
+def test_notebook_static_checks():
+    """D74: validated statically only (no training on the laptop). Every code cell compiles once IPython
+    magics/shell lines are removed, and the first code cell stops when no GPU is present."""
+    nb = json.loads((SW / "training" / "colab" / "m34_drone_yolo.ipynb").read_text())
+    assert nb["nbformat"] == 4 and all(c["cell_type"] in ("markdown", "code") for c in nb["cells"])
+    code = [c["source"] for c in nb["cells"] if c["cell_type"] == "code"]
+    for i, src in enumerate(code):
+        lines = src.splitlines()
+        if lines[0].startswith("%%writefile"):
+            lines = lines[1:]                                   # body is the written Python file
+        py = "\n".join("pass" if l.lstrip().startswith("!") else l for l in lines)
+        compile(py, f"cell{i}", "exec")
+    assert "torch.cuda.is_available()" in code[0] and "raise SystemExit" in code[0]
+    train = next(s for s in code if ".train(" in s)
+    assert "device=0" in train and "assert torch.cuda.is_available()" in train
