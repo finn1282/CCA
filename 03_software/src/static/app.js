@@ -1,9 +1,12 @@
-// SawitSense dashboard — vanilla JS, polls the API (no external network needed).
+// SawitSense dashboard: vanilla JS + vendored Chart.js, polls the API (no external network needed).
+// Panels D0–D9 (PLAN §7.1). Honest labels: SIMULATED / PROVISIONAL / NOT AVAILABLE / illustrative (SW-P10).
 const API = "/api/v1";
 const TOKEN = new URLSearchParams(location.search).get("token") || "";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const withTok = (u) => (TOKEN ? u + (u.includes("?") ? "&" : "?") + "token=" + encodeURIComponent(TOKEN) : u);
+const lab = (s) => `<span class="lab ${esc(String(s).split(" ")[0])}">${esc(s)}</span>`;
 
 async function get(path) {
   const r = await fetch(API + path, { cache: "no-store", headers: TOKEN ? { "X-Admin-Token": TOKEN } : {} });
@@ -17,11 +20,14 @@ async function post(path, body) {
     body: JSON.stringify(body),
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.detail || r.status);
+  if (!r.ok) { const e = new Error(j.detail || j.reason || r.status); e.status = r.status; e.body = j; throw e; }
   return j;
 }
+Chart.defaults.font.size = 14;
+Chart.defaults.color = "#26302a";
 
-let soilDevice = null, currentEv = null, lastRipenessEv = null, chart = null, ndviChart = null;
+let soilDevice = null, currentEv = null, lastRipenessEv = null, selBlock = null;
+let latestSoil = [], plan = null, cascadeData = null, satData = null;
 
 // ---------- live soil + recommendation
 const TILES = [
@@ -34,23 +40,23 @@ function renderSoil(s) {
   $("soil-dev").textContent = `${s.device_id} · block ${s.block_id} · seq ${s.seq ?? "—"} · ${s.received_at}`;
   $("tiles").innerHTML = TILES.map(([k, l, u]) => {
     const v = s.reading[k];
-    const lab = k === "ec_us_cm" && s.reading.ec_derived ? "EC (≈TDS/0.5)" : l;
-    return `<div class="tile ${v == null ? "null" : ""}"><div class="v">${v == null ? "sensor offline" : esc(v) + u}</div><div class="l">${lab}</div></div>`;
+    const lb = k === "ec_us_cm" && s.reading.ec_derived ? "EC (≈TDS/0.5)" : l;
+    return `<div class="tile ${v == null ? "null" : ""}"><div class="v">${v == null ? "sensor offline" : esc(v) + u}</div><div class="l">${lb}</div></div>`;
   }).join("");
   const r = s.recommendation;
   currentEv = s.evidence_id;
   $("rec-main").querySelector(".led").className = "led " + r.led;
   $("rec-main").querySelector(".act").textContent = r.action.replace("_", " ");
-  $("rec-main").querySelector(".conf").textContent = `confidence ${(r.confidence * 100).toFixed(0)}%` + (r.needs_review ? " · needs review" : "");
+  $("rec-conf").textContent = `confidence ${(r.confidence * 100).toFixed(0)}%` + (r.needs_review ? " · needs review" : "");
   $("rec-reason").textContent = r.reason;
   $("rec-actions").innerHTML = r.actions.map((a) =>
-    `<li class="sev-${a.severity}"><span class="rid">${esc(a.rule_id)}</span> ${esc(a.action)} — ${esc(a.reason)}</li>`).join("") +
+    `<li class="sev-${a.severity}"><span class="rid">${esc(a.rule_id)}</span> ${esc(a.action)}: ${esc(a.reason)}</li>`).join("") +
     (r.notes || []).map((n) => `<li class="sev-low">${esc(n)}</li>`).join("");
   $("rec-cf").textContent = r.counterfactual ? "Counterfactual: " + r.counterfactual : "";
   $("rec-sim").classList.toggle("hidden", !r.simulated);
   if (r.ml) {
     const att = r.ml.attributions.map((a) => `${a.feature} ${a.contribution > 0 ? "+" : ""}${a.contribution}`).join(", ");
-    $("rec-ml").textContent = `ML check (${r.ml.model_version}, trained on SIMULATED data): ${r.ml.agrees_with_rules ? "agrees" : "DISAGREES"} with rules` +
+    $("rec-ml").textContent = `M6 tree (${r.ml.model_version}, SIMULATED training data): ${r.ml.agrees_with_rules ? "agrees" : "DISAGREES"} with rules` +
       (att ? ` · drivers: ${att}` : "");
   } else $("rec-ml").textContent = "";
   $("rec-ev").textContent = s.evidence_id;
@@ -123,9 +129,9 @@ async function renderChart(device) {
       charts[id] = new Chart($(id), {
         type: "line", plugins: [bandsPlugin],
         data: { labels, datasets: [{ label, data, borderColor: css("--brand"), pointBackgroundColor: hollow,
-          pointBorderColor: css("--brand"), pointRadius: 2.5, tension: 0.2, spanGaps: false }] },
+          pointBorderColor: css("--brand"), pointRadius: 3, tension: 0.2, spanGaps: false }] },
         options: { animation: false, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
-          plugins: { legend: { display: false }, title: { display: true, text: label }, bands: opts },
+          plugins: { legend: { display: false }, title: { display: true, text: label, font: { size: 15 } }, bands: opts },
           scales: { x: { ticks: { maxTicksLimit: 5 } }, y: { ...(min != null ? { suggestedMin: min } : {}), ...(max != null ? { suggestedMax: max } : {}) } } },
       });
     } else {
@@ -191,10 +197,16 @@ function drawFlow(e) {
     steps.push(step("Image", r.image ? `<img src="${esc(r.image)}" alt="bunch" style="width:100%;border-radius:4px">` : "—"));
     steps.push(step("M1 grade", `<div class="act">${esc(o.label)}</div>${Math.round((o.confidence || 0) * 100)}% · ${esc(o.model_version || "")}${o.heatmap_url ? `<br><a href="${esc(o.heatmap_url)}" target="_blank">heat-map ↗</a>` : ""}`, o.needs_review ? "amber" : "green"));
     steps.push(step("M2 advice <span class='lab RULE-BASED'>RULE-BASED</span>", esc(o.harvest_advice || "")));
+  } else if (e.kind === "ganoderma_screening") {
+    steps.push(step("Drone tile", r.image ? `<img src="${esc(r.image)}" alt="drone tile" style="width:100%;border-radius:4px">` : "—"));
+    steps.push(step("M4 count · M3 screen", `<div class="act">${o.palm_count ?? "—"} palms</div><span class="act-txt"><b>${o.ganoderma_suspects ?? "—"}</b> Ganoderma suspects</span><br><span class="muted">${esc(o.model_version || "")} · illustrative tile</span>`, o.ganoderma_suspects ? "red" : "green"));
   } else {
     steps.push(step(esc(e.kind), `<div class="act">${esc(o.action || o.label || "")}</div>${esc(o.reason || "")}`));
   }
   const sm = flowSummary;
+  $("sel-brief").textContent = sm ? `${e.evidence_id}: ${sm.text}` : "Summary unavailable.";
+  $("sel-brief").classList.toggle("muted", !sm);
+  $("sel-chip").innerHTML = sm ? chipFor(sm.source) : "";
   steps.push(step(`Summary ${sm ? chipFor(sm.source) : ""}`, sm ? esc(sm.text) : '<span class="muted">unavailable</span>'));
   const rv = (e.reviews || []).map((x) => x.record);
   const opts = e.kind === "ripeness" ? ["unripe", "underripe", "ripe", "overripe"] : e.kind === "ganoderma_screening" ? ["confirm_suspect", "dismiss"]
@@ -212,51 +224,129 @@ function drawFlow(e) {
   }));
 }
 
-// ---------- D8: model cards (labels only; no metric numbers by default, S-27)
+// ---------- D0 + D8: model chips and cards (labels only; no metric numbers by default, S-27)
+let M1_STATUS = null;
 async function renderModels() {
   const m = await get("/models");
-  $("models").innerHTML = m.models.map((c) => `<div class="mcard"><h3>${esc(c.id)} · ${esc(c.name)} <span class="lab ${esc(c.status.split(" ")[0])}">${esc(c.status)}</span></h3>
-    <div>${esc(c.purpose)}</div><div class="small"><b>Input:</b> ${esc(c.input)}<br><b>Method:</b> ${esc(c.method)}${c.data ? `<br><b>Data:</b> ${esc(c.data)}` : ""}
-    <br><b>Version:</b> ${esc(c.version || "—")} · <b>last used:</b> ${esc(c.last_used || "—")}</div><div class="small cav">${esc(c.caveat)}</div></div>`).join("");
+  $("models").innerHTML = m.models.map((c) => `<div class="mcard"><h3>${esc(c.id)} · ${esc(c.name)} ${lab(c.status)}</h3>
+    <div>${esc(c.purpose)}</div><div><b>Input:</b> ${esc(c.input)}<br><b>Method:</b> ${esc(c.method)}${c.data ? `<br><b>Data:</b> ${esc(c.data)}` : ""}
+    <br><b>Version:</b> ${esc(c.version || "—")} · <b>last used:</b> ${esc((c.last_used || "—").replace("T", " ").slice(0, 19))}</div>
+    ${c.metrics ? `<details><summary>Internal test result (n = ${esc(c.metrics.n)})</summary>${esc(JSON.stringify(c.metrics.values))}<br><i>${esc(c.metrics.note)}</i></details>` : ""}
+    <div class="cav">${esc(c.caveat)}</div></div>`).join("");
+  $("model-chips").innerHTML = m.models.map((c) => `<span class="mchip">${esc(c.id)} ${lab(c.status)}</span>`).join("");
   const nl = m.nlp;
   $("nlp-chip").textContent = nl.enabled ? "summaries: AI-PHRASED" : "summaries: TEMPLATE";
+  $("nlp-chip").className = "pill" + (nl.enabled ? " ai" : "");
+  M1_STATUS = (m.models.find((c) => c.id === "M1") || {}).status;
+  $("cam-lab").innerHTML = M1_STATUS ? lab(M1_STATUS) : "";
 }
 
-async function renderChainChip() {   // S-32: server caches verify by chain head (≤ 30 s)
-  const c = await get("/compliance/coverage");
-  const v = c.chain;
-  $("chain-chip").textContent = v.ok ? `chain: ${v.checked} intact` : `chain BROKEN at ${v.first_bad}`;
-  $("chain-chip").className = "pill " + (v.ok ? "ok" : "bad");
-  $("mspo").innerHTML = c.criteria.map((k) =>
-    `<div class="c ${k.status === "evidenced" ? "ok" : ""}"><b>${esc(k.title)}</b><br>${k.records} records · ${k.status}<br><span class="muted">${esc(k.ref)}</span></div>`).join("");
+// ---------- D7: chain chips, coverage, verify
+let chainState = null;
+async function renderCoverage() {   // S-32: server caches verify by chain head (≤ 30 s)
+  const c = await get("/compliance/coverage" + (selBlock ? `?block_id=${encodeURIComponent(selBlock)}` : ""));
+  chainState = c.chain;
+  $("chain-chip").textContent = chainState.ok ? `chain: ${chainState.checked} intact` : `chain BROKEN at ${chainState.first_bad}`;
+  $("chain-chip").className = "pill " + (chainState.ok ? "ok" : "bad");
+  $("mspo-scope").textContent = selBlock ? `block ${selBlock}` : "whole estate";
+  const max = Math.max(1, ...c.criteria.map((k) => k.records));
+  $("mspo").innerHTML = c.criteria.map((k) => `<div class="c ${k.status === "evidenced" ? "" : "gap"}">
+    <b>${esc(k.title)}</b> <span class="${k.status === "evidenced" ? "ok-txt" : "act-txt"}">${k.status === "evidenced" ? `✔ ${k.records} records` : "✘ missing evidence"}</span>
+    <div class="track"><div class="fill" style="width:${k.status === "evidenced" ? Math.max(4, (k.records / max) * 100) : 0}%"></div></div>
+    <span class="note">${esc(k.ref)}</span></div>`).join("");
+  renderChain();
+  if (mapLayer === "mspo") renderMap();
 }
 
-// ---------- camera
+function renderChain() {
+  const last = evRows.slice(-12);
+  const bad = chainState && !chainState.ok ? chainState.first_bad : null;
+  let broken = false;
+  $("chain").innerHTML = last.map((e, i) => {
+    if (bad && e.evidence_id === bad) broken = true;
+    const cls = broken ? "bad" : chainState ? "ok" : "";
+    return (i ? '<span class="link-arrow">→</span>' : "") +
+      `<div class="link ${cls}" title="prev ${esc(e.prev_hash)}">${esc(e.evidence_id)}<b>${esc(e.hash.slice(0, 8))}</b>${esc(e.kind.split("_")[0])}</div>`;
+  }).join("") || '<span class="muted">No records yet.</span>';
+}
+
+$("verify").onclick = async () => {
+  const v = await get("/evidence/verify");
+  chainState = { ok: v.ok, checked: v.checked, first_bad: v.first_bad };
+  $("verify-msg").innerHTML = `<span class="${v.ok ? "ok-txt" : "act-txt"}">${v.ok ? "✔" : "✘"} ${esc(v.message)}</span>`;
+  renderChain();
+};
+
+async function renderEvidence() {
+  const q = new URLSearchParams({ limit: 40, non_ok: $("ev-nonok").checked });
+  if ($("ev-kind").value) q.set("kind", $("ev-kind").value);
+  if (selBlock) q.set("block_id", selBlock);
+  const rows = await get(`/evidence?${q}`);
+  $("ev-tbl").querySelector("tbody").innerHTML = rows.map((e) => {
+    const o = e.record.output || {};
+    const d = o.action || o.label || e.record.decision || "";
+    const why = o.reason || o.explanation || "";
+    return `<tr><td class="mono"><a href="${withTok(`${API}/evidence/${e.evidence_id}`)}" target="_blank">${e.evidence_id}</a></td><td>${e.created_at.slice(5, 19).replace("T", " ")}</td>
+      <td>${esc(e.kind)}</td><td>${esc(e.block_id ?? "—")}</td><td class="wrap"><b>${esc(d)}</b> ${o.simulated ? lab("SIMULATED") : ""} <span class="muted">${esc(why)}</span></td>
+      <td>${e.mspo.join(", ")}</td><td class="mono">${e.hash.slice(0, 10)}</td></tr>`;
+  }).join("") || '<tr><td colspan="7" class="muted">No records for this filter.</td></tr>';
+}
+$("ev-nonok").onchange = renderEvidence;
+$("ev-kind").onchange = renderEvidence;
+
+// ---------- D4: ripeness image + CAM overlay (opacity slider) + capture strip
+const camImg = { base: null, over: null };
+function drawCam() {
+  const cv = $("cam-canvas"), ctx = cv.getContext("2d");
+  const op = +$("cam-opacity").value / 100;
+  $("cam-op-v").textContent = Math.round(op * 100) + "%";
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if (!camImg.base) return;
+  const b = camImg.base;
+  if (camImg.over) {   // heat-map PNG = [crop | crop blended with CAM]; crossfade the two halves
+    const w = b.naturalWidth / 2, h = b.naturalHeight;
+    cv.width = w; cv.height = h;
+    ctx.globalAlpha = 1; ctx.drawImage(b, 0, 0, w, h, 0, 0, w, h);
+    ctx.globalAlpha = op; ctx.drawImage(b, w, 0, w, h, 0, 0, w, h); ctx.globalAlpha = 1;
+  } else {
+    cv.width = b.naturalWidth; cv.height = b.naturalHeight; ctx.drawImage(b, 0, 0);
+  }
+}
+$("cam-opacity").oninput = drawCam;
+
 function renderRipeness(r) {
-  if (!r) return;
-  $("cam-heat").src = r.heatmap_url + "?v=" + r.evidence_id;
-  $("cam-heat").classList.toggle("hidden", !r.heatmap_url);
-  $("cam-res").textContent = `${r.label} · ${(r.confidence * 100).toFixed(0)}%`;
-  const ORDER = ["unripe", "underripe", "ripe", "overripe"];   // ripeness order, not alphabetical
+  if (!r || r.evidence_id === lastRipenessEv) return;
+  if (lastRipenessEv) $("cam-msg").textContent = "New result received.";
+  lastRipenessEv = r.evidence_id;
+  $("cam-empty").classList.add("hidden");
+  const im = new Image();
+  im.onload = () => { camImg.base = im; camImg.over = !!r.heatmap_url; drawCam(); };
+  im.src = (r.heatmap_url || r.image_url) + "?v=" + r.evidence_id;
+  $("cam-res").innerHTML = `${esc(r.label)} <span class="conf">${(r.confidence * 100).toFixed(0)}%${r.needs_review ? ' · <span class="warn-txt">needs a grader</span>' : ""}</span>`;
+  const ORDER = ["unripe", "underripe", "ripe", "overripe"];
   const rank = (k) => { const i = ORDER.indexOf(k); return i < 0 ? 99 : i; };
-  const probs = Object.entries(r.probs).sort(([a], [b]) => rank(a) - rank(b));
-  $("cam-probs").innerHTML = probs.map(([k, v]) =>
+  $("cam-probs").innerHTML = Object.entries(r.probs).sort(([a], [b]) => rank(a) - rank(b)).map(([k, v]) =>
     `<div class="bar"><span>${esc(k)}</span><div class="track"><div class="fill" style="width:${(v * 100).toFixed(0)}%"></div></div><span>${(v * 100).toFixed(0)}%</span></div>`).join("");
   $("cam-exp").textContent = r.explanation;
-  $("cam-adv").textContent = "Harvest advice (rule-based schedule): " + r.harvest_advice;
+  $("cam-adv").innerHTML = `${lab("RULE-BASED")} M2 harvest advice: ${esc(r.harvest_advice)}`;
   $("cam-model").textContent = `${r.model_version} · ${r.evidence_id} · ${r.created_at}`;
-  if (lastRipenessEv && r.evidence_id !== lastRipenessEv) $("cam-msg").textContent = "New result received.";
-  lastRipenessEv = r.evidence_id;
+  renderStrip().catch(() => {});
+}
+
+async function renderStrip() {
+  const rows = await get("/evidence?kind=ripeness&limit=8");
+  $("cam-strip").innerHTML = rows.map((e) => {
+    const o = e.record.output || {};
+    return `<figure class="${o.needs_review ? "rev" : ""}"><img src="${esc(e.record.image || "")}" alt="" loading="lazy"><figcaption>${esc(o.label)} ${Math.round((o.confidence || 0) * 100)}%${o.needs_review ? " ⚑" : ""}<br>${esc(e.created_at.slice(11, 16))}</figcaption></figure>`;
+  }).join("") || '<span class="muted">No captures yet.</span>';
 }
 
 $("capture").onclick = async () => {
-  try {
-    await post("/devices/cam-01/commands", { cmd: "capture" });
-    $("cam-msg").textContent = "Capture requested — waiting for camera…";
-  } catch (e) { $("cam-msg").textContent = "Failed: " + e.message; }
+  try { await post("/devices/cam-01/commands", { cmd: "capture" }); $("cam-msg").textContent = "Capture requested, waiting for the camera…"; }
+  catch (e) { $("cam-msg").textContent = "Failed: " + e.message; }
 };
 
-// ---------- reviews
+// ---------- recommendation reviews
 document.querySelectorAll("[data-review]").forEach((b) => (b.onclick = async () => {
   if (!currentEv) return;
   const decision = b.dataset.review;
@@ -266,7 +356,7 @@ document.querySelectorAll("[data-review]").forEach((b) => (b.onclick = async () 
   catch (e) { $("rec-review").textContent = "Failed: " + e.message; }
 }));
 
-// ---------- calibration
+// ---------- calibration (setup)
 async function loadCal() {
   const dev = $("cal-dev").value;
   if (!dev) return;
@@ -274,7 +364,7 @@ async function loadCal() {
   if (c) {
     $("cal-base").value = c.tds_baseline_ppm ?? "";
     $("cal-margin").value = c.tds_margin;
-    $("cal-msg").textContent = c.tds_baseline_ppm ? `Baseline ${c.tds_baseline_ppm} ppm ±${Math.round(c.tds_margin * 100)}% (set ${c.updated_at})` : "Not calibrated — TDS rules skipped.";
+    $("cal-msg").textContent = c.tds_baseline_ppm ? `Baseline ${c.tds_baseline_ppm} ppm ±${Math.round(c.tds_margin * 100)}% (set ${c.updated_at})` : "Not calibrated: TDS rules skipped.";
   }
 }
 $("cal-dev").onchange = loadCal;
@@ -287,73 +377,253 @@ $("cal-latest").onclick = async () => {
   catch (e) { $("cal-msg").textContent = "Failed: " + e.message; }
 };
 
-// ---------- evidence + MSPO
-async function renderEvidence() {
-  const rows = await get(`/evidence?limit=25&non_ok=${$("ev-nonok").checked}`);
-  $("ev-tbl").querySelector("tbody").innerHTML = rows.map((e) => {
-    const o = e.record.output || {};
-    const d = o.action || o.label || e.record.decision || "";
-    const why = o.reason || o.explanation || "";
-    return `<tr><td class="mono"><a href="${API}/evidence/${e.evidence_id}${TOKEN ? "?token=" + encodeURIComponent(TOKEN) : ""}" target="_blank">${e.evidence_id}</a></td><td>${e.created_at.slice(5, 19).replace("T", " ")}</td>
-      <td>${esc(e.kind)}</td><td>${esc(e.block_id ?? "—")}</td><td class="wrap"><b>${esc(d)}</b> ${o.simulated ? '<span class="badge sim">SIM</span>' : ""} <span class="muted">${esc(why)}</span></td>
-      <td class="small">${e.mspo.join(", ")}</td><td class="mono">${e.hash.slice(0, 10)}</td></tr>`;
-  }).join("");
-}
-$("ev-nonok").onchange = renderEvidence;
-$("verify").onclick = async () => {
-  const v = await get("/evidence/verify");
-  $("verify-msg").innerHTML = `<span class="${v.ok ? "ok-txt" : "bad-txt"}">${v.ok ? "✔" : "✘"} ${esc(v.message)}</span>`;
+// ---------- D6: crew stacked bars
+let crewChart = null;
+const riskPlugin = {   // writes "⚠ N" at the end of each bar (bunches at risk, a different unit from the bars)
+  id: "risk",
+  afterDatasetsDraw(c) {
+    const meta = c.getDatasetMeta(1), risk = c.data.risk || [];
+    const { ctx } = c; ctx.save(); ctx.font = "bold 14px system-ui"; ctx.fillStyle = css("--red"); ctx.textBaseline = "middle";
+    meta.data.forEach((bar, i) => { if (risk[i]) ctx.fillText(`⚠ ${risk[i]}`, bar.x + 6, bar.y); });
+    ctx.restore();
+  },
 };
-// ---------- harvest
 async function renderHarvest() {
-  const h = await get(`/harvest/plan?crew=${+$("crew").value || 30}`);
-  if (!h.available) return;
-  $("hv-sum").textContent = `${h.bunches_at_risk_total} bunches at risk · ${h.unassigned_harvesters} harvesters spare · ${h.method}`;
-  $("hv-tbl").querySelector("tbody").innerHTML = h.blocks.map((b) =>
-    `<tr><td>${esc(b.block_id)}</td><td>${b.ripe_bunches_est}</td><td>${Math.round(b.overripe_share * 100)}%</td><td>${b.harvester_days_needed}</td>
-     <td>${b.assigned_harvesters}</td><td>${b.bunches_at_risk}</td><td class="st-${b.status}">${b.status}</td></tr>`).join("");
-}
-$("crew").onchange = renderHarvest;
-
-// ---------- cascade
-let cascadeLoaded = false;
-async function renderCascade() {
-  const c = await get("/screening");
-  if (!c.available) return;
-  cascadeLoaded = true;
-  const s1 = c.stage1_satellite, s2 = c.stage2_drone, s3 = c.stage3_ground;
-  $("sat-src").textContent = `${s1.source} · ${s1.flagged.length}/${s1.blocks_total} blocks below z ${s1.threshold_z}`;
-  $("sat-flag").innerHTML = s1.flagged.map((b) => `<li>Block ${esc(b.block_id)}: NDVI z = ${b.ndvi_z}${b.ndvi != null ? ` (NDVI ${b.ndvi})` : ""} → drone survey</li>`).join("") || "<li>No anomalous blocks</li>";
-  $("drone-src").textContent = s2.source ? `${s2.source} · block ${s2.block} · ${s2.palms_scored} palms scored` : "Drone screening not yet available";
-  if (s2.image) { $("drone-img").src = s2.image; $("drone-img").classList.remove("hidden"); }
-  $("drone-metrics").textContent = s2.metrics ? Object.entries(s2.metrics).map(([k, v]) => `${k}: ${v}`).join(" · ") : "";
-  $("ground-note").textContent = s3.note;
-  $("ground-list").innerHTML = s3.ranked.map((p) => `<li>${esc(p.palm_id)} — p=${p.p_ganoderma}${p.dist_to_confirmed_m != null ? `, ${p.dist_to_confirmed_m} m from confirmed case` : ""} → priority ${p.priority}</li>`).join("") || "<li class='muted'>No palms above threshold</li>";
-
-  const sat = await get("/satellite");
-  if (sat.available !== false && sat.blocks) {
-    if (sat.image) { $("sat-img").src = sat.image; $("sat-img").classList.remove("hidden"); }
-    const months = sat.months || [];
-    const ser = sat.estate_ndvi || [];
-    if (!ndviChart && months.length) {
-      ndviChart = new Chart($("ndvi-chart"), { type: "line",
-        data: { labels: months, datasets: [{ label: "Estate median NDVI", data: ser, borderColor: css("--brand"), pointRadius: 2, tension: 0.2 }] },
-        options: { animation: false, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
-    }
+  plan = await get(`/harvest/plan?crew=${+$("crew").value || 30}`);
+  if (!plan.available) return;
+  $("hv-risk").textContent = plan.bunches_at_risk_total;
+  $("hv-risk").className = plan.bunches_at_risk_total ? "act-txt" : "ok-txt";
+  $("hv-spare").textContent = plan.unassigned_harvesters;
+  const bl = [...plan.blocks].sort((a, b) => a.block_id.localeCompare(b.block_id));
+  const labels = bl.map((b) => b.block_id + (b.block_id === selBlock ? " ◀" : ""));
+  const assigned = bl.map((b) => b.assigned_harvesters), need = bl.map((b) => Math.max(0, b.harvester_days_needed - b.assigned_harvesters));
+  const risk = bl.map((b) => b.bunches_at_risk);
+  if (!crewChart) {
+    crewChart = new Chart($("ch-crew"), { type: "bar", plugins: [riskPlugin],
+      data: { labels, risk, datasets: [
+        { label: "assigned", data: assigned, backgroundColor: css("--green") },
+        { label: "still needed", data: need, backgroundColor: css("--red") }] },
+      options: { indexAxis: "y", animation: { duration: 400 }, maintainAspectRatio: false,
+        layout: { padding: { right: 60 } },
+        scales: { x: { stacked: true, title: { display: true, text: "harvester-days" } }, y: { stacked: true } },
+        plugins: { legend: { position: "bottom" } } } });
+  } else {
+    Object.assign(crewChart.data, { labels, risk });
+    crewChart.data.datasets[0].data = assigned; crewChart.data.datasets[1].data = need; crewChart.update();
   }
+  if (mapLayer === "ripe" || mapLayer === "ndvi") renderMap();
+}
+let crewT = null;
+$("crew").oninput = () => { $("crew-v").textContent = $("crew").value; clearTimeout(crewT); crewT = setTimeout(renderHarvest, 250); };
+
+// ---------- D1: estate block map with layer switch
+let mapLayer = "soil", mspoByBlock = null, pulseBlock = null;
+const BLOCK_POS = (id) => { const t = id.slice(-2); return { col: +t[1] - 1, row: t.charCodeAt(0) - 65 }; };
+const SOIL_COL = { green: "--green", amber: "--amber", red: "--red" };
+function blockInfo(id) {
+  const pb = plan && plan.available ? plan.blocks.find((b) => b.block_id === id) : null;
+  const sat = satData && satData.blocks ? satData.blocks.find((b) => b.block_id === id) : null;
+  const soil = latestSoil.find((s) => s.block_id === id);
+  return { pb, z: sat ? sat.ndvi_z_latest : pb ? pb.ndvi_z : null, soil };
+}
+function droneFor(id) {
+  if (!cascadeData || !cascadeData.available) return null;
+  const s2 = cascadeData.stage2_drone, live = s2.latest_live;
+  if (live && id === "DEMO-A1") return { n: live.ganoderma_suspects, src: "live" };
+  if (s2.source && s2.block === id) return { n: (cascadeData.stage3_ground.ranked || []).length, src: "file" };
+  return null;
+}
+function renderMap() {
+  const ids = plan && plan.available ? plan.blocks.map((b) => b.block_id) : ["DEMO-A1", "A2", "A3", "B1", "B2", "B3", "C1", "C2", "C3"];
+  const S = 120, G = 8;
+  let svg = `<svg viewBox="0 0 ${3 * S + 4 * G} ${3 * S + 4 * G}">`;
+  let legend = "";
+  for (const id of ids) {
+    const { col, row } = BLOCK_POS(id);
+    if (!(col >= 0 && col < 3 && row >= 0 && row < 3)) continue;
+    const info = blockInfo(id);
+    let fill = css("--line"), big = "", small = "";
+    if (mapLayer === "soil") {
+      if (info.soil) { fill = css(SOIL_COL[info.soil.recommendation.led] || "--amber"); big = info.soil.recommendation.action.replace("_", " "); small = "live sensor"; }
+      else { small = "no sensor"; }
+      legend = '<i style="background:var(--green)"></i>ok <i style="background:var(--amber)"></i>watch <i style="background:var(--red)"></i>act now <i style="background:var(--line)"></i>no sensor';
+    } else if (mapLayer === "ndvi") {
+      const z = info.z, th = cascadeData && cascadeData.stage1_satellite ? cascadeData.stage1_satellite.threshold_z : -1.5;
+      fill = z == null ? css("--line") : z <= th ? css("--red") : z <= th / 2 ? css("--amber") : css("--green");
+      big = z == null ? "—" : `z ${z}`; small = "NDVI";
+      legend = `<i style="background:var(--red)"></i>z ≤ ${th} (anomaly) <i style="background:var(--amber)"></i>watch <i style="background:var(--green)"></i>normal · ${satData && satData.blocks && !satData.simulated ? "Sentinel-2" : "<b>SIMULATED</b> until the Earth Engine export exists"}`;
+    } else if (mapLayer === "ripe") {
+      const pb = info.pb;
+      if (pb) { fill = css(pb.status === "covered" ? "--green" : pb.status === "partial" ? "--amber" : "--red"); big = `${pb.ripe_bunches_est}`; small = `crew ${pb.assigned_harvesters}/${pb.harvester_days_needed}`; }
+      legend = '<i style="background:var(--green)"></i>covered <i style="background:var(--amber)"></i>partial <i style="background:var(--red)"></i>deferred · big number = ripe bunches (SIMULATED)';
+    } else if (mapLayer === "drone") {
+      const d = droneFor(id);
+      if (d) { fill = css(d.n ? "--red" : "--green"); big = `${d.n ?? "—"}`; small = d.src === "live" ? "suspects (live)" : "to ground-check"; }
+      else small = "no survey";
+      legend = '<i style="background:var(--red)"></i>Ganoderma suspects <i style="background:var(--green)"></i>none · D4 tiles are illustrative (shown against DEMO-A1)';
+    } else if (mapLayer === "mspo") {
+      const m = mspoByBlock && mspoByBlock[id];
+      if (m) { fill = css(m.ok === m.total ? "--green" : m.ok ? "--amber" : "--red"); big = `${m.ok}/${m.total}`; small = "criteria"; }
+      else small = "loading…";
+      legend = '<i style="background:var(--green)"></i>all criteria evidenced <i style="background:var(--amber)"></i>some <i style="background:var(--red)"></i>none';
+    }
+    const x = G + col * (S + G), y = G + row * (S + G);
+    const dark = fill !== css("--line");
+    svg += `<rect class="blk${id === selBlock ? " sel" : ""}${id === pulseBlock ? " pulse" : ""}" data-b="${esc(id)}" x="${x}" y="${y}" width="${S}" height="${S}" rx="10" fill="${fill}"><title>${esc(id)}</title></rect>
+      <text x="${x + 10}" y="${y + 24}" font-size="17" fill="${dark ? "#fff" : css("--ink")}">${esc(id)}</text>
+      <text x="${x + 10}" y="${y + 70}" font-size="${big.length > 8 ? 17 : 26}" fill="${dark ? "#fff" : css("--ink")}">${esc(big)}</text>
+      <text x="${x + 10}" y="${y + 100}" font-size="14" fill="${dark ? "#fff" : css("--muted")}" font-weight="500">${esc(small)}</text>`;
+  }
+  $("map").innerHTML = svg + "</svg>";
+  $("map-legend").innerHTML = legend;
+  $("map").querySelectorAll(".blk").forEach((r) => (r.onclick = () => selectBlock(r.dataset.b === selBlock ? null : r.dataset.b)));
+}
+function selectBlock(id) {
+  selBlock = id;
+  $("map-filter").textContent = id ? `Filtering by block ${id} (click it again to clear).` : "Click a block to filter the evidence, crew and ground-check panels.";
+  renderMap(); renderEvidence().catch(() => {}); renderCoverage().catch(() => {}); renderHarvest().catch(() => {}); renderGround();
+}
+async function loadMspoByBlock() {   // user action only (one coverage call per block)
+  const ids = plan && plan.available ? plan.blocks.map((b) => b.block_id) : [];
+  const out = {};
+  for (const id of ids) {
+    const c = await get(`/compliance/coverage?block_id=${encodeURIComponent(id)}`).catch(() => null);
+    if (c) out[id] = { ok: c.criteria.filter((k) => k.status === "evidenced").length, total: c.criteria.length };
+  }
+  mspoByBlock = out; if (mapLayer === "mspo") renderMap();
+}
+document.querySelectorAll("#layers button").forEach((b) => (b.onclick = () => {
+  mapLayer = b.dataset.layer;
+  document.querySelectorAll("#layers button").forEach((x) => x.classList.toggle("on", x === b));
+  if (mapLayer === "mspo") loadMspoByBlock();
+  renderMap();
+}));
+
+// ---------- D5: cascade
+let zChart = null, ndviChart = null, droneRes = null, droneImg = null;
+const cutPlugin = {   // horizontal dashed line at the z threshold
+  id: "cut",
+  afterDatasetsDraw(c, _a, opt) {
+    if (opt.y == null) return;
+    const { ctx, chartArea: ar, scales: { y } } = c, py = y.getPixelForValue(opt.y);
+    ctx.save(); ctx.strokeStyle = css("--red"); ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(ar.left, py); ctx.lineTo(ar.right, py); ctx.stroke();
+    ctx.fillStyle = css("--red"); ctx.font = "bold 13px system-ui"; ctx.fillText(`cut z = ${opt.y}`, ar.left + 4, py - 5); ctx.restore();
+  },
+};
+async function renderCascade() {
+  cascadeData = await get("/screening");
+  if (!cascadeData.available) return;
+  satData = await get("/satellite").catch(() => null);
+  const s1 = cascadeData.stage1_satellite;
+  const real = satData && satData.blocks && !satData.simulated;
+  $("sat-lab").innerHTML = lab(real ? "REAL DATA" : "SIMULATED");
+  $("sat-src").textContent = `${s1.source} · ${s1.flagged.length} of ${s1.blocks_total} blocks below z ${s1.threshold_z} → drone survey`;
+  if (real && satData.image) { $("sat-img").src = satData.image; $("sat-img").classList.remove("hidden"); }
+  const blocks = real ? satData.blocks.map((b) => ({ id: b.block_id, z: b.ndvi_z_latest }))
+    : (plan && plan.available ? [...plan.blocks].sort((a, b) => a.block_id.localeCompare(b.block_id)).map((b) => ({ id: b.block_id, z: b.ndvi_z })) : []);
+  const zcol = blocks.map((b) => (b.z <= s1.threshold_z ? css("--red") : css("--green")));
+  const zd = { labels: blocks.map((b) => b.id), datasets: [{ label: "NDVI z-score", data: blocks.map((b) => b.z), backgroundColor: zcol }] };
+  if (!zChart) zChart = new Chart($("ch-z"), { type: "bar", data: zd, plugins: [cutPlugin],
+    options: { animation: false, maintainAspectRatio: false, plugins: { legend: { display: false }, title: { display: true, text: "Block NDVI z-score (lower = less green than the estate)" }, cut: { y: s1.threshold_z } },
+      scales: { y: { suggestedMin: -2.5, suggestedMax: 1 } } } });
+  else { zChart.data = zd; zChart.update(); }
+  const months = (satData && satData.months) || [];
+  if (months.length && !ndviChart) {
+    ndviChart = new Chart($("ndvi-chart"), { type: "line",
+      data: { labels: months, datasets: [{ label: "Estate median NDVI", data: satData.estate_ndvi || [], borderColor: css("--brand"), pointRadius: 2, tension: 0.2 }] },
+      options: { animation: false, maintainAspectRatio: false, plugins: { legend: { display: false }, title: { display: true, text: "Estate median NDVI" } } } });
+  }
+  $("ndvi-chart").parentElement.classList.toggle("hidden", !months.length);
+  $("ndvi-none").classList.toggle("hidden", !!months.length);
+  renderGround();
+  if (mapLayer === "ndvi" || mapLayer === "drone") renderMap();
+}
+
+function renderGround() {
+  if (!cascadeData || !cascadeData.available) return;
+  const s3 = cascadeData.stage3_ground, s2 = cascadeData.stage2_drone;
+  let ranked = s3.ranked || [];
+  if (selBlock && s2.block && selBlock !== s2.block) ranked = [];
+  $("ground-basis").textContent = (s2.source ? `Ranks the ${s3.basis || "pre-computed screening file"} (${s2.source}). ` : "") +
+    (s2.latest_live ? `A live detector run (${s2.latest_live.evidence_id}: ${s2.latest_live.palm_count} palms, ${s2.latest_live.ganoderma_suspects} suspects) is logged as evidence but does not re-rank this list. ` : "") + s3.note;
+  const top = Math.max(0.001, ...ranked.map((p) => p.priority));
+  $("ground-list").innerHTML = ranked.map((p) => `<li><b>${esc(p.palm_id)}</b> p = ${p.p_ganoderma}${p.dist_to_confirmed_m != null ? ` · ${p.dist_to_confirmed_m} m from a survey-recorded case` : ""}
+    <div class="pbar" style="width:${(p.priority / top) * 100}%"></div></li>`).join("") ||
+    `<li class="muted" style="list-style:none">${s2.source ? "No palms above the threshold." : "Not yet available: needs the M3/M4 screening file from the Colab run."}</li>`;
+}
+
+async function loadTiles() {
+  const t = await get("/drone/tiles");
+  const ok = t.model && t.model.available && t.tiles.length;
+  $("drone-lab").innerHTML = ok ? lab(t.model.status_label || "REAL DATA") + " " + lab("ILLUSTRATIVE") : lab("NOT AVAILABLE");
+  $("tile-pick").innerHTML = t.tiles.map((x) => `<option value="${esc(x.name)}">${esc(x.caption || x.name)}</option>`).join("");
+  $("tile-pick").disabled = $("tile-run").disabled = !ok;
+  if (t.model && t.model.thresholds) {
+    $("palm-th").value = Math.round(t.model.thresholds.palm_conf * 100);
+    $("gano-th").value = Math.round(t.model.thresholds.ganoderma_conf * 100);
+  }
+  if (t.attribution) $("drone-note").textContent = `${t.note || "D4 survey tiles (Indonesia) shown against demo block DEMO-A1: illustrative only."} ${t.attribution}`;
+  if (!ok) $("drone-empty").textContent = t.model && t.model.available ? "No demo tiles bundled yet." : "Drone screening not yet available: the M3/M4 model has not been trained yet (Colab run pending).";
+  drawDrone();
+}
+$("tile-run").onclick = async () => {
+  $("drone-msg").textContent = "Running on the server CPU…";
+  try {
+    droneRes = await post("/infer/drone", { tile: $("tile-pick").value });
+    $("drone-msg").textContent = `${droneRes.latency_ms ? droneRes.latency_ms.total + " ms" : ""} · logged ${droneRes.evidence_id}`;
+    droneImg = new Image(); droneImg.onload = drawDrone; droneImg.src = droneRes.source.url;
+    renderCascade().catch(() => {});
+  } catch (e) { $("drone-msg").textContent = e.status === 503 ? "Model not yet available." : "Failed: " + e.message; }
+};
+function drawDrone() {
+  const pt = +$("palm-th").value / 100, gt = +$("gano-th").value / 100;
+  $("palm-th-v").textContent = pt.toFixed(2); $("gano-th-v").textContent = gt.toFixed(2);
+  const cv = $("drone-canvas"), ctx = cv.getContext("2d");
+  if (!droneRes || !droneImg || !droneImg.complete) { $("palm-n").textContent = "—"; $("gano-n").textContent = "—"; return; }
+  $("drone-empty").classList.add("hidden");
+  cv.width = droneImg.naturalWidth; cv.height = droneImg.naturalHeight;
+  ctx.drawImage(droneImg, 0, 0);
+  // client-side re-filter (the server returned every crown above its own palm threshold)
+  const palms = droneRes.palms.filter((p) => p.palm_score >= pt || p.p_ganoderma >= gt);
+  let sus = 0;
+  ctx.lineWidth = Math.max(2, cv.width / 260); ctx.font = `bold ${Math.max(12, cv.width / 45)}px system-ui`;
+  for (const p of palms) {
+    const s = p.p_ganoderma >= gt; sus += s;
+    const [x1, y1, x2, y2] = p.box;
+    ctx.strokeStyle = s ? "#ff2d2d" : "#39ff6a";
+    ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+    if (s) { ctx.fillStyle = "#ff2d2d"; ctx.fillText(p.p_ganoderma.toFixed(2), x1 + 2, y1 - 4); }
+  }
+  $("palm-n").textContent = palms.length; $("gano-n").textContent = sus;
+}
+$("palm-th").oninput = drawDrone;
+$("gano-th").oninput = drawDrone;
+
+// ---------- D9: estate brief (template at once, AI-phrased swap when it returns)
+async function renderBrief() {
+  const t = await get("/summary/estate?llm=false");
+  $("brief").textContent = t.text; $("brief-chip").innerHTML = chipFor(t.source);
+  get("/summary/estate").then((s) => { if (s.source !== "template") { $("brief").textContent = s.text; $("brief-chip").innerHTML = chipFor(s.source); } }).catch(() => {});
 }
 
 // ---------- main loop
+let lastCount = null;
 async function tick() {
   try {
     const l = await get("/latest");
     $("conn").textContent = "live"; $("conn").className = "pill ok";
     $("mode").textContent = l.mode === "cloud" ? "CLOUD" : "LOCAL";
-    $("clock").textContent = l.server_time.slice(11, 19) + " UTC · " + l.evidence_count + " evidence records";
+    $("clock").textContent = l.server_time.slice(11, 19) + " UTC · " + l.evidence_count + " records";
+    const prev = Object.fromEntries(latestSoil.map((s) => [s.block_id, s.evidence_id]));
+    latestSoil = l.soil;
+    const moved = l.soil.find((s) => prev[s.block_id] && prev[s.block_id] !== s.evidence_id && s.recommendation.action !== "ok");
+    pulseBlock = moved ? moved.block_id : null;
     const devs = l.soil.map((s) => s.device_id);
     if (!soilDevice || !devs.includes(soilDevice)) soilDevice = devs.find((d) => d.startsWith("soilnode")) || devs[0];
     const calDevs = [...new Set([...devs, "soilnode-01"])];
     if ($("cal-dev").options.length !== calDevs.length) { $("cal-dev").innerHTML = calDevs.map((d) => `<option>${d}</option>`).join(""); loadCal(); }
+    $("dev-list").textContent = "Devices: " + ((l.devices || []).map((d) => `${d.device_id} (last seen ${d.last_seen || "—"}${d.fw_version ? ", fw " + d.fw_version : ""})`).join(" · ") || "none yet");
     const s = l.soil.find((x) => x.device_id === soilDevice);
     const changed = l.evidence_count !== lastCount;
     lastCount = l.evidence_count;
@@ -364,26 +634,29 @@ async function tick() {
       if (changed) renderChart(soilDevice).catch(() => {});
     }
     renderRipeness(l.ripeness);
+    if (changed && mapLayer === "soil") renderMap();
     return changed;
   } catch (e) {
     $("conn").textContent = "offline"; $("conn").className = "pill bad";
     return false;
   }
 }
-let n = 0, lastCount = null;
 if (TOKEN) {  // carry the token on links opened in new tabs (cloud mode protects reads)
-  $("export").href += "?token=" + encodeURIComponent(TOKEN);
-  document.querySelector('a[href="/harvester"]').href += "?token=" + encodeURIComponent(TOKEN);
+  $("export").href = withTok($("export").href);
+  document.querySelectorAll('a[href="/harvester"]').forEach((a) => (a.href = withTok(a.href)));
 }
 // Polling budget (B1 = 1 vCPU; S-32): /latest every 2 s; timeline/evidence/charts only when evidence_count
-// changes; chain chip + MSPO coverage at most every 30 s; model cards every 60 s; Verify on demand.
+// changes; chain + MSPO coverage, crew plan and estate brief at most every 30 s; model cards every 60 s;
+// cascade/tiles once (and after a detector run); Verify, layer switch, sliders and block clicks on demand.
+let n = 0;
 async function loop() {
   const changed = await tick().catch(() => false);
-  if (changed) { renderEvidence().catch(() => {}); renderTimeline().catch(() => {}); }
-  if (n % 15 === 0) { renderChainChip().catch(() => {}); renderHarvest().catch(() => {}); }
+  if (changed) { renderEvidence().catch(() => {}); renderTimeline().then(renderChain).catch(() => {}); }
+  if (n % 15 === 0) { renderCoverage().catch(() => {}); renderHarvest().catch(() => {}); renderBrief().catch(() => {}); }
   if (n % 30 === 0) renderModels().catch(() => {});
-  if (!cascadeLoaded && n % 5 === 0) renderCascade().catch(() => {});   // retry until the backend answers
+  if (!cascadeData && n % 5 === 0) { renderCascade().catch(() => {}); loadTiles().catch(() => {}); }   // retry until loaded
   n++;
   setTimeout(loop, 2000);
 }
+renderMap();
 get("/meta").then((m) => { META = m; }).catch(() => {}).finally(loop);

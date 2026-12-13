@@ -8,43 +8,70 @@
 <script src="/static/vendor/chart.umd.min.js"></script>
 </head>
 <body>
+<!-- D0 status bar -->
 <header class="top">
-  <div class="brand"><span class="logo">◉</span> SawitSense <small>From sensor to signed-off decision</small></div>
+  <div class="brand"><span class="logo">◉</span> SawitSense <small>from sensor to signed-off decision</small></div>
   <div class="status">
     <span id="mode" class="pill">—</span>
     <span id="conn" class="pill">connecting…</span>
     <span id="chain-chip" class="pill" title="Evidence hash chain (re-checked at most every 30 s; Verify re-checks now)">chain …</span>
     <span id="nlp-chip" class="pill" title="Plain-language summaries">summaries …</span>
-    <span id="clock" class="muted"></span>
+    <span id="clock" class="clock"></span>
   </div>
+  <div id="model-chips" class="model-chips" aria-label="Model status labels"></div>
 </header>
 
 <main class="grid">
+  <!-- D9 plain-language brief -->
+  <section class="card span2" id="brief-card">
+    <h2>Today on the estate <span id="brief-chip"></span></h2>
+    <p id="brief" class="brief">Loading…</p>
+    <h3>Selected decision <span id="sel-chip"></span></h3>
+    <p id="sel-brief" class="brief small-brief muted">Click a dot on the timeline below.</p>
+    <p class="note">The rules and models decide; the summary only rephrases their output. AI-PHRASED text passes a number/action check, otherwise the template is shown.</p>
+  </section>
+
+  <!-- D1 estate map -->
+  <section class="card" id="map-card">
+    <h2>Estate map <span class="lab SIMULATED">SIMULATED estate</span></h2>
+    <div class="seg" id="layers" role="tablist">
+      <button data-layer="soil" class="on">Soil action</button>
+      <button data-layer="ndvi">NDVI</button>
+      <button data-layer="ripe">Ripe / crew</button>
+      <button data-layer="drone">Drone</button>
+      <button data-layer="mspo">MSPO</button>
+    </div>
+    <div id="map" class="map-svg"></div>
+    <p id="map-legend" class="legend"></p>
+    <p class="note" id="map-filter">Click a block to filter the evidence, crew and ground-check panels.</p>
+  </section>
+
   <!-- D3 decision flow + timeline -->
   <section class="card span-all" id="flow-card">
-    <h2>Decision flow <span class="muted small">reading → rules → M6 tree → recommendation → summary → human review → evidence hash</span>
-      <label class="small follow"><input type="checkbox" id="flow-follow" checked> follow newest</label></h2>
+    <h2>Decision flow <span class="sub">reading → rules → M6 tree → recommendation → summary → human review → evidence hash</span>
+      <label class="follow"><input type="checkbox" id="flow-follow" checked> follow newest</label></h2>
     <div id="timeline" class="timeline" aria-label="Evidence timeline"></div>
     <div id="flow" class="flow"><p class="muted">Waiting for the first decision…</p></div>
   </section>
 
-  <!-- Live soil -->
+  <!-- D2 live soil -->
   <section class="card span2" id="soil-card">
-    <h2>Live soil node <span id="soil-dev" class="muted"></span></h2>
+    <h2>Live soil node <span id="soil-dev" class="sub"></span></h2>
     <div class="tiles" id="tiles"></div>
     <div class="charts4">
-      <div class="chart-wrap small"><canvas id="ch-moist"></canvas></div>
-      <div class="chart-wrap small"><canvas id="ch-ph"></canvas></div>
-      <div class="chart-wrap small"><canvas id="ch-tds"></canvas></div>
-      <div class="chart-wrap small"><canvas id="ch-temp"></canvas></div>
+      <div class="chart-wrap"><canvas id="ch-moist"></canvas></div>
+      <div class="chart-wrap"><canvas id="ch-ph"></canvas></div>
+      <div class="chart-wrap"><canvas id="ch-tds"></canvas></div>
+      <div class="chart-wrap"><canvas id="ch-temp"></canvas></div>
     </div>
-    <p class="muted small">Bands = INTERFACES §4 thresholds (green ok · amber watch/act · red act now; pH 5.5–6.5 hatched = above the typical range, still ok). TDS band = calibrated baseline ± margin. Vertical lines = recommended action changed. Hollow points = buffered replays.</p>
+    <p class="note">Bands = INTERFACES §4 thresholds (green ok · amber watch · red act now; pH 5.5–6.5 hatched = above the typical range, still ok). TDS band = calibrated baseline ± margin. Dashed lines = recommended action changed. Hollow points = buffered replays.</p>
   </section>
 
   <!-- Recommendation -->
   <section class="card" id="rec-card">
-    <h2>Recommendation <span id="rec-sim" class="badge sim hidden">SIMULATED agronomy</span></h2>
-    <div id="rec-main" class="rec-main"><span class="led"></span><span class="act">—</span><span class="conf"></span></div>
+    <h2>Recommendation <span id="rec-sim" class="lab SIMULATED hidden">SIMULATED agronomy</span></h2>
+    <div id="rec-main" class="rec-main"><span class="led"></span><span class="act">—</span></div>
+    <div id="rec-conf" class="conf"></div>
     <p id="rec-reason" class="reason"></p>
     <ul id="rec-actions" class="rules"></ul>
     <p id="rec-cf" class="cf"></p>
@@ -56,80 +83,114 @@
       <select id="ovr-act"><option>ok</option><option>irrigate</option><option>drain</option><option>lime</option><option>fertilise</option><option>skip_fertiliser</option><option>watch</option></select>
       <button data-review="override" class="secondary">Override</button>
     </div>
-    <p id="rec-review" class="muted small"></p>
+    <p id="rec-review" class="note"></p>
   </section>
 
-  <!-- Camera -->
-  <section class="card" id="cam-card">
-    <h2>FFB ripeness (camera) <span id="cam-model" class="muted small"></span></h2>
-    <div class="row"><button id="capture">Capture</button><span id="cam-msg" class="muted small"></span></div>
-    <img id="cam-heat" class="heat hidden" alt="Image and class-activation heatmap">
-    <div id="cam-res" class="cam-res"></div>
-    <div id="cam-probs" class="bars"></div>
-    <p id="cam-exp" class="reason"></p>
-    <p id="cam-adv" class="advice"></p>
-  </section>
-
-  <!-- Calibration -->
-  <section class="card" id="cal-card">
-    <h2>TDS calibration</h2>
-    <p class="muted small">Nutrient rules compare TDS with a per-device baseline set on the day (SIMULATED agronomy).</p>
-    <div class="row">
-      <label>Device <select id="cal-dev"></select></label>
+  <!-- D4 ripeness -->
+  <section class="card span2" id="cam-card">
+    <h2>FFB ripeness (camera) <span id="cam-lab"></span> <span id="cam-model" class="sub"></span></h2>
+    <div class="cam-grid">
+      <div>
+        <div class="canvas-wrap"><canvas id="cam-canvas" width="640" height="640"></canvas><p id="cam-empty" class="empty">No camera result yet. Press Capture (camera node) or run the simulator with --image.</p></div>
+        <label class="slider">Heat-map <input type="range" id="cam-opacity" min="0" max="100" value="70"> <span id="cam-op-v">70%</span></label>
+      </div>
+      <div>
+        <div class="row"><button id="capture">Capture</button><span id="cam-msg" class="note"></span></div>
+        <div id="cam-res" class="cam-res">—</div>
+        <div id="cam-probs" class="bars"></div>
+        <p id="cam-exp" class="reason"></p>
+        <p id="cam-adv" class="advice"></p>
+        <h3>Last captures</h3>
+        <div id="cam-strip" class="strip"></div>
+      </div>
     </div>
-    <div class="row">
-      <label>Baseline ppm <input id="cal-base" type="number" min="1" step="1" style="width:6em"></label>
-      <label>Margin <input id="cal-margin" type="number" min="0.05" max="0.9" step="0.05" value="0.30" style="width:4.5em"></label>
-    </div>
-    <div class="row"><button id="cal-latest" class="secondary">Use current reading</button><button id="cal-save">Save</button></div>
-    <p id="cal-msg" class="muted small"></p>
+    <p class="note">Red/yellow = image regions that drove the grade (class-activation map). Low-confidence grades are flagged for a human grader.</p>
   </section>
 
-  <!-- Cascade -->
-  <section class="card span2" id="cascade-card">
-    <h2>Ganoderma screening cascade <span class="muted small">satellite → drone → ground</span></h2>
+  <!-- D6 crew -->
+  <section class="card" id="harvest-card">
+    <h2>Crew allocation <span class="lab SIMULATED">SIMULATED estate</span></h2>
+    <div class="kpis"><div><b id="hv-risk">—</b><span>bunches at risk</span></div><div><b id="hv-spare">—</b><span>harvesters spare</span></div></div>
+    <label class="slider">Crew <input type="range" id="crew" min="5" max="60" value="30"> <span id="crew-v">30</span></label>
+    <div class="chart-wrap tall"><canvas id="ch-crew"></canvas></div>
+    <p class="note">Bars = harvester-days per block: assigned (green) and still needed (red). ⚠ = bunches at risk of over-ripening. A ripe/overripe camera grade raises the urgency of its block. <a href="/harvester" target="_blank">Harvester view ↗</a></p>
+  </section>
+
+  <!-- D5 cascade -->
+  <section class="card span-all" id="cascade-card">
+    <h2>Ganoderma screening cascade <span class="sub">satellite → drone → ground check · screening, not diagnosis</span></h2>
     <div class="cascade">
-      <div><h3>1 · Satellite (NDVI anomaly)</h3><div id="sat-src" class="muted small"></div><img id="sat-img" class="map hidden" alt="NDVI anomaly map"><div class="chart-wrap small"><canvas id="ndvi-chart"></canvas></div><ul id="sat-flag" class="list"></ul></div>
-      <div><h3>2 · Drone (palm scoring)</h3><div id="drone-src" class="muted small"></div><img id="drone-img" class="map hidden" alt="Drone screening tile"><div id="drone-metrics" class="small"></div></div>
-      <div><h3>3 · Ground check list</h3><p class="muted small" id="ground-note"></p><ol id="ground-list" class="list"></ol></div>
+      <div class="stage">
+        <h3><span class="num">1</span> Satellite NDVI anomaly (M5) <span id="sat-lab"></span></h3>
+        <div id="sat-src" class="note"></div>
+        <img id="sat-img" class="map hidden" alt="NDVI anomaly map">
+        <div class="chart-wrap"><canvas id="ch-z"></canvas></div>
+        <div class="chart-wrap short"><canvas id="ndvi-chart"></canvas></div>
+        <p id="ndvi-none" class="note hidden">NDVI time series not yet available (Earth Engine export pending).</p>
+      </div>
+      <div class="stage">
+        <h3><span class="num">2</span> Drone tile (M3 suspects · M4 palm count) <span id="drone-lab"></span></h3>
+        <div class="row"><label>Tile <select id="tile-pick"></select></label><button id="tile-run">Run detector</button><span id="drone-msg" class="note"></span></div>
+        <div class="canvas-wrap"><canvas id="drone-canvas" width="640" height="400"></canvas><p id="drone-empty" class="empty">Drone screening not yet available: the M3/M4 model has not been trained yet (Colab run pending).</p></div>
+        <label class="slider">Palm confidence ≥ <input type="range" id="palm-th" min="5" max="95" value="25"> <span id="palm-th-v">0.25</span></label>
+        <label class="slider">Ganoderma suspect ≥ <input type="range" id="gano-th" min="5" max="95" value="50"> <span id="gano-th-v">0.50</span></label>
+        <div class="kpis"><div><b id="palm-n">—</b><span>palms (M4)</span></div><div><b id="gano-n" class="act-txt">—</b><span>Ganoderma suspects (M3)</span></div></div>
+        <p class="note" id="drone-note">D4 survey tiles (Indonesia) shown against demo block DEMO-A1: illustrative only.</p>
+      </div>
+      <div class="stage">
+        <h3><span class="num">3</span> Ground-check list</h3>
+        <p id="ground-basis" class="note"></p>
+        <ol id="ground-list" class="ranked"></ol>
+      </div>
     </div>
   </section>
 
-  <!-- Harvest -->
-  <section class="card span2" id="harvest-card">
-    <h2>Harvester allocation <span class="badge sim">SIMULATED estate</span></h2>
-    <div class="row"><label>Crew <input id="crew" type="number" min="1" max="200" value="30" style="width:4.5em"></label><span id="hv-sum" class="muted small"></span><span class="spacer"></span><a href="/harvester" target="_blank">Harvester view ↗</a></div>
-    <table class="tbl" id="hv-tbl"><thead><tr><th>Block</th><th>Ripe bunches</th><th>Over-ripe share</th><th>Needed</th><th>Assigned</th><th>At risk</th><th>Status</th></tr></thead><tbody></tbody></table>
+  <!-- D7 evidence chain + MSPO -->
+  <section class="card span2" id="ev-card">
+    <h2>Evidence chain <span class="sub">each record carries the hash of the one before it</span></h2>
+    <div id="chain" class="chain"></div>
+    <div class="row">
+      <button id="verify" class="secondary">Verify chain</button>
+      <span id="verify-msg"></span>
+      <span class="spacer"></span>
+      <label>Kind <select id="ev-kind"><option value="">all</option><option>soil_recommendation</option><option>ripeness</option><option>ganoderma_screening</option><option>review</option><option>calibration</option></select></label>
+      <label><input type="checkbox" id="ev-nonok" checked> decisions only</label>
+      <a id="export" href="/api/v1/evidence/export" target="_blank">MSPO audit pack ↗</a>
+    </div>
+    <div class="tbl-wrap"><table class="tbl" id="ev-tbl"><thead><tr><th>Evidence</th><th>Time (UTC)</th><th>Kind</th><th>Block</th><th>Decision</th><th>MSPO</th><th>Hash</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="card" id="mspo-card">
+    <h2>MSPO coverage <span id="mspo-scope" class="sub">whole estate</span></h2>
+    <div id="mspo" class="mspo"></div>
+    <p class="note">MS 2530 criteria with at least one evidence record. Shows evidence coverage, not certification.</p>
   </section>
 
   <!-- D8 model cards -->
   <section class="card span-all" id="models-card">
-    <h2>Models <span class="muted small">status labels: REAL DATA · PROVISIONAL · SIMULATED · RULE-BASED · KNOWLEDGE-BASED · NOT AVAILABLE</span></h2>
+    <h2>Models <span class="sub">REAL DATA · PROVISIONAL · SIMULATED · RULE-BASED · KNOWLEDGE-BASED · NOT AVAILABLE</span></h2>
     <div id="models" class="models"></div>
   </section>
 
-  <!-- Evidence -->
-  <section class="card span2" id="ev-card">
-    <h2>Explain-to-audit evidence log</h2>
+  <!-- Setup (collapsed) -->
+  <details class="card span-all" id="cal-card">
+    <summary><h2>Setup: TDS calibration and devices</h2></summary>
+    <p class="note">Nutrient rules compare TDS with a per-device baseline set on the day (SIMULATED agronomy).</p>
     <div class="row">
-      <button id="verify" class="secondary">Verify chain</button>
-      <a id="export" href="/api/v1/evidence/export" target="_blank">MSPO audit pack ↗</a>
-      <label class="small"><input type="checkbox" id="ev-nonok" checked> decisions only</label>
-      <span id="verify-msg" class="small"></span>
+      <label>Device <select id="cal-dev"></select></label>
+      <label>Baseline ppm <input id="cal-base" type="number" min="1" step="1" style="width:6em"></label>
+      <label>Margin <input id="cal-margin" type="number" min="0.05" max="0.9" step="0.05" value="0.30" style="width:4.5em"></label>
+      <button id="cal-latest" class="secondary">Use current reading</button><button id="cal-save">Save</button>
     </div>
-    <table class="tbl" id="ev-tbl"><thead><tr><th>Evidence</th><th>Time (UTC)</th><th>Kind</th><th>Block</th><th>Decision</th><th>MSPO</th><th>Hash</th></tr></thead><tbody></tbody></table>
-  </section>
-
-  <section class="card span2" id="mspo-card">
-    <h2>MSPO criterion coverage</h2>
-    <div id="mspo" class="mspo"></div>
-  </section>
+    <p id="cal-msg" class="note"></p>
+    <p id="dev-list" class="note"></p>
+  </details>
 </main>
 
-<footer class="foot small muted">
+<footer class="foot">
   Data sources: FFB ripeness model trained on Kamal et al. (2024) and tested on Rosbi (2024), both CC BY 4.0 ·
   Contains modified Copernicus Sentinel data (2024–2026), processed in Google Earth Engine · Global oil palm map Descals et al. (2021), CC BY 4.0 ·
-  UAV Ganoderma data Mimboro et al. (2026), CC BY 4.0 · Fertiliser/estate panels use SIMULATED data, clearly labelled.
+  UAV Ganoderma data Mimboro et al. (2026), CC BY 4.0; drone detector YOLOv8n (Ultralytics, AGPL-3.0) · Fertiliser/estate panels use SIMULATED data, clearly labelled.
 </footer>
 <script src="/static/app.js"></script>
 </body>
