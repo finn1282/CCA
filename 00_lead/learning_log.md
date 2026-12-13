@@ -21,6 +21,7 @@
 - Learner should be able to explain censoring / survival model if asked (D68 now in report §1.3).
 - 🌐 Azure ML / OpenAI in Malaysia West: secondary sources (Jul 2026 gov deck) say yes, not confirmed on Microsoft's official list; report hedged ("indicative"), Q&A line: split designed to shrink.
 - 🌐 SageMaker Clarify closed to new customers (AWS docs, Dec 2026; snippet date 30 Jul 2026, unconfirmed). Report R3 still correct and strengthened; offered to log as a Q&A-only addition for SCRIPT.md — learner hasn't decided (not logged in DECISIONS).
+- Lecture 7 (~/Downloads, 'Process of Building a Cognitive Application', 7 steps; slide says it aligns to MLO2 = the Test) vs report: steps 1, 3, 5 (sources/storage), 6, 7 covered in substance; weaker/implicit: step 2 SMEs not named as trainers, step 4 'question-answer pairs vs anticipatory analytics' not framed, step 5 data-quality evaluation/documentation light (in build docs only). Recommended no report change (frozen, length); use as Q&A/presentation framing + Test revision. Learner to decide whether to ask Lead for a Q&A-bank addition.
 ## Mock Q&A results
 | Date | Question | Answer quality | Follow-up |
 |---|---|---|---|
