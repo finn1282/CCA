@@ -1,0 +1,77 @@
+[
+ [
+  "dry",
+  200,
+  "{\"action\":\"irrigate\",\"reason\":\"Soil moisture 24.0% < 30% threshold (water deficit lowers yield [CARR2011])\",\"confidence\":0.92,\"actions\":[{\"action\":\"irrigate\",\"severity\":\"high\",\"rule_id\":\"MOIST_LOW\",\"reason\":\"Soil moisture 24.0% < 30% threshold (water deficit lowers yield [CARR2011])\"}],\"counterfactual\":\"Would be OK if moisture ≥ 30%\",\"simulated\":false,\"evidence_id\":\"ev_000001\",\"oled\":[\"IRRIGATE\",\"moist 24%<30%\"],\"led\":\"red\",\"received_at\":\"2026-12-13T08:00:00Z\",\"captured_at\":\"2026-12-13T08:00:00Z\"}"
+ ],
+ [
+  "dry-replay",
+  200,
+  "{\"action\":\"irrigate\",\"actions\":[{\"action\":\"irrigate\",\"reason\":\"Soil moisture 24.0% < 30% threshold (water deficit lowers yield [CARR2011])\",\"rule_id\":\"MOIST_LOW\",\"severity\":\"high\"}],\"captured_at\":\"2026-12-13T08:00:00Z\",\"confidence\":0.92,\"counterfactual\":\"Would be OK if moisture ≥ 30%\",\"evidence_id\":\"ev_000001\",\"led\":\"red\",\"oled\":[\"IRRIGATE\",\"moist 24%<30%\"],\"reason\":\"Soil moisture 24.0% < 30% threshold (water deficit lowers yield [CARR2011])\",\"received_at\":\"2026-12-13T08:00:00Z\",\"simulated\":false,\"duplicate\":true}"
+ ],
+ [
+  "acidic",
+  200,
+  "{\"action\":\"lime\",\"reason\":\"Soil pH 3.80 < 4.0 — strongly acidic, apply lime [KANANG2026]\",\"confidence\":0.89,\"actions\":[{\"action\":\"lime\",\"severity\":\"high\",\"rule_id\":\"PH_LIME\",\"reason\":\"Soil pH 3.80 < 4.0 — strongly acidic, apply lime [KANANG2026]\"}],\"counterfactual\":\"Would be OK if pH ≥ 4.2\",\"simulated\":false,\"evidence_id\":\"ev_000002\",\"oled\":[\"LIME\",\"pH 3.80<4.0\"],\"led\":\"red\",\"received_at\":\"2026-12-13T08:00:00Z\",\"captured_at\":\"2026-12-13T08:00:00Z\"}"
+ ],
+ [
+  "ok-ts",
+  200,
+  "{\"action\":\"ok\",\"reason\":\"All readings within thresholds; TDS baseline not calibrated yet — nutrient rules skipped\",\"confidence\":0.92,\"actions\":[{\"action\":\"ok\",\"severity\":\"info\",\"rule_id\":\"ALL_OK\",\"reason\":\"All readings within thresholds; TDS baseline not calibrated yet — nutrient rules skipped\"}],\"counterfactual\":\"Would change to IRRIGATE if moisture < 30%\",\"simulated\":false,\"evidence_id\":\"ev_000003\",\"oled\":[\"OK\",\"all in range\"],\"led\":\"green\",\"received_at\":\"2026-12-13T08:00:00Z\",\"captured_at\":\"2026-12-13T07:59:30Z\"}"
+ ],
+ [
+  "buffered",
+  200,
+  "{\"action\":\"drain\",\"reason\":\"Soil moisture 85.0% > 80% — waterlogging risk, check drainage [AAR-SOIL]\",\"confidence\":0.85,\"actions\":[{\"action\":\"drain\",\"severity\":\"medium\",\"rule_id\":\"MOIST_HIGH\",\"reason\":\"Soil moisture 85.0% > 80% — waterlogging risk, check drainage [AAR-SOIL]\"}],\"counterfactual\":\"Would be OK if moisture ≤ 80%\",\"simulated\":false,\"evidence_id\":\"ev_000004\",\"oled\":[\"DRAIN\",\"moist 85%>80%\"],\"led\":\"amber\",\"received_at\":\"2026-12-13T08:00:00Z\",\"captured_at\":\"2026-12-13T07:58:00Z\"}"
+ ],
+ [
+  "null-ph",
+  200,
+  "{\"action\":\"ok\",\"reason\":\"All readings within thresholds; TDS baseline not calibrated yet — nutrient rules skipped; Sensor offline (null): soil_ph\",\"confidence\":0.85,\"actions\":[{\"action\":\"ok\",\"severity\":\"info\",\"rule_id\":\"ALL_OK\",\"reason\":\"All readings within thresholds; TDS baseline not calibrated yet — nutrient rules skipped; Sensor offline (null): soil_ph\"}],\"counterfactual\":\"Would change to IRRIGATE if moisture < 30%\",\"simulated\":false,\"evidence_id\":\"ev_000005\",\"oled\":[\"OK (partial)\",\"no pH reading\"],\"led\":\"green\",\"received_at\":\"2026-12-13T08:00:00Z\",\"captured_at\":\"2026-12-13T08:00:00Z\"}"
+ ],
+ [
+  "seq-reuse",
+  200,
+  "{\"action\":\"ok\",\"reason\":\"All readings within thresholds; TDS baseline not calibrated yet — nutrient rules skipped\",\"confidence\":0.92,\"actions\":[{\"action\":\"ok\",\"severity\":\"info\",\"rule_id\":\"ALL_OK\",\"reason\":\"All readings within thresholds; TDS baseline not calibrated yet — nutrient rules skipped\"}],\"counterfactual\":\"Would change to WATCH if pH < 4.2\",\"simulated\":false,\"evidence_id\":\"ev_000006\",\"oled\":[\"OK\",\"all in range\"],\"led\":\"green\",\"received_at\":\"2026-12-13T08:00:00Z\",\"captured_at\":\"2026-12-13T08:00:00Z\"}"
+ ],
+ [
+  "cal-get",
+  200,
+  "{\"tds_baseline_ppm\":null,\"tds_margin\":0.3,\"updated_at\":null,\"cal_id\":null}"
+ ],
+ [
+  "tds-low",
+  200,
+  "{\"action\":\"ok\",\"reason\":\"All readings within thresholds; TDS baseline not calibrated yet — nutrient rules skipped\",\"confidence\":0.92,\"actions\":[{\"action\":\"ok\",\"severity\":\"info\",\"rule_id\":\"ALL_OK\",\"reason\":\"All readings within thresholds; TDS baseline not calibrated yet — nutrient rules skipped\"}],\"counterfactual\":\"Would change to IRRIGATE if moisture < 30%\",\"simulated\":false,\"evidence_id\":\"ev_000007\",\"oled\":[\"OK\",\"all in range\"],\"led\":\"green\",\"received_at\":\"2026-12-13T08:00:00Z\",\"captured_at\":\"2026-12-13T08:00:00Z\"}"
+ ],
+ [
+  "tds-low-replay",
+  200,
+  "{\"action\":\"ok\",\"actions\":[{\"action\":\"ok\",\"reason\":\"All readings within thresholds; TDS baseline not calibrated yet — nutrient rules skipped\",\"rule_id\":\"ALL_OK\",\"severity\":\"info\"}],\"captured_at\":\"2026-12-13T08:00:00Z\",\"confidence\":0.92,\"counterfactual\":\"Would change to IRRIGATE if moisture < 30%\",\"evidence_id\":\"ev_000007\",\"led\":\"green\",\"oled\":[\"OK\",\"all in range\"],\"reason\":\"All readings within thresholds; TDS baseline not calibrated yet — nutrient rules skipped\",\"received_at\":\"2026-12-13T08:00:00Z\",\"simulated\":false,\"duplicate\":true}"
+ ],
+ [
+  "poll-none",
+  200,
+  "{\"cmd\":\"none\"}"
+ ],
+ [
+  "poll-capture",
+  200,
+  "{\"cmd\":\"capture\",\"id\":1}"
+ ],
+ [
+  "ripeness",
+  200,
+  "{\"label\":\"ripe\",\"confidence\":0.912,\"probs\":{\"overripe\":0.05,\"ripe\":0.912,\"unripe\":0.038},\"harvest_advice\":\"Harvest this round\",\"explanation\":\"fake\",\"heatmap_url\":\"/static/heatmaps/ev_000008.png\",\"model_version\":\"fake-0\",\"evidence_id\":\"ev_000008\",\"needs_review\":false,\"image_url\":\"/media/images/ev_000008.jpg\"}"
+ ],
+ [
+  "after-ripeness",
+  200,
+  "{\"action\":\"ok\",\"reason\":\"All readings within thresholds; TDS baseline not calibrated yet — nutrient rules skipped\",\"confidence\":0.92,\"actions\":[{\"action\":\"ok\",\"severity\":\"info\",\"rule_id\":\"ALL_OK\",\"reason\":\"All readings within thresholds; TDS baseline not calibrated yet — nutrient rules skipped\"}],\"counterfactual\":\"Would change to IRRIGATE if moisture < 30%\",\"simulated\":false,\"evidence_id\":\"ev_000009\",\"oled\":[\"OK\",\"all in range\"],\"led\":\"green\",\"received_at\":\"2026-12-13T08:00:00Z\",\"captured_at\":\"2026-12-13T08:00:00Z\"}"
+ ],
+ [
+  "bad-key",
+  401,
+  "{\"detail\":\"Unknown device or wrong X-Device-Key\"}"
+ ]
+]

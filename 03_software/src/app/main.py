@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import logging
+import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Literal
 
@@ -14,6 +15,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, field_validator
 
 from . import analytics, config as C, db, evidence, inference, recommender
@@ -251,19 +253,31 @@ async def infer_ripeness(request: Request, device: str = Depends(device_auth)) -
         raise HTTPException(400, "Empty body — send raw image/jpeg")
     if len(body) > 5_000_000:
         raise HTTPException(413, "Image larger than 5 MB")
+    # S-28: CPU inference runs in the thread pool (not on the event loop) and outside db._lock.
+    return await run_in_threadpool(_ripeness, body, device)
+
+
+def _ripeness(body: bytes, device: str) -> dict:
     block = C.DEVICE_BLOCKS.get(device, "DEMO-A1")
+    tmp = f"tmp_{uuid.uuid4().hex}"
     try:
-        with db._lock:   # reserve the next evidence id so heatmap name == evidence id
-            nxt = (db.q("SELECT COALESCE(MAX(id),0)+1 AS n FROM evidence")[0]["n"])
-            name = f"ev_{nxt:06d}"
-            res = inference.predict(body, heatmap_name=name)
-            (C.IMAGE_DIR / f"{name}.jpg").write_bytes(body)
-            ev = evidence.append("ripeness", {"output": res, "image": f"/media/images/{name}.jpg",
-                                              "harvest_rule": "M2 rule-based schedule (SIMULATED)"}, device, block)
+        res = inference.predict(body, heatmap_name=tmp)   # slow part: no DB lock held (S-28)
     except inference.ModelUnavailable as e:
         raise HTTPException(503, str(e)) from e
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
+    tmp_img = C.IMAGE_DIR / f"{tmp}.jpg"
+    tmp_img.write_bytes(body)
+    tmp_heat = C.HEATMAP_DIR / f"{tmp}.png"
+    with db._lock:   # short critical section: reserve the id, rename files, append evidence
+        nxt = (db.q("SELECT COALESCE(MAX(id),0)+1 AS n FROM evidence")[0]["n"])
+        name = f"ev_{nxt:06d}"   # heatmap/image name == evidence id
+        if res.get("heatmap_url") and tmp_heat.exists():
+            tmp_heat.replace(C.HEATMAP_DIR / f"{name}.png")
+            res["heatmap_url"] = f"/static/heatmaps/{name}.png"
+        tmp_img.replace(C.IMAGE_DIR / f"{name}.jpg")
+        ev = evidence.append("ripeness", {"output": res, "image": f"/media/images/{name}.jpg",
+                                          "harvest_rule": "M2 rule-based schedule (SIMULATED)"}, device, block)
     db.touch_device(device)
     return {**{k: res[k] for k in ("label", "confidence", "probs", "harvest_advice", "explanation",
                                    "heatmap_url", "model_version")}, "evidence_id": ev,
