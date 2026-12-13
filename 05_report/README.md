@@ -2,6 +2,8 @@
 
 ## Status (24 Nov 2026, revision 2 after compliance audit 2: N-01…N-11 applied; body prose 3,715 + tables 767 ≈ 4,480 words, ≈4,560 with Figure 1; 34 references; 6 tables + 1 figure plus Table 4)
 
+**14 Dec 2026 (D81): the final report is `REPORT_FINAL.docx`** (stakeholder's Word file, private details removed). The Markdown versions REPORT.md, REPORT_SUBMISSION.md and REPORT_SUBMISSION_v2.md were removed; they are in git history (v2 last at 23214e7). Older notes below refer to those files.
+
 **13 Dec 2026 (D76):** `REPORT_SUBMISSION.md` added: a Word-ready prose version of REPORT.md (REPORT.md is unchanged). It uses plain text with no Markdown and numbered headings (Executive Summary, 1, Part 1 1.1–1.3.4, Part 2 2.1–2.5.5, Part 3 3.1–3.2.5, Conclusion, References, Appendix A). Every bullet is now prose. There are 8 TAB-separated tables (Tables 1–6 in the body, Tables 7–8 in Appendix A) for Word's Convert Text to Table, and 1 figure placeholder (Figure 1, described in prose). It is ≈8,200 words in all and ≈7,100 before References. Citation check: all 34 references are cited and every in-text citation resolves, with no mismatches. The stakeholder still needs to add the cover page, declarations, TOC, the Figure 1 image, the Appendix A names, IDs, roles and contributions, and italics for titles and species names.
 
 **13 Dec 2026 (D69):** D67 and D68 applied. §1.1 now reads "IOI partnered with CelcomDigi to build more than 100 4G/LTE sites" ("private" removed); §1.3 now reads "time-to-ripe survival model". Net +1 word (body prose ≈3,716; whole file 6,044 → 6,045). No other mentions of private 4G/LTE or an M2 regression model were found. Report re-frozen (D59).
