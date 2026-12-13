@@ -47,6 +47,7 @@ Decisions through **D71**; **2026-12-13:** D67/D68 report wording applied + chec
 
 
 ### 2026-12-14 session (paused at the stakeholder's request) — resume here
+- **Report (D81/D82, 14 Dec):** final = `05_report/REPORT_FINAL.docx` (stripped copy, committed). Compliance audits `07_verification/compliance/FINAL_DOCX_CHECK.md` + `FINAL_REFS.md`. Report member edited the full private copy → `~/ITS69404_GroupNo.docx` (13 section refs renumbered to Word's auto-numbering, Chong/Ramendran/The Star 2020 British spelling + working URLs, The Star 2020 kept instead of Jelani, Appendix B→A). **Next:** stakeholder sends the new stripped file → replace `REPORT_FINAL.docx`; stakeholder still to do in Word: update TOC (F9), body font 12 pt, progress report appendix, cover rows, remaining should-fixes in the two audits, export PDF ITS69404+GroupNo.
 - Done: PASS_D70_P1 M-1/M-2/M-3 + m-2…m-6 fixed (148 pytest pass); notebooks rebuilt with 403 browser hints + D4 sha256; smoke test covers D70 endpoints (32/32 with real models); 05 API spec drone rows. Details: `03_software/README.md` Build progress.
 - **Next:** rest of P2-3 (06 guide, DEPLOY_AZURE `SAWIT_DRONE_*`, 07 rows, RUN_* 403 notes) → P2-4 visual check → Phase 3 SW Verification (recheck M-1…m-6, finish PASS_D70_P1 §6) → software coach (Azure). m-1 deferred.
 
