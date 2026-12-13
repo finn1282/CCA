@@ -325,13 +325,26 @@ Part 3 Creative Thinking and Innovation
 
 3.1 Novelty Compared with an Off-the-Shelf Implementation
 
-An off-the-shelf implementation would deploy separate point tools: a ripeness classifier, an NDVI dashboard and a sensor portal. Even MPOB's new SawitSCAN mill-grading system addresses grading alone (Abdul Hadi et al., 2026), and published drone systems stop at the grade (Che Hassan et al., 2026). SawitSense differs from such an implementation in five ways, which the following subsections describe.
+An off-the-shelf implementation would deploy separate point tools: a ripeness classifier, an NDVI dashboard and a sensor portal. Several tools already serve parts of the sector's needs, and Table 8 compares SawitSense with them.
+
+Table 8: SawitSense compared with existing tools
+Existing tool	What it does	What SawitSense adds
+MSPO Trace (MSPO)	Publishes certification status, certified areas, plantation coordinates and audit summaries, and supports supply-chain traceability (MSPO and EFI, 2025, p. 6)	Records the field decisions behind certification, with their inputs, explanations and approvals
+Sawit Intelligent Management System (SIMS) (MPOB)	Automates daily records and traces FFB transactions from supplier to manufacturer (MSPO and EFI, 2025, p. 7)	Adds decision support and links each decision to an MSPO clause, rather than tracing transactions only
+GeoPalm portal (MPOB)	National oil palm map, with EUDR-aligned polygons being collected for plantations larger than 4 ha (MSPO and EFI, 2025, p. 7)	Uses such polygons as the block reference for screening and for the evidence log
+Satellite deforestation monitoring, for example Starling (Airbus and Earthworm Foundation)	Uses satellite imagery and AI to assess deforestation risk across buyers' supply chains (Earthworm Foundation, n.d.)	Works inside the estate on agronomic decisions; its plot records can complement buyers' deforestation checks
+SawitSCAN (MPOB)	Spectral scanning and grading of FFB at the mill (Abdul Hadi et al., 2026)	Grades in the field before harvest and turns grades into crew plans
+Published drone ripeness graders	Classify FFB ripeness from drone images with YOLO11 (Che Hassan et al., 2026)	Go beyond the grade to time-to-ripe forecasts and crew assignment
+
+As Table 8 shows, existing tools either record outcomes (MSPO Trace, SIMS and GeoPalm), monitor land-use change for buyers (satellite deforestation services) or grade fruit (SawitSCAN and drone graders). None of those reviewed links a field decision to its inputs, explanation, human approval and MSPO clause. SawitSense is therefore designed to complement them rather than replace them: it would consume GeoPalm polygons and could feed evidence to MSPO Trace and SIMS. It differs from an off-the-shelf implementation in five ways, which the following subsections describe.
 
 3.1.1 Explain-to-Audit Evidence Log
 
 The first and most important difference is the explain-to-audit evidence log. Every decision is stored as a single record. The record contains the inputs and the model version, the explanation and its counterfactual, the human approval or override, and the geolocation of the block. It also lists the MSPO criteria that the decision supports, namely site-management SOP records (4.1.3.1), block reference (4.1.3.4), integrated pest management (4.1.3.5), traceability (4.2.2), GHG (4.5.4) and water (4.5.5) (MPOCC, 2023a).
 
-The digests of these records are anchored in Azure confidential ledger, an append-only, tamper-evident store, so that any later edit is detectable (Microsoft, n.d.a). A single click produces an audit pack for each block and period. Compliance therefore stops being parallel paperwork and becomes a by-product of operations. The log also addresses the gaps in plot geolocation and traceability that the EUDR gap assessment identified (MSPO and EFI, 2025).
+The digests of these records are anchored in Azure confidential ledger, an append-only, tamper-evident store, so that any later edit is detectable (Microsoft, n.d.a). A single click produces an audit pack for each block and period. Much compliance evidence is therefore captured as a by-product of operations rather than compiled as parallel paperwork. The log also addresses the gaps in plot geolocation and traceability that the EUDR gap assessment identified (MSPO and EFI, 2025).
+
+The ledger has a clear limit. Anchoring proves that a record has not been altered since it was written; it does not prove that the record was true when it was entered (Microsoft, n.d.a). A faulty sensor, a wrongly keyed block or a careless approval would be preserved just as faithfully as a correct record. SawitSense therefore pairs anchoring with checks at entry, namely plausibility ranges for sensor readings and block identifiers validated against the SAP master data, and it records who approved each decision. Auditors' sample checks in the field remain necessary; the log makes them easier to target but does not replace them.
 
 3.1.2 Counterfactual, Plain-Language Explanations
 
@@ -361,7 +374,7 @@ In the long term, a simplified application for co-operatives will extend the sam
 
 3.2.3 Creating New Knowledge
 
-Also in the long term, the system can create new knowledge. Pooled and anonymised override records from many estates would show where agronomists and models disagree, by soil, region and season. Together these records would form the first sector-wide benchmark of AI-assisted agronomy, which MPOB or MSPO could use to refine thresholds and guidance.
+Also in the long term, the system can create new knowledge. Pooled and anonymised override records from many estates would show where agronomists and models disagree, by soil, region and season. Together these records could form a shared benchmark of AI-assisted agronomy, which MPOB or MSPO could use to refine thresholds and guidance.
 
 3.2.4 Extension to Other Sectors
 
@@ -453,9 +466,9 @@ Appendix A Progress Report
 
 Group: [Group number]. Lecturer: [Lecturer name].
 
-This appendix records the progress of the group project. Table 7 sets out the project timeline from the selection of the case to the submission of the final report, together with the owner of each milestone, and Table 8 records each member's role and main contribution.
+This appendix records the progress of the group project. Table 9 sets out the project timeline from the selection of the case to the submission of the final report, together with the owner of each milestone, and Table 10 records each member's role and main contribution.
 
-Table 7: Project timeline
+Table 9: Project timeline
 Date (2026)	Milestone	Owner
 23 November	Case selected; problems validated with evidence; sources compiled	[Member 1 name – Leader], [Member 2 name]
 23–26 November	Problem prioritisation and cognitive-capability analysis (Part 1)	[Member 2 name]
@@ -465,9 +478,9 @@ Date (2026)	Milestone	Owner
 10–12 December	Compliance review against the rubric; revisions	[Member 1 name – Leader]
 14 December	Final report submitted; presentation rehearsal	All members
 
-As Table 7 shows, the work proceeded through the three parts of the assignment in sequence and closed with a compliance review against the marking rubric and a final revision before submission.
+As Table 9 shows, the work proceeded through the three parts of the assignment in sequence and closed with a compliance review against the marking rubric and a final revision before submission.
 
-Table 8: Member contributions
+Table 10: Member contributions
 Member	Student ID	Role	Main contribution
 [Member 1 name]	[Student ID]	Project leader	[Member 1 name – contribution]
 [Member 2 name]	[Student ID]	[Role]	[Member 2 name – contribution]
