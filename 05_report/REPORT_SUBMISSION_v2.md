@@ -242,7 +242,7 @@ Stage 2 compares the two leading platforms, Azure and AWS, against three require
 
 Table 4: Stage 2 case-critical requirements
 Requirement (Part 1 link)	Azure	AWS	What AWS would need
-R1 Native integration with SAP-run estates (P1, P3)	Met: managed connector for IDoc, BAPI and RFC on SAP ERP Central Component (ECC) and S/4HANA, listed for Malaysia West	Met with custom build: AWS Glue reads and writes SAP services over the Open Data Protocol (OData), version 2 in the Malaysian region; AppFlow is not offered there	Publish the required BAPI or RFC functions as OData services in SAP Gateway, or license third-party SAP middleware, and maintain those services
+R1 Native integration with SAP-run estates (P1, P3)	Met: managed connector for IDoc, BAPI and RFC on SAP ERP Central Component (ECC) and S/4HANA, listed for Malaysia West	Met with custom build: AWS Glue reads and writes SAP services over the Open Data Protocol (OData) version 2, in the Malaysian region; AppFlow is not offered there	Publish the required BAPI or RFC functions as OData services in SAP Gateway, or license third-party SAP middleware, and maintain those services
 R2 Resilience to long outages on remote blocks (P1–P3)	Met: recovery validated after up to 45 days offline in tested configurations	Partially met: local action, but no documented offline duration	Estate-specific testing of Greengrass under outages of several weeks, plus custom buffering and recovery logic
 R3 Audit-ready counterfactuals for tabular decisions (P3)	Met: managed counterfactuals and a PDF scorecard	Met with custom build: SHAP attributions; no managed counterfactuals	Run the open-source Diverse Counterfactual Explanations (DiCE) package in its own pipeline, build an auditor-facing report and own its maintenance
 
