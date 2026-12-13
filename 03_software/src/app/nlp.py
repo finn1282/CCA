@@ -68,11 +68,15 @@ ACTION_TEXT = {"ok": "no action needed", "irrigate": "irrigate", "drain": "impro
                "calibrate": "TDS sensor calibrated"}
 
 
+_BLOCK_RE = re.compile(r"^[A-Z]{2,8}-[A-Z]\d{1,2}$")      # estate block pattern, e.g. DEMO-A1 (M-2)
+
+
 def facts_for(ev: dict, reviews: list[dict]) -> dict:
     """Compact facts for one evidence record. Review notes are deliberately excluded (S-33)."""
     rec, kind = ev["record"], ev["kind"]
     out = rec.get("output", {})
-    f: dict = {"kind": kind, "block": ev.get("block_id")}
+    blk = ev.get("block_id")
+    f: dict = {"kind": kind, "block": blk if isinstance(blk, str) and _BLOCK_RE.match(blk) else None}
     if kind == "soil_recommendation":
         inp = rec.get("input", {})
         f.update(action=out.get("action"), rules=[a.get("rule_id") for a in out.get("actions", [])],
@@ -88,8 +92,12 @@ def facts_for(ev: dict, reviews: list[dict]) -> dict:
     elif kind == "ganoderma_screening":
         f.update(palm_count=out.get("palm_count"), suspects=out.get("ganoderma_suspects"),
                  tile=(out.get("source") or {}).get("tile"), illustrative=True)
+    elif kind == "review":
+        # M-2 (D72 S-33): only structured fields; never note, by or the free-text reason
+        f.update(decision=rec.get("decision"), original=rec.get("original"),
+                 override_action=rec.get("override_action"), target=rec.get("target"))
     else:
-        f.update(action=out.get("action") or out.get("label"), reason=out.get("reason"))
+        f.update(action=out.get("action") or out.get("label"))
     if reviews:
         last = reviews[-1]["record"]
         f["review"] = {"decision": last.get("decision"), "override_action": last.get("override_action")}
@@ -123,8 +131,11 @@ def template(f: dict) -> str:
         t += (" Send the suspects for a ground check; this is screening, not diagnosis." if n
               else " No palm needs a ground check from this tile.")
         t += " The tile is a survey image shown for illustration."
+    elif kind == "review":
+        t = f"Block {block}: a person {f.get('decision') or 'reviewed'} the {f.get('original') or 'earlier'} result"
+        t += (f", changing it to {f['override_action']}." if f.get("override_action") else ".")
     else:
-        t = f"Block {block}: {f.get('action') or kind}. {f.get('reason') or ''}".strip()
+        t = f"Block {block}: {f.get('action') or kind}."
     rv = f.get("review")
     if rv:
         t += (f" Reviewed: {rv['decision']}" + (f" to {rv['override_action']}" if rv.get("override_action") else "") + ".")
@@ -162,17 +173,39 @@ def template_estate(f: dict) -> str:
     return " ".join(parts)
 
 
-# ---------------------------------------------------------------- guard (S-33)
+# ---------------------------------------------------------------- guard (S-33, PASS_D70_P1 M-1)
 _NUM_WORDS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve "
                                          "thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split())}
 _NUM_WORDS.update({"thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
-                   "hundred": 100, "thousand": 1000, "half": 0.5})
+                   "hundred": 100, "thousand": 1000, "half": 0.5, "quarter": 0.25, "twice": 2, "thrice": 3,
+                   "double": 2, "triple": 3, "dozen": 12, "dozens": 12, "couple": 2, "pair": 2})
 _NUM_RE = re.compile(r"(?<![A-Za-z])-?\d+(?:[.,]\d+)?")
-_NEG = r"(?:not|no|never|don'?t|do\s+not|avoid|skip|skipping|hold(?:\s+off)?|withhold|without|stop|cancel)"
-# action → stems that name it; fertilise is special-cased for negation (= skip_fertiliser)
-_ACTION_STEMS = {"irrigate": r"irrigat\w*|water(?:ing)?\s+(?:the\s+)?(?:block|palms|soil)",
-                 "drain": r"drain\w*", "lime": r"lim(?:e|ing)\b", "fertilise": r"fertili[sz]\w*|manur\w*"}
+_ID_RE = re.compile(r"\b[A-Z]+-?[A-Z]?\d+\b")
+# negation anywhere in the same sentence as an action stem (M-1 (1)); "n't" covers isn't/don't/doesn't …
+_NEG = re.compile(r"\b(?:not|no|never|none|nor|neither|nothing|\w+n't|avoid\w*|skip\w*|hold(?:ing)?\s+off|"
+                  r"withh[eo]ld\w*|without|stop\w*|cancel\w*|unnecessary|unneeded|needless|postpone\w*|delay\w*|"
+                  r"instead|rather\s+than)\b")
+# action → stems that name it (synonyms included, M-1 (5)); fertilise + negation = skip_fertiliser
+_ACTION_STEMS = {"irrigate": r"irrigat\w*|water(?:ing)?\s+(?:the\s+)?(?:block|palms|soil)|sprinkl\w*",
+                 "drain": r"drain\w*",
+                 "lime": r"lim(?:e|ed|es|ing)\b|dolomit\w*|calcium\s+carbonate|gml\b|ground\s+magnesium",
+                 "fertilise": r"fertili[sz]\w*|manur\w*|npk\b|urea\b|potash\w*|compost\w*|mop\b|muriate|"
+                              r"ammonium|phosphat\w*|nitrogen|top[-\s]?dress\w*"}
+# phrases that mention a word stem without naming an action (template wording)
+_NOT_ACTION = re.compile(r"fertili[sz]er\s+(?:model|thresholds?)|drainage\s+model")
 _RIPENESS = ("unripe", "underripe", "ripe", "overripe")
+_SENT_SPLIT = re.compile(r"[.!;:](?:\s+|$)|\n|\s[-\u2013\u2014]\s")
+
+
+def _norm(text: str) -> str:
+    low = text.lower().replace("\u2019", "'")
+    low = re.sub(r"\b(over|under|un)[-\s]+ripe", r"\1ripe", low)          # over-ripe / under ripe → class names
+    low = re.sub(r"\bnot\s+yet\b", "not", low)
+    return _NOT_ACTION.sub(" ", low)
+
+
+def _sentences(low: str) -> list[str]:
+    return [s for s in _SENT_SPLIT.split(low) if s and s.strip()]
 
 
 def _fact_numbers(obj, acc: set[float]) -> set[float]:
@@ -182,7 +215,7 @@ def _fact_numbers(obj, acc: set[float]) -> set[float]:
         v = float(obj)
         acc.update({v, round(v, 2), round(v * 100, 1)} if abs(v) <= 1 else {v})
     elif isinstance(obj, str):
-        for m in _NUM_RE.findall(obj):
+        for m in _NUM_RE.findall(_ID_RE.sub(" ", obj)):
             acc.add(float(m.replace(",", ".")))
     elif isinstance(obj, dict):
         for k, v in obj.items():
@@ -195,7 +228,7 @@ def _fact_numbers(obj, acc: set[float]) -> set[float]:
 
 
 def _text_numbers(text: str) -> list[float]:
-    t = re.sub(r"\b[A-Z]+-?[A-Z]?\d+\b", " ", text)            # block / rule IDs such as DEMO-A1, A2, B2
+    t = _ID_RE.sub(" ", text)                                    # block / rule IDs are checked separately
     t = re.sub(r"(\d),(\d{3})\b", r"\1\2", t)                    # 1,234 → 1234
     nums = [float(m.replace(",", ".")) for m in _NUM_RE.findall(t)]
     nums += [float(_NUM_WORDS[w]) for w in re.findall(r"[a-z]+", t.lower()) if w in _NUM_WORDS and w != "one"]
@@ -206,39 +239,85 @@ def _matches(n: float, facts: set[float]) -> bool:
     return any(abs(n - f) <= 0.051 or (abs(f) >= 1 and round(f) == n) for f in facts)
 
 
-def _actions_in(text: str) -> set[str]:
-    low = text.lower()
-    found = set()
+def _fact_ids(f: dict) -> set[str]:
+    ids = set(_ID_RE.findall(json.dumps(f, ensure_ascii=False)))
+    return ids | {i.split("-", 1)[1] for i in ids if "-" in i}       # "B1" may stand for "DEMO-B1"
+
+
+def _same_block(a: str, b: str) -> bool:
+    return a == b or a.endswith("-" + b) or b.endswith("-" + a)
+
+
+def _action_mentions(sentence: str) -> list[tuple[int, int, str]]:
+    """(start, end, action) for every action stem in one lower-cased sentence; negation anywhere in it flips it."""
+    neg = _NEG.search(sentence) is not None
+    out = []
     for act, stem in _ACTION_STEMS.items():
-        for m in re.finditer(rf"\b(?:{stem})", low):
-            before = low[max(0, m.start() - 30):m.start()]
-            negated = re.search(rf"\b{_NEG}\b(?:\s+\w+){{0,2}}\s*$", before) is not None
+        for m in re.finditer(rf"\b(?:{stem})", sentence):
             if act == "fertilise":
-                found.add("skip_fertiliser" if negated else "fertilise")
+                out.append((m.start(), m.end(), "skip_fertiliser" if neg else "fertilise"))
             else:
-                found.add(f"not_{act}" if negated else act)
-    return found
+                out.append((m.start(), m.end(), f"not_{act}" if neg else act))
+    return out
+
+
+def _actions_in(text: str) -> set[str]:
+    return {a for s in _sentences(_norm(text)) for _, _, a in _action_mentions(s)}
+
+
+def _estate_pairs_ok(text: str, f: dict) -> str | None:
+    """Estate: each block ID named next to an action must have that action in the facts (M-1 (3))."""
+    pairs = {(a["block"], a["action"]) for a in f.get("soil_actions", [])}
+    for sent in _sentences(_norm(text)):
+        for clause in re.split(r",|\bwhile\b|\bwhereas\b|\bbut\b", sent):
+            prev = None                                  # "Irrigate DEMO-A1 and B1": B1 inherits irrigate
+            for seg in re.split(r"\band\b|&|\balso\b", clause):
+                acts = _action_mentions(seg) or ([prev] if prev else [])
+                if not acts:
+                    continue
+                for m in _ID_RE.finditer(seg.upper()):
+                    mid = (m.start() + m.end()) / 2
+                    act = min(acts, key=lambda a: min(abs(mid - a[0]), abs(mid - a[1])))[2]
+                    if not any(_same_block(m.group(), b) and act == pa for b, pa in pairs):
+                        return f"block {m.group()} paired with {act} not in facts"
+                prev = (10**6, 10**6, acts[-1][2])           # inherited mention: position irrelevant
+    return None
 
 
 def guard(text: str, f: dict) -> str | None:
-    """Return None if the reply passes the numeric/action guard, else the rejection reason."""
+    """Return None if the reply passes the numeric/action/ID guard, else the rejection reason."""
     if not text or not text.strip():
         return "empty"
     if len(text.split()) > 90:
         return "too long"
+    if "?" in text:
+        return "question"                                         # "Irrigate DEMO-A1? No." (M-1)
     facts = _fact_numbers(f, set())
     for n in _text_numbers(text):
         if not _matches(n, facts):
             return f"number {n:g} not in facts"
-    low = text.lower()
+    known = _fact_ids(f)
+    for i in _ID_RE.findall(text):                                # M-1 (4): no invented block / rule IDs
+        if not any(_same_block(i, k) for k in known):
+            return f"id {i} not in facts"
+    low = _norm(text)
+    sents = _sentences(low)
+    if any(re.fullmatch(r"\s*(?:no|nope|not really|never|none)\s*", s) for s in sents):
+        return "bare negation"
     if f.get("kind") == "ripeness":
         named = {c for c in _RIPENESS if re.search(rf"\b{c}\b", low)}
         if named - {f.get("label")}:
             return f"ripeness class {sorted(named - {f.get('label')})} not in facts"
         if f.get("label") and f["label"] not in named:
             return "ripeness class missing"
-        return None
-    allowed = {f.get("action")} if f.get("kind") != "estate" else {a["action"] for a in f.get("soil_actions", [])}
+        for s in sents:                                           # "not ripe", "isn't ripe", "never ripe"
+            if re.search(rf"(?:\bnot|\bnever|\bno|n't)(?:\s+\w+){{0,2}}\s+(?:{'|'.join(_RIPENESS)})\b", s):
+                return "ripeness class negated"
+        allowed: set = set()                                      # M-1 (3): a ripeness summary names no soil action
+    elif f.get("kind") == "estate":
+        allowed = {a["action"] for a in f.get("soil_actions", [])}
+    else:
+        allowed = {f.get("action")}
     rv = f.get("review") or {}
     if rv.get("override_action"):
         allowed.add(rv["override_action"])
@@ -246,6 +325,8 @@ def guard(text: str, f: dict) -> str | None:
     extra = found - allowed
     if extra:
         return f"action {sorted(extra)} not in facts"
+    if f.get("kind") == "estate":
+        return _estate_pairs_ok(text, f)
     if f.get("kind") == "soil_recommendation" and f.get("action") in ("irrigate", "drain", "lime", "fertilise", "skip_fertiliser"):
         if f["action"] not in found:
             return "action missing"
