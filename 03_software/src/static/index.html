@@ -13,16 +13,32 @@
   <div class="status">
     <span id="mode" class="pill">—</span>
     <span id="conn" class="pill">connecting…</span>
+    <span id="chain-chip" class="pill" title="Evidence hash chain (re-checked at most every 30 s; Verify re-checks now)">chain …</span>
+    <span id="nlp-chip" class="pill" title="Plain-language summaries">summaries …</span>
     <span id="clock" class="muted"></span>
   </div>
 </header>
 
 <main class="grid">
+  <!-- D3 decision flow + timeline -->
+  <section class="card span-all" id="flow-card">
+    <h2>Decision flow <span class="muted small">reading → rules → M6 tree → recommendation → summary → human review → evidence hash</span>
+      <label class="small follow"><input type="checkbox" id="flow-follow" checked> follow newest</label></h2>
+    <div id="timeline" class="timeline" aria-label="Evidence timeline"></div>
+    <div id="flow" class="flow"><p class="muted">Waiting for the first decision…</p></div>
+  </section>
+
   <!-- Live soil -->
   <section class="card span2" id="soil-card">
     <h2>Live soil node <span id="soil-dev" class="muted"></span></h2>
     <div class="tiles" id="tiles"></div>
-    <div class="chart-wrap"><canvas id="soil-chart"></canvas></div>
+    <div class="charts4">
+      <div class="chart-wrap small"><canvas id="ch-moist"></canvas></div>
+      <div class="chart-wrap small"><canvas id="ch-ph"></canvas></div>
+      <div class="chart-wrap small"><canvas id="ch-tds"></canvas></div>
+      <div class="chart-wrap small"><canvas id="ch-temp"></canvas></div>
+    </div>
+    <p class="muted small">Bands = INTERFACES §4 thresholds (green ok · amber watch/act · red act now; pH 5.5–6.5 hatched = above the typical range, still ok). TDS band = calibrated baseline ± margin. Vertical lines = recommended action changed. Hollow points = buffered replays.</p>
   </section>
 
   <!-- Recommendation -->
@@ -84,6 +100,12 @@
     <h2>Harvester allocation <span class="badge sim">SIMULATED estate</span></h2>
     <div class="row"><label>Crew <input id="crew" type="number" min="1" max="200" value="30" style="width:4.5em"></label><span id="hv-sum" class="muted small"></span><span class="spacer"></span><a href="/harvester" target="_blank">Harvester view ↗</a></div>
     <table class="tbl" id="hv-tbl"><thead><tr><th>Block</th><th>Ripe bunches</th><th>Over-ripe share</th><th>Needed</th><th>Assigned</th><th>At risk</th><th>Status</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <!-- D8 model cards -->
+  <section class="card span-all" id="models-card">
+    <h2>Models <span class="muted small">status labels: REAL DATA · PROVISIONAL · SIMULATED · RULE-BASED · KNOWLEDGE-BASED · NOT AVAILABLE</span></h2>
+    <div id="models" class="models"></div>
   </section>
 
   <!-- Evidence -->

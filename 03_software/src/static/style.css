@@ -62,3 +62,31 @@ a { color: var(--accent); }
 .mspo .c.ok { border-left-color: var(--green); }
 .ok-txt { color: var(--green); } .bad-txt { color: var(--red); }
 .foot { padding: 10px 16px 24px; max-width: 1500px; margin: 0 auto; }
+
+/* D70 decision views */
+.span-all { grid-column: 1 / -1; }
+.follow { float: right; font-weight: 400; }
+.charts4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+.timeline svg { width: 100%; height: 118px; display: block; }
+.timeline .dot { cursor: pointer; stroke: var(--card); stroke-width: 1.5; }
+.timeline .dot.sel { stroke: var(--ink); stroke-width: 3; }
+.timeline text { fill: var(--muted); font-size: 11px; }
+.flow { display: flex; gap: 0; align-items: stretch; overflow-x: auto; padding: 6px 0; }
+.step { flex: 1 0 170px; max-width: 260px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--bg);
+        font-size: 13px; animation: pop .5s ease-out; }
+.step h4 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.step.red { border-top: 4px solid var(--red); } .step.amber { border-top: 4px solid var(--amber); } .step.green { border-top: 4px solid var(--green); }
+.arrow { flex: 0 0 22px; align-self: center; text-align: center; color: var(--muted); font-size: 18px; }
+.chip { display: inline-block; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid currentColor; }
+.chip.ai { color: var(--sim); } .chip.tpl { color: var(--muted); }
+.path li { margin: 1px 0; } .path { padding-left: 16px; margin: 4px 0; }
+.step .act { font-size: 18px; font-weight: 700; text-transform: capitalize; }
+.step button, .step select { font-size: 12px; padding: 2px 6px; margin-top: 4px; }
+@keyframes pop { from { transform: translateY(4px); opacity: .3; } to { transform: none; opacity: 1; } }
+.models { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.mcard { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+.mcard h3 { margin: 0 0 4px; font-size: 14px; }
+.lab { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 11px; font-weight: 700; color: #fff; background: var(--muted); }
+.lab.REAL { background: var(--green); } .lab.PROVISIONAL { background: var(--amber); } .lab.SIMULATED { background: var(--sim); }
+.lab.RULE-BASED, .lab.KNOWLEDGE-BASED { background: var(--brand); } .lab.NOT { background: #888; } .lab.AI-PHRASED { background: var(--sim); }
+.mcard .cav { color: var(--muted); font-style: italic; }
