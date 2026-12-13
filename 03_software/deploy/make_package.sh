@@ -1,19 +1,22 @@
 #!/usr/bin/env bash
 # Build deploy/sawitsense.zip for Azure App Service (Linux, Python). Run from 03_software/:
 #   bash deploy/make_package.sh
-# Contains runtime code, dashboard and the M1 model files (models/m1_ripeness.onnx + .json, ~16 MB),
+# Contains runtime code, dashboard and the model files (M1 m1_ripeness ~16 MB; M3/M4 m34_drone ~12 MB when trained),
 # so the model is NOT on the critical path via Blob/SAS (S-18). No tests, data or secrets.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 rm -rf deploy/build deploy/sawitsense.zip
 mkdir -p deploy/build
 cp -r src/app src/static deploy/build/
-rm -rf deploy/build/app/__pycache__ deploy/build/static/heatmaps/* 2>/dev/null || true
+rm -rf deploy/build/app/__pycache__ deploy/build/static/heatmaps/* deploy/build/app/runtime 2>/dev/null || true
 grep -vE '^(pytest|httpx)' src/requirements.txt > deploy/build/requirements.txt
-if [ -f models/m1_ripeness.onnx ] && [ -f models/m1_ripeness.json ]; then
-  mkdir -p deploy/build/models && cp models/m1_ripeness.onnx models/m1_ripeness.json deploy/build/models/
-else
-  echo "WARNING: models/m1_ripeness.onnx/.json missing — ripeness endpoint will return 503 (train first)"
-fi
+mkdir -p deploy/build/models
+for m in m1_ripeness m34_drone; do   # M1 (camera) required; M3/M4 (drone) optional until trained
+  if [ -f "models/$m.onnx" ] && [ -f "models/$m.json" ]; then
+    cp "models/$m.onnx" "models/$m.json" deploy/build/models/ && echo "model: $m included"
+  else
+    echo "WARNING: models/$m.onnx/.json missing — that model's endpoint returns 503 / 'not available'"
+  fi
+done
 (cd deploy/build && python3 -c "import shutil; shutil.make_archive('../sawitsense', 'zip', '.')")
 echo "built deploy/sawitsense.zip ($(du -h deploy/sawitsense.zip | cut -f1))"

@@ -29,6 +29,16 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 C.ensure_dirs()
 
 
+@app.on_event("startup")
+def _preload() -> None:
+    if C.PRELOAD_MODELS:
+        try:
+            inference._load()
+            log.info("M1 model preloaded")
+        except inference.ModelUnavailable as e:
+            log.warning("M1 preload skipped: %s", e)
+
+
 COMMAND_TTL_S = 60
 
 # ---------------------------------------------------------------- auth

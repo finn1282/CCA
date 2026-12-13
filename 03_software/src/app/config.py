@@ -44,6 +44,9 @@ PH_TYPICAL_TOP = 5.5
 PH_HIGH = 6.5
 TDS_DEFAULT_MARGIN = 0.30
 
+# Load ONNX models at start-up (Azure: first call on stage is fast)
+PRELOAD_MODELS = os.getenv("SAWIT_PRELOAD_MODELS", "0") == "1"
+
 # Harvest round interval (days): recommended 7–13 [AHMAD2020], optimum 10–12 [MPOB-NEWS2020].
 HARVEST_ROUND_DAYS = int(os.getenv("SAWIT_HARVEST_ROUND_DAYS", "10"))
 

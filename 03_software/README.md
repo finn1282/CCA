@@ -3,7 +3,7 @@
 ## Build progress (D73) — resume here
 Phase 1 (MVP) only; Phase 2 not started. Order and state:
 - [x] **1. S-28** ripeness inference off `db._lock` and off the event loop (`main.py` `_ripeness`); tests `tests/test_device_contract.py` (golden byte-identical device responses incl. duplicate replay, recorded before the change; soil POST < 1 s during a 2 s inference)
-- [ ] 2. Azure readiness (SW-P12, S-34): `deploy/DEPLOY_AZURE.md`, `make_package.sh`, `.env.example`
+- [x] **2. Azure readiness** (SW-P12, S-34): `deploy/DEPLOY_AZURE.md` rewritten (B1 Linux, SQLite on /home/data, models in zip, full app-settings table incl. `SAWIT_LLM_*` TO CONFIRM, F1-scale/delete-RG cost control, laptop = offline backup, phone hotspot, CA pin sentence, device E2E checklist); `make_package.sh` packs M1 + optional M3/M4; `.env.example`; `SAWIT_PRELOAD_MODELS`; ALTERNATIVES header
 - [ ] 3. NLP client (SW-P11, S-33, S-36) + `/models` (S-27) + 05 additions (S-37)
 - [ ] 4. Dashboard D3 decision flow, D2 threshold bands (S-31), D8 model cards (S-32 polling)
 - [ ] 5. Colab M1 notebook — paths owned here: `training/colab/m1_build_notebook.py`, `training/colab/sawitsense_m1_colab.ipynb`, `training/RUN_ON_COLAB.md` (M1 section)

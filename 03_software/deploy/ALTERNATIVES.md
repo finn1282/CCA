@@ -1,12 +1,14 @@
 # If Azure for Students access fails (internal only)
 
+> **D70d / SW-P12:** Azure (`DEPLOY_AZURE.md`) is the primary host; option 1 below is the **offline backup** for the presentation day, with devices and laptop on a phone hotspot (option 2).
+>
 > The report and presentation still describe the Azure design (D15, D20). This page only covers how the **demo** runs if the student subscription is not available in time. Under D23 the report never mentions this.
 
 ## Decision ladder (use the first one that works)
 
 | # | Option | What you get | Effort | Notes |
 |---|---|---|---|---|
-| **1** | **Laptop-local backend (first-class, already tested)** | Dashboard, API and evidence log on the presenting laptop. Devices use `API_BASE_LOCAL` over the venue/phone Wi-Fi | 5 min | No internet dependency. This is the default fallback in INTERFACES §1. Steps: `06_implementation_guide_beginner.md` §3–4 |
+| **1** | **Laptop-local backend (offline backup, already tested)** | Dashboard, API and evidence log on the presenting laptop. Devices use `API_BASE_LOCAL` over the venue/phone Wi-Fi | 5 min | No internet dependency. This is the default fallback in INTERFACES §1. Steps: `06_implementation_guide_beginner.md` §3–4 |
 | 2 | Laptop + phone hotspot | Same as 1, but the devices and laptop join a phone hotspot you control. This avoids venue Wi-Fi client isolation | +5 min | Recommended even when Azure works, as plan B |
 | 3 | Laptop + HTTPS tunnel (e.g. Cloudflare quick tunnel: `cloudflared tunnel --url http://localhost:8000`) | A temporary public HTTPS URL that forwards to the laptop, so remote viewers can open the dashboard | 10 min | The URL changes each run. Devices still use the LAN address. Set `SAWIT_MODE=cloud` with a token if the URL is shared |
 | 4 | Another free container host (e.g. Render free web service, Hugging Face Spaces Docker) | A public URL without Azure | 30–60 min | Free tiers sleep when idle (cold start), and disks may not persist (the evidence log resets). Use the same env vars as `DEPLOY_AZURE.md` §4 |
