@@ -229,7 +229,14 @@ def main():
     ap.add_argument("--finetune-epochs", type=int, default=0)
     ap.add_argument("--max-per-class", type=int, default=0, help="cap training images per class (quick runs)")
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--version", default=VERSION, help="model_version written to the metadata (Colab: m1-effb0-0.2-colab)")
+    ap.add_argument("--ckpt-dir", type=Path, help="checkpoint folder (e.g. on Google Drive); stage 1 + each fine-tune epoch saved")
+    ap.add_argument("--resume", action="store_true", help="continue from --ckpt-dir after a disconnect")
+    ap.add_argument("--require-gpu", action="store_true", help="stop unless CUDA is available (Colab; D74: no CPU training)")
+    ap.add_argument("--dry-run", action="store_true", help="scan datasets and print the splits, then stop (no model, no training)")
     a = ap.parse_args()
+    if a.require_gpu and not torch.cuda.is_available():
+        raise SystemExit("No GPU found. Colab: Runtime > Change runtime type > T4 GPU, then run all cells again.")
     torch.manual_seed(a.seed); random.seed(a.seed); np.random.seed(a.seed)
     a.out.mkdir(parents=True, exist_ok=True)
     cache = a.out / "_imgcache"; cache.mkdir(exist_ok=True)
@@ -272,21 +279,39 @@ def main():
                 keep.append(it); cnt[it[1]] += 1
         sp["train"] = keep
     print({k: dict(Counter(CLASSES[i[1]] for i in v)) for k, v in sp.items()}, split_src, flush=True)
+    if a.dry_run:
+        print("dry run: datasets scanned, stopping before any model is loaded or trained", flush=True)
+        return
 
     net = models.efficientnet_b0(weights=models.EfficientNet_B0_Weights.IMAGENET1K_V1).to(a.device).eval()
     head = nn.Linear(1280, len(CLASSES))
 
-    # Stage 1 — frozen features + linear head
-    Xtr, ytr = extract(net, sp["train"], tfs(True), a.device, a.bs, a.workers, cache, passes=a.aug_passes)
-    Xtr_c, ytr_c = extract(net, sp["train"], tfs(False), a.device, a.bs, a.workers, cache)
-    Xtr, ytr = torch.cat([Xtr, Xtr_c]), torch.cat([ytr, ytr_c])
-    Xv, yv = extract(net, sp["val"], tfs(False), a.device, a.bs, a.workers, cache)
+    ck1 = a.ckpt_dir / "stage1.pt" if a.ckpt_dir else None
+    ck2 = a.ckpt_dir / "finetune.pt" if a.ckpt_dir else None
+    if a.ckpt_dir:
+        a.ckpt_dir.mkdir(parents=True, exist_ok=True)
+
+    # Stage 1 — frozen features + linear head (checkpointed: features + head, so a resume skips extraction)
+    if a.resume and ck1 and ck1.exists():
+        st = torch.load(ck1, map_location="cpu")
+        Xtr, ytr, Xv, yv, val_acc = st["Xtr"], st["ytr"], st["Xv"], st["yv"], st["val_acc"]
+        head.load_state_dict(st["head"])
+        print(f"resumed stage 1 from {ck1} (val acc {val_acc:.4f})", flush=True)
+    else:
+        Xtr, ytr = extract(net, sp["train"], tfs(True), a.device, a.bs, a.workers, cache, passes=a.aug_passes)
+        Xtr_c, ytr_c = extract(net, sp["train"], tfs(False), a.device, a.bs, a.workers, cache)
+        Xtr, ytr = torch.cat([Xtr, Xtr_c]), torch.cat([ytr, ytr_c])
+        Xv, yv = extract(net, sp["val"], tfs(False), a.device, a.bs, a.workers, cache)
     counts = torch.bincount(ytr, minlength=len(CLASSES)).float()
     present = counts > 0
     cw = torch.where(present, counts.sum() / (present.sum() * counts.clamp(min=1)), torch.zeros_like(counts))
     # classes absent from training (e.g. underripe in D2-only mode) get weight 0, otherwise label smoothing
     # would push probability mass toward them
-    val_acc = train_head(head, Xtr, ytr, Xv, yv, class_weight=cw)
+    if not (a.resume and ck1 and ck1.exists()):
+        val_acc = train_head(head, Xtr, ytr, Xv, yv, class_weight=cw)
+        if ck1:
+            torch.save({"Xtr": Xtr.cpu(), "ytr": ytr.cpu(), "Xv": Xv.cpu(), "yv": yv.cpu(), "val_acc": val_acc,
+                        "head": head.state_dict()}, ck1)
     print(f"stage1 val acc {val_acc:.4f}  ({time.time() - t0:.0f}s)", flush=True)
     net.classifier[1] = head.to(a.device)
 
@@ -299,12 +324,19 @@ def main():
         lossf = nn.CrossEntropyLoss(weight=cw.to(a.device), label_smoothing=0.05 if bool(present.all()) else 0.0)
         dl = DataLoader(ImgDS(sp["train"], tfs(True), cache), batch_size=a.bs, shuffle=True, num_workers=a.workers)
         best, best_state = val_acc, {k: v.clone() for k, v in net.state_dict().items()}
+        start = 0
+        if a.resume and ck2 and ck2.exists():
+            st = torch.load(ck2, map_location=a.device)
+            net.load_state_dict(st["net"]); opt.load_state_dict(st["opt"]); sched.load_state_dict(st["sched"])
+            best, best_state, start = st["best"], st["best_state"], st["epoch"] + 1
+            print(f"resumed fine-tune after epoch {start} (best val {best:.4f})", flush=True)
+
         def train_mode():
             net.train()
             for m in net.features[:-3].modules():   # frozen blocks: keep BatchNorm statistics fixed
                 if isinstance(m, nn.BatchNorm2d):
                     m.eval()
-        for ep in range(a.finetune_epochs):
+        for ep in range(start, a.finetune_epochs):
             train_mode()
             for x, y in dl:
                 opt.zero_grad(); lossf(net(x.to(a.device)), y.to(a.device)).backward(); opt.step()
@@ -313,10 +345,14 @@ def main():
             print(f"finetune ep{ep + 1} val acc {acc:.4f}", flush=True)
             if acc > best:
                 best, best_state = acc, {k: v.clone() for k, v in net.state_dict().items()}
+            if ck2:   # write to a temp file first so a disconnect mid-save cannot corrupt the checkpoint
+                torch.save({"net": net.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(), "epoch": ep,
+                            "best": best, "best_state": best_state}, ck2.with_suffix(".tmp"))
+                ck2.with_suffix(".tmp").replace(ck2)
         net.load_state_dict(best_state); val_acc = best
     net.eval()
 
-    version = VERSION + ("-provisional" if provisional else "")
+    version = a.version + ("-provisional" if provisional else "")
     res = {"model_version": version, "provisional": provisional, "split": split_src, "val_accuracy": round(val_acc, 4),
            ("d2_malaysia_test" if provisional else "d1_test"): metrics([i[1] for i in sp["test"]], predict(net, sp["test"], a.device, a.bs, a.workers, cache))}
     if d2:
