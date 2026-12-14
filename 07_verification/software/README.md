@@ -1,6 +1,18 @@
 # 07_verification/software: README
 
 ## Status
+**D70 pass 7 (D97 placeholder-locked phrasing) is complete (14 Dec 2026, `PASS_D70_P7.md`).** Code at HEAD `8f3b036` (Software's D97 commits 8324c03, 2604cbd, 8f3b036).
+- Owner pytest **706 pass + 1 opt-in skip**. Smoke **passed** (30/30). GEE 17/17 + 20/20 (P6-m-2 attribution fixed).
+- 101 fresh tokenised replies:
+  - **80/80 must-reject replies rejected, 0 leaks**: meaning words, token look-alikes, injection echoes, empty/length/control/NFKC. Wrong values can no longer reach the screen.
+  - **12/12 meaning-changing reorders/connectives are accepted.** P7-M-1: bunches at risk tied to the wrong blocks, and the crew list continued with another block. P7-M-2: causal/role connectives invert or invent a cause, and after a human override a reply can say "the result is no action needed".
+- Good rewordings 15/22 (32 % fall back to the template, P7-m-1).
+- S-33 prompt clean (12/12).
+- Transport with a tokenised reply 13/14. The one failure, P7-m-2: `grafilab_check` step 3 crashes and exits 1 on a non-JSON 200.
+- P3–P6 guard scripts: every plain-text reply is now rejected; their good sets no longer apply. `p5_transport` 37/39, and the 2 failures are only its plain-text fake.
+- **Verdicts:** (a) Azure **yes**; (b) LLM key **no** until P7-M-1 is fixed and P7-M-2 is fixed or accepted by the Lead (review binding A9/A10 at least); (c) EE run **yes**.
+
+Earlier status (D70 pass 6):
 **D70 pass 6 (P5 fix recheck + slot-binding attack) is complete (14 Dec 2026, `PASS_D70_P6.md`).** Code at HEAD `7c62878` (Software's P5 fixes f0a4a47…7c62878, D96).
 - Owner pytest **425 pass + 1 opt-in skip**. Smoke **passed**. Transport 39/39. P5 guard 47/47, P4 24/24, P3 64/65 (D90).
 - P5 recheck: B-1, m-2, m-3, m-4, m-5 **fixed**; M-1 and m-1 **partly fixed**.
@@ -68,9 +80,11 @@ Results:
 - **Dashboard:** checked visually in the browser (D53, own tab, closed afterwards). Everything renders, Verify chain ✔, and "offline" shows when the backend stops.
 
 ## Latest pass
-`PASS_D70_P6.md` (P5 recheck + slot-binding attack + GEE v1_2). Before it: `PASS_D70_P5.md` (P4 recheck + D93 GEE static check), `PASS_D70_P4.md` (P3 recheck + pre-deploy gate), `PASS_D70_P3.md` (Phase 3 verification), `PASS_D70_P1.md` (Phase 1 code review, partial), `PASS_D70_PLAN.md` (plan review). Latest test pass: `PASS_3_REPORT.md`. Earlier passes: `PASS_2_REPORT.md`, `PASS_1_REPORT.md`.
+`PASS_D70_P7.md` (D97 placeholder-lock recheck). Before it: `PASS_D70_P6.md` (P5 recheck + slot-binding attack + GEE v1_2), `PASS_D70_P5.md` (P4 recheck + D93 GEE static check), `PASS_D70_P4.md` (P3 recheck + pre-deploy gate), `PASS_D70_P3.md` (Phase 3 verification), `PASS_D70_P1.md` (Phase 1 code review, partial), `PASS_D70_PLAN.md` (plan review). Latest test pass: `PASS_3_REPORT.md`. Earlier passes: `PASS_2_REPORT.md`, `PASS_1_REPORT.md`.
 
 ## Open defects
+**Pass 7 (PASS_D70_P7):** P7-M-1 (estate: "N bunches at risk" is a separate fact, and block lists can be continued; `nlp.py:216–230`). P7-M-2 (relational connectives and role nouns in `CONNECTIVES` `nlp.py:306–311`: inverted/invented causes, "the result is ⟦no action needed⟧" after an override). Both are major and block the key, unless the Lead accepts the residual risk for M-2. P7-m-1 (32 % over-reject), P7-m-2 (`grafilab_check.py:183` non-JSON 200 → traceback, exit 1), P7-m-3 (README status row and 05 wording). P6-M-1…M-3 and P6-m-1 are superseded by D97 (the wrong-value class is closed); P6-m-2 is fixed.
+
 **Pass 6 (PASS_D70_P6):** P6-M-1 (soil/ripeness: bracketed/listed numbers unbound, counterfactual comparator reversible, ok → "action needed", "confidence low", "not not ready"), P6-M-2 (drone: "suspects"/"needs a ground check" without a number on a 0-suspect tile, "N palms … as suspects"), P6-M-3 (estate: `:` split hides role words, action lists check only the first ID, IDs next to "bunches"): all three major and they block the key. P6-m-1 (29 % over-reject), P6-m-2 (v1_2 citation is Descals et al. 2024, the app says 2021). Pass 5 items: B-1, m-2…m-5 closed; M-1/m-1 superseded by P6-M-1…M-3.
 
 **Pass 5 (PASS_D70_P5):** P5-B-1 blocker for the EE run only (`gee/ndvi_estate.py:78–82` + `.js`: `normalizedDifference` drops `system:time_start`, then `filterDate` finds nothing). P5-M-1 major (guard: numbers/words from the facts in the wrong slots; blocks the key). P5-m-1 (direction words / role swaps), P5-m-2 (zero-width chars), P5-m-3 (M5 "z against the estate" label), P5-m-4 (no doc says rebuild the zip after the EE run; "just reload" wrong because of `lru_cache`), P5-m-5 (`BIOPAMA/GlobalOilPalm/v1` deprecated → v1_2). All P4 items are closed.
@@ -146,6 +160,14 @@ It is triggered by any of these:
 - the stakeholder's Kaggle D1→D2 model (MD-07)
 - the Azure URL (R-03/R-03b on the real `/home` share)
 - the Earth Engine `satellite.json`
+
+### Pass 7 reruns
+```bash
+PY=03_software/.venv/bin/python; SRC=03_software/src; T=07_verification/software/tests
+$PY $T/p7_token_adv7.py $SRC          # 101 tokenised attacks, 22 good rewordings, S-33 prompt check, summarise() stub
+$PY $T/p7_transport_tok.py $PWD/$SRC 8873   # tokenised fake Grafilab + grafilab_check step 3 (fake key, localhost)
+```
+P3–P6 guard scripts still run, but their plain-text replies are now all rejected ("token ⟦F1⟧ missing"), and their good sets no longer apply. Two rows of `p5_transport` fail only because its fake reply is plain text.
 
 ### Pass 6 reruns
 ```bash
