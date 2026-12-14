@@ -66,11 +66,11 @@
 ## 3. Demo choreography (2:45, D70 dashboard as built)
 | t | Who | Table / laptop action | Dashboard panel (status labels as shown) |
 |---|---|---|---|
-| 0:00 | M5 (+M3 clicks) | Point at the header; M3 clicks map layer NDVI, then Soil action | D0 header: model chips M1/M3/M4 **REAL DATA**, M2 **RULE-BASED**, M5/M6/F2 **SIMULATED**, M7 **KNOWLEDGE-BASED**, NLP **TEMPLATE** or **AI-PHRASED**; mode/chain pills. D1 estate map (**SIMULATED estate**), NDVI layer flags B2, C1 |
+| 0:00 | M5 (+M3 clicks) | Point at the header; M3 clicks map layer NDVI, then Soil action | D0 header: model chips M1 **PROVISIONAL**, M3/M4 **REAL DATA**, M2 **RULE-BASED**, M5/M6/F2 **SIMULATED**, M7 **KNOWLEDGE-BASED**, NLP **TEMPLATE** or **AI-PHRASED**; mode/chain pills. D1 estate map (**SIMULATED estate**), NDVI layer flags B2, C1 |
 | 0:25 | M5 | Pot is dry, press send | D3 decision flow + timeline: reading → rules fired (MOIST_LOW) → M6 tree path → IRRIGATE + counterfactual → plain summary (TEMPLATE/AI-PHRASED chip) → prev → this hash |
 | 0:50 | M5 | Pour ~100 mL water, press send | D3: new dot on the timeline, flow OK, new hash link |
 | 1:05 | M5 | Probes → PLAIN cup (M4 holds it), press send | Recommendation: FERTILISE (**SIMULATED agronomy**); "skip after fertilising" is said, not shown (NUTRIENT cup dropped) |
-| 1:20 | M5 + M3 | D1 test-split FFB print under the ESP32-CAM; M3 clicks Capture, slides heat-map opacity | D4 camera: grade + confidence + CAM overlay, class bars, M2 advice **RULE-BASED** (**no accuracy figure**, D51; spoken: provisional for Malaysian bunches, D85) |
+| 1:20 | M5 + M3 | D1 test-split FFB print under the ESP32-CAM; M3 clicks Capture, slides heat-map opacity | D4 camera: grade + confidence + CAM overlay, class bars, M2 advice **RULE-BASED** (**no accuracy figure**, D51; M1 chip **PROVISIONAL**, spoken: provisional for Malaysian bunches, D85/D89) |
 | 1:45 | M3 | Crew 30 → 20 (skippable) | D6 crew allocation (**SIMULATED**): stacked bars, bunches at risk |
 | 2:00 | M3 | Pick the D4 tile, click Run detector | D5 cascade: (1) NDVI z-scores, B2 and C1 below −1.5 (**SIMULATED** until the GEE export); (2) drone tile, M4 palm boxes + M3 red suspect (**REAL DATA** + **ILLUSTRATIVE**: Indonesian survey tile shown against a demo block); (3) ground-check list. "Screening, not diagnosis" |
 | 2:30 | M5 | M3 clicks Verify chain, then opens the MSPO audit pack | D7 chain links green, MSPO coverage bars, audit pack |
