@@ -46,6 +46,12 @@ Decisions through **D71**; **2026-12-13:** D67/D68 report wording applied + chec
 | Research | ✅ 119 sources | `01_research/` |
 
 
+### 2026-12-14 late — PAUSED (stakeholder usage limit) — RESUME HERE
+Decisions through **D94**. Report DONE + submitted, Report member retired (D83/D91). Software: 342 pytest pass, allowlist NLP guard, Grafilab `gemini/gemini-3.6-flash` default (key-only, D87/D88), M1 PROVISIONAL + D1 test photos (D85/D89), presentation + tech summary + HW demo plan aligned (D89/D90). Artifacts (private): 3D viewer https://claude.ai/artifact/VSnWrvNkehvfUjRVjXFggf, presentation reference https://claude.ai/artifact/F181txgoetkXvfDgUBKyX4.
+- **Interrupted:** SW Verification pass 5 (`PASS_D70_P5.md` not written; untracked `07_verification/software/tests/p5_guard_adv5.py` is its in-progress script) — relaunch with the D94 pass-5 prompt (recheck P4 fixes, ~30 new adversarial cases, P4-m-1 transport, **D93 Earth Engine static check** with a synthetic satellite.json, verdicts a/b/c). HW Verification: TEST_PLAN aligned (d34a0e5) + PASS_D60 pass 3 (217136a, H60-11 closed, new minor H60-15 viewer demo table); **`HW_REMAINING.md` not yet written** — relaunch to finish it.
+- **Stakeholder may already:** deploy to Azure (DEPLOY_AZURE §1–7) and hook up devices (pass 4 verdict: ready). **Do NOT add `SAWIT_LLM_API_KEY` until pass 5 says yes.** Earth Engine run (D93) with the software coach after pass 5 (needs EE Cloud project ID).
+- **Then:** software coach (`briefs/software_coach.md`: Azure, Grafilab check + key, Earth Engine, devices, laptop backup drill) and build coach (`briefs/build_coach.md` + HW_REMAINING: WiFi→Azure, TDS AO fix + baseline, PLAIN-cup check B-19, camera on D1 print, remaining B-tests, versions, 220–330 Ω LEDs, timed demo). Small tidy-ups open: `07_actual_build_vs_target.md` header/Q&A, 03_software README test count, `estate_blocks.json` round_days note, presentation README issues 1/3/4, tech-summary source keys STAR2020/AWS2026B/AWS-CLARIFY-AVAIL, H60-15.
+
 ### 2026-12-14 (D83): report submitted and closed — software build continues (P2-3 → P2-4 → Phase 3 SW Verification → software coach)
 
 ### 2026-12-14 session (paused at the stakeholder's request) — earlier notes
