@@ -93,6 +93,12 @@ a { color: var(--info); font-weight: 600; }
 /* D5 */
 .cascade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 @media (max-width: 1100px) { .cascade { grid-template-columns: 1fr; } }
+/* D89: on wide screens the drone tile + ground-check list fit one 1080-px screen */
+@media (min-width: 1400px) { .cascade { grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr) minmax(0, .9fr); } }
+.cascade .canvas-wrap { display: flex; justify-content: center; }
+.cascade .canvas-wrap canvas { width: auto; height: auto; max-width: 100%; max-height: min(52vh, 460px); }
+.cascade .kpis { margin: 2px 0; } .cascade .kpis b { font-size: 28px; }
+.cascade .slider { margin-top: 4px; }
 .stage { border-left: 4px solid var(--line); padding-left: 14px; min-width: 0; }
 .stage h3 { margin-top: 0; }
 .num { display: inline-flex; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; align-items: center; justify-content: center; font-size: 15px; margin-right: 4px; }
@@ -121,8 +127,8 @@ a { color: var(--info); font-weight: 600; }
 .timeline .dot { cursor: pointer; stroke: var(--card); stroke-width: 1.5; }
 .timeline .dot.sel { stroke: var(--ink); stroke-width: 3; }
 .timeline text { fill: var(--muted); font-size: 13px; }
-.flow { display: flex; align-items: stretch; overflow-x: auto; padding: 6px 0; }
-.step { flex: 1 0 190px; max-width: 290px; border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; background: var(--bg); font-size: 15px; animation: pop .5s ease-out; }
+.flow { display: flex; flex-wrap: wrap; align-items: stretch; row-gap: 10px; padding: 6px 0; }  /* D89: wraps, no sideways scroll */
+.step { flex: 1 1 190px; min-width: 170px; max-width: 290px; border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; background: var(--bg); font-size: 15px; animation: pop .5s ease-out; }
 .step h4 { margin: 0 0 5px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 .step.red { border-top: 5px solid var(--red); } .step.amber { border-top: 5px solid var(--amber); } .step.green { border-top: 5px solid var(--green); }
 .arrow { flex: 0 0 24px; align-self: center; text-align: center; color: var(--muted); font-size: 20px; }
