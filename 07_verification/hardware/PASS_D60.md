@@ -435,8 +435,23 @@ Nit (not a defect, no owner action needed): `soil_node.ino:328` comment still sa
 ## New defect
 | ID | Sev | File:line | Issue / evidence | Suggested fix | Owner | Status |
 |---|---|---|---|---|---|---|
-| H60-15 | minor | `sim3d/wiring.json:1523` (demo note "cups REFERENCE / PLAIN / NUTRIENT … ESP32-CAM 25–30 cm above the A5 FFB print"), `:1600` (NUTRIENT cup part); `sim3d/app.js:499` (NUTRIENT tooltip), `:523-524` ("25–30 cm" label and tooltip) | The viewer's demo-table step still shows the pre-D89 stage set: a NUTRIENT cup on the table and a 25–30 cm print height, while `05_demo_plan.md` §6/§7 has REFERENCE / PLAIN / RINSE only and "about 30 cm; 25–40 cm works". The remote-viewing copy published under D91 carries the same text. Cosmetic: does not affect wiring or the checker | Drop the NUTRIENT cup from the stage table (or label it "rehearsal only"), change the label to "≈ 30 cm (25–40 cm)" and "D1 test print"; republish the D91 copy if it should follow | Hardware | open |
+| H60-15 | minor | `sim3d/wiring.json:1523` (demo note "cups REFERENCE / PLAIN / NUTRIENT … ESP32-CAM 25–30 cm above the A5 FFB print"), `:1600` (NUTRIENT cup part); `sim3d/app.js:499` (NUTRIENT tooltip), `:523-524` ("25–30 cm" label and tooltip) | The viewer's demo-table step still shows the pre-D89 stage set: a NUTRIENT cup on the table and a 25–30 cm print height, while `05_demo_plan.md` §6/§7 has REFERENCE / PLAIN / RINSE only and "about 30 cm; 25–40 cm works". The remote-viewing copy published under D91 carries the same text. Cosmetic: does not affect wiring or the checker | Drop the NUTRIENT cup from the stage table (or label it "rehearsal only"), change the label to "≈ 30 cm (25–40 cm)" and "D1 test print"; republish the D91 copy if it should follow | Hardware | **closed**: fixed in `dbb486a`; re-check below |
 
 ## Totals after Pass 3
-- **Open:** H60-15 (minor).
+- **Open:** none. (H60-15 was closed by `dbb486a`; see the re-check below.)
 - **Closed:** H60-01…14; D-13…D-18 (static; hardware confirmations in B-17/B-18/B-19).
+
+## H60-15 re-check (14 Dec 2026, static)
+Commit `dbb486a` changes 2 files (`sim3d/app.js`, `sim3d/wiring.json`):
+- `wiring.json`: the step 9 note now reads "cups REFERENCE / PLAIN (+ rinse) … (NUTRIENT cup is rehearsal only, D89) → ESP32-CAM ≈ 30 cm (25–40 cm) above the A5 D1 test print". The NUTRIENT cup entry is removed from the stage cups.
+- `app.js:499`: the NUTRIENT tooltip says "rehearsal only". It is not reached, because that cup is no longer in the scene.
+- `app.js:523-524`: the print tooltip and label say "≈ 30 cm (25–40 cm)" and "D1 test print".
+
+Results:
+- `check_consistency.py -v`: **233/233** checks pass.
+- `node --check app.js`: OK.
+- `wiring.json` parses as JSON.
+- Remaining NUTRIENT mentions are only the step 6 TDS note (`wiring.json:1478`) and colour/tooltip branches that are no longer used. Both are fine.
+- Nit, no action needed: the texture drawn on the print still says "A5 FFB print (ripe)".
+
+The Lead has republished the D91 copy. **H60-15 closed.**
