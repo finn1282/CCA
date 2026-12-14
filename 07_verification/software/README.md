@@ -1,6 +1,13 @@
 # 07_verification/software: README
 
 ## Status
+**D70 pass 9 (D99 minors recheck) is complete (15 Dec 2026, `PASS_D70_P9.md`).** Code at `d92d98a` (Software's D99 commits a6cd612…d92d98a).
+- Owner pytest **915 pass + 1 opt-in skip**. Smoke **passed**. Transport 23/23.
+- P8-m-1 fixed (15 → 1 accepted possible-harm cases in p8; ellipsis residual P9-m-1). P8-m-2 fixed (`p3-d99` in `/meta` and `/models`, no secrets; §4b order right). P8-m-3 fixed (per-kind lead-ins; 27 % safe false rejects).
+- 0 leaks in 122 must-reject cases (94 p8 + 28 p9). K14 ("Note:" before the action) ruled **minor**, wording only (P9-m-2, optional).
+- **Verdicts:** (a) Azure **yes**; (b) LLM key **yes** after redeploying from HEAD and confirming `p3-d99` (§4b); (c) EE run **yes**.
+
+Earlier status (D70 pass 8):
 **D70 pass 8 (D98 recheck) is complete (14 Dec 2026, `PASS_D70_P8.md`).** Code at HEAD `febd17e` (Software's D98 commits 3e608e4…febd17e).
 - Owner pytest **873 pass + 1 opt-in skip**. Smoke **passed**. GEE 17/17 + 20/20 (no GEE change).
 - P7 recheck:
@@ -187,6 +194,13 @@ It is triggered by any of these:
 - the stakeholder's Kaggle D1→D2 model (MD-07)
 - the Azure URL (R-03/R-03b on the real `/home` share)
 - the Earth Engine `satellite.json`
+
+### Pass 9 reruns
+```bash
+PY=03_software/.venv/bin/python; SRC=$PWD/03_software/src; T=07_verification/software/tests
+$PY $T/p9_breaks.py $SRC              # 57 cases: sentence breaks, per-kind lead-ins, K14 family (uses p8 fixtures)
+```
+Also rerun the pass 8 scripts below.
 
 ### Pass 8 reruns
 ```bash
