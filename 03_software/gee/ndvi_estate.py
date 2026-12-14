@@ -2,7 +2,7 @@
 
 What it does
   1. AOI: a 4 km x 4 km oil-palm area in Johor (default, editable with --lon/--lat/--size-km).
-  2. Masks to industrial/smallholder oil palm (Descals et al. 2021, BIOPAMA/GlobalOilPalm/v1_2, CC BY 4.0).
+  2. Masks to industrial/smallholder oil palm (Descals et al. 2024, BIOPAMA/GlobalOilPalm/v1_2, CC BY 4.0).
   3. Sentinel-2 L2A (COPERNICUS/S2_SR_HARMONIZED) cloud-masked with Cloud Score+ → monthly median NDVI.
   4. Splits the AOI into a 3x3 grid of blocks named like the demo estate (S-24): rows A/B/C, columns 1–3,
      with A1 = DEMO-A1 → DEMO-A1, A2, A3, B1, B2, B3, C1, C2, C3 (same IDs as estate_blocks.json and the cascade).
@@ -145,7 +145,7 @@ def main() -> None:
 
     meta = {
         "available": True,
-        "source": f"Sentinel-2 L2A (Copernicus), Cloud Score+ ≥ {a.cs}, oil-palm mask Descals et al. 2021 — Earth Engine",
+        "source": f"Sentinel-2 L2A (Copernicus), Cloud Score+ ≥ {a.cs}, oil-palm mask Descals et al. 2024 — Earth Engine",
         "attribution": f"Contains modified Copernicus Sentinel data {date.today().year}",
         "aoi": {"lon": a.lon, "lat": a.lat, "size_km": a.size_km, "grid": a.grid},
         "latest_month": latest_month, "months": valid_months, "estate_ndvi": estate,

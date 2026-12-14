@@ -80,7 +80,7 @@ Full list:
 | `SAWIT_LLM_API_KEY` | **secret** (`sk-grafilab-…`) | **The only LLM setting to add** (D88). Only here and in the local git-ignored `03_software/.env`; never logged, never committed |
 | `SAWIT_LLM_BASE_URL` | `https://llm.grafilab.ai/v1` (default) | Confirmed from docs.grafilab.ai (D87); the app calls `<base>/chat/completions`, non-streaming |
 | `SAWIT_LLM_MODEL` | `gemini/gemini-3.6-flash` (default) | Stakeholder's console sample (D88). Override only with an ID that `grafilab_check.py` lists (`GET /v1/models`; the catalogue depends on the account currency) |
-| `SAWIT_LLM_TEMPERATURE` / `SAWIT_LLM_TOP_P` | `0.2` / `0.95` (defaults) | Lower than the console sample's 1.0 on purpose: the model only re-phrases decided facts and the guard rejects any drift, so a creative temperature would only raise the template fallback rate |
+| `SAWIT_LLM_TEMPERATURE` / `SAWIT_LLM_TOP_P` | `0.2` / `0.95` (defaults) | Lower than the console sample's 1.0 on purpose: the model only rewords the connecting words between locked fact placeholders, and any changed placeholder falls back to the template, so a creative temperature would only raise the template fallback rate |
 | `SAWIT_LLM_MAX_TOKENS` | `400` (default) | Room for a Gemini flash model's reasoning before the 1–3 sentence answer; an empty reply falls back to the template |
 | `SAWIT_LLM_TIMEOUT_S` | `6` (default) | Overall deadline per summary call; on timeout the template is shown |
 | `SAWIT_HARVEST_ROUND_DAYS` | `10` (optional) | Harvest round assumption |
@@ -122,7 +122,7 @@ export SAWIT_LLM_API_KEY='sk-grafilab-…'          # typed in this terminal onl
 It lists the text/chat model IDs (`*` marks the configured one), then sends one tiny chat completion and prints HTTP status, `X-Request-Id`, latency and the reply; it never prints the key. Exit code 0 = key, model and endpoint work. If it reports 404 or the model is not listed, set `SAWIT_LLM_MODEL` to a listed ID as an extra app setting.
 
 ### 4b. Add the key (the only stakeholder step for the LLM)
-Only after SW Verification pass 5 has rechecked the summary guard (D92).
+Only after SW Verification pass 7 has rechecked the placeholder-locked summaries (D97). Step 3 of `grafilab_check.py` shows whether the configured model keeps the placeholders; a rejection there is safe (the app shows the template).
 Azure portal → **App Service** `<app-name>` → **Settings → Environment variables** → **App settings** → **+ Add**: name `SAWIT_LLM_API_KEY`, value the key → **Apply** → **Confirm** (the app restarts; if not, **Overview → Restart**). CLI equivalent: `az webapp config appsettings set -g $RG -n $APP --settings SAWIT_LLM_API_KEY="$LLM_KEY"`. Then the §6 LLM check.
 
 ## 5. Build and deploy the code
