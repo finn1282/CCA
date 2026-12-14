@@ -9,22 +9,18 @@
   retry, only if `x-should-retry` is not "false" and inside the overall deadline. X-Request-Id is logged on errors
   (never the key). Empty / None content (reasoning models: `reasoning_content` only, finish_reason "length") →
   template.
-- The LLM only phrases facts already produced by the rules/models; it never decides. A
-  numeric/action guard (S-33) discards any reply that adds a number, changes or negates the action,
-  or names another action/ripeness class; the template is used instead. P3-M-1 (D86): conservative — any
-  negation/deferral/hedge token the template does not itself use, a near-class ripeness phrase, a reversed fact
-  (drone suspects, crew, chain, model agreement, a reading's value) or an ID not in the facts (any case) → reject.
-  P4-M-1 (D92): ALLOWLIST on top — after NFKC + apostrophe/quote/dash folding, any non-ASCII letter → reject; every
-  content word must come from the template, the fact values or SAFE_WORDS (plus a few words derived from the facts);
-  "harvest" is the ripeness action (only when the M2 advice says Harvest, with the advice's own timing); drone
-  quantifiers must match the suspect count; no blanket "all blocks" in the estate brief.
-  P5-M-1 (D96): SLOT BINDING on top — every number is bound to the quantity / unit it sits next to (suspects,
-  palms, crew, bunches, days, rounds, a reading's name, threshold / baseline, confidence, % / ppm) and must equal
-  that quantity's value in the facts (ripeness / drone / estate: an unbound number is rejected too); an
-  unripe / underripe bunch is "ready" only after not / nearly; direction words (low, below, above …) only next to a
-  reading, number or threshold; "no" only in "no action"; the MODEL disagrees and a PERSON checks; an estate block
-  ID must belong to the role phrase nearest to it (crew shortage vs satellite flag). Unicode format characters
-  (category Cf, e.g. zero-width space) → reject (P5-m-2).
+- The LLM only phrases facts already produced by the rules/models; it never decides and never sees a value.
+  PLACEHOLDER-LOCKED PHRASING (D97, replaces the P3-P6 free-text guard layers): every template is built from
+  self-contained fact phrases (Fact: a number WITH its unit / noun, a block WITH its role, a reading WITH its
+  threshold, an action, a ripeness grade, a status or negation phrase). The LLM gets the template with each fact
+  replaced by an opaque token ⟦F1⟧, ⟦F2⟧ … plus a short hint per token ("block ID"), never the values, and may only
+  reword the connecting text. guard() accepts a reply only if every token appears exactly once and unchanged, no
+  unknown token appears, a token that refers back ("Send the suspects …") stays after what it refers to, and the
+  text outside the tokens is plain ASCII made only of CONNECTIVES (articles, linking verbs, prepositions, neutral
+  conjunctions) and plain punctuation: no digits, number words, IDs, action / ripeness / status / severity /
+  comparison / quantity / time / negation words, no Unicode format characters (Cf), within length bounds. Only
+  then does fill() put the real values back. Any failure → the template (source "template"). Wrong facts cannot be
+  written by construction: the LLM can only move whole, correct fact phrases and the words between them.
 - Never on the device path and never under db._lock (S-28): the call runs in a worker thread with
   an overall deadline (not urllib's per-socket timeout); one call at a time; ~30 calls/min cap.
 - Results are cached in SQLite by SHA-256(model, prompt version, facts).
@@ -44,16 +40,21 @@ import unicodedata
 import urllib.error
 import urllib.request
 from collections import deque
+from dataclasses import dataclass
 
 from . import db
 from .config import APP_VERSION
 
 log = logging.getLogger("sawitsense.nlp")
-PROMPT_VERSION = "p1"
+PROMPT_VERSION = "p2-tokens"            # D97: placeholder-locked phrasing (new cache keys)
 SYSTEM_PROMPT = (
-    "You rephrase facts for an oil palm estate supervisor in at most 60 words of plain English. "
-    "Use only the facts given as JSON. Do not add numbers, actions, causes or advice. Keep the action exactly as "
-    "given. If a fact is marked simulated, say 'simulated'. Reply with the sentence(s) only.")
+    "You polish a short status message for an oil palm estate supervisor. The message contains placeholders "
+    "written like \u27e6F1\u27e7. Each placeholder stands for a fixed fact that is filled in later; the JSON field "
+    "'placeholders' says what each one is. Rules: keep EVERY placeholder exactly once, written exactly as given; do "
+    "not change, split, translate or invent placeholders. You may only reword or reorder the plain words between "
+    "them so the message reads naturally, using only these connecting words: {words}. Never write numbers, names, "
+    "IDs, actions, conditions, negations, judgements or any other word of your own. Keep a placeholder that refers "
+    "to an earlier one after it. Reply with the message only, at most 60 words.")
 
 _call_lock = threading.Lock()          # one LLM call at a time (NOT db._lock)
 _recent: deque[float] = deque()        # timestamps of recent calls (rate cap), changed under _call_lock
@@ -149,43 +150,104 @@ _PAST = {"approve": "approved", "override": "overrode", "dismiss": "dismissed", 
          "confirm": "confirmed"}
 
 
-def template(f: dict) -> str:
-    kind, block = f.get("kind"), f.get("block") or "unknown block"
-    if kind == "estate":
-        return template_estate(f)
+@dataclass(frozen=True)
+class Fact:
+    """One fact inside a template (D97). In the template it is its text; in the LLM prompt it is an opaque token
+    ⟦Fn⟧ that the model must copy unchanged. Each fact is a self-contained phrase (a count WITH its noun, a block
+    WITH its role, a reading WITH its threshold), so moving it around cannot change what it says.
+    `ref` / `after`: a fact that refers back to another one ("Send the suspects …" → the suspect count) must stay
+    after it in the reply."""
+    text: str
+    hint: str                 # what the token stands for, shown to the LLM instead of the value
+    ref: str = ""
+    after: str = ""
+
+
+def _parts_record(f: dict) -> list:
+    kind = f.get("kind")
+    blk = Fact(f.get("block") or "unknown block", "block ID")
+    p: list = []
     if kind == "soil_recommendation":
         act = f.get("action") or "ok"
-        t = f"Block {block}: {ACTION_TEXT.get(act, act)}."
+        p += ["Block ", blk, ": ", Fact(ACTION_TEXT.get(act, act), "recommended action"), "."]
         if f.get("reasons") and act != "ok":
-            t += " Reason: " + "; ".join(r for r in f["reasons"] if r) + "."
+            p.append(" Reason: ")
+            for i, r in enumerate(r for r in f["reasons"] if r):
+                p += (["; "] if i else []) + [Fact(r, "reason: reading against its threshold")]
+            p.append(".")
         if f.get("counterfactual") and act != "ok":
-            t += f" {f['counterfactual']}."
+            p += [" ", Fact(f["counterfactual"], "what would change the result"), "."]
         if f.get("model_agrees") is False:
-            t += " The fertiliser model disagrees, so a person should check it."
+            p += [" The ", Fact("fertiliser model disagrees, so a person should check it", "model cross-check"), "."]
         if f.get("simulated"):
-            t += " Fertiliser thresholds are simulated."
+            p += [" ", Fact("Fertiliser thresholds are simulated", "data status"), "."]
     elif kind == "ripeness":
-        t = f"Block {block}: bunch graded {f.get('label')}. {f.get('advice') or ''}".strip()
+        p += ["Block ", blk, ": bunch graded ", Fact(str(f.get("label")), "ripeness grade"), "."]
+        if f.get("advice"):
+            p += [" ", Fact(f["advice"], "harvest advice"), "."]
         if f.get("needs_review"):
-            t += " Low confidence, send to a grader."
-        t += " The harvest schedule is simulated."
+            p += [" ", Fact("Low confidence, send to a grader", "review flag"), "."]
+        p += [" The ", Fact("harvest schedule is simulated", "data status"), "."]
     elif kind == "ganoderma_screening":
         n = f.get("suspects") or 0
-        t = (f"Drone tile for block {block}: {f.get('palm_count')} palms counted, "
-             f"{n} Ganoderma suspect{'s' if n != 1 else ''}.")
-        t += (" Send the suspects for a ground check; this is screening, not diagnosis." if n
-              else " No palm needs a ground check from this tile.")
-        t += " The tile is a survey image shown for illustration."
+        p += ["Drone tile for block ", blk, ": ", Fact(f"{f.get('palm_count')} palms counted", "palm count"), ", ",
+              Fact(f"{n} Ganoderma suspect{'s' if n != 1 else ''}", "suspect count", ref="suspects"), "."]
+        if n:
+            p += [" ", Fact("Send the suspects for a ground check", "next step", after="suspects"), "; ",
+                  Fact("this is screening, not diagnosis", "caveat"), "."]
+        else:
+            p += [" ", Fact("No palm needs a ground check from this tile", "next step"), "."]
+        p += [" The ", Fact("tile is a survey image shown for illustration", "data status"), "."]
     elif kind == "review":
         did = _PAST.get(f.get("decision"), "reviewed")                  # P3-m-5: "a person overrode …"
-        t = f"Block {block}: a person {did} the {f.get('original') or 'earlier'} result"
-        t += (f", changing it to {f['override_action']}." if f.get("override_action") else ".")
+        p += ["Block ", blk, ": ",
+              Fact(f"a person {did} the {f.get('original') or 'earlier'} result", "review decision", ref="review")]
+        p += ([", ", Fact(f"changing it to {f['override_action']}", "review change", after="review"), "."]
+              if f.get("override_action") else ["."])
     else:
-        t = f"Block {block}: {f.get('action') or kind}."
+        p += ["Block ", blk, ": ", Fact(str(f.get("action") or kind), "result"), "."]
     rv = f.get("review")
     if rv:
-        t += (f" Reviewed: {rv['decision']}" + (f" to {rv['override_action']}" if rv.get("override_action") else "") + ".")
-    return t
+        p += [" ", Fact(f"Reviewed: {rv['decision']}" + (f" to {rv['override_action']}" if rv.get("override_action")
+                                                          else ""), "review status"), "."]
+    return p
+
+
+def _parts_estate(f: dict) -> list:
+    p: list = []
+    if f["soil_actions"]:
+        p += [Fact("Soil actions", "heading"), ": "]
+        for i, a in enumerate(f["soil_actions"]):
+            p += ([", "] if i else []) + [Fact(f"{a['block']} {ACTION_TEXT.get(a['action'], a['action'])}",
+                                               "block with its soil action")]
+        p.append(".")
+    else:
+        p += [Fact("No soil action needed on the monitored blocks", "soil status"), "."]
+    if f["blocks_short_of_crew"]:
+        p += [" ", Fact(f"Crew of {f['crew']} is short on {', '.join(f['blocks_short_of_crew'])}", "crew shortage"),
+              "; ", Fact(f"{f['bunches_at_risk']} bunches at risk", "bunches at risk"), "."]
+    elif f.get("crew"):
+        p += [" ", Fact(f"Crew of {f['crew']} covers all ripe bunches", "crew status"), "."]
+    if f["ndvi_flagged_blocks"]:
+        p += [" ", Fact("Satellite screening flags " + ", ".join(f["ndvi_flagged_blocks"]) + " for a closer look",
+                        "satellite flags"), "."]
+    n = f" ({f['records']} records)" if f.get("records") is not None else ""
+    p += [" ", Fact(f"Evidence chain {'intact' if f['chain_ok'] else 'BROKEN'}{n}", "evidence chain status"), "."]
+    p += [" ", Fact("Estate figures are simulated", "data status"), "."]
+    return p
+
+
+def _parts(f: dict) -> list:
+    return _parts_estate(f) if f.get("kind") == "estate" else _parts_record(f)
+
+
+def template(f: dict) -> str:
+    """The plain-English summary: always correct, always shown when the LLM is off or its reply is rejected."""
+    return "".join(x.text if isinstance(x, Fact) else x for x in _parts(f))
+
+
+def template_estate(f: dict) -> str:
+    return template({**f, "kind": "estate"})
 
 
 def estate_facts(plan: dict, cascade: dict, chain: dict, soil: list[dict]) -> dict:
@@ -203,649 +265,186 @@ def estate_facts(plan: dict, cascade: dict, chain: dict, soil: list[dict]) -> di
             "chain_ok": chain.get("ok"), "simulated": True}
 
 
-def template_estate(f: dict) -> str:
-    parts = []
-    if f["soil_actions"]:
-        parts.append("Soil actions: " + ", ".join(f"{a['block']} {ACTION_TEXT.get(a['action'], a['action'])}"
-                                                  for a in f["soil_actions"]) + ".")
-    else:
-        parts.append("No soil action needed on the monitored blocks.")
-    if f["blocks_short_of_crew"]:
-        parts.append(f"Crew of {f['crew']} is short on {', '.join(f['blocks_short_of_crew'])}; "
-                     f"{f['bunches_at_risk']} bunches at risk.")
-    elif f.get("crew"):
-        parts.append(f"Crew of {f['crew']} covers all ripe bunches.")
-    if f["ndvi_flagged_blocks"]:
-        parts.append("Satellite screening flags " + ", ".join(f["ndvi_flagged_blocks"]) + " for a closer look.")
-    n = f" ({f['records']} records)" if f.get("records") is not None else ""
-    parts.append(f"Evidence chain {'intact' if f['chain_ok'] else 'BROKEN'}{n}.")
-    parts.append("Estate figures are simulated.")
-    return " ".join(parts)
+# ---------------------------------------------------------------- placeholder-locked phrasing (D97, S-33)
+TOKEN_OPEN, TOKEN_CLOSE = "⟦", "⟧"                   # ⟦ ⟧ (mathematical white square brackets)
+_TOKEN_RE = re.compile("⟦F(\\d{1,3})⟧")
 
 
-# ---------------------------------------------------------------- guard (S-33, PASS_D70_P1 M-1)
-_NUM_WORDS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve "
-                                         "thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split())}
-_NUM_WORDS.update({"thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
-                   "hundred": 100, "thousand": 1000, "million": 1e6, "billion": 1e9, "half": 0.5, "quarter": 0.25,
-                   "third": 1 / 3, "thirds": 1 / 3, "twice": 2, "thrice": 3, "once": 1,
-                   "double": 2, "triple": 3, "dozen": 12, "dozens": 12, "couple": 2, "pair": 2})
-_TENS = r"twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety"
-_UNITS = r"one|two|three|four|five|six|seven|eight|nine"
-_NUM_RE = re.compile(r"(?<![A-Za-z])-?\d+(?:[.,]\d+)?")
-# P3-M-1 (4): IDs matched case-insensitively, incl. evidence/rule IDs (ev_000042, EV-0042, MOIST_LOW2, demo-c3)
-_ID_RE = re.compile(r"\b[A-Za-z][A-Za-z_]*-?[A-Za-z]?\d+\b")
-_PREFIX_ID_RE = re.compile(r"\b[A-Z]{2,8}-[A-Z]\b")             # "estate DEMO-B" (prefix + letter, no number)
-# negation anywhere in the same sentence as an action stem (M-1 (1)); "n't" covers isn't/don't/doesn't …
-_NEG = re.compile(r"\b(?:not|no|never|none|nor|neither|nothing|\w+n't|avoid\w*|skip\w*|hold(?:ing)?\s+off|"
-                  r"withh[eo]ld\w*|without|stop\w*|cancel\w*|unnecessary|unneeded|needless|postpone\w*|delay\w*|"
-                  r"instead|rather\s+than)\b")
-# action → stems that name it (synonyms included, M-1 (5)); fertilise + negation = skip_fertiliser
-_ACTION_STEMS = {"irrigate": r"irrigat\w*|sprinkl\w*|water(?:s|ed|ing)?\b(?!\s*(?:deficit|stress|logg\w*|table|"
-                             r"content|level|balance|out\b))",                  # P3-M-1: "add more water", "water it"
-                 "drain": r"drain\w*|ditch\w*|dewater\w*|let\s+(?:the\s+)?(?:excess\s+)?water\s+out",
-                 "lime": r"lim(?:e|ed|es|ing)\b|dolomit\w*|calcium\s+carbonate|gml\b|ground\s+magnesium",
-                 "fertilise": r"fertili[sz]\w*|manur\w*|npk\b|urea\b|potash\w*|compost\w*|mop\b|muriate|"
-                              r"ammonium|phosphat\w*|nitrogen|top[-\s]?dress\w*"}
-# phrases that mention a word stem without naming an action (template wording)
-_NOT_ACTION = re.compile(r"fertili[sz]er\s+(?:model|thresholds?)|drainage\s+model")
-_RIPENESS = ("unripe", "underripe", "ripe", "overripe")
-_SENT_SPLIT = re.compile(r"[.!;:](?:\s+|$)|\n|\s[-\u2013\u2014]\s")
+@dataclass(frozen=True)
+class Tokenised:
+    text: str                      # the template with every fact replaced by ⟦Fn⟧ (what the LLM sees)
+    values: dict                   # "F1" -> the fact's text (never sent)
+    hints: dict                    # "F1" -> what it stands for ("block ID") (sent)
+    after: dict                    # "F5" -> "F4": F5 must come after F4 in the reply
 
+
+def tokenise(f: dict) -> Tokenised:
+    out, values, hints, refs, after = [], {}, {}, {}, {}
+    for x in _parts(f):
+        if isinstance(x, Fact):
+            name = f"F{len(values) + 1}"
+            values[name], hints[name] = x.text, x.hint
+            if x.ref:
+                refs[x.ref] = name
+            if x.after and x.after in refs:
+                after[name] = refs[x.after]
+            out.append(f"{TOKEN_OPEN}{name}{TOKEN_CLOSE}")
+        else:
+            out.append(x)
+    return Tokenised("".join(out), values, hints, after)
+
+
+def fill(reply: str, values: dict) -> str:
+    """Put the real values back in place of the tokens (only after guard() accepted the reply)."""
+    return _TOKEN_RE.sub(lambda m: values[f"F{m.group(1)}"], reply).strip()
+
+
+# The ONLY words allowed outside the tokens: articles, pronouns, linking verbs, prepositions, neutral conjunctions
+# and a few neutral nouns the templates themselves use ("block", "bunch graded", "drone tile", "reason"). None of
+# them is a number, an action, a ripeness class, a status / severity / quantity / comparison / time word or a
+# negation (test_connectives_carry_no_facts checks this against the deny lists below).
+CONNECTIVES = frozenset(
+    "a an the this that these those it its it's they their there here which "
+    "is are was were be been being has have had "
+    "of on in at to for from by with as into "
+    "and also plus so because since given while where thus hence therefore "
+    "block blocks bunch graded grade tile drone estate reason reasons note result recommended recommendation".split())
+# Deny lists for the text outside the tokens. The allowlist above already rejects all of these; the lists give a
+# precise reason and stay in force if someone ever widens the allowlist.
+_NUM_WORDS = frozenset(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen "
+    "eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million billion half "
+    "quarter third thirds twice thrice once double triple dozen dozens couple pair first second single".split())
+_NEG = re.compile(r"\b(?:not|no|never|none|nor|neither|nothing|nobody|\w+n't|cannot|avoid\w*|skip\w*|without|"
+                  r"stop\w*|cancel\w*|unnecessary|unneeded|needless|postpon\w*|delay\w*|defer\w*|instead|rather|"
+                  r"wait\w*|optional\w*|hardly|barely|scarcely|unless|except\w*|ignor\w*|disregard\w*)\b")
+_ACTION_STEMS = re.compile(r"\b(?:irrigat\w*|sprinkl\w*|water\w*|drain\w*|ditch\w*|lim(?:e|ed|es|ing)|dolomit\w*|"
+                           r"fertili[sz]\w*|manur\w*|npk|urea|potash|compost\w*|harvest\w*|cut\w*|fell\w*|remov\w*|"
+                           r"spray\w*|treat\w*|send\w*|check\w*|calibrat\w*|watch\w*|apply\w*|add\w*|act\w*|"
+                           r"action\w*|do|dig\w*|wait\w*|recheck\w*)\b")
+_RIPENESS_WORDS = re.compile(r"\b(?:\w*ripe\w*|ready|mature\w*|immature|harvestable|green|rott\w*)\b")
+_STATUS_WORDS = re.compile(
+    r"\b(?:ok|okay|fine|good|bad|safe|unsafe|healthy|diseased|infected|clean|clear\w*|intact|broken|tamper\w*|"
+    r"valid|invalid|verified|confirm\w*|simulated|real|actual|true|false|correct|wrong|normal|abnormal|risk\w*|"
+    r"danger\w*|urgent\w*|critical|severe|serious|minor|major|high|medium|low|priority|warning|alert|suspect\w*|"
+    r"diagnos\w*|screening|dry|wet|acidic|waterlogged|short\w*|enough|covered|flag\w*|agree\w*|disagree\w*|"
+    r"needs?|needed|required|must|should|recommend|advis\w*)\b")
+_COMPARE_WORDS = re.compile(r"\b(?:below|under|above|over|exceed\w*|less|lower|higher|greater|more|fewer|than|"
+                            r"within|between|outside|beyond|up|down|increas\w*|decreas\w*|rising|falling|vs|versus|"
+                            r"threshold\w*|baseline|limit|range)\b")
+_QUANTITY_WORDS = re.compile(r"\b(?:all|every\w*|each|any\w*|some\w*|several|many|few|most|both|only|just|whole|"
+                             r"entire|nearly|almost|about|around|approximately|roughly|approx|extra|additional|again|"
+                             r"palms?|trees?|bunches|suspects?|crew|records?|days?|weeks?|rounds?|hours?|litres?|"
+                             r"percent|ppm|kg)\b")
+_TIME_COND_WORDS = re.compile(r"\b(?:now|today|tonight|tomorrow|soon|later|immediately|asap|next|previous|last|"
+                              r"if|would|could|may|might|can|maybe|perhaps|possibly|whether|or|either|until|then|"
+                              r"however|but|although|though|yet|still|actually)\b")
+_DENY = (("number word", re.compile(r"\b(?:" + "|".join(sorted(_NUM_WORDS)) + r")\b")),
+         ("negation", _NEG), ("action word", _ACTION_STEMS), ("ripeness word", _RIPENESS_WORDS),
+         ("status/severity word", _STATUS_WORDS), ("comparison word", _COMPARE_WORDS),
+         ("quantity word", _QUANTITY_WORDS), ("time/condition word", _TIME_COND_WORDS))
+_ID_RE = re.compile(r"\b[A-Za-z][A-Za-z_]*-?[A-Za-z]?\d+\b")      # block / evidence / rule IDs (DEMO-A1, ev_42)
+_PREFIX_ID_RE = re.compile(r"\b[A-Z]{2,8}-[A-Z]\b")               # "estate DEMO-B" (prefix + letter, no number)
+_OUTSIDE_OK = re.compile(r"[A-Za-z'\s.,;:()\"-]*")                # letters, spaces and plain punctuation only
+_WORD_RE = re.compile(r"[a-z]+(?:'[a-z]+)?")
+MAX_REPLY_CHARS = 900
 
 # P4-M-1 (3): fold look-alike apostrophes / quotes / dashes to ASCII (after NFKC) so "Donʼt" (U+02BC) = "don't"
-_FOLD = str.maketrans({**{c: "'" for c in "\u2018\u2019\u201a\u201b\u02bc\u02bb\u02b9\u2032\u0060\u00b4\uff07"},
-                       **{c: '"' for c in "\u201c\u201d\u201e\u201f\u2033\uff02"},
-                       **{c: "-" for c in "\u2010\u2011\u2012\u2013\u2014\u2015\u2212\ufe58\ufe63\uff0d"}})
+_FOLD = str.maketrans({**{c: "'" for c in "‘’‚‛ʼʻʹ′`´＇"},
+                       **{c: '"' for c in "“”„‟″＂"},
+                       **{c: "-" for c in "‐‑‒–—―−﹘﹣－"}})
 
 
 def _fold(text: str) -> str:
     return unicodedata.normalize("NFKC", text).translate(_FOLD)
 
 
-def _norm(text: str) -> str:
-    low = _fold(text).lower()
-    low = re.sub(r"\b(over|under|un)[-\s]+ripe", r"\1ripe", low)          # over-ripe / under ripe → class names
-    low = re.sub(r"\bnot\s+yet\b", "not", low)
-    return _NOT_ACTION.sub(" ", low)
-
-
-def _sentences(low: str) -> list[str]:
-    return [s for s in _SENT_SPLIT.split(low) if s and s.strip()]
-
-
-def _fact_numbers(obj, acc: set[float]) -> set[float]:
-    if isinstance(obj, bool) or obj is None:
-        return acc
-    if isinstance(obj, (int, float)):
-        v = float(obj)
-        acc.update({v, round(v, 2), round(v * 100, 1)} if abs(v) <= 1 else {v})
-    elif isinstance(obj, str):
-        acc.update(_text_numbers(obj))              # digits and number words ("about two harvest rounds")
-    elif isinstance(obj, dict):
-        for k, v in obj.items():
-            _fact_numbers(k, acc)
-            _fact_numbers(v, acc)
-    elif isinstance(obj, (list, tuple)):
-        for v in obj:
-            _fact_numbers(v, acc)
-    return acc
-
-
-def _text_numbers(text: str) -> list[float]:
-    t = _ID_RE.sub(" ", text)                                    # block / rule IDs are checked separately
-    t = re.sub(r"(\d),(\d{3})\b", r"\1\2", t)                    # 1,234 → 1234
-    nums = [float(m.replace(",", ".")) for m in _NUM_RE.findall(t)]
-    low = t.lower()
-    for m in re.finditer(rf"\b({_TENS})[-\s]({_UNITS})\b", low):          # P3-M-1: "thirty-one" = 31, not 30 + 1
-        nums.append(float(_NUM_WORDS[m.group(1)] + _NUM_WORDS[m.group(2)]))
-    low = re.sub(rf"\b({_TENS})[-\s]({_UNITS})\b", " ", low)
-    nums += [float(_NUM_WORDS[w]) for w in re.findall(r"[a-z]+", low) if w in _NUM_WORDS and w != "one"]
-    return nums
-
-
-def _matches(n: float, facts: set[float]) -> bool:
-    return any(abs(n - f) <= 0.051 or (abs(f) >= 1 and round(f) == n) for f in facts)
-
-
-def _fact_ids(f: dict) -> set[str]:
-    ids = {i.upper() for i in _ID_RE.findall(json.dumps(f, ensure_ascii=False))}
-    return ids | {i.split("-", 1)[1] for i in ids if "-" in i}       # "B1" may stand for "DEMO-B1"
-
-
-def _same_block(a: str, b: str) -> bool:
-    a, b = a.upper(), b.upper()                                       # P3-M-1 (4): case-insensitive
-    return a == b or a.endswith("-" + b) or b.endswith("-" + a)
-
-
-def _action_mentions(sentence: str) -> list[tuple[int, int, str]]:
-    """(start, end, action) for every action stem in one lower-cased sentence; negation anywhere in it flips it."""
-    neg = _NEG.search(sentence) is not None
-    out = []
-    for act, stem in _ACTION_STEMS.items():
-        for m in re.finditer(rf"\b(?:{stem})", sentence):
-            if act == "fertilise":
-                out.append((m.start(), m.end(), "skip_fertiliser" if neg else "fertilise"))
-            else:
-                out.append((m.start(), m.end(), f"not_{act}" if neg else act))
-    return out
-
-
-def _actions_in(text: str) -> set[str]:
-    return {a for s in _sentences(_norm(text)) for _, _, a in _action_mentions(s)}
-
-
-def _estate_pairs_ok(text: str, f: dict) -> str | None:
-    """Estate: each block ID named next to an action must have that action in the facts (M-1 (3))."""
-    pairs = {(a["block"], a["action"]) for a in f.get("soil_actions", [])}
-    for sent in _sentences(_norm(text)):
-        for clause in re.split(r",|\bwhile\b|\bwhereas\b|\bbut\b", sent):
-            prev = None                                  # "Irrigate DEMO-A1 and B1": B1 inherits irrigate
-            for seg in re.split(r"\band\b|&|\balso\b", clause):
-                acts = _action_mentions(seg) or ([prev] if prev else [])
-                if not acts:
-                    continue
-                for m in _ID_RE.finditer(seg.upper()):
-                    mid = (m.start() + m.end()) / 2
-                    act = min(acts, key=lambda a: min(abs(mid - a[0]), abs(mid - a[1])))[2]
-                    if not any(_same_block(m.group(), b) and act == pa for b, pa in pairs):
-                        return f"block {m.group()} paired with {act} not in facts"
-                prev = (10**6, 10**6, acts[-1][2])           # inherited mention: position irrelevant
+def deny_reason(word_or_text: str) -> str | None:
+    """Which deny list (if any) a piece of free text hits. Exposed for tests and the verifier."""
+    low = word_or_text.lower()
+    for name, rx in _DENY:
+        m = rx.search(low)
+        if m:
+            return f"{name} '{m.group()}'"
     return None
 
 
-# P3-M-1: negation / deferral / hedge / contrast tokens anywhere in the reply (any sentence or clause). Conservative:
-# such a token is accepted only if the template for the same facts uses it too ("no action needed", "skip the
-# planned fertiliser", "re-check next round"); otherwise the reply is rejected and the template is shown.
-_REVERSAL = re.compile(
-    r"\b(?:not|no|never|none|nor|neither|nothing|nobody|\w+n't|cannot|avoid\w*|skip\w*|hold(?:ing)?\s+off|"
-    r"withh[eo]ld\w*|without|stop\w*|cancel\w*|unnecessary|unneeded|needless|postpon\w*|delay\w*|defer\w*|"
-    r"instead|rather|wait\w*|optional\w*|later|hardly|barely|scarcely|only\s+if|unless|actually|however|"
-    r"although|though|except\w*|anyway|ignor\w*|disregard\w*|leav(?:e|ing)|eventually|maybe|perhaps|"
-    r"possibl[ey]|might|may|could|consider\w*|tomorrow|next\s+(?:week|month|round|time|season|cycle)|"
-    r"for\s+now|no\s+rush|low\s+priority|if\s+(?:needed|necessary|required|desired|convenient|you\s+\w+)|"
-    r"up\s+to\s+you|discretion\w*|again|extra|additional|reverse\w*|undo\w*)\b")
-_SAFE_PHRASES = re.compile(r"\bnot\s+(?:a\s+)?diagnos\w*")          # drone template: "screening, not diagnosis"
-_RIPE_QUAL = re.compile(r"\b(overly|too|almost|nearly|far\s+from|barely|hardly|not\s+quite|not\s+fully|slightly|"
-                        r"partly|partially|half|semi|somewhat|mostly|very|less|more|quite|close\s+to|just\s+about)"
-                        r"[\s-]+ripe\b")
-_RIPE_BAD = re.compile(r"\b(?:rott\w*|spoil\w*|discard\w*|throw\w*|dispos\w*|reject\w*|mou?ld\w*|damag\w*|"
-                       r"diseas\w*|bruis\w*)\b")
-_DRONE_BAD = re.compile(r"\b(?:healthy|free\s+of|clean|clear\w*|negative|infect\w*|diagnos\w*|confirm\w*|fell\w*|"
-                        r"cut\w*|remov\w*|uproot\w*|destroy\w*|burn\w*|treat\w*|spray\w*|fungicid\w*|poison\w*|"
-                        r"kill\w*|isolat\w*|quarantin\w*|trench\w*|dead|dying|diseased)\b")
-_READING_NAMES = {"soil_moisture_pct": r"moisture", "soil_ph": r"ph", "tds_ppm": r"tds",
-                  "soil_temp_c": r"temperature|temp"}
-
-
-def _words_to_digits(low: str) -> str:
-    low = re.sub(rf"\b({_TENS})[-\s]({_UNITS})\b",
-                 lambda m: f"{_NUM_WORDS[m.group(1)] + _NUM_WORDS[m.group(2)]:g}", low)
-    return re.sub(r"\b[a-z]+\b", lambda m: f"{_NUM_WORDS[m.group()]:g}" if m.group() in _NUM_WORDS
-                  and m.group() not in ("one", "once", "half", "quarter", "third", "thirds", "couple", "pair") else m.group(), low)
-
-
-def _reversal_tokens(low: str) -> set[str]:
-    return {re.sub(r"\s+", " ", m.group()) for m in _REVERSAL.finditer(_SAFE_PHRASES.sub(" ", low))}
-
-
-def _fact_checks(low: str, f: dict) -> str | None:
-    """P3-M-1: kind-specific facts that a reply must not reverse (beyond the action)."""
-    kind = f.get("kind")
-    tmpl_low = _norm(template(f))
-    extra = _reversal_tokens(low) - _reversal_tokens(tmpl_low)
-    if extra:
-        return f"negation/deferral/hedge {sorted(extra)} not in facts"
-    if kind == "ripeness":
-        for m in _RIPE_QUAL.finditer(low):
-            q = re.sub(r"\s+", " ", m.group(1))
-            if not (f.get("label") == "underripe" and q in ("almost", "nearly", "not quite", "close to")):
-                return f"ripeness qualifier '{q} ripe'"
-        if _RIPE_BAD.search(low):
-            return f"ripeness claim '{_RIPE_BAD.search(low).group()}' not in facts"
-    elif kind == "ganoderma_screening":
-        bad = _DRONE_BAD.search(_SAFE_PHRASES.sub(" ", low))
-        if bad:
-            return f"screening claim '{bad.group()}' not in facts"
-        if not (f.get("suspects") or 0) and re.search(r"\b(?:one|a|an|single)\s+(?:\w+\s+){0,2}suspect", low):
-            return "suspect named but facts have 0"
-    elif kind == "estate":
-        if f.get("blocks_short_of_crew") and re.search(
-                r"\b(?:enough|sufficient|adequate|cover(?:s|ed|ing)?\s+all|no\s+shortage|fully\s+staffed)\b", low):
-            return "crew shortage reversed"
-        if f.get("chain_ok") is True and re.search(r"\b(?:broken|tamper\w*|corrupt\w*|invalid|fail\w*|compromis\w*|"
-                                                   r"mismatch\w*)\b", low):
-            return "chain state reversed"
-        if f.get("chain_ok") is False and re.search(r"\b(?:intact|valid|verified|unbroken|ok|fine)\b", low):
-            return "chain state reversed"
-    elif kind == "soil_recommendation":
-        if f.get("model_agrees") is False and re.search(r"\b(?:agree\w*|concur\w*|confirm\w*|match\w*)\b", low):
-            return "model agreement reversed"
-        if f.get("model_agrees") is True and re.search(r"\b(?:disagree\w*|conflict\w*|differ\w*)\b", low):
-            return "model agreement reversed"
-        # "moisture is 30%" when the reading is 24%: a number right after a reading's name must be that reading
-        # (or the value the rule's own reason states after the same name)
-        rd = f.get("readings") or {}
-        src = _norm(" ".join(str(x) for x in (f.get("reasons") or []) if x))
-        filler = r"(?:(?:is|was|of|at|reads?|reading|level|value|now|currently|about|around|only|just|=|:)\s*)*"
-        for key, name in _READING_NAMES.items():
-            pat = rf"\b(?:{name})\s*{filler}(-?\d+(?:\.\d+)?)"
-            ok = {float(m.group(1)) for m in re.finditer(pat, src)}
-            if rd.get(key) is not None:
-                ok.add(float(rd[key]))
-            for m in re.finditer(pat, _words_to_digits(low)):
-                v = float(m.group(1))
-                if not any(abs(v - o) <= 0.051 for o in ok):
-                    return f"{name.split('|')[0]} value {v:g} is not the reading"
-    return None
-
-
-# ---------------------------------------------------------------- allowlist (PASS_D70_P4 P4-M-1, D92)
-# A reply may only use content words that occur in (a) the template for the same facts, (b) the fact values
-# (IDs, numbers, labels, actions, reasons, advice), (c) words derived from the facts below, or (d) SAFE_WORDS.
-# Anything else -> reject -> template. Templates pass by construction; the older structural and negation checks
-# stay as additional layers. Function words in _STOPWORDS are ignored; quantifiers / negations are NOT stopwords.
-_STOPWORDS = frozenset(
-    "a an the this that these those it its it's they them their there here is are was were be been being am "
-    "has have had of on in at to for from by with as and or so which who whose".split())
-# Reviewed, fixed list of connective / presentational words (keep it short; D92). None of them names an action,
-# a quantity, a time, a negation or a judgement.
-SAFE_WORDS = frozenset(
-    "because therefore show shows shown percent per cent reading readings value level line block blocks bunch "
-    "bunches palm palms need needs needed currently confidence ndvi than".split())
-# Words allowed only when the facts carry the matching direction / action (so "wet" never passes for irrigate).
-_DIR_WORDS = {"<": "below under less lower low", ">": "above higher high exceeds"}
-_ACTION_WORDS = {"irrigate": "dry", "drain": "wet waterlogged", "lime": "acidic acid"}
-_NUMBER_TOKENS = frozenset(_NUM_WORDS) | frozenset(_UNITS.split("|")) | frozenset(_TENS.split("|"))
-_TOKEN_RE = re.compile(r"[a-z]+(?:'[a-z]+)?")
-# P4-M-1 (1): "harvest" as a verb is the ripeness action; "harvest schedule / round(s)" is a noun use
-_HARVEST_VERB = re.compile(r"\bharvest(?:s|ed|ing)?\b(?!\s+(?:schedule|rounds?|window|cycle|interval|plan)\b)")
-_TIMING = re.compile(r"\b(?:now|immediately|today|tonight|tomorrow|soon|later|whenever|asap|urgent\w*|"
-                     r"(?:this|next|following|coming|subsequent|another|later)\s+(?:\w+\s+)?rounds?)\b")
-
-
-def _stem(w: str) -> str:
-    w = w.removesuffix("'s")
-    for _ in range(2):
-        if len(w) > 4 and w.endswith("ies"):
-            w = w[:-3] + "y"
-        elif len(w) > 5 and w.endswith("ing"):
-            w = w[:-3]
-        elif len(w) > 4 and w.endswith("ed"):
-            w = w[:-2]
-        elif len(w) > 4 and w.endswith("es"):
-            w = w[:-2]
-        elif len(w) > 3 and w.endswith("s") and not w.endswith("ss"):
-            w = w[:-1]
-        else:
-            break
-    if len(w) > 3 and w[-1] == w[-2] and w[-1] not in "aeiouls":   # flagg -> flag
-        w = w[:-1]
-    return w.rstrip("e") if len(w) > 3 else w
-
-
-def _tokens(text: str) -> list[str]:
-    """Lower-cased content tokens of a text with IDs and digit numbers removed (both are checked elsewhere)."""
-    t = _ID_RE.sub(" ", _PREFIX_ID_RE.sub(" ", _fold(text)))
-    low = _norm(t)
-    low = re.sub(r"\d+(?:[.,]\d+)?", " ", low)
-    return [w for w in _TOKEN_RE.findall(low) if w not in _STOPWORDS]
-
-
-def _strings(obj) -> list[str]:
-    if isinstance(obj, str):
-        return [obj]
-    if isinstance(obj, dict):
-        return [s for v in obj.values() for s in _strings(v)]
-    if isinstance(obj, (list, tuple)):
-        return [s for v in obj for s in _strings(v)]
-    return []
-
-
-def allowed_words(f: dict) -> set[str]:
-    """Stems a reply for these facts may use (P4-M-1). Exposed for tests and the verifier."""
-    words = set(_tokens(template(f))) | SAFE_WORDS
-    for s in _strings(f):
-        words |= set(_tokens(s.replace("_", " ")))
-    for key in (f.get("readings") or {}):
-        words |= set(_READING_NAMES.get(key, "").replace("|", " ").split())
-    reasons = " ".join(s for s in _strings(f.get("reasons") or []))
-    for sym, ws in _DIR_WORDS.items():
-        if sym in reasons:
-            words |= set(ws.split())
-    acts = {f.get("action"), (f.get("review") or {}).get("override_action")}
-    acts |= {a.get("action") for a in f.get("soil_actions") or []}
-    for a in acts:
-        words |= set(_ACTION_WORDS.get(a or "", "").split())
-    if any("~" in s for s in _strings(f)):                     # "(~10 days)" may be read as "about 10 days"
-        words |= {"about", "around", "approximately", "roughly"}
-    return {_stem(w) for w in words}
-
-
-def _allowlist_check(text: str, f: dict) -> str | None:
-    ok = allowed_words(f)
-    facts_n = _fact_numbers(f, set())
-    for w in _tokens(text):
-        if w in _NUMBER_TOKENS and (w != "one" or _matches(1.0, facts_n)):
-            continue                                              # spelled-out number: value checked elsewhere
-        if _stem(w) not in ok:
-            # action-family words (irrigation, liming …) are fine when that action is allowed: checked by the
-            # action layer; here accept them only if their action is in the facts/template
-            acts = {a for _, _, a in _action_mentions(w)}
-            if acts and acts <= (_actions_in(template(f)) | {f.get("action")}):
-                continue
-            return f"word '{w}' not in template/facts"
-    return None
-
-
-def _structural_p4(low: str, f: dict) -> str | None:
-    """P4-M-1 (1) ripeness harvest action + timing; drone quantifiers; estate 'all blocks'."""
-    kind = f.get("kind")
-    if kind == "ripeness":
-        advice = _norm(f.get("advice") or "")
-        if _HARVEST_VERB.search(low) and not advice.startswith("harvest"):
-            return f"harvest named but the M2 advice is '{f.get('advice')}'"
-        for m in _TIMING.finditer(low):
-            if re.sub(r"\s+", " ", m.group()) not in advice:
-                return f"timing '{m.group()}' not in the M2 advice"
-    elif kind == "ganoderma_screening":
-        n, total = f.get("suspects") or 0, f.get("palm_count") or 0
-        if re.search(r"\b(?:all|every|each|entire|whole|both)\b", low) and not (n and n == total):
-            return "quantifier 'all/every' contradicts the suspect count"
-        if re.search(r"\b(?:several|many|most|multiple|numerous|some|few|various)\b", low) and n < 2:
-            return "quantifier 'several/many' contradicts the suspect count"
-        if re.search(r"\b(?:no|none|zero|nil|nothing)\b", low) and n > 0:
-            return "quantifier 'no/none' contradicts the suspect count"
-    elif kind == "estate":
-        if re.search(r"\b(?:all|every|each|entire|whole)\s+(?:\w+\s+){0,2}(?:blocks?|estate|fields?)\b", low):
-            return "blanket 'all blocks' not in facts"
-    return None
-
-
-# ---------------------------------------------------------------- slot / role binding (PASS_D70_P5 P5-M-1, m-1, D96)
-# The allowlist above stops NEW content. This layer stops fact tokens put in the WRONG SLOT: every number in a reply
-# is bound to the quantity it sits next to ("5 suspects", "crew of 30", "24% moisture", "the 30% threshold",
-# "about 2 harvest rounds", "TDS 900 ppm") and must equal the value that quantity has in the facts. The value sets
-# come from the structured facts plus the SAME binder run over the fact strings (reasons, counterfactual, advice), so
-# a template always agrees with itself. Status / direction / role words must sit where the facts put them.
-_SLOT_NOUNS = {"suspect": "suspect", "palm": "palm", "tree": "palm", "bunch": "bunch", "crew": "crew",
-               "record": "record", "day": "day", "round": "round", "week": "week", "month": "month",
-               "hour": "hour", "minute": "minute", "year": "year", "time": "time", "sensor": "sensor",
-               "moisture": "moisture", "ph": "ph", "tds": "tds", "temperature": "temperature", "temp": "temperature",
-               "threshold": "threshold", "baseline": "threshold", "limit": "threshold", "cutoff": "threshold",
-               "confidence": "confidence", "litre": "litre", "liter": "litre", "mm": "mm", "kg": "kg"}
-_METRICS = {"moisture": "soil_moisture_pct", "ph": "soil_ph", "tds": "tds_ppm", "temperature": "soil_temp_c"}
-_BACK_FILLER = frozenset("is was are were be of at reads read reading level value now currently about around "
-                         "approximately roughly only just count counted size total = : ~ the a an its".split())
-_COMPARE = frozenset("below under above over exceeds exceed exceeding less lower higher greater more than "
-                     "< > ≤ ≥ <= >=".split())
-_STOP_PUNCT = frozenset(".;!?,()[]{}§")
-_CLAUSE_END = frozenset(".;:!?")
-_CONJ = frozenset("and or but while whereas so because nor".split())   # "pH 5.04 and moisture 24%": 5.04 is pH
-_STRICT_KINDS = ("ripeness", "ganoderma_screening", "estate")      # every number must be bound to its quantity
-
-
-def _slot_tokens(text: str) -> list[str]:
-    t = _words_to_digits(_fold(text).lower())
-    t = re.sub(r"(\d),(\d{3})\b", r"\1\2", t)
-    t = re.sub(r"\bper\s*cent\b|\bpercent(?:age)?\b", " % ", t)
-    t = _ID_RE.sub(" § ", t)
-    return re.findall(r"\d+(?:\.\d+)?|[a-z]+(?:'[a-z]+)?|§|[<>]=?|[^\s\w]", t)
-
-
-def _is_num(tok: str) -> bool:
-    return tok[0].isdigit()
-
-
-_SLOT_STEMS = {_stem(k): v for k, v in _SLOT_NOUNS.items()}
-
-
-def _slot_of(word: str) -> str | None:
-    return _SLOT_STEMS.get(_stem(word)) if word[0].isalpha() else None
-
-
-def _bind(tokens: list[str]) -> list[tuple[float, str | None, str | None]]:
-    """(value, unit '%'/'ppm'/None, slot or None) for every number in a token list."""
-    out = []
-    for i, tok in enumerate(tokens):
-        if not _is_num(tok):
-            continue
-        j, unit = i + 1, None
-        if j < len(tokens) and tokens[j] in ("%", "ppm"):
-            unit, j = tokens[j], j + 1
-        slot, words = None, 0
-        while j < len(tokens) and words < 3:                        # forward: "5 Ganoderma suspects", "30% threshold"
-            w = tokens[j]
-            if w in _STOP_PUNCT or w in _CLAUSE_END or _is_num(w) or w in _COMPARE or w in _CONJ:
-                break
-            if w[0].isalpha() and w not in _STOPWORDS:
-                slot = _slot_of(w)
-                if slot:
-                    if slot in _METRICS:                            # "the 30% moisture threshold" = threshold
-                        nxt = next((x for x in tokens[j + 1:j + 3] if x not in _STOPWORDS), "")
-                        if nxt and _slot_of(nxt) == "threshold":
-                            slot = "threshold"
-                    break
-                words += 1
-            j += 1
-        if slot is None:                                            # backward: "crew of 30", "moisture is 24%"
-            k, cmp = i - 1, False
-            while k >= 0 and i - k <= 4:
-                w = tokens[k]
-                if w in _COMPARE:
-                    cmp = True
-                elif w in _BACK_FILLER:
-                    pass
-                elif _slot_of(w):
-                    slot = _slot_of(w)
-                    if cmp and slot in _METRICS:                    # "moisture ≥ 30%", "pH below 4.2"
-                        slot = "threshold"
-                    break
-                else:
-                    break
-                k -= 1
-            if slot is None and cmp:                                # "is below 30%", "> 800 ppm"
-                slot = "threshold"
-        out.append((float(tok), unit, slot))
-    return out
-
-
-def _slot_values(f: dict) -> tuple[dict[str, set[float]], dict[str, set[float]]]:
-    slots: dict[str, set[float]] = {}
-    units: dict[str, set[float]] = {"%": set(), "ppm": set()}
-
-    def add(slot, v):
-        if isinstance(v, (int, float)) and not isinstance(v, bool):
-            slots.setdefault(slot, set()).add(float(v))
-
-    for s in _strings({k: v for k, v in f.items() if k not in ("kind", "block", "tile")}):
-        for v, unit, slot in _bind(_slot_tokens(s)):
-            if slot:
-                add(slot, v)
-            if unit:
-                units[unit].add(v)
-    rd = f.get("readings") or {}
-    for name, key in _METRICS.items():
-        add(name, rd.get(key))
-    if rd.get("soil_moisture_pct") is not None:
-        units["%"].add(float(rd["soil_moisture_pct"]))
-    if rd.get("tds_ppm") is not None:
-        units["ppm"].add(float(rd["tds_ppm"]))
-    c = f.get("confidence")
-    if isinstance(c, (int, float)) and not isinstance(c, bool):
-        add("confidence", c)
-        add("confidence", round(c * 100, 1))
-        units["%"].add(round(c * 100, 1))
-    if f.get("kind") == "ganoderma_screening":
-        add("suspect", f.get("suspects") or 0)
-        add("palm", f.get("palm_count"))
-    if f.get("kind") == "estate":
-        add("crew", f.get("crew"))
-        add("bunch", f.get("bunches_at_risk"))
-    add("record", f.get("records"))
-    return slots, units
-
-
-def _bigrams(text: str) -> set[tuple[str, str]]:
-    w = _TOKEN_RE.findall(_norm(text))
-    return set(zip(w, w[1:]))
-
-
-def _near(tokens: list[str], i: int, pred, span: int = 3) -> bool:
-    """True if pred(token) holds for a token within `span` content tokens of i, inside the same clause."""
-    for step in (-1, 1):
-        k, seen = i + step, 0
-        while 0 <= k < len(tokens) and seen < span:
-            w = tokens[k]
-            if w in _CLAUSE_END:
-                break
-            if pred(w):
-                return True
-            if (w[0].isalnum() or w == "§") and w not in _STOPWORDS:
-                seen += 1
-            k += step
-    return False
-
-
-def _dir_anchor(w: str) -> bool:
-    return _is_num(w) or w in ("%", "ppm", "reading", "readings") or _slot_of(w) in (*_METRICS, "threshold")
-
-
-def _slot_checks(text: str, f: dict) -> str | None:
-    kind = f.get("kind")
-    toks = _slot_tokens(text)
-    slots, units = _slot_values(f)
-    for v, unit, slot in _bind(toks):                                # P5-M-1 (1): number <-> quantity / unit
-        if unit and not _matches(v, units[unit]):
-            return f"{v:g}{unit} is not a {unit} value in the facts"
-        if slot is not None:
-            if not _matches(v, slots.get(slot, set())):
-                return f"number {v:g} is not the {slot} in the facts"
-        elif kind in _STRICT_KINDS:
-            return f"number {v:g} is not tied to the quantity it has in the facts"
-    low = _norm(text)
-    raw = _fold(text).lower()
-    tb = _bigrams(template(f))
-    if kind == "soil_recommendation":
-        # m-1: direction words only bound to a comparison (a reading name, a number, threshold / baseline)
-        dirs = set(" ".join(_DIR_WORDS.values()).split())
-        for i, w in enumerate(toks):
-            if w in dirs and (i == 0 or (toks[i - 1], w) not in tb) and not _near(toks, i, _dir_anchor):
-                return f"'{w}' not bound to a reading or threshold"
-        # status words: "no" only in "no action"; ok / fine / within only on ok facts (or "would be OK if")
-        ws = _TOKEN_RE.findall(low)
-        for i, w in enumerate(ws):
-            prev, nxt = (ws[i - 1] if i else ""), ws[i + 1:i + 3]
-            if w == "no" and "action" not in nxt and (w, nxt[0] if nxt else "") not in tb:
-                return "'no' not bound to 'no action'"
-            if w in ("ok", "okay", "fine", "within") and f.get("action") not in ("ok", None) \
-                    and not (w == "ok" and (prev == "be" or nxt[:1] == ["if"])) and (prev, w) not in tb:
-                return f"status '{w}' contradicts action {f.get('action')}"
-        # roles: the MODEL agrees / disagrees, a PERSON checks
-        for m in re.finditer(r"\b(?:dis)?agree\w*", raw):
-            if "model" not in re.findall(r"[a-z]+", raw[:m.start()])[-3:]:
-                return "agreement not attributed to the model"
-        if re.search(r"\bmodel\s+(?:\w+\s+){0,2}check", raw):
-            return "model / person roles swapped"
-    elif kind == "ripeness":
-        lab = f.get("label")
-        for m in re.finditer(r"\bready\b", low):                        # P5-M-1 (2)
-            before = low[:m.start()].split()[-2:]
-            if lab in ("unripe", "underripe") and not ({"not", "nearly", "almost"} & set(before)
-                                                       or any(b.endswith("n't") for b in before)):
-                return f"{lab} bunch called ready"
-        for m in re.finditer(r"\b(?:not|no|never)\b|n't\b", low):
-            if "ready" not in re.findall(r"[a-z]+", low[m.end():])[:2]:
-                return "negation not bound to 'ready'"
-        for m in re.finditer(r"\bshort(?:er|est)?\b", low):
-            if not re.match(r"\s+(?:harvest\s+)?rounds?\b", low[m.end():]):
-                return "'shorter' not bound to the round"
-    elif kind == "estate":
-        # m-1: each block ID belongs to the role phrase nearest to it (crew shortage / satellite flag / soil action)
-        roles = {"crew": (r"\b(?:crew|short\w*|understaff\w*)", f.get("blocks_short_of_crew") or []),
-                 "satellite": (r"\b(?:satellite|screening|flag\w*|ndvi|closer\s+look|sentinel)",
-                               f.get("ndvi_flagged_blocks") or [])}
-        for sent in _sentences(low):
-            kws = [(m.start(), m.end(), r) for r, (pat, _) in roles.items() for m in re.finditer(pat, sent)]
-            kws += [(a, b, "action") for a, b, _ in _action_mentions(sent)]
-            if not kws:
-                continue
-            for m in _ID_RE.finditer(sent):
-                mid = (m.start() + m.end()) / 2
-                role = min(kws, key=lambda k: min(abs(mid - k[0]), abs(mid - k[1])))[2]
-                if role != "action" and not any(_same_block(m.group(), b) for b in roles[role][1]):
-                    return f"block {m.group().upper()} named as {role} but not in that fact"
+def _outside_check(gap: str, prev_token: bool, next_token: bool) -> str | None:
+    """Text between (or around) the tokens: connecting words and plain punctuation only."""
+    if TOKEN_OPEN in gap or TOKEN_CLOSE in gap or "【" in gap or "〚" in gap:
+        return "malformed or altered token"
+    t = _fold(gap)
+    if re.search(r"\d", t):
+        return "digit outside the tokens"
+    if any(ord(ch) > 127 for ch in t):
+        return "non-ASCII text outside the tokens"
+    if "?" in t:
+        return "question"
+    if not _OUTSIDE_OK.fullmatch(t):
+        return f"character {next(ch for ch in t if not _OUTSIDE_OK.fullmatch(ch))!r} outside the tokens"
+    for m in re.finditer("-", t):                                 # a dash only as a spaced separator: never "-⟦F2⟧"
+        left = t[m.start() - 1] if m.start() else ("" if prev_token else " ")
+        right = t[m.end()] if m.end() < len(t) else ("" if next_token else " ")
+        if not (left.isspace() and right.isspace()):
+            return "hyphen attached to a word or a token outside the tokens"
+    if _ID_RE.search(t) or _PREFIX_ID_RE.search(t):
+        return "ID pattern outside the tokens"
+    for w in _WORD_RE.findall(t.lower()):
+        if w not in CONNECTIVES:
+            return (deny_reason(w) or f"word '{w}'") + " outside the tokens"
     return None
 
 
 def guard(text: str, f: dict) -> str | None:
-    """Return None if the reply passes the numeric/action/ID guard, else the rejection reason."""
-    if any(unicodedata.category(ch) == "Cf" for ch in text or ""):
-        return "invisible format characters"                      # P5-m-2: zero-width / BOM / joiners
-    if not text or not text.strip():
+    """D97 acceptance test for an LLM reply. Return None if accepted, else the reason. The reply must contain every
+    token of tokenise(f) exactly once and unchanged, no other token, referring tokens after what they refer to,
+    and outside the tokens only CONNECTIVES and plain punctuation. The template text itself is always accepted."""
+    if not isinstance(text, str) or not text.strip():
         return "empty"
-    if len(text.split()) > 90:
+    if text == template(f):
+        return None
+    if any(unicodedata.category(ch) == "Cf" for ch in text):
+        return "invisible format characters"                      # zero-width / BOM / joiners (P5-m-2)
+    if len(text) > MAX_REPLY_CHARS:
         return "too long"
-    text = unicodedata.normalize("NFKC", text)
-    if "?" in text:
-        return "question"                                         # "Irrigate DEMO-A1? No." (M-1)
-    folded = _fold(text)
-    if any(ord(ch) > 127 and unicodedata.category(ch)[0] in "LM" for ch in folded):
-        return "non-ASCII letters (other language or look-alike characters)"      # P4-M-1 (3)
-    facts = _fact_numbers(f, set())
-    for n in _text_numbers(text):
-        if not _matches(n, facts):
-            return f"number {n:g} not in facts"
-    known = _fact_ids(f)
-    for i in _ID_RE.findall(text):                                # M-1 (4): no invented block / rule IDs
-        if not any(_same_block(i, k) for k in known):
-            return f"id {i} not in facts"
-    for i in _PREFIX_ID_RE.findall(text):                         # P3-M-1 (4): "estate DEMO-B"
-        if not any(k.startswith(i.upper()) for k in known):
-            return f"id {i} not in facts"
-    low = _norm(text)
-    sents = _sentences(low)
-    if any(re.fullmatch(r"\s*(?:no|nope|not|not really|never|none)\s*", s) for s in sents):
-        return "bare negation"
-    why = _fact_checks(low, f) or _allowlist_check(text, f) or _structural_p4(low, f) or _slot_checks(text, f)
-    if why:
-        return why
-    if f.get("kind") == "ripeness":
-        named = {c for c in _RIPENESS if re.search(rf"\b{c}\b", low)}
-        if named - {f.get("label")}:
-            return f"ripeness class {sorted(named - {f.get('label')})} not in facts"
-        if f.get("label") and f["label"] not in named:
-            return "ripeness class missing"
-        for s in sents:                                           # "not ripe", "isn't ripe", "never ripe"
-            if re.search(rf"(?:\bnot|\bnever|\bno|n't)(?:\s+\w+){{0,2}}\s+(?:{'|'.join(_RIPENESS)})\b", s):
-                return "ripeness class negated"
-        allowed: set = set()                                      # M-1 (3): a ripeness summary names no soil action
-    elif f.get("kind") == "estate":
-        allowed = {a["action"] for a in f.get("soil_actions", [])}
-    else:
-        allowed = {f.get("action")}
-    rv = f.get("review") or {}
-    if rv.get("override_action"):
-        allowed.add(rv["override_action"])
-    allowed |= _actions_in(template(f))                           # what our own template says is never "extra"
-    found = _actions_in(text)
-    extra = found - allowed
-    if extra:
-        return f"action {sorted(extra)} not in facts"
-    if f.get("kind") == "estate":
-        return _estate_pairs_ok(text, f)
-    if f.get("kind") == "soil_recommendation" and f.get("action") in ("irrigate", "drain", "lime", "fertilise", "skip_fertiliser"):
-        if f["action"] not in found:
-            return "action missing"
+    tk = tokenise(f)
+    names = [f"F{n}" for n in _TOKEN_RE.findall(text)]
+    for n in names:
+        if n not in tk.values:
+            return f"unknown token {TOKEN_OPEN}{n}{TOKEN_CLOSE}"
+    for n in tk.values:
+        c = names.count(n)
+        if c != 1:
+            return f"token {TOKEN_OPEN}{n}{TOKEN_CLOSE} {'missing' if c == 0 else 'repeated'}"
+    for n, before in tk.after.items():
+        if names.index(n) < names.index(before):
+            return f"token {TOKEN_OPEN}{n}{TOKEN_CLOSE} moved before {TOKEN_OPEN}{before}{TOKEN_CLOSE} (changes what it refers to)"
+    gaps = _TOKEN_RE.split(text)[::2]                              # text before, between and after the tokens
+    for i, gap in enumerate(gaps):
+        if 0 < i < len(gaps) - 1 and not re.search(r"\s", gap):
+            return "two tokens not separated by a space"
+        why = _outside_check(gap, prev_token=i > 0, next_token=i < len(gaps) - 1)
+        if why:
+            return why
+    n_words = sum(len(_WORD_RE.findall(g.lower())) for g in gaps)
+    if n_words > 2 * len(names) + 10:
+        return "too much free text"
     return None
 
 
 # ---------------------------------------------------------------- LLM call (overall deadline, off the DB lock)
+def prompt_messages(facts: dict) -> list[dict]:
+    """System + user message for one summary: the tokenised template and the token hints only, never the values
+    (so review notes, IDs and numbers cannot leak into or be altered by the prompt, S-33)."""
+    tk = tokenise(facts)
+    return [{"role": "system", "content": SYSTEM_PROMPT.format(words=", ".join(sorted(CONNECTIVES)))},
+            {"role": "user", "content": json.dumps({"message": tk.text, "placeholders": tk.hints},
+                                                   ensure_ascii=False)}]
+
+
 def request_body(s: dict, facts: dict) -> dict:
     return {"model": s["model"], "stream": False, "temperature": s["temperature"], "top_p": s["top_p"],
-            "max_tokens": s["max_tokens"],
-            "messages": [{"role": "system", "content": SYSTEM_PROMPT},
-                         {"role": "user", "content": json.dumps(facts, ensure_ascii=False)}]}
+            "max_tokens": s["max_tokens"], "messages": prompt_messages(facts)}
 
 
 def _error_code(raw: bytes, status: int) -> str:
@@ -1009,6 +608,7 @@ def summarise(facts: dict, use_llm: bool = True) -> dict:
                         _rejected.pop(next(iter(_rejected)))
                 else:
                     STATS["llm_ok"] += 1
+                    text = fill(text, tokenise(facts).values)       # real values back in, only after acceptance
                     res.update(text=text, source=f"llm:{model}")
                     db.x("INSERT OR REPLACE INTO summaries(key, source, text, created_at) VALUES(?,?,?,?)",
                          (k, res["source"], text, db.now()))

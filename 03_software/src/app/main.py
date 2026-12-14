@@ -581,7 +581,7 @@ def models(include_metrics: bool = False, _=Depends(read_auth)) -> dict:
          "data": "Demo estate", "version": "f2-0.1", "status": "SIMULATED" if plan_ok else "NOT AVAILABLE",
          "last_used": None, "metrics": None, "caveat": "Estate figures are simulated"},
         {"id": "NLP", "name": "Plain-language summaries", "purpose": "Phrase decisions for a supervisor",
-         "input": "Facts from the rules and models", "method": "Templates; optional LLM re-phrasing with a numeric/action guard"
+         "input": "Facts from the rules and models", "method": "Templates; optional LLM re-phrasing of the connecting words only (facts locked as placeholders)"
          + (f" ({nlp.status()['model']})" if nlp.enabled() else ""),
          "data": None, "version": nlp.PROMPT_VERSION, "status": nlp.status()["label"], "last_used": None,
          "metrics": None, "caveat": "Never decides; falls back to the template on any failure"},
