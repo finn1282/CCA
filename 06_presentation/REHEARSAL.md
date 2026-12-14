@@ -45,6 +45,7 @@
 | 2 min | Press `Z` (or "Restart clock") just before starting. The talk clock otherwise starts on the first Next | ☐ |
 
 **Keys:** → / Space / PageDown next · ← / PageUp back · `1`–`9`, `0` (scene 10), `-` (scene 11) jump · `Home`/`End` · `P` presenter · `T` theme · `B` or `.` black screen · `Z` restart talk clock · demo only: `F` `O` `S` `Shift+S` `U` · novelty: `R` reset chain.
+**Frame layout (checked headless 14 Dec at 1920×1080):** the dashboard is zoomed 130 % in the frame, so it shows two columns. In beat 2 the decision-flow strip is wider than the frame: Shift+wheel (or drag) it to the right to reach summary, review and hash. In beat 7 the cascade is one column: scroll down from the satellite bars to the drone boxes and the ground-check list. Practise both.
 **Focus:** after clicking inside the dashboard (map layer, Capture, heat-map slider, crew, tile picker, Run detector, Verify), keys go to the dashboard. An orange hint appears; click the beat rail on the left to give control back to the slides. The clicker also works from the presenter window.
 
 ## 4. Fallback drill (practise each one at least once)
