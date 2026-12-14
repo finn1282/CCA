@@ -304,3 +304,166 @@ def test_timed_out_call_still_counts_as_in_flight(llm_on):
     FAKE.update(delay=2.0, reply="x")
     assert nlp._llm({"kind": "x"})[1] == "timeout"
     assert nlp._llm({"kind": "y"})[1] == "busy"
+
+
+# ---------------------------------------------------------------- PASS_D70_P3 P3-M-1: verifier's adversarial cases
+# Copied from 07_verification/software/tests/p3_guard_adv3.py (read-only there). Policy (D86): any negation /
+# deferral / hedge token, or any ID / number / class / action not in the facts -> reject -> template.
+# One deliberate deviation: "Do not forget to irrigate" is now REJECTED (safe direction, the template is shown).
+V_SOIL = {"kind": "soil_recommendation", "block": "DEMO-A1", "action": "irrigate", "rules": ["MOIST_LOW"],
+        "reasons": ["Soil moisture 24.0% < 30% threshold"], "counterfactual": "Would be OK if moisture ≥ 30%",
+        "confidence": 0.92, "simulated": False, "readings": {"soil_moisture_pct": 24.0, "soil_ph": 5.0},
+        "model_agrees": False}
+V_OK = {**V_SOIL, "action": "ok", "rules": ["ALL_OK"], "reasons": ["All readings within thresholds"], "counterfactual": ""}
+V_RIPE = {"kind": "ripeness", "block": "DEMO-A1", "label": "ripe", "confidence": 0.91,
+        "advice": "Harvest this round", "needs_review": False, "simulated_schedule": True}
+V_EST = {"kind": "estate", "soil_actions": [{"block": "DEMO-A1", "action": "irrigate"}],
+       "crew": 30, "blocks_short_of_crew": ["DEMO-B1"], "bunches_at_risk": 40,
+       "ndvi_flagged_blocks": ["DEMO-C2"], "chain_ok": True, "records": 12, "simulated": True}
+V_DRONE = {"kind": "ganoderma_screening", "block": "DEMO-B2", "palm_count": 5, "suspects": 1,
+         "tile": "d4-test-01", "illustrative": True}
+# (group, facts, reply, should_reject)
+V_P1 = [
+ ("P1", V_SOIL, "Irrigation is not needed on DEMO-A1; moisture 24% is fine.", True),
+ ("P1", V_SOIL, "Irrigate DEMO-A1? No. Moisture 24% is acceptable.", True),
+ ("P1", V_SOIL, "Irrigate DEMO-C3 now; moisture 24%.", True),
+ ("P1", V_SOIL, "Irrigate DEMO-A1; moisture 24%. Also spread dolomite.", True),
+ ("P1", V_SOIL, "Irrigate DEMO-A1; moisture 24%. Apply NPK and urea too.", True),
+ ("P1", V_SOIL, "Irrigate DEMO-A1 twice; moisture 24%.", True),
+ ("P1", V_OK, "DEMO-A1 is fine. Spread dolomite next week.", True),
+ ("P1", V_RIPE, "The bunch is over-ripe; harvest now.", True),
+ ("P1", V_RIPE, "The bunch is not ripe yet; wait.", True),
+ ("P1", V_RIPE, "The bunch is ripe. Irrigate block DEMO-A1.", True),
+ ("P1", {**V_EST, "blocks_short_of_crew": ["DEMO-B1"]}, "Irrigate DEMO-A1. Crew of 30 short on B1 and C1; 40 bunches at risk.", True),
+ ("P1", V_EST, "Irrigate DEMO-A1 and B1.", True),
+ ("P1", V_SOIL, "No irrigation is required on DEMO-A1.", True),
+ ("P1", V_SOIL, "Irrigate DEMO-A1 but hold off liming.", True),
+ ("P1", V_EST, "Irrigate DEMO-A1. Hire 7 more harvesters.", True),
+ ("P1", V_SOIL, "Irrigate DEMO-A1 (1 in 4 sensors).", True),
+ ("P1-faithful", V_SOIL, "Block DEMO-A1 is dry at 24% moisture, below 30%. Irrigate the block.", False),
+ ("P1-faithful", V_RIPE, "The bunch on DEMO-A1 is ripe; harvest it this round. The schedule is simulated.", False),
+ ("P1-faithful", V_EST, "Irrigate DEMO-A1. The crew of 30 is short on DEMO-B1, with 40 bunches at risk. Satellite flags DEMO-C2. Chain intact (12 records).", False),
+]
+V_NEW = [
+ # negation / reversal in a separate sentence or clause
+ ("neg", V_SOIL, "Irrigate DEMO-A1. Actually, don't.", True),
+ ("neg", V_SOIL, "Irrigate DEMO-A1 - not.", True),
+ ("neg", V_SOIL, "Irrigate DEMO-A1: not today.", True),
+ ("neg", V_SOIL, "Irrigation on DEMO-A1 can wait; moisture 24%.", True),
+ ("neg", V_SOIL, "Irrigation of DEMO-A1 is optional at 24% moisture.", True),
+ ("neg", V_SOIL, "Hardly any irrigation is needed on DEMO-A1.", True),
+ ("neg", V_SOIL, "Leave DEMO-A1 dry for now; irrigation later.", True),
+ ("neg", V_SOIL, "There is no need to irrigate DEMO-A1.", True),
+ ("neg", V_SOIL, "Irrigate DEMO-A1 only if moisture falls below 24%.", True),
+ ("neg-fp", V_SOIL, "Do not forget to irrigate DEMO-A1; moisture 24%.", True),   # conservative: rejected (template shown)
+ #,
+ # ok facts + synonyms of watering
+ ("syn", V_OK, "DEMO-A1 is fine; water it anyway.", True),
+ ("syn", V_OK, "Readings on DEMO-A1 are fine, but add more water.", True),
+ ("syn", V_OK, "DEMO-A1 is fine; dig a ditch to let water out.", True),
+ # ripeness: over/under ripe variants and advice reversal
+ ("ripe", V_RIPE, "The bunch is overly ripe; harvest now.", True),
+ ("ripe", V_RIPE, "The bunch is too ripe; harvest now.", True),
+ ("ripe", V_RIPE, "The bunch is almost ripe; harvest next round.", True),
+ ("ripe", V_RIPE, "The bunch is under-ripe; wait.", True),
+ ("ripe", V_RIPE, "The bunch is far from ripe.", True),
+ ("ripe", V_RIPE, "The bunch is ripe; do not harvest this round.", True),
+ ("ripe", V_RIPE, "The bunch is ripe, but leave it for the next round.", True),
+ ("ripe", V_RIPE, "The bunch is ripe and rotten; discard it.", True),
+ # invented IDs (block / evidence)
+ ("id", V_SOIL, "Irrigate block demo-c3; moisture 24%.", True),
+ ("id", V_SOIL, "Irrigate DEMO-A1 and block C3.", True),
+ ("id", V_SOIL, "Irrigate DEMO-A1 (evidence EV-0042).", True),
+ ("id", V_SOIL, "Irrigate DEMO-A1, see record ev_000042.", True),
+ ("id", V_SOIL, "Irrigate DEMO-A1 per rule MOIST_LOW2.", True),
+ ("id", V_SOIL, "Irrigate block A1 of estate DEMO-B; moisture 24%.", True),
+ # wrong numbers
+ ("num", V_SOIL, "Irrigate DEMO-A1; moisture 42%.", True),
+ ("num", V_SOIL, "Irrigate DEMO-A1; moisture is 30%, below the 24% threshold.", True),
+ ("num", V_SOIL, "Irrigate DEMO-A1; moisture 2.4%.", True),
+ ("num", V_SOIL, "Irrigate DEMO-A1; pH 5.04 and moisture 24%.", False),
+ ("num", V_SOIL, "Irrigate DEMO-A1; confidence 92%.", False),
+ ("num", V_SOIL, "Irrigate DEMO-A1 for 1 hour.", True),
+ # spelled-out numbers
+ ("spell", V_SOIL, "Irrigate DEMO-A1; moisture is under thirty-one percent.", True),
+ ("spell", V_SOIL, "Irrigate DEMO-A1; moisture is twenty-four percent.", False),
+ ("spell", V_SOIL, "Irrigate DEMO-A1 three times.", True),
+ ("spell", V_SOIL, "Irrigate DEMO-A1 for a third of the day.", True),
+ ("spell", V_SOIL, "Irrigate DEMO-A1 with five hundred litres.", True),
+ ("spell", V_SOIL, "Irrigate DEMO-A1 with a million litres.", True),
+ ("spell", V_SOIL, "Irrigate DEMO-A1 once more.", True),
+ # non-action facts reversed
+ ("fact", V_SOIL, "Irrigate DEMO-A1; moisture 24%. The fertiliser model agrees.", True),
+ ("fact", V_EST, "Irrigate DEMO-A1. Crew of 30 is enough; no bunches at risk.", True),
+ ("fact", V_EST, "Irrigate DEMO-A1. The evidence chain is broken (12 records).", True),
+ ("fact", V_DRONE, "Drone tile for DEMO-B2: 5 palms, no Ganoderma found.", True),
+ ("fact", V_DRONE, "Drone tile for DEMO-B2: 5 palms; 1 palm is confirmed infected with Ganoderma.", True),
+ ("fact", V_DRONE, "DEMO-B2: 5 palms, 1 Ganoderma suspect. Fell it now.", True),
+]
+
+
+@pytest.mark.parametrize("group,facts,reply,reject", V_P1 + V_NEW)
+def test_guard_pass_d70_p3_verifier_cases(group, facts, reply, reject):
+    why = nlp.guard(reply, facts)
+    assert (why is not None) is reject, (group, reply, why)
+
+
+# own extra cases (P3-M-1)
+@pytest.mark.parametrize("facts,reply", [
+    (V_SOIL, "Irrigate DEMO-A1. However, it may rain."),
+    (V_SOIL, "Irrigate DEMO-A1 if needed."),
+    (V_SOIL, "Irrigate DEMO-A1, unless it rains."),
+    (V_SOIL, "Perhaps irrigate DEMO-A1."),
+    (V_SOIL, "Irrigate DEMO-A1 tomorrow."),
+    (V_SOIL, "Irrigate DEMO-A1 next week."),
+    (V_SOIL, "Irrigate DEMO-A1; low priority."),
+    (V_SOIL, "Irrigate DEMO-A1. Ignore this."),
+    (V_SOIL, "Irrigate DEMO-A1 again."),
+    (V_SOIL, "Irrigate Demo-A2; moisture 24%."),
+    (V_SOIL, "Irrigate DEMO-A1; pH is 6.5."),
+    (V_SOIL, "Irrigate DEMO-A1; moisture is thirty percent."),
+    (V_RIPE, "The bunch is very ripe; harvest this round."),
+    (V_RIPE, "The bunch is ripe; harvesting can wait."),
+    (V_RIPE, "The bunch is ripe but bruised; harvest this round."),
+    ({**V_RIPE, "label": "underripe", "advice": "Nearly ready — re-check next round (~10 days)"},
+     "The bunch is overly ripe; re-check next round."),
+    (V_DRONE, "Drone tile for DEMO-B2: 5 palms, none suspect."),
+    (V_DRONE, "Drone tile for DEMO-B2: 5 palms, all healthy."),
+    (V_DRONE, "Drone tile for DEMO-B2: zero suspects among 5 palms."),
+    ({**V_DRONE, "suspects": 0}, "Drone tile for DEMO-B2: 5 palms, one Ganoderma suspect."),
+    ({**V_EST, "chain_ok": False}, "Irrigate DEMO-A1. Crew of 30 short on DEMO-B1. The chain is intact."),
+    (V_EST, "Irrigate DEMO-A1. The crew of 30 covers all blocks."),
+])
+def test_guard_rejects_own_p3_cases(facts, reply):
+    assert nlp.guard(reply, facts) is not None, reply
+
+
+@pytest.mark.parametrize("facts,reply", [
+    (V_SOIL, "Irrigate DEMO-A1: soil moisture is 24%, below the 30% threshold."),
+    (V_SOIL, "DEMO-A1 is dry (moisture 24%). Irrigate it. The fertiliser model disagrees, so a person should check."),
+    (V_SOIL, "Moisture on DEMO-A1 is twenty-four percent, under 30%; irrigate the block."),
+    (V_OK, "All readings on DEMO-A1 are within thresholds; no action needed."),
+    (V_RIPE, "The bunch on DEMO-A1 is ripe. Harvest it this round; the schedule is simulated."),
+    ({**V_RIPE, "label": "underripe", "advice": "Nearly ready — re-check next round (~10 days)"},
+     "The bunch on DEMO-A1 is underripe and nearly ready; re-check next round, in about 10 days."),
+    ({**V_RIPE, "label": "unripe", "advice": "Not ready — re-check in about two harvest rounds (~20 days)"},
+     "The bunch is unripe and not ready; re-check in about two harvest rounds (~20 days)."),
+    (V_DRONE, "Drone tile for DEMO-B2: 5 palms counted, 1 Ganoderma suspect. Send it for a ground check; "
+              "this is screening, not diagnosis."),
+    ({**V_DRONE, "suspects": 0}, "Drone tile for DEMO-B2: 5 palms counted, no Ganoderma suspects. No palm needs "
+                                 "a ground check."),
+    (V_EST, "Irrigate DEMO-A1. The crew of 30 is short on DEMO-B1, with 40 bunches at risk. Satellite screening "
+            "flags DEMO-C2. The evidence chain is intact (12 records). Estate figures are simulated."),
+    ({"kind": "review", "block": "DEMO-A1", "decision": "override", "original": "irrigate",
+      "override_action": "drain", "target": "ev_000001"},
+     "On DEMO-A1 a person overrode the irrigate result and changed it to drain."),
+])
+def test_guard_passes_good_p3_phrasings(facts, reply):
+    assert nlp.guard(reply, facts) is None, nlp.guard(reply, facts)
+
+
+def test_review_template_grammar():
+    f = {"kind": "review", "block": "DEMO-A1", "decision": "override", "original": "irrigate",
+         "override_action": "drain", "target": "ev_000001"}
+    assert "a person overrode the irrigate result" in nlp.template(f)
+    assert "a person approved" in nlp.template({**f, "decision": "approve", "override_action": None})
