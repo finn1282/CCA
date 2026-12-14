@@ -1,10 +1,15 @@
 # SawitSense backend runtime (actual build). Training deps: training/requirements.txt
-fastapi>=0.115
-uvicorn[standard]>=0.30
-numpy>=2.0
-pillow>=10.0
-onnxruntime>=1.18
-pydantic>=2.7
-# tests
-pytest>=8.0
-httpx>=0.27
+# PASS_D70_P3 P3-m-7: pinned to the versions the 253-test suite, smoke test and SW Verification ran with, so the
+# App Service build (SCM_DO_BUILD_DURING_DEPLOYMENT) installs exactly these. All have Python 3.12 manylinux
+# x86_64 wheels or are pure Python (checked on PyPI, 14 Dec 2026); the local venv runs Python 3.14.
+# To upgrade: bump one line, run `pytest -q` and `smoke_test.sh` from src/, then redeploy.
+fastapi==0.165.0
+starlette==1.10.0
+uvicorn[standard]==0.54.0
+numpy==2.5.5
+pillow==13.0.0
+onnxruntime==1.32.0
+pydantic==2.14.4
+# tests (not needed on App Service)
+pytest==9.2.0
+httpx==0.28.1
