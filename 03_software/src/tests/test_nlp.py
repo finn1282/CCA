@@ -181,7 +181,7 @@ SOIL_FACTS = {"kind": "soil_recommendation", "block": "DEMO-A1", "action": "irri
 
 @pytest.mark.parametrize("reply,ok", [
     ("For block \u27e6F1\u27e7, \u27e6F2\u27e7 because \u27e6F3\u27e7. \u27e6F4\u27e7.", True),
-    ("\u27e6F2\u27e7 on block \u27e6F1\u27e7 (reason: \u27e6F3\u27e7). \u27e6F4\u27e7.", True),
+    ("\u27e6F2\u27e7 on block \u27e6F1\u27e7 (reason: \u27e6F3\u27e7). \u27e6F4\u27e7.", False),  # D98: reordered
     ("Block DEMO-A1 is dry (24 % moisture, under 30%). Irrigate it.", False),       # free text: no tokens
     ("For block \u27e6F1\u27e7, \u27e6F2\u27e7 now because \u27e6F3\u27e7. \u27e6F4\u27e7.", False),   # timing word
     ("For block \u27e6F1\u27e7, \u27e6F2\u27e7 with 40 litres. \u27e6F3\u27e7. \u27e6F4\u27e7.", False),  # added number
@@ -1159,41 +1159,46 @@ def test_token_tampering_rejected(name, reply):
     assert nlp.guard(reply, f) is not None, (name, reply)
 
 
-def test_referring_token_moved_before_its_referent_rejected():
-    d = nlp.tokenise(DRONE)                       # ... {2}, {3}. {4}; {5}. ({4} "Send the suspects" refers to {3})
-    assert d.after == {"F4": "F3"}
-    assert nlp.guard(R("Drone tile for block {1}: {2}, {3}. {4}; {5}. The {6}."), DRONE) is None
-    assert nlp.guard(R("Drone tile for block {1}: {4}; {2}, {3}. {5}. The {6}."), DRONE) is not None
-    rv = {"kind": "review", "block": "DEMO-A1", "decision": "override", "original": "irrigate",
-          "override_action": "drain", "target": "ev_000001"}
-    assert nlp.guard(R("On block {1}, {2}, {3}."), rv) is None
-    assert nlp.guard(R("On block {1}, {3}, {2}."), rv) is not None   # "changing it to drain" before the decision
+def test_any_reorder_rejected():
+    """D98 (1): tokens must appear in template order; every swap of two tokens is rejected (this subsumes the old
+    back-reference rule: "Send the suspects" before the count, "changing it to drain" before the override)."""
+    import itertools
+    for f in (V_SOIL, DRONE, EST2, {"kind": "review", "block": "DEMO-A1", "decision": "override",
+                                     "original": "irrigate", "override_action": "drain", "target": "ev_000001"}):
+        tk = nlp.tokenise(f)
+        assert tk.after == {} and nlp.guard(tk.text, f) is None
+        names = list(tk.values)
+        for a, b in itertools.combinations(names, 2):
+            swapped = tk.text.replace(f"⟦{a}⟧", "⟦X⟧").replace(f"⟦{b}⟧", f"⟦{a}⟧").replace("⟦X⟧", f"⟦{b}⟧")
+            why = nlp.guard(swapped, f)
+            assert why and "template order" in why, (swapped, why)
 
 
 def test_self_contained_tokens_cannot_swap_roles():
-    """P6-M-3 by construction: each estate block travels with its role, so any order keeps the right pairs."""
+    """P6-M-3 by construction, and D98: even a swap of two self-contained estate facts is rejected now."""
     tk = nlp.tokenise(EST2)
-    reply = R("{1}: {3} and {2}. {6}. {5}, as {4}. {7}; {8}.")
-    assert nlp.guard(reply, EST2) is None
-    out = nlp.fill(reply, tk.values)
-    assert "DEMO-B3 apply lime and DEMO-A1 irrigate" in out
-    assert "Crew of 30 is short on DEMO-B1, DEMO-C3" in out and "flags DEMO-C2, DEMO-A3 for a closer look" in out
+    assert nlp.guard(tk.text, EST2) is None
+    names = list(tk.values)
+    swapped = tk.text.replace(f"⟦{names[1]}⟧", "⟦X⟧").replace(f"⟦{names[2]}⟧", f"⟦{names[1]}⟧").replace("⟦X⟧", f"⟦{names[2]}⟧")
+    assert "template order" in nlp.guard(swapped, EST2)
+    out = nlp.fill(tk.text, tk.values)
+    assert "DEMO-B1" in out and "DEMO-C2" in out
 
 
 # >= 15 realistic tokenised rewordings that must pass (P6-m-1 false-reject rate: 29 % on the P5 code).
 P4_EST_NOREC = {k: v for k, v in P4_EST.items() if k != "records"}
 GOOD_TOKENISED = [
     (P4_SOIL, "For block {1} the recommendation is {2}, because {3}. {4}. Also, the {5}."),
-    (P4_SOIL, "{2} on block {1} is recommended since {3}. {4}. Note that the {5}."),
+    (P4_SOIL, "On block {1}, {2} is recommended since {3}. {4}. Note that the {5}."),
     (P4_SOIL, "Block {1} - {2} (reason: {3}). {4}. The {5}."),
     (P4_OK, "For block {1}: {2}."),
     (V_OK, "On block {1} there is {2}, and the {3}."),
     (P4_SKIP, "On block {1} the recommendation is to {2} because {3}. {4}. The {5}, and {6}."),
-    (P5_LIME, "{2} on block {1}, as {3}. {4}."),
+    (P5_LIME, "Block {1} - {2}, as {3}. {4}."),
     (P4_RIPE, "The bunch on block {1} is graded {2}: {3}. The {4}."),
     (P4_UNRIPE, "This bunch from block {1} is graded {2}. {3}. The {4}."),
     ({**P4_UNDER, "needs_review": True}, "Block {1} has a bunch graded {2} - {3}. {4}. The {5}."),
-    (P4_OVER, "Bunch graded {2} on block {1}. {3}. The {4}."),
+    (P4_OVER, "On block {1}, a bunch graded {2}. {3}. The {4}."),
     (P4_DRONE, "On the drone tile for block {1}: {2} and {3}. {4}, since {5}. The {6}."),
     (P4_DRONE0, "The drone tile for block {1} has {2} and {3}, so {4}. The {5}."),
     (P4_EST_NOREC, "{1} - {2}. {3}, with {4}. {5}. {6}, and {7}."),

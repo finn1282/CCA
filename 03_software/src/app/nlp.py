@@ -15,7 +15,7 @@
   threshold, an action, a ripeness grade, a status or negation phrase). The LLM gets the template with each fact
   replaced by an opaque token ⟦F1⟧, ⟦F2⟧ … plus a short hint per token ("block ID"), never the values, and may only
   reword the connecting text. guard() accepts a reply only if every token appears exactly once and unchanged, no
-  unknown token appears, a token that refers back ("Send the suspects …") stays after what it refers to, and the
+  unknown token appears, the tokens stay in template order (D98: no reordering at all), and the
   text outside the tokens is plain ASCII made only of CONNECTIVES (articles, linking verbs, prepositions, neutral
   conjunctions) and plain punctuation: no digits, number words, IDs, action / ripeness / status / severity /
   comparison / quantity / time / negation words, no Unicode format characters (Cf), within length bounds. Only
@@ -51,10 +51,10 @@ SYSTEM_PROMPT = (
     "You polish a short status message for an oil palm estate supervisor. The message contains placeholders "
     "written like \u27e6F1\u27e7. Each placeholder stands for a fixed fact that is filled in later; the JSON field "
     "'placeholders' says what each one is. Rules: keep EVERY placeholder exactly once, written exactly as given; do "
-    "not change, split, translate or invent placeholders. You may only reword or reorder the plain words between "
+    "not change, split, translate or invent placeholders. You may only reword the plain words between "
     "them so the message reads naturally, using only these connecting words: {words}. Never write numbers, names, "
-    "IDs, actions, conditions, negations, judgements or any other word of your own. Keep a placeholder that refers "
-    "to an earlier one after it. Reply with the message only, at most 60 words.")
+    "IDs, actions, conditions, negations, judgements or any other word of your own. Keep the placeholders in the "
+    "order given. Reply with the message only, at most 60 words.")
 
 _call_lock = threading.Lock()          # one LLM call at a time (NOT db._lock)
 _recent: deque[float] = deque()        # timestamps of recent calls (rate cap), changed under _call_lock
@@ -155,12 +155,9 @@ class Fact:
     """One fact inside a template (D97). In the template it is its text; in the LLM prompt it is an opaque token
     ⟦Fn⟧ that the model must copy unchanged. Each fact is a self-contained phrase (a count WITH its noun, a block
     WITH its role, a reading WITH its threshold), so moving it around cannot change what it says.
-    `ref` / `after`: a fact that refers back to another one ("Send the suspects …" → the suspect count) must stay
-    after it in the reply."""
+    D98: the reply must keep every token in template order, so no fact can be moved next to another one."""
     text: str
     hint: str                 # what the token stands for, shown to the LLM instead of the value
-    ref: str = ""
-    after: str = ""
 
 
 def _parts_record(f: dict) -> list:
@@ -191,9 +188,9 @@ def _parts_record(f: dict) -> list:
     elif kind == "ganoderma_screening":
         n = f.get("suspects") or 0
         p += ["Drone tile for block ", blk, ": ", Fact(f"{f.get('palm_count')} palms counted", "palm count"), ", ",
-              Fact(f"{n} Ganoderma suspect{'s' if n != 1 else ''}", "suspect count", ref="suspects"), "."]
+              Fact(f"{n} Ganoderma suspect{'s' if n != 1 else ''}", "suspect count"), "."]
         if n:
-            p += [" ", Fact("Send the suspects for a ground check", "next step", after="suspects"), "; ",
+            p += [" ", Fact("Send the suspects for a ground check", "next step"), "; ",
                   Fact("this is screening, not diagnosis", "caveat"), "."]
         else:
             p += [" ", Fact("No palm needs a ground check from this tile", "next step"), "."]
@@ -201,8 +198,8 @@ def _parts_record(f: dict) -> list:
     elif kind == "review":
         did = _PAST.get(f.get("decision"), "reviewed")                  # P3-m-5: "a person overrode …"
         p += ["Block ", blk, ": ",
-              Fact(f"a person {did} the {f.get('original') or 'earlier'} result", "review decision", ref="review")]
-        p += ([", ", Fact(f"changing it to {f['override_action']}", "review change", after="review"), "."]
+              Fact(f"a person {did} the {f.get('original') or 'earlier'} result", "review decision")]
+        p += ([", ", Fact(f"changing it to {f['override_action']}", "review change"), "."]
               if f.get("override_action") else ["."])
     else:
         p += ["Block ", blk, ": ", Fact(str(f.get("action") or kind), "result"), "."]
@@ -275,23 +272,19 @@ class Tokenised:
     text: str                      # the template with every fact replaced by ⟦Fn⟧ (what the LLM sees)
     values: dict                   # "F1" -> the fact's text (never sent)
     hints: dict                    # "F1" -> what it stands for ("block ID") (sent)
-    after: dict                    # "F5" -> "F4": F5 must come after F4 in the reply
+    after: dict                    # D98: always {} — strict template order (guard) replaces the old pairwise rule
 
 
 def tokenise(f: dict) -> Tokenised:
-    out, values, hints, refs, after = [], {}, {}, {}, {}
+    out, values, hints = [], {}, {}
     for x in _parts(f):
         if isinstance(x, Fact):
             name = f"F{len(values) + 1}"
             values[name], hints[name] = x.text, x.hint
-            if x.ref:
-                refs[x.ref] = name
-            if x.after and x.after in refs:
-                after[name] = refs[x.after]
             out.append(f"{TOKEN_OPEN}{name}{TOKEN_CLOSE}")
         else:
             out.append(x)
-    return Tokenised("".join(out), values, hints, after)
+    return Tokenised("".join(out), values, hints, {})
 
 
 def fill(reply: str, values: dict) -> str:
@@ -397,7 +390,7 @@ def _outside_check(gap: str, prev_token: bool, next_token: bool) -> str | None:
 
 def guard(text: str, f: dict) -> str | None:
     """D97 acceptance test for an LLM reply. Return None if accepted, else the reason. The reply must contain every
-    token of tokenise(f) exactly once and unchanged, no other token, referring tokens after what they refer to,
+    token of tokenise(f) exactly once, unchanged and in template order (D98), no other token,
     and outside the tokens only CONNECTIVES and plain punctuation. The template text itself is always accepted."""
     if not isinstance(text, str) or not text.strip():
         return "empty"
@@ -416,9 +409,9 @@ def guard(text: str, f: dict) -> str | None:
         c = names.count(n)
         if c != 1:
             return f"token {TOKEN_OPEN}{n}{TOKEN_CLOSE} {'missing' if c == 0 else 'repeated'}"
-    for n, before in tk.after.items():
-        if names.index(n) < names.index(before):
-            return f"token {TOKEN_OPEN}{n}{TOKEN_CLOSE} moved before {TOKEN_OPEN}{before}{TOKEN_CLOSE} (changes what it refers to)"
+    if names != list(tk.values):                                  # D98 (1): template order, no reordering at all
+        i = next(i for i, (a, b) in enumerate(zip(names, tk.values)) if a != b)
+        return f"token {TOKEN_OPEN}{names[i]}{TOKEN_CLOSE} out of template order"
     gaps = _TOKEN_RE.split(text)[::2]                              # text before, between and after the tokens
     for i, gap in enumerate(gaps):
         if 0 < i < len(gaps) - 1 and not re.search(r"\s", gap):
