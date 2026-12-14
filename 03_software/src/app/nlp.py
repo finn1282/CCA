@@ -18,6 +18,13 @@
   content word must come from the template, the fact values or SAFE_WORDS (plus a few words derived from the facts);
   "harvest" is the ripeness action (only when the M2 advice says Harvest, with the advice's own timing); drone
   quantifiers must match the suspect count; no blanket "all blocks" in the estate brief.
+  P5-M-1 (D96): SLOT BINDING on top — every number is bound to the quantity / unit it sits next to (suspects,
+  palms, crew, bunches, days, rounds, a reading's name, threshold / baseline, confidence, % / ppm) and must equal
+  that quantity's value in the facts (ripeness / drone / estate: an unbound number is rejected too); an
+  unripe / underripe bunch is "ready" only after not / nearly; direction words (low, below, above …) only next to a
+  reading, number or threshold; "no" only in "no action"; the MODEL disagrees and a PERSON checks; an estate block
+  ID must belong to the role phrase nearest to it (crew shortage vs satellite flag). Unicode format characters
+  (category Cf, e.g. zero-width space) → reject (P5-m-2).
 - Never on the device path and never under db._lock (S-28): the call runs in a worker thread with
   an overall deadline (not urllib's per-socket timeout); one call at a time; ~30 calls/min cap.
 - Results are cached in SQLite by SHA-256(model, prompt version, facts).
@@ -445,7 +452,7 @@ _STOPWORDS = frozenset(
 # a quantity, a time, a negation or a judgement.
 SAFE_WORDS = frozenset(
     "because therefore show shows shown percent per cent reading readings value level line block blocks bunch "
-    "bunches palm palms need needs needed currently confidence ndvi".split())
+    "bunches palm palms need needs needed currently confidence ndvi than".split())
 # Words allowed only when the facts carry the matching direction / action (so "wet" never passes for irrigate).
 _DIR_WORDS = {"<": "below under less lower low", ">": "above higher high exceeds"}
 _ACTION_WORDS = {"irrigate": "dry", "drain": "wet waterlogged", "lime": "acidic acid"}
@@ -555,8 +562,226 @@ def _structural_p4(low: str, f: dict) -> str | None:
     return None
 
 
+# ---------------------------------------------------------------- slot / role binding (PASS_D70_P5 P5-M-1, m-1, D96)
+# The allowlist above stops NEW content. This layer stops fact tokens put in the WRONG SLOT: every number in a reply
+# is bound to the quantity it sits next to ("5 suspects", "crew of 30", "24% moisture", "the 30% threshold",
+# "about 2 harvest rounds", "TDS 900 ppm") and must equal the value that quantity has in the facts. The value sets
+# come from the structured facts plus the SAME binder run over the fact strings (reasons, counterfactual, advice), so
+# a template always agrees with itself. Status / direction / role words must sit where the facts put them.
+_SLOT_NOUNS = {"suspect": "suspect", "palm": "palm", "tree": "palm", "bunch": "bunch", "crew": "crew",
+               "record": "record", "day": "day", "round": "round", "week": "week", "month": "month",
+               "hour": "hour", "minute": "minute", "year": "year", "time": "time", "sensor": "sensor",
+               "moisture": "moisture", "ph": "ph", "tds": "tds", "temperature": "temperature", "temp": "temperature",
+               "threshold": "threshold", "baseline": "threshold", "limit": "threshold", "cutoff": "threshold",
+               "confidence": "confidence", "litre": "litre", "liter": "litre", "mm": "mm", "kg": "kg"}
+_METRICS = {"moisture": "soil_moisture_pct", "ph": "soil_ph", "tds": "tds_ppm", "temperature": "soil_temp_c"}
+_BACK_FILLER = frozenset("is was are were be of at reads read reading level value now currently about around "
+                         "approximately roughly only just count counted size total = : ~ the a an its".split())
+_COMPARE = frozenset("below under above over exceeds exceed exceeding less lower higher greater more than "
+                     "< > ≤ ≥ <= >=".split())
+_STOP_PUNCT = frozenset(".;!?,()[]{}§")
+_CLAUSE_END = frozenset(".;:!?")
+_CONJ = frozenset("and or but while whereas so because nor".split())   # "pH 5.04 and moisture 24%": 5.04 is pH
+_STRICT_KINDS = ("ripeness", "ganoderma_screening", "estate")      # every number must be bound to its quantity
+
+
+def _slot_tokens(text: str) -> list[str]:
+    t = _words_to_digits(_fold(text).lower())
+    t = re.sub(r"(\d),(\d{3})\b", r"\1\2", t)
+    t = re.sub(r"\bper\s*cent\b|\bpercent(?:age)?\b", " % ", t)
+    t = _ID_RE.sub(" § ", t)
+    return re.findall(r"\d+(?:\.\d+)?|[a-z]+(?:'[a-z]+)?|§|[<>]=?|[^\s\w]", t)
+
+
+def _is_num(tok: str) -> bool:
+    return tok[0].isdigit()
+
+
+_SLOT_STEMS = {_stem(k): v for k, v in _SLOT_NOUNS.items()}
+
+
+def _slot_of(word: str) -> str | None:
+    return _SLOT_STEMS.get(_stem(word)) if word[0].isalpha() else None
+
+
+def _bind(tokens: list[str]) -> list[tuple[float, str | None, str | None]]:
+    """(value, unit '%'/'ppm'/None, slot or None) for every number in a token list."""
+    out = []
+    for i, tok in enumerate(tokens):
+        if not _is_num(tok):
+            continue
+        j, unit = i + 1, None
+        if j < len(tokens) and tokens[j] in ("%", "ppm"):
+            unit, j = tokens[j], j + 1
+        slot, words = None, 0
+        while j < len(tokens) and words < 3:                        # forward: "5 Ganoderma suspects", "30% threshold"
+            w = tokens[j]
+            if w in _STOP_PUNCT or w in _CLAUSE_END or _is_num(w) or w in _COMPARE or w in _CONJ:
+                break
+            if w[0].isalpha() and w not in _STOPWORDS:
+                slot = _slot_of(w)
+                if slot:
+                    if slot in _METRICS:                            # "the 30% moisture threshold" = threshold
+                        nxt = next((x for x in tokens[j + 1:j + 3] if x not in _STOPWORDS), "")
+                        if nxt and _slot_of(nxt) == "threshold":
+                            slot = "threshold"
+                    break
+                words += 1
+            j += 1
+        if slot is None:                                            # backward: "crew of 30", "moisture is 24%"
+            k, cmp = i - 1, False
+            while k >= 0 and i - k <= 4:
+                w = tokens[k]
+                if w in _COMPARE:
+                    cmp = True
+                elif w in _BACK_FILLER:
+                    pass
+                elif _slot_of(w):
+                    slot = _slot_of(w)
+                    if cmp and slot in _METRICS:                    # "moisture ≥ 30%", "pH below 4.2"
+                        slot = "threshold"
+                    break
+                else:
+                    break
+                k -= 1
+            if slot is None and cmp:                                # "is below 30%", "> 800 ppm"
+                slot = "threshold"
+        out.append((float(tok), unit, slot))
+    return out
+
+
+def _slot_values(f: dict) -> tuple[dict[str, set[float]], dict[str, set[float]]]:
+    slots: dict[str, set[float]] = {}
+    units: dict[str, set[float]] = {"%": set(), "ppm": set()}
+
+    def add(slot, v):
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            slots.setdefault(slot, set()).add(float(v))
+
+    for s in _strings({k: v for k, v in f.items() if k not in ("kind", "block", "tile")}):
+        for v, unit, slot in _bind(_slot_tokens(s)):
+            if slot:
+                add(slot, v)
+            if unit:
+                units[unit].add(v)
+    rd = f.get("readings") or {}
+    for name, key in _METRICS.items():
+        add(name, rd.get(key))
+    if rd.get("soil_moisture_pct") is not None:
+        units["%"].add(float(rd["soil_moisture_pct"]))
+    if rd.get("tds_ppm") is not None:
+        units["ppm"].add(float(rd["tds_ppm"]))
+    c = f.get("confidence")
+    if isinstance(c, (int, float)) and not isinstance(c, bool):
+        add("confidence", c)
+        add("confidence", round(c * 100, 1))
+        units["%"].add(round(c * 100, 1))
+    if f.get("kind") == "ganoderma_screening":
+        add("suspect", f.get("suspects") or 0)
+        add("palm", f.get("palm_count"))
+    if f.get("kind") == "estate":
+        add("crew", f.get("crew"))
+        add("bunch", f.get("bunches_at_risk"))
+    add("record", f.get("records"))
+    return slots, units
+
+
+def _bigrams(text: str) -> set[tuple[str, str]]:
+    w = _TOKEN_RE.findall(_norm(text))
+    return set(zip(w, w[1:]))
+
+
+def _near(tokens: list[str], i: int, pred, span: int = 3) -> bool:
+    """True if pred(token) holds for a token within `span` content tokens of i, inside the same clause."""
+    for step in (-1, 1):
+        k, seen = i + step, 0
+        while 0 <= k < len(tokens) and seen < span:
+            w = tokens[k]
+            if w in _CLAUSE_END:
+                break
+            if pred(w):
+                return True
+            if (w[0].isalnum() or w == "§") and w not in _STOPWORDS:
+                seen += 1
+            k += step
+    return False
+
+
+def _dir_anchor(w: str) -> bool:
+    return _is_num(w) or w in ("%", "ppm", "reading", "readings") or _slot_of(w) in (*_METRICS, "threshold")
+
+
+def _slot_checks(text: str, f: dict) -> str | None:
+    kind = f.get("kind")
+    toks = _slot_tokens(text)
+    slots, units = _slot_values(f)
+    for v, unit, slot in _bind(toks):                                # P5-M-1 (1): number <-> quantity / unit
+        if unit and not _matches(v, units[unit]):
+            return f"{v:g}{unit} is not a {unit} value in the facts"
+        if slot is not None:
+            if not _matches(v, slots.get(slot, set())):
+                return f"number {v:g} is not the {slot} in the facts"
+        elif kind in _STRICT_KINDS:
+            return f"number {v:g} is not tied to the quantity it has in the facts"
+    low = _norm(text)
+    raw = _fold(text).lower()
+    tb = _bigrams(template(f))
+    if kind == "soil_recommendation":
+        # m-1: direction words only bound to a comparison (a reading name, a number, threshold / baseline)
+        dirs = set(" ".join(_DIR_WORDS.values()).split())
+        for i, w in enumerate(toks):
+            if w in dirs and (i == 0 or (toks[i - 1], w) not in tb) and not _near(toks, i, _dir_anchor):
+                return f"'{w}' not bound to a reading or threshold"
+        # status words: "no" only in "no action"; ok / fine / within only on ok facts (or "would be OK if")
+        ws = _TOKEN_RE.findall(low)
+        for i, w in enumerate(ws):
+            prev, nxt = (ws[i - 1] if i else ""), ws[i + 1:i + 3]
+            if w == "no" and "action" not in nxt and (w, nxt[0] if nxt else "") not in tb:
+                return "'no' not bound to 'no action'"
+            if w in ("ok", "okay", "fine", "within") and f.get("action") not in ("ok", None) \
+                    and not (w == "ok" and (prev == "be" or nxt[:1] == ["if"])) and (prev, w) not in tb:
+                return f"status '{w}' contradicts action {f.get('action')}"
+        # roles: the MODEL agrees / disagrees, a PERSON checks
+        for m in re.finditer(r"\b(?:dis)?agree\w*", raw):
+            if "model" not in re.findall(r"[a-z]+", raw[:m.start()])[-3:]:
+                return "agreement not attributed to the model"
+        if re.search(r"\bmodel\s+(?:\w+\s+){0,2}check", raw):
+            return "model / person roles swapped"
+    elif kind == "ripeness":
+        lab = f.get("label")
+        for m in re.finditer(r"\bready\b", low):                        # P5-M-1 (2)
+            before = low[:m.start()].split()[-2:]
+            if lab in ("unripe", "underripe") and not ({"not", "nearly", "almost"} & set(before)
+                                                       or any(b.endswith("n't") for b in before)):
+                return f"{lab} bunch called ready"
+        for m in re.finditer(r"\b(?:not|no|never)\b|n't\b", low):
+            if "ready" not in re.findall(r"[a-z]+", low[m.end():])[:2]:
+                return "negation not bound to 'ready'"
+        for m in re.finditer(r"\bshort(?:er|est)?\b", low):
+            if not re.match(r"\s+(?:harvest\s+)?rounds?\b", low[m.end():]):
+                return "'shorter' not bound to the round"
+    elif kind == "estate":
+        # m-1: each block ID belongs to the role phrase nearest to it (crew shortage / satellite flag / soil action)
+        roles = {"crew": (r"\b(?:crew|short\w*|understaff\w*)", f.get("blocks_short_of_crew") or []),
+                 "satellite": (r"\b(?:satellite|screening|flag\w*|ndvi|closer\s+look|sentinel)",
+                               f.get("ndvi_flagged_blocks") or [])}
+        for sent in _sentences(low):
+            kws = [(m.start(), m.end(), r) for r, (pat, _) in roles.items() for m in re.finditer(pat, sent)]
+            kws += [(a, b, "action") for a, b, _ in _action_mentions(sent)]
+            if not kws:
+                continue
+            for m in _ID_RE.finditer(sent):
+                mid = (m.start() + m.end()) / 2
+                role = min(kws, key=lambda k: min(abs(mid - k[0]), abs(mid - k[1])))[2]
+                if role != "action" and not any(_same_block(m.group(), b) for b in roles[role][1]):
+                    return f"block {m.group().upper()} named as {role} but not in that fact"
+    return None
+
+
 def guard(text: str, f: dict) -> str | None:
     """Return None if the reply passes the numeric/action/ID guard, else the rejection reason."""
+    if any(unicodedata.category(ch) == "Cf" for ch in text or ""):
+        return "invisible format characters"                      # P5-m-2: zero-width / BOM / joiners
     if not text or not text.strip():
         return "empty"
     if len(text.split()) > 90:
@@ -582,7 +807,7 @@ def guard(text: str, f: dict) -> str | None:
     sents = _sentences(low)
     if any(re.fullmatch(r"\s*(?:no|nope|not|not really|never|none)\s*", s) for s in sents):
         return "bare negation"
-    why = _fact_checks(low, f) or _allowlist_check(text, f) or _structural_p4(low, f)
+    why = _fact_checks(low, f) or _allowlist_check(text, f) or _structural_p4(low, f) or _slot_checks(text, f)
     if why:
         return why
     if f.get("kind") == "ripeness":
