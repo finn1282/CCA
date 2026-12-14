@@ -1,6 +1,24 @@
 # 07_verification/software: README
 
 ## Status
+**D70 pass 8 (D98 recheck) is complete (14 Dec 2026, `PASS_D70_P8.md`).** Code at HEAD `febd17e` (Software's D98 commits 3e608e4…febd17e).
+- Owner pytest **873 pass + 1 opt-in skip**. Smoke **passed**. GEE 17/17 + 20/20 (no GEE change).
+- P7 recheck:
+  - **P7-M-1 and P7-M-2 fixed**: A1–A12 on the D98 tokens, 16/18 rejected; the 2 accepted are harmless;
+  - P7-m-2 and P7-m-3 fixed (one overstatement left in 05);
+  - P7-m-1 partly fixed.
+- Fresh attack, 140 cases:
+  - **94/94 must-reject cases rejected, 0 leaks**: 50 removed words in template order, lead-in, needs/graded placement, markdown/HTML/strikethrough/links/code/invisible characters;
+  - 15 accepted "awkward append" cases, all minor (P8-m-1);
+  - 31 harmless oddities.
+- Shown text = checked text. S-33 is clean (20/20). Transport + `grafilab_check` 23/23: no key leak; non-JSON at steps 1–2 exits 1, step 3 exits 0.
+- Good rewordings 18/26 (31 % fall back to the template, 4 of them by design; P8-m-3).
+- **Verdicts:**
+  - (a) Azure **yes**;
+  - (b) LLM key **yes**, on an app redeployed from HEAD ≥ `febd17e`. The local zip is pre-D97, and `PROMPT_VERSION` was not bumped (P8-m-2);
+  - (c) EE run **yes**.
+
+Earlier status (D70 pass 7):
 **D70 pass 7 (D97 placeholder-locked phrasing) is complete (14 Dec 2026, `PASS_D70_P7.md`).** Code at HEAD `8f3b036` (Software's D97 commits 8324c03, 2604cbd, 8f3b036).
 - Owner pytest **706 pass + 1 opt-in skip**. Smoke **passed** (30/30). GEE 17/17 + 20/20 (P6-m-2 attribution fixed).
 - 101 fresh tokenised replies:
@@ -80,9 +98,15 @@ Results:
 - **Dashboard:** checked visually in the browser (D53, own tab, closed afterwards). Everything renders, Verify chain ✔, and "offline" shows when the backend stops.
 
 ## Latest pass
-`PASS_D70_P7.md` (D97 placeholder-lock recheck). Before it: `PASS_D70_P6.md` (P5 recheck + slot-binding attack + GEE v1_2), `PASS_D70_P5.md` (P4 recheck + D93 GEE static check), `PASS_D70_P4.md` (P3 recheck + pre-deploy gate), `PASS_D70_P3.md` (Phase 3 verification), `PASS_D70_P1.md` (Phase 1 code review, partial), `PASS_D70_PLAN.md` (plan review). Latest test pass: `PASS_3_REPORT.md`. Earlier passes: `PASS_2_REPORT.md`, `PASS_1_REPORT.md`.
+`PASS_D70_P8.md` (D98 recheck). Before it: `PASS_D70_P7.md` (D97 placeholder-lock recheck), `PASS_D70_P6.md` (P5 recheck + slot-binding attack + GEE v1_2), `PASS_D70_P5.md` (P4 recheck + D93 GEE static check), `PASS_D70_P4.md` (P3 recheck + pre-deploy gate), `PASS_D70_P3.md` (Phase 3 verification), `PASS_D70_P1.md` (Phase 1 code review, partial), `PASS_D70_PLAN.md` (plan review). Latest test pass: `PASS_3_REPORT.md`. Earlier passes: `PASS_2_REPORT.md`, `PASS_1_REPORT.md`.
 
 ## Open defects
+**Pass 8 (PASS_D70_P8):** minors only.
+- P8-m-1: an open fact (the "Reason:" list, the counterfactual's "if" clause, the "Soil actions:" list) can be continued by the next fact with `;` / "and" / "plus" / "with" / ":" / "(". The 05 sentence "cannot state a cause" overstates. Fix: keep the template's sentence breaks.
+- P8-m-2: `PROMPT_VERSION` is still `p2-tokens` (same cache keys; the deployed version cannot be checked), and §4b does not require a redeploy from HEAD before the key.
+- P8-m-3: 31 % false rejects. Also "Drone tile for block" is allowed on soil and ripeness records.
+- P7-M-1, P7-M-2, P7-m-2 and P7-m-3 are fixed; P7-m-1 is folded into P8-m-3.
+
 **Pass 7 (PASS_D70_P7):** P7-M-1 (estate: "N bunches at risk" is a separate fact, and block lists can be continued; `nlp.py:216–230`). P7-M-2 (relational connectives and role nouns in `CONNECTIVES` `nlp.py:306–311`: inverted/invented causes, "the result is ⟦no action needed⟧" after an override). Both are major and block the key, unless the Lead accepts the residual risk for M-2. P7-m-1 (32 % over-reject), P7-m-2 (`grafilab_check.py:183` non-JSON 200 → traceback, exit 1), P7-m-3 (README status row and 05 wording). P6-M-1…M-3 and P6-m-1 are superseded by D97 (the wrong-value class is closed); P6-m-2 is fixed.
 
 **Pass 6 (PASS_D70_P6):** P6-M-1 (soil/ripeness: bracketed/listed numbers unbound, counterfactual comparator reversible, ok → "action needed", "confidence low", "not not ready"), P6-M-2 (drone: "suspects"/"needs a ground check" without a number on a 0-suspect tile, "N palms … as suspects"), P6-M-3 (estate: `:` split hides role words, action lists check only the first ID, IDs next to "bunches"): all three major and they block the key. P6-m-1 (29 % over-reject), P6-m-2 (v1_2 citation is Descals et al. 2024, the app says 2021). Pass 5 items: B-1, m-2…m-5 closed; M-1/m-1 superseded by P6-M-1…M-3.
@@ -118,6 +142,8 @@ Plan-review list (status at the time of the plan review):
 | File | Content |
 |---|---|
 | `TEST_PLAN.md` | All test cases with status and evidence, plus the presentation-day rehearsal checklist (§H) |
+| `PASS_D70_P8.md` | Pass 8: P7 recheck, 140-case D98 attack, 26 good rewordings, transport + grafilab_check, docs, defects P8-m-1…m-3, verdicts a/b/c |
+| `tests/p8_token_adv8.py`, `tests/p8_transport.py`, `tests/pass_d70_p8_*.md` | Pass 8 scripts (D98 tokenisation) and raw outputs |
 | `PASS_D70_P6.md` | Pass 6: P5 recheck, 70 slot-binding attacks + 17 good phrasings, GEE fix/v1_2/doc-order recheck, defects P6-M-1…m-2, verdicts a/b/c |
 | `tests/p6_slot_adv6.py`, `tests/p6_gee_check.py`, `tests/pass_d70_p6_results.md` | Pass 6 scripts (slot attack, property-dropping fake `ee` + mask/JS/doc checks) and raw outputs |
 | `PASS_D70_P5.md` | Pass 5: P4 recheck, 47 + 13 new guard cases, transport vs fake Grafilab, D93 GEE static check + synthetic satellite.json, defects P5-B-1…m-5, verdicts a/b/c |
@@ -153,6 +179,7 @@ PY=../.venv/bin/python PORT=8833 TMPDIR=$S ./smoke_test.sh
 
 ## Next pass
 It is triggered by any of these:
+- a P8-m-1/m-2/m-3 fix (re-run `p8_token_adv8.py`, `p8_transport.py`, pytest), or the first real `grafilab_check.py` step-3 output and the Azure `/summary/estate` source once the key is set
 - the P4-M-1 guard fix (re-run `p3_guard_adv3.py` + `p4_guard_adv4.py`), the stakeholder's first real `grafilab_check.py` output
 - the P3-M-1 / P3-M-2 fixes, the SW-P14 M1 re-export, the Azure URL (device E2E over pinned TLS), the Grafilab endpoint
 - D70 code B3–B5 with tests, or the first Colab outputs (see `PASS_D70_PLAN.md` §11)
@@ -160,6 +187,14 @@ It is triggered by any of these:
 - the stakeholder's Kaggle D1→D2 model (MD-07)
 - the Azure URL (R-03/R-03b on the real `/home` share)
 - the Earth Engine `satellite.json`
+
+### Pass 8 reruns
+```bash
+PY=03_software/.venv/bin/python; SRC=$PWD/03_software/src; T=07_verification/software/tests
+$PY $T/p8_token_adv8.py $SRC          # P7 recheck (18), 140 D98 attacks, 26 good rewordings, S-33, summarise() stub
+$PY $T/p8_transport.py $SRC 8883      # fake Grafilab + grafilab_check steps 1-3 incl. non-JSON 200s (fake key, localhost)
+```
+The p7 scripts use the D97 token numbering and are superseded (their replies now fail on order / "Reason:" being inside ⟦F3⟧).
 
 ### Pass 7 reruns
 ```bash
