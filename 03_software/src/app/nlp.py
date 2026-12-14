@@ -40,6 +40,7 @@ _call_lock = threading.Lock()          # one LLM call at a time (NOT db._lock)
 _recent: deque[float] = deque()        # timestamps of recent calls (rate cap), changed under _call_lock
 _inflight: list[threading.Thread] = []  # HTTP threads still alive after a timeout (m-2)
 RATE_PER_MIN = 30
+_rejected: dict[str, bool] = {}        # keys whose LLM reply the guard rejected (P3-m-2: do not re-ask)
 STATS = {"llm_calls": 0, "llm_ok": 0, "guard_rejected": 0, "timeouts": 0, "errors": 0, "cache_hits": 0}
 
 
@@ -153,13 +154,16 @@ def template(f: dict) -> str:
 def estate_facts(plan: dict, cascade: dict, chain: dict, soil: list[dict]) -> dict:
     blocks = [b for b in plan.get("blocks", []) if b.get("bunches_at_risk")] if plan.get("available") else []
     flagged = ((cascade.get("stage1_satellite") or {}).get("flagged") or []) if cascade.get("available") else []
+    # P3-m-1: device-supplied block IDs enter the facts only if they match the estate block pattern
+    # P3-m-2: no volatile fields (record count) so the facts, and so the LLM cache key, change only on a real change
     return {"kind": "estate",
             "soil_actions": [{"block": s["block_id"], "action": s["recommendation"]["action"]} for s in soil
-                             if s["recommendation"]["action"] != "ok"],
+                             if s["recommendation"]["action"] != "ok"
+                             and isinstance(s.get("block_id"), str) and _BLOCK_RE.match(s["block_id"])],
             "crew": plan.get("crew"), "blocks_short_of_crew": [b["block_id"] for b in blocks],
             "bunches_at_risk": sum(b.get("bunches_at_risk", 0) for b in blocks),
             "ndvi_flagged_blocks": [x["block_id"] for x in flagged],
-            "chain_ok": chain.get("ok"), "records": chain.get("checked"), "simulated": True}
+            "chain_ok": chain.get("ok"), "simulated": True}
 
 
 def template_estate(f: dict) -> str:
@@ -176,7 +180,8 @@ def template_estate(f: dict) -> str:
         parts.append(f"Crew of {f['crew']} covers all ripe bunches.")
     if f["ndvi_flagged_blocks"]:
         parts.append("Satellite screening flags " + ", ".join(f["ndvi_flagged_blocks"]) + " for a closer look.")
-    parts.append(f"Evidence chain {'intact' if f['chain_ok'] else 'BROKEN'} ({f['records']} records).")
+    n = f" ({f['records']} records)" if f.get("records") is not None else ""
+    parts.append(f"Evidence chain {'intact' if f['chain_ok'] else 'BROKEN'}{n}.")
     parts.append("Estate figures are simulated.")
     return " ".join(parts)
 
@@ -506,7 +511,9 @@ def summarise(facts: dict, use_llm: bool = True) -> dict:
         model = settings()["model"]
         k = _key(model, facts)
         hit = db.q("SELECT text, source FROM summaries WHERE key=?", (k,))
-        if hit:
+        if not hit and k in _rejected:                    # P3-m-2: same facts were already rejected → no new call
+            res["status"] = "guard-rejected:cached"
+        elif hit:
             STATS["cache_hits"] += 1
             res.update(text=hit[0]["text"], source=hit[0]["source"], status="cached", cached=True)
         else:
@@ -518,6 +525,9 @@ def summarise(facts: dict, use_llm: bool = True) -> dict:
                     STATS["guard_rejected"] += 1
                     log.info("LLM reply rejected by guard (%s); template used", why)
                     res["status"] = f"guard-rejected:{why}"
+                    _rejected[k] = True
+                    while len(_rejected) > 500:
+                        _rejected.pop(next(iter(_rejected)))
                 else:
                     STATS["llm_ok"] += 1
                     res.update(text=text, source=f"llm:{model}")

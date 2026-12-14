@@ -608,10 +608,13 @@ $("palm-th").oninput = drawDrone;
 $("gano-th").oninput = drawDrone;
 
 // ---------- D9: estate brief (template at once, AI-phrased swap when it returns)
+let lastBriefTmpl = null, lastBriefShown = null;
 async function renderBrief() {
   const t = await get("/summary/estate?llm=false");
-  $("brief").textContent = t.text; $("brief-chip").innerHTML = chipFor(t.source);
-  get("/summary/estate").then((s) => { if (s.source !== "template") { $("brief").textContent = s.text; $("brief-chip").innerHTML = chipFor(s.source); } }).catch(() => {});
+  const show = (x) => { $("brief").textContent = x.text; $("brief-chip").innerHTML = chipFor(x.source); };
+  if (t.text === lastBriefTmpl) { show(lastBriefShown || t); return; }   // P3-m-2: LLM only when the facts changed
+  lastBriefTmpl = t.text; lastBriefShown = null; show(t);
+  get("/summary/estate").then((s) => { if (s.source !== "template") { lastBriefShown = s; show(s); } }).catch(() => {});
 }
 
 // ---------- main loop
