@@ -621,7 +621,8 @@ def infer_drone(request: Request, _=Depends(admin_auth), body: bytes = Depends(_
         return JSONResponse(status_code=503, content=res)   # status "not_yet_available"; no evidence appended
     src = res.get("source") or {}
     record = {"output": {"action": "screen",
-                         "reason": f"{res['palm_count']} palms counted, {res['ganoderma_suspects']} Ganoderma suspects "
+                         "reason": f"{res['palm_count']} palms counted, {res['ganoderma_suspects']} Ganoderma "
+                                   f"suspect{'' if res['ganoderma_suspects'] == 1 else 's'} "
                                    "(screening, not diagnosis)",
                          "palm_count": res["palm_count"], "ganoderma_suspects": res["ganoderma_suspects"],
                          "palms": res["palms"][:DRONE_TOP_N], "thresholds": res.get("thresholds"),

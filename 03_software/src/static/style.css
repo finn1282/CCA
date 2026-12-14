@@ -19,6 +19,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.45 syst
 .model-chips { flex-basis: 100%; display: flex; gap: 6px; flex-wrap: wrap; }
 .mchip { font-size: 13px; padding: 2px 8px; border-radius: 6px; background: rgba(255,255,255,.95); color: var(--ink); font-weight: 600; }
 .mchip i { font-style: normal; font-weight: 800; }
+#brief-card { align-self: start; }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 16px 20px; max-width: 1900px; margin: 0 auto; }
 @media (max-width: 1200px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } .span2 { grid-column: auto !important; } }
@@ -110,6 +111,7 @@ a { color: var(--info); font-weight: 600; }
 .tbl th, .tbl td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; vertical-align: top; }
 .tbl th { position: sticky; top: 0; background: var(--card); }
 .tbl td.wrap { white-space: normal; min-width: 240px; }
+.tbl td.mspo { white-space: normal; min-width: 100px; font-size: 14px; }
 .mspo .c { margin: 8px 0; font-size: 15px; }
 .mspo .track { background: var(--bg); border-radius: 5px; height: 12px; overflow: hidden; margin-top: 3px; }
 .mspo .fill { height: 100%; background: var(--green); } .mspo .gap .fill { background: var(--red); width: 4px; }

@@ -17,11 +17,11 @@ PASS repeat (device_id, seq) idempotent
 PASS calibration GET as device
 PASS command delivered once
 PASS ripeness inference
-     camera: unripe 0.374 | Not ready — re-check in about two harvest rounds (~20 days) | ev_000023
+     camera: ripe 0.302 | Harvest this round | ev_000024
 PASS heat-map PNG served
 PASS latest shows sim-01
 PASS evidence chain verified
-     All 23 records intact (SHA-256 chain)
+     All 24 records intact (SHA-256 chain)
 PASS audit pack VERIFIED + head hash + clauses
 PASS harvest plan
      harvest: 424 bunches at risk; A2:2, C1:3, A3:2, C2:1, B3:2, C3:2, DEMO-A1:6, B1:12, B2:0

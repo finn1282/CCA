@@ -131,7 +131,7 @@
       <div class="stage">
         <h3><span class="num">2</span> Drone tile (M3 suspects · M4 palm count) <span id="drone-lab"></span></h3>
         <div class="row"><label>Tile <select id="tile-pick"></select></label><button id="tile-run">Run detector</button><span id="drone-msg" class="note"></span></div>
-        <div class="canvas-wrap"><canvas id="drone-canvas" width="640" height="400"></canvas><p id="drone-empty" class="empty">Drone screening not yet available: the M3/M4 model has not been trained yet (Colab run pending).</p></div>
+        <div class="canvas-wrap"><canvas id="drone-canvas" width="640" height="400"></canvas><p id="drone-empty" class="empty">Loading drone tiles…</p></div>
         <label class="slider">Palm confidence ≥ <input type="range" id="palm-th" min="5" max="95" value="25"> <span id="palm-th-v">0.25</span></label>
         <label class="slider">Ganoderma suspect ≥ <input type="range" id="gano-th" min="5" max="95" value="50"> <span id="gano-th-v">0.50</span></label>
         <div class="kpis"><div><b id="palm-n">—</b><span>palms (M4)</span></div><div><b id="gano-n" class="act-txt">—</b><span>Ganoderma suspects (M3)</span></div></div>

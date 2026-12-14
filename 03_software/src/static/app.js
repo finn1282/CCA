@@ -200,7 +200,7 @@ function drawFlow(e) {
     steps.push(step("M2 advice <span class='lab RULE-BASED'>RULE-BASED</span>", esc(o.harvest_advice || "")));
   } else if (e.kind === "ganoderma_screening") {
     steps.push(step("Drone tile", r.image ? `<img src="${esc(r.image)}" alt="drone tile" style="width:100%;border-radius:4px">` : "—"));
-    steps.push(step("M4 count · M3 screen", `<div class="act">${o.palm_count ?? "—"} palms</div><span class="act-txt"><b>${o.ganoderma_suspects ?? "—"}</b> Ganoderma suspects</span><br><span class="muted">${esc(o.model_version || "")} · illustrative tile</span>`, o.ganoderma_suspects ? "red" : "green"));
+    steps.push(step("M4 count · M3 screen", `<div class="act">${o.palm_count ?? "—"} palms</div><span class="act-txt"><b>${o.ganoderma_suspects ?? "—"}</b> Ganoderma suspect${o.ganoderma_suspects === 1 ? "" : "s"}</span><br><span class="muted">${esc(o.model_version || "")} · illustrative tile</span>`, o.ganoderma_suspects ? "red" : "green"));
   } else {
     steps.push(step(esc(e.kind), `<div class="act">${esc(o.action || o.label || "")}</div>${esc(o.reason || "")}`));
   }
@@ -252,7 +252,7 @@ async function renderCoverage() {   // S-32: server caches verify by chain head 
   $("mspo-scope").textContent = selBlock ? `block ${selBlock}` : "whole estate";
   const max = Math.max(1, ...c.criteria.map((k) => k.records));
   $("mspo").innerHTML = c.criteria.map((k) => `<div class="c ${k.status === "evidenced" ? "" : "gap"}">
-    <b>${esc(k.title)}</b> <span class="${k.status === "evidenced" ? "ok-txt" : "act-txt"}">${k.status === "evidenced" ? `✔ ${k.records} records` : "✘ missing evidence"}</span>
+    <b>${esc(k.title)}</b> <span class="${k.status === "evidenced" ? "ok-txt" : "act-txt"}">${k.status === "evidenced" ? `✔ ${k.records} record${k.records === 1 ? "" : "s"}` : "✘ missing evidence"}</span>
     <div class="track"><div class="fill" style="width:${k.status === "evidenced" ? Math.max(4, (k.records / max) * 100) : 0}%"></div></div>
     <span class="note">${esc(k.ref)}</span></div>`).join("");
   renderChain();
@@ -288,8 +288,8 @@ async function renderEvidence() {
     const d = o.action || o.label || e.record.decision || "";
     const why = o.reason || o.explanation || "";
     return `<tr><td class="mono"><a href="${withTok(`${API}/evidence/${e.evidence_id}`)}" target="_blank">${e.evidence_id}</a></td><td>${e.created_at.slice(5, 19).replace("T", " ")}</td>
-      <td>${esc(e.kind)}</td><td>${esc(e.block_id ?? "—")}</td><td class="wrap"><b>${esc(d)}</b> ${o.simulated ? lab("SIMULATED") : ""} <span class="muted">${esc(why)}</span></td>
-      <td>${e.mspo.join(", ")}</td><td class="mono">${e.hash.slice(0, 10)}</td></tr>`;
+      <td class="mspo">${esc(e.kind.replace(/_/g, " "))}</td><td>${esc(e.block_id ?? "—")}</td><td class="wrap"><b>${esc(d)}</b> ${o.simulated ? lab("SIMULATED") : ""} <span class="muted">${esc(why)}</span></td>
+      <td class="mspo">${esc(e.mspo.join(", ").replace(/_/g, " "))}</td><td class="mono">${e.hash.slice(0, 10)}</td></tr>`;
   }).join("") || '<tr><td colspan="7" class="muted">No records for this filter.</td></tr>';
 }
 $("ev-nonok").onchange = renderEvidence;
@@ -509,7 +509,9 @@ const cutPlugin = {   // horizontal dashed line at the z threshold
     const { ctx, chartArea: ar, scales: { y } } = c, py = y.getPixelForValue(opt.y);
     ctx.save(); ctx.strokeStyle = css("--red"); ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
     ctx.beginPath(); ctx.moveTo(ar.left, py); ctx.lineTo(ar.right, py); ctx.stroke();
-    ctx.fillStyle = css("--red"); ctx.font = "bold 13px system-ui"; ctx.fillText(`cut z = ${opt.y}`, ar.left + 4, py - 5); ctx.restore();
+    ctx.font = "bold 13px system-ui"; const lbl = `cut z = ${opt.y}`, lw = ctx.measureText(lbl).width;
+    ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fillRect(ar.left + 2, py - 20, lw + 6, 16);
+    ctx.fillStyle = css("--red"); ctx.fillText(lbl, ar.left + 5, py - 7); ctx.restore();
   },
 };
 async function renderCascade() {
@@ -547,11 +549,13 @@ function renderGround() {
   let ranked = s3.ranked || [];
   if (selBlock && s2.block && selBlock !== s2.block) ranked = [];
   $("ground-basis").textContent = (s2.source ? `Ranks the ${s3.basis || "pre-computed screening file"} (${s2.source}). ` : "") +
-    (s2.latest_live ? `A live detector run (${s2.latest_live.evidence_id}: ${s2.latest_live.palm_count} palms, ${s2.latest_live.ganoderma_suspects} suspects) is logged as evidence but does not re-rank this list. ` : "") + s3.note;
+    (s2.latest_live ? `A live detector run (${s2.latest_live.evidence_id}: ${s2.latest_live.palm_count} palms, ${s2.latest_live.ganoderma_suspects} suspect${s2.latest_live.ganoderma_suspects === 1 ? "" : "s"}) is logged as evidence but does not re-rank this list. ` : "") + s3.note;
   const top = Math.max(0.001, ...ranked.map((p) => p.priority));
   $("ground-list").innerHTML = ranked.map((p) => `<li><b>${esc(p.palm_id)}</b> p = ${p.p_ganoderma}${p.dist_to_confirmed_m != null ? ` · ${p.dist_to_confirmed_m} m from a survey-recorded case` : ""}
     <div class="pbar" style="width:${(p.priority / top) * 100}%"></div></li>`).join("") ||
-    `<li class="muted" style="list-style:none">${s2.source ? "No palms above the threshold." : "Not yet available: needs the M3/M4 screening file from the Colab run."}</li>`;
+    `<li class="muted" style="list-style:none">${!s2.source ? "Not yet available: needs the M3/M4 screening file from the Colab run."
+      : s2.survey_cases ? `No further palms at p ≥ ${s3.threshold_p} to check. The ${s2.survey_cases} detected crown(s) matching a D4 field-survey Ganoderma record are already known cases.`
+      : `No palms at p ≥ ${s3.threshold_p} on this tile.`}</li>`;
 }
 
 async function loadTiles() {
@@ -565,7 +569,8 @@ async function loadTiles() {
     $("gano-th").value = Math.round(t.model.thresholds.ganoderma_conf * 100);
   }
   if (t.attribution) $("drone-note").textContent = `${t.note || "D4 survey tiles (Indonesia) shown against demo block DEMO-A1: illustrative only."} ${t.attribution}`;
-  if (!ok) $("drone-empty").textContent = t.model && t.model.available ? "No demo tiles bundled yet." : "Drone screening not yet available: the M3/M4 model has not been trained yet (Colab run pending).";
+  $("drone-empty").textContent = ok ? "Pick a tile and click Run detector. Boxes appear here: green = palm crown (M4), red = Ganoderma suspect (M3)."
+    : t.model && t.model.available ? "No demo tiles bundled yet." : "Drone screening not available: no M3/M4 model is loaded on this server.";
   drawDrone();
 }
 $("tile-run").onclick = async () => {
@@ -588,13 +593,14 @@ function drawDrone() {
   // client-side re-filter (the server returned every crown above its own palm threshold)
   const palms = droneRes.palms.filter((p) => p.palm_score >= pt || p.p_ganoderma >= gt);
   let sus = 0;
-  ctx.lineWidth = Math.max(2, cv.width / 260); ctx.font = `bold ${Math.max(12, cv.width / 45)}px system-ui`;
+  const k = cv.width / (cv.clientWidth || cv.width);   // canvas px per screen px: keep labels readable on a projector
+  ctx.lineWidth = Math.max(2, 3 * k); ctx.font = `bold ${Math.round(16 * k)}px system-ui`;
   for (const p of palms) {
     const s = p.p_ganoderma >= gt; sus += s;
     const [x1, y1, x2, y2] = p.box;
     ctx.strokeStyle = s ? "#ff2d2d" : "#39ff6a";
     ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
-    if (s) { ctx.fillStyle = "#ff2d2d"; ctx.fillText(p.p_ganoderma.toFixed(2), x1 + 2, y1 - 4); }
+    if (s) { ctx.fillStyle = "#ff2d2d"; ctx.fillText(p.p_ganoderma.toFixed(2), x1 + 2, y1 > 20 * k ? y1 - 4 * k : y1 + 18 * k); }
   }
   $("palm-n").textContent = palms.length; $("gano-n").textContent = sus;
 }
