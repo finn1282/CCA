@@ -32,7 +32,7 @@
 |---|---|---|
 | Day before | Full rehearsal on the same hotspot, power and projector. Run TEST_PLAN §H R-01…R-13 and this file's §4 drill. Time the whole talk with the presenter window | ☐ |
 | Day before | Chrome: zoom 100 %, notifications off, bookmarks bar hidden; laptop sleep/power saving off | ☐ |
-| Day before | Take a phone photo of the A5 FFB print and save it on the laptop as the prepared image for `CAMERA_CMD`; fill the real paths in `config.js` (`RESTART_CMD`, `CAMERA_CMD`) | ☐ |
+| Day before | Save the original D1 test-split file that was printed for the A5 FFB print, and already checked through camera → `/infer` (`03_software/06_implementation_guide_beginner.md` §9, `training/ripeness/d1_test_photos.py`; D85), on the laptop as the prepared image for `CAMERA_CMD`. Not a phone photo of the print; fill the real paths in `config.js` (`RESTART_CMD`, `CAMERA_CMD`) | ☐ |
 | 30 min | Start the standby laptop backend: `cd 03_software/src && ../.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000` with the same `SAWIT_DEVICE_KEYS` as the cloud; check `GET /api/v1/health` on the primary | ☐ |
 | 30 min | Fresh demo DB (R-13: new `SAWIT_RUNTIME_DIR`) so the evidence log starts clean; 3 warm-up readings | ☐ |
 | 20 min | Start the presentation server: `cd 06_presentation && python -m http.server 8080`; open `http://localhost:8080/` in Chrome | ☐ |
@@ -55,7 +55,7 @@
 | Sensor reads `--` | NO DATA (amber) | Reseat the wire | "Failed sensors are sent as null, never faked." |
 | Laptop is primary and its backend crashed | Health light red; F does nothing (it points at the same laptop) | Press **S**, copy the **restart** command (same `SAWIT_RUNTIME_DIR`, same `SAWIT_DEVICE_KEYS`), run it, wait ~5 s, press **U** | "The node keeps deciding locally on the OLED while the server restarts." |
 | Hotspot lost | Nodes show LOCAL / NO NET; cloud health red | Press **F** (laptop dashboard on localhost still works with no network), then **S** and run the simulator against localhost to continue the beats | "No signal under the canopy is normal: the edge keeps working and buffers." |
-| Camera offline | Capture gives nothing; CAM unreachable | Press **S**, run the **camera** command (posts the prepared FFB photo once as cam-01), then show the camera panel | "Here is the same grade from the estate's camera feed." |
+| Camera offline | Capture gives nothing; CAM unreachable | Press **S**, run the **camera** command (posts the prepared D1 test photo once as cam-01), then show the camera panel | "Here is the same grade from the estate's camera feed." |
 | Running long | Presenter clock amber/red | Merge PLAIN + NUTRIENT into one line. At **9:40**, skip the **harvester** beat (never the camera): click "Screening cascade" in the rail | — |
 There is **no video fallback** (D48). If everything fails, finish the beats verbally on the OLED/LEDs (LOCAL mode) and move to scene 9 at 10:15.
 

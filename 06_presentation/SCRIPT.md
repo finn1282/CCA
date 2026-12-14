@@ -106,6 +106,7 @@ Keep each answer to about 20 seconds. If unsure, say what the report says and of
 
 ### Demo and novelty ([Member 5])
 - **How accurate is the ripeness model?** "Validation plan: train on one country's data, test on Malaysian data; results come from the pilot." *(Never quote a figure, D51.)*
+- **Was the ripeness model trained on Malaysian bunches?** "No. It was trained on a public Indonesian bunch dataset, so it is labelled provisional for Malaysian bunches. The demo photo comes from that dataset's held-out test set, and the pilot retrains and validates on estate photos before go-live." *(No figures, D51.)*
 - **Is the demo running on Azure right now?** Answer truthfully with the backend chosen at rehearsal: "Today's backend is [the cloud deployment / this laptop]; the production design is the Azure architecture we showed."
 - **Why are pH and TDS measured in a cup and not in soil?** Those probes are liquid probes, so they measure a soil-water slurry. That's standard practice for these sensors. The demo stands in for the IoT soil-sensing layer.
 - **Why is fertilise labelled "simulated"?** No public dataset links soil-sensor readings to fertiliser outcomes. The advice uses literature thresholds now, and the roadmap replaces them with estate-trained models.
