@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
@@ -423,12 +424,25 @@ def screening(z: float = -1.5, p: float = 0.3, _=Depends(read_auth)) -> dict:
                 "evidence_id": last[0]["evidence_id"], "created_at": last[0]["created_at"],
                 "palm_count": o.get("palm_count"), "ganoderma_suspects": o.get("ganoderma_suspects"),
                 "tile": (o.get("source") or {}).get("tile"), "model_version": o.get("model_version")}
-    return c
+    return _no_metrics(c)
 
 
 @app.get("/api/v1/satellite")
 def satellite(_=Depends(read_auth)) -> dict:
     return analytics.satellite()
+
+
+_METRIC_KEY = re.compile(r"metric|accura|recall|precision|map50|mae|f1|test_n", re.I)
+
+
+def _no_metrics(d):
+    """S-27/D51 (P3-M-2): read endpoints never carry metric numbers by default. Drops every metric-like key,
+    recursively; the only gated route to metrics is GET /models?include_metrics=true + serving_path_verified."""
+    if isinstance(d, dict):
+        return {k: _no_metrics(v) for k, v in d.items() if not _METRIC_KEY.search(str(k))}
+    if isinstance(d, list):
+        return [_no_metrics(v) for v in d]
+    return d
 
 
 @app.get("/api/v1/meta")
@@ -437,8 +451,8 @@ def meta(_=Depends(read_auth)) -> dict:
             "thresholds": {"moisture_low": C.MOISTURE_LOW, "moisture_high": C.MOISTURE_HIGH, "ph_lime": C.PH_LIME,
                            "ph_watch_top": C.PH_WATCH_TOP,
                            "ph_typical_top": C.PH_TYPICAL_TOP, "ph_high": C.PH_HIGH, "tds_default_margin": C.TDS_DEFAULT_MARGIN},
-            "actions": list(recommender.rules.PRIORITY), "ripeness_model": inference.model_info(),
-            "fertiliser_model": (recommender._tree() or {}).get("meta")}
+            "actions": list(recommender.rules.PRIORITY), "ripeness_model": _no_metrics(inference.model_info()),
+            "fertiliser_model": _no_metrics((recommender._tree() or {}).get("meta"))}
 
 
 @app.get("/api/v1/health")
@@ -583,7 +597,7 @@ async def _raw_body(request: Request) -> bytes:
 
 @app.get("/api/v1/drone/tiles")
 def drone_tiles(_=Depends(read_auth)) -> dict:
-    return drone.list_tiles()
+    return _no_metrics(drone.list_tiles())
 
 
 @app.post("/api/v1/infer/drone")

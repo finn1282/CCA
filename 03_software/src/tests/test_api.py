@@ -303,3 +303,53 @@ def test_audit_pack_cites_mspo_parts(client):
     client.post("/api/v1/readings", json=reading(soil_ph=3.8), headers=SOIL)
     pack = client.get("/api/v1/evidence/export").text
     assert "MS 2530-3-2:2022 4.1.3.1" in pack and "MS 2530-4-1:2022 4.2.2" in pack and "MS 2530:2022" not in pack
+
+
+# ---------------------------------------------------------------- P3-M-2 (S-27/D51): no metric numbers by default
+_METRIC_KEY = __import__("re").compile(r"metric|accura|recall|precision|map50|mae|f1|test_n", __import__("re").I)
+
+
+def _metric_numbers(d, path=""):
+    """Paths of metric-like keys whose value holds any number (a label string or null is fine)."""
+    def has_num(v):
+        if isinstance(v, bool) or v is None or isinstance(v, str):
+            return False
+        if isinstance(v, (int, float)):
+            return True
+        vs = v.values() if isinstance(v, dict) else v if isinstance(v, list) else []
+        return any(has_num(x) for x in vs)
+    out = []
+    if isinstance(d, dict):
+        for k, v in d.items():
+            if _METRIC_KEY.search(str(k)) and has_num(v):
+                out.append(f"{path}/{k}")
+            out += _metric_numbers(v, f"{path}/{k}")
+    elif isinstance(d, list):
+        for i, v in enumerate(d):
+            out += _metric_numbers(v, f"{path}[{i}]")
+    return out
+
+
+def test_no_metric_numbers_in_default_read_endpoints(client, monkeypatch):
+    from app import inference
+    fake_m1 = {"model_version": "m1-test", "classes": ["unripe", "underripe", "ripe", "overripe"],
+               "metrics_summary": {"d1_test": 0.9165, "d2_malaysia_test_after_head_finetune": 0.9221},
+               "metrics_summary_serving_path": {"d1_test": 0.9165}, "test_n": 1234, "test_accuracy": 0.9111}
+    monkeypatch.setattr(inference, "model_info", lambda: dict(fake_m1))
+    client.post("/api/v1/readings", json=reading(), headers=SOIL)
+    paths = ["/api/v1/meta", "/api/v1/screening", "/api/v1/models", "/api/v1/drone/tiles", "/api/v1/satellite",
+             "/api/v1/harvest/plan", "/api/v1/latest", "/api/v1/compliance/coverage", "/api/v1/evidence",
+             "/api/v1/summary/estate?llm=false", "/api/v1/health"]
+    for p in paths:
+        r = client.get(p)
+        assert r.status_code == 200, (p, r.text)
+        assert _metric_numbers(r.json()) == [], (p, _metric_numbers(r.json()))
+        for v in ("0.9221", "0.9165", "0.9111", "0.852", "0.8636", "0.932", "0.8838"):
+            assert v not in r.text, (p, v)
+    # the never-exported head-finetune number and the M6 simulated accuracy are gone from /meta
+    m = client.get("/api/v1/meta").json()
+    assert "metrics_summary" not in m["ripeness_model"] and m["ripeness_model"]["model_version"] == "m1-test"
+    assert m["thresholds"] and m["actions"]          # what the dashboard reads from /meta is still there
+    assert "metrics" not in client.get("/api/v1/screening").json().get("stage2_drone", {})
+    # /models: still null even when asked, because no meta carries serving_path_verified
+    assert all(c["metrics"] is None for c in client.get("/api/v1/models?include_metrics=true").json()["models"])

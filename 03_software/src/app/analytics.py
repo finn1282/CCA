@@ -89,8 +89,9 @@ def cascade(z_threshold: float = -1.5, p_threshold: float = 0.3) -> dict:
         "stage1_satellite": {"source": sat_src, "threshold_z": z_threshold, "blocks_total": len(blocks), "flagged": flagged},
         "stage2_drone": {"source": scr.get("source") if scr else None, "block": scr.get("block_id") if scr else None,
                          "palms_scored": len(scr["palms"]) if scr else 0,
-                         "survey_cases": sum(bool(p.get("confirmed")) for p in scr["palms"]) if scr else 0, "image": scr.get("image") if scr else None,
-                         "metrics": scr.get("metrics") if scr else None},
+                         "survey_cases": sum(bool(p.get("confirmed")) for p in scr["palms"]) if scr else 0, "image": scr.get("image") if scr else None},
+        # P3-M-2 (S-27/D51): screening.json's internal test metrics are never returned here; the gated route is
+        # GET /models?include_metrics=true once serving_path_verified is set.
         "stage3_ground": {"threshold_p": p_threshold, "ranked": ground[:15],
                           "note": "Screening, not diagnosis: ranked palms go for ground/GSM confirmation (SPEC §8)."},
     }
