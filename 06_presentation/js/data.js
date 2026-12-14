@@ -38,16 +38,15 @@ SAWIT.SCENES = [
            "Roadmap: pilot -> scale and integrate -> optimise and extend. Measure a baseline first.",
            "Risks on likelihood x impact. Click a chip to show its mitigation.",
            "Top two risks are data and people, so a human approves every decision in the pilot. Hand over to [Member 5]: 'let's show you one'."] },
-  { id: "demo", title: "Live demo", speaker: "[Member 5] + [Member 3]", dur: 165,
-    cues: ["[M5] 0:00 Pot = one block. Node sends moisture, pH, nutrients, temperature every 10 s.",
-           "[M5] 0:15 Pot is dry: red IRRIGATE, reason + counterfactual.",
-           "[M5] 0:35 Pour ~100 mL, press send. Green OK + new evidence row.",
-           "[M5] 0:55 Probes to PLAIN cup ([Member 4] has it rinsed and ready), press send: amber FERTILISE (simulated agronomy).",
-           "[M5] 1:15 Probes to NUTRIENT cup, press send: SKIP FERTILISER, saving cost and runoff.",
-           "[M5] 1:35 FFB print under the camera; [M3] clicks Capture. Label, confidence, heat-map.",
-           "[M3] 1:55 Harvester allocation (SIMULATED estate): set crew 30 -> 20, bunches at risk rise. SKIP this beat if the clock is past 9:40.",
-           "[M3] 2:15 Screening cascade: satellite flags B2 and C1 (placeholder until the satellite pipeline runs on real Sentinel-2 imagery); drone stage not yet available, so the ground list waits on it.",
-           "[M5] 2:30 Verify chain -> VERIFIED; open the MSPO audit pack. 'And that becomes evidence.'"] },
+  { id: "demo", title: "Live demo: one dashboard, every model", speaker: "[Member 5] + [Member 3]", dur: 165,
+    cues: ["[M5] 0:00 Header: one chip per model, each with an honest label (REAL DATA / RULE-BASED / SIMULATED / KNOWLEDGE-BASED); summaries chip TEMPLATE or AI-PHRASED. [M3] clicks map layer NDVI (B2, C1 flagged), then back to Soil action.",
+           "[M5] 0:25 Dry pot, press send. Decision flow: reading -> rules fired -> tree path -> IRRIGATE + counterfactual -> plain summary (chip) -> hash linked to the previous record.",
+           "[M5] 0:50 Pour ~100 mL, press send. New dot on the timeline, flow turns OK, new hash. If the clock is past 8:35, skip the PLAIN cup beat.",
+           "[M5] 1:05 Probes to PLAIN cup ([Member 4] holds it ready), press send: FERTILISE, SIMULATED agronomy label. Say 'after fertilising, the same rule says skip'. No NUTRIENT cup.",
+           "[M5] 1:20 D1 test-split FFB print under the camera; [M3] clicks Capture. Grade, confidence, heat-map overlay (slide opacity), M2 harvest advice RULE-BASED. No accuracy figure.",
+           "[M3] 1:45 Crew allocation (SIMULATED estate): crew 30 -> 20, bunches at risk rise. SKIP if the master clock is past 9:15.",
+           "[M3] 2:00 Cascade: satellite z-scores flag B2, C1 (SIMULATED). Pick D4 tile, Run detector: palm boxes (M4), red suspect (M3), ILLUSTRATIVE. Ground-check list. 'Screening, not diagnosis.'",
+           "[M5] 2:30 [M3] clicks Verify chain: green links; MSPO coverage bars; open the audit pack. 'And that evidence log is our main idea.'"] },
   { id: "novelty", title: "Novelty: explain-to-audit", speaker: "[Member 5]", dur: 65,
     cues: ["Every decision is a record: data, model, explanation, counterfactual, approval, block, MSPO clause. Each record is hashed and chained.",
            "Click 'Tamper' (pH 3.8 -> 5.0). The chain breaks from record 3. Then Undo: VERIFIED.",
@@ -76,17 +75,17 @@ SAWIT.BLOCKS = [
   { id: "C1", over: 0.14, ripe: 556, z: -1.58 }, { id: "C2", over: 0.06, ripe: 208, z: -0.93 }
 ];
 
-// Demo beats: which dashboard panel each beat scrolls to (ids from 03_software/src/static/index.html)
+// Demo beats (D70 dashboard, panels D0-D9): which dashboard element each beat scrolls to (ids from 03_software/src/static/index.html;
+// "mode" is the header pill, so beat 1 shows the top of the page: model chips, brief and estate map)
 SAWIT.DEMO_BEATS = [
-  { t: "0:00", who: "M5", label: "Soil node: live readings", panel: "soil-card" },
-  { t: "0:15", who: "M5", label: "Dry pot: IRRIGATE + reason", panel: "rec-card" },
-  { t: "0:35", who: "M5", label: "Water: OK + evidence row", panel: "ev-card" },
-  { t: "0:55", who: "M5", label: "PLAIN cup: FERTILISE", panel: "rec-card" },
-  { t: "1:15", who: "M5", label: "NUTRIENT cup: SKIP", panel: "rec-card" },
-  { t: "1:35", who: "M5", label: "Camera: ripeness + heat-map", panel: "cam-card" },
-  { t: "1:55", who: "M3", label: "Harvester allocation", panel: "harvest-card" },
-  { t: "2:15", who: "M3", label: "Screening cascade", panel: "cascade-card" },
-  { t: "2:30", who: "M5", label: "Verify chain + audit pack", panel: "ev-card" }
+  { t: "0:00", who: "M5", label: "Model chips + estate map", panel: "mode" },
+  { t: "0:25", who: "M5", label: "Dry pot: decision flow to hash", panel: "flow-card" },
+  { t: "0:50", who: "M5", label: "Water: OK + new hash", panel: "flow-card" },
+  { t: "1:05", who: "M5", label: "PLAIN cup: FERTILISE (simulated)", panel: "rec-card" },
+  { t: "1:20", who: "M5", label: "Camera: grade + heat-map", panel: "cam-card" },
+  { t: "1:45", who: "M3", label: "Crew allocation (skippable)", panel: "harvest-card" },
+  { t: "2:00", who: "M3", label: "Drone tile + ground-check list", panel: "cascade-card" },
+  { t: "2:30", who: "M5", label: "Verify chain + MSPO audit pack", panel: "ev-card" }
 ];
 
 // Evidence chain for the tamper moment (illustrative records; same scheme as evidence.py: sha256(prev + body))

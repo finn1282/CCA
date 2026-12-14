@@ -1,18 +1,24 @@
-// SawitSense presentation: demo configuration (edit at the rehearsal, D39).
-// The admin token for a cloud dashboard goes ONLY in the git-ignored config.local.js:
+// SawitSense presentation: demo configuration (edit at the rehearsal).
+// Hosting (D70d, supersedes the D39 laptop-primary option): the PRIMARY is the Azure App Service URL;
+// the laptop is only the OFFLINE BACKUP (key F). One backend at a time still applies (D39 S-05).
+// The admin token for the Azure dashboard goes ONLY in the git-ignored config.local.js:
 //   window.SAWIT_LOCAL = { token: "..." };
 window.SAWIT_CONFIG = {
-  // Primary backend chosen at the rehearsal: cloud (https://<app>.azurewebsites.net) if stable, else the laptop.
+  // PRIMARY = Azure App Service, e.g. "https://<app-name>.azurewebsites.net" (03_software/deploy/DEPLOY_AZURE.md).
+  // SET THIS ON THE DAY. The localhost default is only for rehearsing without Azure (or use ?dash=<url>).
   DASHBOARD_URL: "http://localhost:8000",
-  // Laptop backend used when the primary fails (key F). Same SAWIT_DEVICE_KEYS as the cloud (S-02).
+  // OFFLINE BACKUP = the laptop backend (key F), used only if Azure or the venue internet fails.
+  // Same code, models and SAWIT_DEVICE_KEYS as Azure (S-02); templates if no LLM key on the laptop.
   FALLBACK_URL: "http://localhost:8000",
   // Shown by key S (simulator mode). {BASE} is replaced with the backend URL that is active at the time.
-  // In cloud mode, add: --device <id> --key <key> using a key from SAWIT_DEVICE_KEYS.
+  // Against Azure (cloud mode), add: --device <id> --key <key> using a key from SAWIT_DEVICE_KEYS.
   SIMULATOR_CMD: "cd 03_software/src && ../.venv/bin/python simulator.py --scenario cycle --interval 2 --base {BASE}",
-  // Shown by key S too. If the LAPTOP is the primary, F has nowhere else to go: restart the backend with this
-  // command (same SAWIT_RUNTIME_DIR keeps the evidence log), then press U. Add SAWIT_DEVICE_KEYS=... if the devices use real keys.
+  // Shown by key S too. If the laptop BACKUP is active (after F) and its backend crashes, F has nowhere else to go:
+  // restart it with this command (same SAWIT_RUNTIME_DIR keeps the evidence log), then press U.
+  // Add SAWIT_DEVICE_KEYS=... if the devices use real keys.
   RESTART_CMD: "cd 03_software/src && SAWIT_RUNTIME_DIR=<demo runtime dir> ../.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000",
-  // Camera offline: post the prepared D1 test-split photo once (cam-01; the original file of the A5 print, checked through /infer, D85), so the camera panel still shows a grade + heat-map.
+  // Camera offline: post the prepared D1 test-split photo once (cam-01; the original file of the A5 print, checked through /infer, D85/D86),
+  // so the camera panel still shows a grade + heat-map. Against Azure, add --cam-key <cam-01 key from SAWIT_DEVICE_KEYS>.
   CAMERA_CMD: "cd 03_software/src && ../.venv/bin/python simulator.py --image <D1 test photo .jpg> --count 1 --base {BASE}",
   // How often the demo scene checks GET /api/v1/health (ms).
   HEALTH_INTERVAL_MS: 5000

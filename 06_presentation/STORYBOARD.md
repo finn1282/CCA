@@ -1,10 +1,11 @@
 # 06 — Presentation Storyboard
 
-> Owner: Presentation member (Outputs Team). Status: **v2: approved with changes (D48), built (Step 2).**
+> Owner: Presentation member (Outputs Team). Status: **v2: approved with changes (D48), built (Step 2); v4 brings the demo up to the D70 build (14 Dec 2026).**
 
 ## Changelog
 | Date | Version | Change | Trigger |
 |---|---|---|---|
+| 2026-12-14 | v4 | Demo brought up to the D70 build: 8 beats walking the real dashboard (header model chips with status labels, estate map layers, decision flow reading → rules → recommendation → summary → hash, camera grade + heat-map on a D1 test-split photo, crew allocation, drone tile → suspects → ground-check list, Verify + MSPO audit pack); NUTRIENT cup dropped; M3 narrates 1:45–2:30 (2:40 total), M5 3:05. Hosting = Azure App Service primary, laptop offline backup, phone hotspot (D70d). Figures, names, table numbers and citation years aligned with the submitted `REPORT_FINAL.docx` (Azure 85 / AWS 83; 10–12-day round norm; Kwang 74 % early; 4.5.4 GHG; Tables 5/6) | D70, D81, D85, D86 |
 | 2026-11-24 | v3 | Presentation Audit 1 fixes X-01…X-13: ingestion = Event Grid MQTT broker with certificate registration, no IoT Hub/DPS, Southeast Asia = Azure ML, ledger, OpenAI only (D57); citation keys and table numbers matched to REPORT rev 2 (Microsoft n.d.a/b/c, 2026a/b; MPOCC 2023a/b; Tables 5 and 6); report-form counterfactual on scene 4; Functions/App Service, Power BI/Teams, 7–13-day baselines, governance review in scenes 6–7; SawitSCAN contrast, validation + learning-loop chip, mills and sector-wide benchmark in scenes 9–10; restart/hotspot/camera fallbacks (S modal shows the commands); demo de-risking (parallel probe swaps, merge beats, skip harvester at 9:40); Q&A additions and cross-training drill | Audit 1, D57 |
 | 2026-11-24 | v2 | Talk cut to **12:30** (Q&A inside the 15 min). **Platform-comparison scene dropped**; Azure appears as the chosen platform with one line in the architecture scene. Its time is redistributed: [Member 4] also takes the extension scene, and [Member 3] narrates the harvest and cascade panels in the demo. **Palm-plantation theme** (estate greens, FFB orange/red, soil browns, frond motif), plus a daylight variant. Dashboard embedded with a one-key new-tab fallback. **No pre-recorded video and no V key**: fallbacks are F (laptop backend), O (new tab) and S (simulator). No Bahasa Malaysia line. No lime beat. **Harvester-allocation and screening-cascade panels added to the demo**, honestly labelled. Placeholders kept. Residency wording per D50. No ripeness-model accuracy figure anywhere (D51). Cascade animation moved out of the novelty scene because the demo now shows the real panel | D48, D50, D51 |
 | 2026-11-23 | v1 | First storyboard (11 scenes, 14:30, platform matrix scene, video fallback) | Brief Step 1 |
@@ -28,13 +29,13 @@
 | 5 | Meet SawitSense | 4:05–4:45 | 0:40 | [Member 3] | 2 |
 | 6 | Architecture (+ Azure line, residency) | 4:45–6:00 | 1:15 | [Member 3] | 8 |
 | 7 | Integration, roadmap, risks | 6:00–7:30 | 1:30 | [Member 4] | 4 |
-| 8 | **Live demo** | 7:30–10:15 | 2:45 | [Member 5]; [Member 3] operates and narrates 1:55–2:30 | 9 |
+| 8 | **Live demo** (D70 dashboard) | 7:30–10:15 | 2:45 | [Member 5]; [Member 3] operates and narrates 1:45–2:30 | 8 |
 | 9 | Novelty: explain-to-audit (tamper moment) | 10:15–11:20 | 1:05 | [Member 5] | 3 |
 | 10 | Extension | 11:20–12:05 | 0:45 | [Member 4] | 3 |
 | 11 | Close + "Questions?" | 12:05–12:30 | 0:25 | [Member 1] | 2 |
 | — | Q&A | 12:30–15:00 | 2:30 | all | — |
 
-**Speaking time:** [Member 1] 2:00 · [Member 2] 2:30 · [Member 3] 2:30 (plus operating the laptop) · [Member 4] 2:15 · [Member 5] 3:15. Total 12:30.
+**Speaking time:** [Member 1] 2:00 · [Member 2] 2:30 · [Member 3] 2:40 (plus operating the laptop) · [Member 4] 2:15 · [Member 5] 3:05. Total 12:30.
 
 **Recurring motif:** an 8-block demo estate drawn in SVG (block IDs from `03_software/src/static/precomputed/estate_blocks.json`). Scene 2 shows the manual practices on it. In scene 3, ripe bunches go over-ripe (P1) and an X-ray reveals the hidden *Ganoderma* infection (P2).
 
@@ -54,7 +55,7 @@
    - Short/medium/long timeline (report Table 5).
    - 3×3 likelihood × impact risk grid (report Table 6); clicking a chip shows its mitigation and owner.
    - Final step: "Top risks are data and people → a human approves every decision in the pilot."
-8. **Live demo.** The dashboard is embedded beside a 9-beat rail. Each beat scrolls the dashboard to its panel, and a health light pings `GET /api/v1/health`. The choreography is in §3.
+8. **Live demo.** The D70 dashboard (one page linking every model, panels D0–D9) is embedded beside an 8-beat rail. It is served from the **Azure App Service URL** (primary); the laptop is the offline backup (key F, D70d). Each beat scrolls the dashboard to its panel, and a health light pings `GET /api/v1/health`. The choreography is in §3.
 9. **Novelty.**
    - Five evidence records, chained with real SHA-256 hashes computed in the browser.
    - **Tamper** types pH 3.8 → 5.0 into record 3. Record 3 and every later record turn red and the verdict reads "TAMPERED at record 3". **Undo** (or R) restores "VERIFIED".
@@ -62,21 +63,20 @@
 10. **Extension.** Co-operative app for FELDA settlers. EUDR's seven commodities with rubber highlighted. The three-step evolution arc.
 11. **Close.** Each hook problem is paired with SawitSense's answer, then the closing line and "Questions?".
 
-## 3. Demo choreography (2:45)
-| t | Who | Table / laptop action | Dashboard panel |
+## 3. Demo choreography (2:45, D70 dashboard as built)
+| t | Who | Table / laptop action | Dashboard panel (status labels as shown) |
 |---|---|---|---|
-| 0:00 | M5 | Point at the pot and node; probes in the REFERENCE cup | Live soil node |
-| 0:15 | M5 | Pot is dry | Recommendation: red IRRIGATE, reason + counterfactual |
-| 0:35 | M5 | Pour ~100 mL water, press the send button | Evidence log: new row, OK |
-| 0:55 | M5 | Probes → PLAIN cup, press send | Recommendation: FERTILISE (SIMULATED agronomy badge) |
-| 1:15 | M5 | Probes → NUTRIENT cup, press send | Recommendation: SKIP FERTILISER |
-| 1:35 | M5 + M3 | FFB print under the ESP32-CAM; M3 clicks Capture | Camera: label + confidence + heat-map (**no accuracy figure**, D51) |
-| 1:55 | M3 | Change crew 30 → 20 | Harvester allocation (**SIMULATED estate** badge) |
-| 2:15 | M3 | — | Screening cascade: satellite stage flags B2 and C1 (**placeholder until the satellite pipeline runs on real Sentinel-2 imagery**); drone stage "**not yet available**"; so the ground list is empty |
-| 2:30 | M5 | M3 clicks Verify chain, then opens the MSPO audit pack | Evidence: VERIFIED + audit pack |
+| 0:00 | M5 (+M3 clicks) | Point at the header; M3 clicks map layer NDVI, then Soil action | D0 header: model chips M1/M3/M4 **REAL DATA**, M2 **RULE-BASED**, M5/M6/F2 **SIMULATED**, M7 **KNOWLEDGE-BASED**, NLP **TEMPLATE** or **AI-PHRASED**; mode/chain pills. D1 estate map (**SIMULATED estate**), NDVI layer flags B2, C1 |
+| 0:25 | M5 | Pot is dry, press send | D3 decision flow + timeline: reading → rules fired (MOIST_LOW) → M6 tree path → IRRIGATE + counterfactual → plain summary (TEMPLATE/AI-PHRASED chip) → prev → this hash |
+| 0:50 | M5 | Pour ~100 mL water, press send | D3: new dot on the timeline, flow OK, new hash link |
+| 1:05 | M5 | Probes → PLAIN cup (M4 holds it), press send | Recommendation: FERTILISE (**SIMULATED agronomy**); "skip after fertilising" is said, not shown (NUTRIENT cup dropped) |
+| 1:20 | M5 + M3 | D1 test-split FFB print under the ESP32-CAM; M3 clicks Capture, slides heat-map opacity | D4 camera: grade + confidence + CAM overlay, class bars, M2 advice **RULE-BASED** (**no accuracy figure**, D51; spoken: provisional for Malaysian bunches, D85) |
+| 1:45 | M3 | Crew 30 → 20 (skippable) | D6 crew allocation (**SIMULATED**): stacked bars, bunches at risk |
+| 2:00 | M3 | Pick the D4 tile, click Run detector | D5 cascade: (1) NDVI z-scores, B2 and C1 below −1.5 (**SIMULATED** until the GEE export); (2) drone tile, M4 palm boxes + M3 red suspect (**REAL DATA** + **ILLUSTRATIVE**: Indonesian survey tile shown against a demo block); (3) ground-check list. "Screening, not diagnosis" |
+| 2:30 | M5 | M3 clicks Verify chain, then opens the MSPO audit pack | D7 chain links green, MSPO coverage bars, audit pack |
 
 **Fallbacks (operator calls it, presenter keeps talking):**
-- **F:** switch the frame to the laptop backend (`FALLBACK_URL`, D39); the devices fall back to LAN by themselves.
+- **F:** switch the frame from Azure to the laptop backup (`FALLBACK_URL`, D70d); the devices fall back to the laptop by themselves (all on the phone hotspot).
 - **O:** open the current panel in a new tab.
 - **S:** simulator mode. Shows the prepared `simulator.py` command and a "Simulated device feed" badge on the frame.
 - **U:** reload the frame.

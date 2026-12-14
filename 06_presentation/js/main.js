@@ -186,10 +186,15 @@
     if (dash.getAttribute("src") !== url) dash.setAttribute("src", url);
     demo.loaded = true;
   }
+  // D70d: the primary is the Azure App Service URL; F switches to the laptop, which is the offline backup only.
+  function hostLabel(b, fallback) {
+    const az = /\.azurewebsites\.net/i.test(b);
+    return (fallback ? "BACKUP (laptop): " : (az ? "PRIMARY (Azure): " : "PRIMARY: ")) + b;
+  }
   function setBase(b, fallback) {
     demo.base = b; demo.usingFallback = fallback; demo.loaded = false;
     dash.removeAttribute("src");
-    $("#hurl").textContent = (fallback ? "FALLBACK: " : "PRIMARY: ") + b;
+    $("#hurl").textContent = hostLabel(b, fallback);
     frameTo(currentPanel()); checkHealth();
   }
   async function checkHealth() {
@@ -234,7 +239,7 @@
       setTimeout(() => dash.setAttribute("src", base + "#" + p), 60);
     }, 1500);
   });
-  $("#hurl").textContent = "PRIMARY: " + demo.base;
+  $("#hurl").textContent = hostLabel(demo.base, false);
   frameTo("");           // warm the dashboard up at load time
   // focus hint: keys typed while the iframe has focus go to the dashboard, not the slides
   setInterval(() => fbox.classList.toggle("focused", document.activeElement === dash), 500);

@@ -7,9 +7,9 @@
 |---|---|---|---|
 | [Member 1] | Opening, case, close | 1, 2, 11 | 2:00 |
 | [Member 2] | Part 1: problems and cognitive capability | 3, 4 | 2:30 |
-| [Member 3] | Part 2: solution and architecture; demo operator | 5, 6, demo 1:55–2:30 | 2:30 |
+| [Member 3] | Part 2: solution and architecture; demo operator | 5, 6, demo 1:45–2:30 | 2:40 |
 | [Member 4] | Part 2: integration, roadmap, risks; Part 3 extension | 7, 10 | 2:15 |
-| [Member 5] | Live demo and Part 3 novelty | 8, 9 | 3:15 |
+| [Member 5] | Live demo and Part 3 novelty | 8, 9 | 3:05 |
 
 ---
 
@@ -48,18 +48,19 @@ It's built on Microsoft Azure, our chosen platform. Everything that touches pers
 We roll it out in three phases. The pilot is one estate and two or three blocks, on a rule-based baseline, with a human approving every action. Then come all estates in a region, with estate-trained models and SAP write-back. After that it goes group-wide, out to smallholder co-operatives, with yield forecasting. Success is measured against the normal 10-to-12-day harvesting round from Part 1, so the gains are shown rather than assumed. **[→]**
 We scored the risks on likelihood times impact. **[click chip 3 or 4 if time]** **[→]** The top two are cold-start data and user trust. Those are about data and people, not technology, which is why the pilot keeps a human in every decision. [Member 5] will show you one of those decisions."
 
-## Scene 8 — Live demo · [Member 5] (+ [Member 3] 1:55–2:30) · 7:30–10:15
-*(M3 presses → at each beat; the dashboard scrolls to the panel.)*
-- **0:00 [M5]** "This pot stands in for one management block. The node measures moisture, pH, nutrients and temperature, and sends a reading to SawitSense every ten seconds." **[→]**
-- **0:15 [M5]** "The pot is dry, and the system doesn't just show a number. It gives an action, irrigate, with the reason: moisture 24 per cent, below 30. It also tells you what would change the advice." **[→]**
-- **0:35 [M5]** *(pour water, press the button)* "Moisture rises, the advice clears, and a new row appears here. Every decision is logged with its reading and calibration, which is the trail MSPO asks for." **[→]**
-- **0:55 [M5]** *(rinse, PLAIN cup, press)* "This cup is a nutrient-depleted block. Nutrients are below this block's baseline, so it recommends fertilising. The agronomy rules are labelled as simulated." **[→]**
-- **1:15 [M5]** *(rinse, NUTRIENT cup, press)* "After fertilising, it says skip the next round, which saves cost and runoff." **[→]**
-- **1:35 [M5]** *(FFB print under the camera; M3 clicks Capture)* "At harvest time the same platform grades bunches. Here's the grade, its confidence, and the heat-map of what the model looked at." *(Don't quote any accuracy, D51.)* **[→]**
-- **1:55 [M3]** "Those grades feed harvester allocation. This estate is simulated. With 30 harvesters most ripe bunches are covered. **[set crew to 20]** With 20, you can see which blocks put bunches at risk first." **[→]**
-- **2:15 [M3]** "And this is the *Ganoderma* cascade. The satellite stage flags blocks B2 and C1. Today that panel is placeholder data until the satellite pipeline runs on real Sentinel-2 imagery. The drone stage isn't available yet, so the ground check-list stays empty until it is." **[→]**
-- **2:30 [M5]** *(M3 clicks Verify chain, then opens the audit pack)* "Finally, verify. The whole chain checks out, and here is the MSPO audit pack. That evidence log is our main idea." **[→]**
-*Timing de-risking (X-08): [Member 4] stands by the cups, rinses the probes and holds the next cup, so M5 only dips and presses. If late, merge the PLAIN and NUTRIENT beats ("fertilise now, skip after fertilising") into one line. If the master clock passes 9:40, skip the harvester beat (never the camera) and go straight to the cascade.*
+## Scene 8 — Live demo · [Member 5] (+ [Member 3] 1:45–2:30) · 7:30–10:15
+*(D70 build: the dashboard is the single final output and links every model. It runs on the Azure App Service URL; the laptop is only the offline backup. M3 presses → at each beat and the frame scrolls to the panel. Times are demo-relative; master clock = 7:30 + demo time.)*
+- **0:00 [M5]** *(header and estate map)* "This is SawitSense, live. One dashboard links every model, and each chip says honestly what it runs on: real data, rule-based, knowledge-based, or simulated where we have no estate data yet. Summaries show TEMPLATE or AI-PHRASED. **[M3 clicks the NDVI layer]** The satellite layer flags blocks B2 and C1." **[M3 clicks Soil action, →]**
+- **0:25 [M5]** *(pot is dry; press the node's send button)* "This pot stands in for one block. Follow the decision left to right: the reading, the rule that fired, moisture below thirty per cent, the tree's second opinion, the action, irrigate, what would change it, a plain summary, and the hash linking it to the previous record." **[→]**
+- **0:50 [M5]** *(pour water, press send)* "Water it, and a new dot appears on the timeline. The advice clears, and the new record is chained to the last one." **[→]**
+- **1:05 [M5]** *(probes into the PLAIN cup that [Member 4] holds ready, press send)* "A nutrient-depleted block: fertilise. This agronomy is labelled simulated. After fertilising, the same rule says skip the next round." **[→]**
+- **1:20 [M5]** *(FFB print under the camera; M3 clicks Capture)* "At harvest time the same platform grades bunches: the grade, its confidence, and the heat-map of what the model looked at. **[M3 slides the heat-map opacity]** This photo is from a public Indonesian dataset's held-out test set, so for Malaysian bunches the model stays provisional until the pilot retrains it." *(No accuracy figure, D51.)* **[→]**
+- **1:45 [M3]** *(crew slider 30 → 20)* "Grades feed harvester allocation on a simulated estate. With twenty harvesters instead of thirty, you see which blocks put bunches at risk first." **[→]**
+- **2:00 [M3]** *(pick the D4 tile, click Run detector)* "The *Ganoderma* cascade. The satellite stage flags B2 and C1; it's labelled simulated until our Sentinel-2 export runs. The drone model counts the palms and boxes a suspect crown in red, on a real survey tile shown against our demo block for illustration. Suspects go onto the ground-check list for a person to confirm. Screening, not diagnosis." **[→]**
+- **2:30 [M5]** *(M3 clicks Verify chain, then opens the MSPO audit pack)* "Finally, verify. Every link is intact, each decision maps to its MSPO clause, and here is the audit pack. That evidence log is our main idea." **[→]**
+
+*Timing de-risking (X-08), cut rather than overrun:* [Member 4] stands by the cups, rinses the probes and holds the PLAIN cup, so M5 only dips and presses (the NUTRIENT cup is no longer used; "skip" is said, not shown). If the master clock is past **8:35** when the water beat ends, skip the PLAIN cup beat. If it is past **9:15** when the camera beat ends, skip the crew beat (never the camera) and go to the cascade. If it is past **9:50** at the cascade, don't run the detector: point at the satellite bars and the ground-check list in one sentence, then Verify. Hard stop for the demo: **10:15**.
+*If the summaries chip shows TEMPLATE (Grafilab not connected on the day):* say nothing extra on stage; the line "the summaries chip says TEMPLATE or AI-PHRASED" already covers it. See the Q&A answer below.
 
 ## Scene 9 — Novelty: explain-to-audit · [Member 5] · 10:15–11:20
 "Off-the-shelf tools stop at the prediction; even MPOB's new SawitSCAN only grades. In SawitSense every decision becomes a record: data, model version, explanation, approval, block and MSPO clause, each hashed with the one before. **[→]**
