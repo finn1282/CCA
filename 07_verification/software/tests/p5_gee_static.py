@@ -64,7 +64,7 @@ class _Num:
 def _val(month, bid):
     if month.endswith("-06-01"): return None                           # cloudy month: no clear pixels
     i = int(month[2:4]) * 12 + int(month[5:7])
-    v = 0.78 + 0.02 * math.sin(i + (hash(bid) % 7))
+    v = 0.78 + 0.02 * math.sin(i + sum(map(ord, bid)) % 7)
     return v - 0.12 if (bid == "C2" and _MONTH.get("last") == month) else v
 class Image(_O):
     def __init__(self, *a, **kw): self.__dict__.update(kw)
