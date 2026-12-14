@@ -30,7 +30,7 @@ cd src && ../.venv/bin/python -m pytest -q                          # includes "
 ### D4 download (403) — what the cell prints and what to do
 - `D4 download failed (curl exit 22; Mendeley answers HTTP 403 to scripts). Download the zip in a browser from https://data.mendeley.com/datasets/s23jvbpnr3/2, upload it to MyDrive/sawitsense/data/d4.zip and run this cell again.`
   → In a browser, open https://data.mendeley.com/datasets/s23jvbpnr3/2, click **Download All** (about 1.1 GB), rename the file to `d4.zip` and upload it to `MyDrive/sawitsense/data/d4.zip` (Drive web → New → File upload). Run cell 4 again; it prints `copying cached zip from Drive`.
-- Good result: `zip size 1,119,535,606 B (expected 1,119,535,606 B)` and `sha256 ok`.
+- Good result: `zip size 1,119,535,606 B (expected 1,119,535,606)` and `sha256 ok`.
 - `WARNING: size differs …` or `WARNING: sha256 … differs from 650c5f62ccd96c19844ad65367e349cce4753d345a27bbf78a26cb248e3fbe11`: the upload is incomplete or a different file. Delete `MyDrive/sawitsense/data/d4.zip` and `/content/d4.zip`, upload it again, and rerun the cell. Do not train on a zip that fails this check.
 
 Class imbalance: the Ultralytics 8.3 detection loss has no class-weight option. Imbalance is therefore handled by oversampling plus the threshold chosen on val, and both are recorded in `m34_metrics.json`.
