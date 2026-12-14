@@ -1147,7 +1147,9 @@ TAMPER = [
     ("other language (ASCII)", _T + " Sila siram."),
     ("Cyrillic look-alike", _T.replace("Block", "Blоck")),
     ("HTML", _T.replace(R("{2}"), R("<b>{2}</b>"))),
-    ("markdown", _T.replace(R("{2}"), R("**{2}**"))),
+    ("strikethrough (not stripped: it would read as 'not')", _T.replace(R("{2}"), R("~~{2}~~"))),
+    ("underscore italics", _T.replace(R("{2}"), R("_{2}_"))),
+    ("HTML strike", _T.replace(R("{2}"), R("<del>{2}</del>"))),
     ("too long", _T + " And the block." * 200),
     ("too much free text", _T + " And the block is for the block." * 3),
 ]
@@ -1401,3 +1403,114 @@ def test_drone_counts_and_next_step_are_one_fact():
     v = nlp.tokenise({**P7_D0, "suspects": 2}).values
     assert v["F2"] == "5 palms counted, 2 Ganoderma suspects: send them for a ground check"
     assert v["F3"] == "This is screening, not diagnosis"
+
+
+# ---------------------------------------------------------------- D98 (4): normalisation + realistic good rewordings
+P7_SOIL_PLAIN = {**P7_SOIL, "model_agrees": None, "simulated": False}       # Block {1}: {2}. {3}. {4}.
+P7_OK = {**P7_OKR, "review": None}                                          # Block {1}: {2}.
+P7_RIPE = {**P7_UNRIPE, "label": "ripe", "advice": "Harvest this round", "needs_review": False}
+P7_D1 = {**P7_D0, "suspects": 1}
+P7_REV = {"kind": "review", "block": "DEMO-A1", "decision": "override", "original": "irrigate",
+          "override_action": "drain", "target": "ev_1"}
+# (source, facts, reply). Source "P7-Gn" = the verifier's good case n, kept or re-tokenised for the D98 templates.
+GOOD_D98 = [
+    ("P7-G2 (no 'because')", P7_SOIL, "Block {1} – {2}, {3}. {4}. Note: the {5}, and {6}."),
+    ("P7-G5", P7_SOIL, "Block {1}: {2}.\n{3}.\n{4}.\nThe {5}.\n{6}."),
+    ("P7-G6 (no 'because')", P7_SOIL, "Block {1} needs to {2}. {3}. {4}. The {5}. {6}."),
+    ("P7-G7", P7_OK, "Block {1} – {2}."),
+    ("P7-G8", P7_OK, "For block {1}: {2}."),
+    ("P7-G9 ('graded' now in the token)", P7_UNRIPE, "The bunch in block {1} is {2}. {3}. {4}. Also, the {5}."),
+    ("P7-G11", P7_RIPE, "The bunch from block {1} is {2} – {3}. Note that the {4}."),
+    ("P7-G12", P7_D1, "On the drone tile for block {1}, {2}. {3}. The {4}."),
+    ("P7-G13 (no 'so')", P7_D0, "Drone tile, block {1}: {2}. The {3}."),
+    ("P7-G14", P7_EST, "{1}. {2}, with {3}. {4}, and {5}."),
+    ("P7-G15", P7_EST, "- {1}\n- {2}\n- {3}\n- {4}\n- {5}"),
+    ("P7-G16", P7_EST, "* {1}\n* {2}\n* {3}\n* {4}\n* {5}"),
+    ("P7-G17", P7_REV, "In block {1}, {2}."),
+    ("P7-G19", P7_SOIL, "Here is the message: Block {1}: {2}. {3}. {4}. The {5}. {6}."),
+    ("P7-G4 (in order)", P7_SOIL, "Please note: block {1}: {2}. {3}. {4}. The {5}. {6}."),
+    ("please", P7_SOIL_PLAIN, "Block {1}: please {2}. {3}. {4}."),
+    ("leading Please", P7_SOIL_PLAIN, "Please, for block {1}: {2}. {3}. {4}."),
+    ("bold", P7_SOIL_PLAIN, "**Block {1}:** {2}. {3}. {4}."),
+    ("header + bullets", P7_SOIL_PLAIN, "### Block {1}\n* {2}\n* {3}\n* {4}"),
+    ("numbered list", P7_EST, "1. {1}\n2. {2}\n3. {3}\n4. {4}\n5. {5}"),
+    ("em dash glued", P7_OK, "Block {1}—{2}."),
+    ("colon glued", P7_OK, "Block {1}:{2}."),
+    ("Sure, here's the updated message", P7_RIPE, "Sure, here's the updated message:\nBlock {1}: bunch {2}. {3}. The {4}."),
+    ("it is", P7_SOIL_PLAIN, "On block {1} it is {2}. {3}. {4}."),
+    ("there is", P7_D0, "There is a drone tile for block {1}: {2}. The {3}."),
+    ("has", P7_D1, "The drone tile for block {1} has {2}. {3}. The {4}."),
+    ("also", P7_UNRIPE, "Block {1}: the bunch is {2}. {3}. {4}. Also, the {5}."),
+    ("review", P7_OKR, "On block {1}: {2}."),
+    ("review grade", P7_UNRIPER, "For block {1}, the bunch is {2}. {3}. The {4}."),
+    ("estate plain", P7_EST, "Estate: {1}. {2}. {3}. {4}. {5}."),
+    ("estate plus", P7_EST, "{1}. {2}. {3}. {4}, plus {5}."),
+    ("trailing spaces / CRLF", P7_OK, "  Block {1}:\r\n  {2}.  "),
+]
+
+
+@pytest.mark.parametrize("src,facts,reply", GOOD_D98)
+def test_d98_good_rewordings_pass(src, facts, reply):
+    norm, why = nlp.check(R(reply), facts)
+    assert why is None, (src, R(reply), why)
+    out = nlp.fill(norm, nlp.tokenise(facts).values)
+    assert "⟦" not in out and all(v in out for v in nlp.tokenise(facts).values.values())
+    assert not _re.search(r"[*#`\n]|\bplease\b|\bhere is|\bhere's", out, _re.I), out
+
+
+def test_d98_false_reject_rate():
+    assert len(GOOD_D98) >= 20
+    rejected = [src for src, f, r in GOOD_D98 if nlp.guard(R(r), f)]
+    assert not rejected, rejected                 # 0 / 32 on this set (P7-m-1 was 7 / 22)
+
+
+def test_normalise_only_removes_layout():
+    n = nlp.normalise
+    assert n("**Block ⟦F1⟧**: ⟦F2⟧.") == "Block ⟦F1⟧: ⟦F2⟧."
+    assert n("Here is the message:\n- ⟦F1⟧\n- ⟦F2⟧") == "⟦F1⟧. ⟦F2⟧"
+    assert n("Please ⟦F1⟧. Please, ⟦F2⟧.") == "⟦F1⟧. ⟦F2⟧."
+    assert n("⟦F1⟧—⟦F2⟧ – ⟦F3⟧") == "⟦F1⟧ - ⟦F2⟧ - ⟦F3⟧"
+    assert n("⟦F1⟧:⟦F2⟧,⟦F3⟧;⟦F4⟧") == "⟦F1⟧: ⟦F2⟧, ⟦F3⟧; ⟦F4⟧"
+    assert n("⟦F1⟧.⟦F2⟧") == "⟦F1⟧.⟦F2⟧"                       # no space after '.' (decimal point stays rejected)
+    assert n("~~⟦F1⟧~~ <del>x</del> _y_") == "~~⟦F1⟧~~ <del>x</del> _y_"     # meaning-bearing markup is kept
+    # the preamble strip is narrow: other first lines stay (and are checked)
+    assert n("Here is the urgent message: ⟦F1⟧") == "Here is the urgent message: ⟦F1⟧"
+    assert n("Do not:\n- ⟦F1⟧") == "Do not: ⟦F1⟧"
+
+
+@pytest.mark.parametrize("reply", [
+    "Block {1}: not {2}.", "Please do not {2} block {1}.", "Block {1}: ~~{2}~~.", "Block {1}:\n- not {2}",
+    "Do not:\n- Block {1}: {2}.", "**Block {1}**: {2} later.", "Here is the urgent message: Block {1}: {2}.",
+    "Here is the message: Block {1}: {2}. Not really.", "Please don't: Block {1}: {2}.", "Block {1}: please never {2}.",
+    "# Not needed\nBlock {1}: {2}.", "1. Block {1}\n2. no {2}",
+])
+def test_d98_normalisation_never_hides_a_meaning_word(reply):
+    assert nlp.guard(R(reply), P7_OK) is not None, R(reply)
+
+
+@pytest.mark.parametrize("facts,reply", [
+    (P7_OK, "Block {1} needs {2}."),                          # "needs" before "no action needed"
+    (P7_OKR, "Block {1} needs to {2}."),                      # before a reviewed / overridden action
+    ({**P7_SOIL, "review": {"decision": "approve", "override_action": None}}, "Block {1} needs to {2}. {3}. {4}. The {5}. {6}."),
+    ({**P7_SOIL, "action": "calibrate", "reasons": ["x"]}, "Block {1} needs {2}. {3}. {4}. The {5}. {6}."),
+    (P7_SOIL, "Block {1}: {2}. {3} needs {4}. The {5}. {6}."),   # anywhere but right before the action
+    (P7_SOIL, "Block {1}: {2}. {3}. {4}. The {5} needs {6}."),
+    (P7_SOIL, "Block {1}: {2} needs {3}. {4}. The {5}. {6}."),
+    (P7_UNRIPE, "Block {1} needs bunch {2}. {3}. {4}. The {5}."),
+    (P7_D1, "Drone tile for block {1}: {2}. {3} needs the {4}."),
+    (P7_EST, "{1}. {2} needs {3}. {4}. {5}."),
+    (P7_EST, "Needs {1}. {2}. {3}. {4}. {5}."),
+    (P7_SOIL, "Block {1} need to {2}. {3}. {4}. The {5}. {6}."),
+    (P7_SOIL, "Block {1} needed to {2}. {3}. {4}. The {5}. {6}."),
+])
+def test_needs_only_right_before_an_unreviewed_soil_action(facts, reply):
+    assert nlp.guard(R(reply), facts) is not None, R(reply)
+
+
+def test_summarise_shows_the_normalised_text(llm_on):
+    c = TestClient(app)
+    ev = _dry(c)
+    FAKE["reply"] = lambda body: "Here is the message:\n**" + json.loads(body["messages"][1]["content"])["message"] + "**"
+    r = c.get(f"/api/v1/summary/{ev}").json()
+    assert r["source"] == "llm:fake-model", r["status"]
+    assert r["text"] == r["template"] and "*" not in r["text"] and "Here is" not in r["text"]

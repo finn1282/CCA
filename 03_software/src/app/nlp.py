@@ -40,7 +40,7 @@ import unicodedata
 import urllib.error
 import urllib.request
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from . import db
 from .config import APP_VERSION
@@ -111,6 +111,13 @@ ACTION_TEXT = {"ok": "no action needed", "irrigate": "irrigate", "drain": "impro
                "calibrate": "TDS sensor calibrated"}
 
 
+# D98 (4) / P7-m-1: "needs" is allowed ONLY right before the recommended-action token of an unreviewed soil
+# recommendation whose action is a real task ("Block ⟦F1⟧ needs to ⟦F2⟧" = what the template already says). It is
+# rejected before "no action needed", a reviewed / overridden action, the calibration note ("needs to TDS sensor
+# calibrated" would claim it is still to do), a reason, a counterfactual, a cross-check, a status or any estate fact,
+# so it can never attach "necessity" to another fact.
+NEEDS_LEAD = frozenset({"needs"})
+_NEEDS_OK = frozenset({"irrigate", "drain", "lime", "fertilise", "skip_fertiliser", "watch"})
 _BLOCK_RE = re.compile(r"^(?:[A-Z]{2,8}-)?[A-Z]\d{1,2}$")   # estate block pattern: DEMO-A1 or B1 (M-2)
 
 
@@ -159,6 +166,7 @@ class Fact:
     D98: the reply must keep every token in template order, so no fact can be moved next to another one."""
     text: str
     hint: str                 # what the token stands for, shown to the LLM instead of the value
+    lead: frozenset = frozenset()   # extra words allowed ONLY in the gap right before this token (D98 (4): "needs")
 
 
 def _join(items: list[str]) -> str:
@@ -188,8 +196,8 @@ def _parts_record(f: dict) -> list:
     p: list = []
     if kind == "soil_recommendation":
         act = f.get("action") or "ok"
-        p += ["Block ", blk, ": ", Fact(ACTION_TEXT.get(act, act) + rv, "recommended action (with any human review)"),
-              "."]
+        p += ["Block ", blk, ": ", Fact(ACTION_TEXT.get(act, act) + rv, "recommended action (with any human review)",
+                                        lead=NEEDS_LEAD if act in _NEEDS_OK and not rv else frozenset()), "."]
         rs = [r for r in (f.get("reasons") or []) if r]
         if rs and act != "ok":                    # D98 (2): the reason label lives inside the fact, never outside
             p += [" ", Fact(("Reasons: " if len(rs) > 1 else "Reason: ") + "; ".join(rs),
@@ -298,18 +306,21 @@ class Tokenised:
     values: dict                   # "F1" -> the fact's text (never sent)
     hints: dict                    # "F1" -> what it stands for ("block ID") (sent)
     after: dict                    # D98: always {} — strict template order (guard) replaces the old pairwise rule
+    leads: dict = field(default_factory=dict)   # "F2" -> extra words allowed right before ⟦F2⟧ (D98 (4))
 
 
 def tokenise(f: dict) -> Tokenised:
-    out, values, hints = [], {}, {}
+    out, values, hints, leads = [], {}, {}, {}
     for x in _parts(f):
         if isinstance(x, Fact):
             name = f"F{len(values) + 1}"
             values[name], hints[name] = x.text, x.hint
+            if x.lead:
+                leads[name] = x.lead
             out.append(f"{TOKEN_OPEN}{name}{TOKEN_CLOSE}")
         else:
             out.append(x)
-    return Tokenised("".join(out), values, hints, {})
+    return Tokenised("".join(out), values, hints, {}, leads)
 
 
 def fill(reply: str, values: dict) -> str:
@@ -421,9 +432,9 @@ def deny_reason(word_or_text: str) -> str | None:
     return None
 
 
-def _outside_check(gap: str, prev_token: bool, next_token: bool) -> str | None:
+def _outside_check(gap: str, prev_token: bool, next_token: bool, extra: frozenset = frozenset()) -> str | None:
     """Text between (or around) the tokens: connecting words and plain punctuation only. LEAD_IN words only in the
-    text before the first token."""
+    text before the first token; `extra` = the next token's own lead words (D98 (4))."""
     if TOKEN_OPEN in gap or TOKEN_CLOSE in gap or "【" in gap or "〚" in gap:
         return "malformed or altered token"
     t = _fold(gap)
@@ -442,7 +453,7 @@ def _outside_check(gap: str, prev_token: bool, next_token: bool) -> str | None:
             return "hyphen attached to a word or a token outside the tokens"
     if _ID_RE.search(t) or _PREFIX_ID_RE.search(t):
         return "ID pattern outside the tokens"
-    allowed = CONNECTIVES if prev_token else CONNECTIVES | LEAD_IN
+    allowed = (CONNECTIVES if prev_token else CONNECTIVES | LEAD_IN) | extra
     for w in _WORD_RE.findall(t.lower()):
         if w not in allowed:
             if w in LEAD_IN:
@@ -451,41 +462,83 @@ def _outside_check(gap: str, prev_token: bool, next_token: bool) -> str | None:
     return None
 
 
-def guard(text: str, f: dict) -> str | None:
-    """D97 acceptance test for an LLM reply. Return None if accepted, else the reason. The reply must contain every
-    token of tokenise(f) exactly once, unchanged and in template order (D98), no other token,
-    and outside the tokens only CONNECTIVES and plain punctuation. The template text itself is always accepted."""
+# ---------------------------------------------------------------- D98 (4): normalise before checking (P7-m-1)
+# Only layout is removed; never a word that carries meaning. The NORMALISED text is what is checked and what is shown
+# (summarise fills it), so anything stripped here never reaches the screen. Strikethrough (~~), HTML, italics with
+# "_" and any other markup are NOT stripped: they stay and are rejected ("~~⟦F2⟧~~" would read as "not ⟦F2⟧").
+_PREAMBLE_RE = re.compile(
+    r"^\s*(?:sure[,.!]?\s+|okay[,.!]?\s+)?here(?:['\u2019]s|\s+is)\s+(?:the|your|a)\s+"
+    r"(?:(?:polished|updated|revised|reworded|rephrased|short|final|estate|status)\s+){0,2}"
+    r"(?:message|summary|text|version|update)\s*:\s*", re.I)
+_HEADER_RE = re.compile(r"^\s{0,3}#{1,6}\s+")
+_BULLET_RE = re.compile(r"^\s*(?:[-*+\u2022\u00b7]|\d{1,2}[.)])\s+")
+_PLEASE_RE = re.compile(r"(^|[.:;]\s+)please\b,?\s*", re.I)
+
+
+def normalise(text: str) -> str:
+    """Strip markdown headers / bullets / bold, one known preamble ("Here is the message:"), a leading "Please";
+    join lines (a line that ends without punctuation gets a full stop); space out en / em dashes; put a space after
+    , ; : before a token; collapse whitespace."""
+    t = _PREAMBLE_RE.sub("", text.replace("\r\n", "\n").replace("\r", "\n"), count=1)
+    lines = []
+    for line in t.split("\n"):
+        line = _BULLET_RE.sub("", _HEADER_RE.sub("", line))
+        line = line.replace("**", "").replace("__", "").replace("*", "").replace("`", "").strip()
+        if line:
+            lines.append(line)
+    t = " ".join(ln if i == len(lines) - 1 or ln.endswith((".", ",", ";", ":", "-")) else ln + "."
+                 for i, ln in enumerate(lines))
+    t = _PLEASE_RE.sub(lambda m: m.group(1), t)
+    t = re.sub(r"\s*[\u2013\u2014\u2015]\s*", " - ", t)          # en / em dash = a spaced separator
+    t = re.sub(r"([,;:])(?=" + TOKEN_OPEN + ")", r"\1 ", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def check(text: str, f: dict) -> tuple[str | None, str | None]:
+    """D97/D98 acceptance test for an LLM reply: (normalised reply to fill, None) if accepted, else (None, reason).
+    After normalise(), the reply must contain every token of tokenise(f) exactly once, unchanged and in template
+    order, no other token, and outside the tokens only CONNECTIVES (LEAD_IN words only before the first token, a
+    token's own lead words only right before it) and plain punctuation. The template text itself is accepted."""
     if not isinstance(text, str) or not text.strip():
-        return "empty"
+        return None, "empty"
     if text == template(f):
-        return None
+        return text, None
     if any(unicodedata.category(ch) == "Cf" for ch in text):
-        return "invisible format characters"                      # zero-width / BOM / joiners (P5-m-2)
+        return None, "invisible format characters"                # zero-width / BOM / joiners (P5-m-2)
     if len(text) > MAX_REPLY_CHARS:
-        return "too long"
+        return None, "too long"
+    t = normalise(text)
+    if not t:
+        return None, "empty"
     tk = tokenise(f)
-    names = [f"F{n}" for n in _TOKEN_RE.findall(text)]
+    names = [f"F{n}" for n in _TOKEN_RE.findall(t)]
     for n in names:
         if n not in tk.values:
-            return f"unknown token {TOKEN_OPEN}{n}{TOKEN_CLOSE}"
+            return None, f"unknown token {TOKEN_OPEN}{n}{TOKEN_CLOSE}"
     for n in tk.values:
         c = names.count(n)
         if c != 1:
-            return f"token {TOKEN_OPEN}{n}{TOKEN_CLOSE} {'missing' if c == 0 else 'repeated'}"
+            return None, f"token {TOKEN_OPEN}{n}{TOKEN_CLOSE} {'missing' if c == 0 else 'repeated'}"
     if names != list(tk.values):                                  # D98 (1): template order, no reordering at all
         i = next(i for i, (a, b) in enumerate(zip(names, tk.values)) if a != b)
-        return f"token {TOKEN_OPEN}{names[i]}{TOKEN_CLOSE} out of template order"
-    gaps = _TOKEN_RE.split(text)[::2]                              # text before, between and after the tokens
+        return None, f"token {TOKEN_OPEN}{names[i]}{TOKEN_CLOSE} out of template order"
+    gaps = _TOKEN_RE.split(t)[::2]                                 # text before, between and after the tokens
     for i, gap in enumerate(gaps):
         if 0 < i < len(gaps) - 1 and not re.search(r"\s", gap):
-            return "two tokens not separated by a space"
-        why = _outside_check(gap, prev_token=i > 0, next_token=i < len(gaps) - 1)
+            return None, "two tokens not separated by a space"
+        extra = tk.leads.get(names[i], frozenset()) if i < len(names) else frozenset()
+        why = _outside_check(gap, prev_token=i > 0, next_token=i < len(gaps) - 1, extra=extra)
         if why:
-            return why
+            return None, why
     n_words = sum(len(_WORD_RE.findall(g.lower())) for g in gaps)
     if n_words > 2 * len(names) + 10:
-        return "too much free text"
-    return None
+        return None, "too much free text"
+    return t, None
+
+
+def guard(text: str, f: dict) -> str | None:
+    """None if check() accepts the reply, else the reason (kept for callers and the verifier's scripts)."""
+    return check(text, f)[1]
 
 
 # ---------------------------------------------------------------- LLM call (overall deadline, off the DB lock)
@@ -655,7 +708,7 @@ def summarise(facts: dict, use_llm: bool = True) -> dict:
             text, st = _llm(facts)
             res["status"] = st
             if text is not None:
-                why = guard(text, facts)
+                norm, why = check(text, facts)
                 if why:
                     STATS["guard_rejected"] += 1
                     log.info("LLM reply rejected by guard (%s); template used", why)
@@ -665,7 +718,7 @@ def summarise(facts: dict, use_llm: bool = True) -> dict:
                         _rejected.pop(next(iter(_rejected)))
                 else:
                     STATS["llm_ok"] += 1
-                    text = fill(text, tokenise(facts).values)       # real values back in, only after acceptance
+                    text = fill(norm, tokenise(facts).values)       # real values back in, only after acceptance
                     res.update(text=text, source=f"llm:{model}")
                     db.x("INSERT OR REPLACE INTO summaries(key, source, text, created_at) VALUES(?,?,?,?)",
                          (k, res["source"], text, db.now()))
