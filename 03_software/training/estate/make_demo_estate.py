@@ -32,7 +32,10 @@ out = {
     "estate": "SawitSense demo estate (SIMULATED)",
     "crew_size": 30,
     "bunches_per_harvester_day": 120,
-    "round_days": "10–15 (recommended 7–13 [AHMAD2020]; optimum 10–12, ≥12–15 to avoid over-ripening [MPOB-NEWS2020])",
+    "round_days": "10–12 (usual harvest-round interval [STAR2020]; recommended 7–13 [AHMAD2020]; ≥12–15 risks over-ripening [MPOB-NEWS2020])",
+    "notes": [
+        "round_days follows the usual 10–12-day harvest-round norm [STAR2020] (D70/D89; the M2 rule defaults to 10 days). Informational only: no code reads this field.",
+    ],
     "assumptions": [
         "Block ripe-bunch estimates are SIMULATED (in production: aggregated M1 grades + M2 schedule).",
         "Harvester productivity by palm age from [AHMAD2020] (per-harvester values derived from 2-person team figures; mid-age interpolated).",
