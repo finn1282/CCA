@@ -496,7 +496,7 @@ const inDemo = (s) => s === LAST_STEP;
     const cup = new THREE.Mesh(new THREE.CylinderGeometry(r, r * .8, h, 32, 1, true), mat(0xffffff, { transparent: true, opacity: .25, side: THREE.DoubleSide })); cup.position.y = h / 2; g.add(cup);
     const water = cyl(r * .95 - 1, r * .8, h * .85, c.label === 'NUTRIENT' ? 0x9bbf6a : c.label === 'REFERENCE' ? 0xb39b6a : 0x9fd3ff, { transparent: true, opacity: .55 }, 32); water.position.y = h * .85 / 2; g.add(water);
     g.position.set(...c.pos);
-    pickable(cup, `${c.label} cup` + ({ REFERENCE: ' — pot leachate; sets the TDS baseline (D-15)', PLAIN: ' — distilled water → FERTILISE (simulated)', NUTRIENT: ' — NPK solution → SKIP FERTILISER', RINSE: ' — rinse probes between cups' }[c.label] || ''));
+    pickable(cup, `${c.label} cup` + ({ REFERENCE: ' — pot leachate; sets the TDS baseline (D-15)', PLAIN: ' — distilled water → FERTILISE (simulated)', NUTRIENT: ' — rehearsal only (not on the stage table, D89)', RINSE: ' — rinse probes between cups' }[c.label] || ''));
     return g;
   };
   for (const c of SC.cups) { addItem(cupObj(c), inDemo); addItem(addLabel(textSprite(c.label, 14), 0, 'demo'), inDemo).position.set(c.pos[0], 135, c.pos[2]); }
@@ -520,8 +520,8 @@ const inDemo = (s) => s === LAST_STEP;
   addItem(sg, inDemo);
   const prt = canvasTex(148, 210, 2, (c) => { c.fillStyle = '#fbf6ea'; c.fillRect(0, 0, 148, 210); c.fillStyle = '#9d2a1e'; c.beginPath(); c.ellipse(74, 100, 50, 65, 0, 0, 7); c.fill(); c.fillStyle = '#f5a028'; for (let i = 0; i < 70; i++) { c.beginPath(); c.arc(74 + Math.cos(i * 2.4) * (i * .65), 100 + Math.sin(i * 2.4) * (i * .85), 5, 0, 7); c.fill(); } c.fillStyle = '#333'; c.font = 'bold 9px sans-serif'; c.fillText('A5 FFB print (ripe)', 22, 200); });
   const pr = topPlane(148, 210, prt, cs.print[0] - 74, cs.print[2] - 105, cs.print[1] + 1); addItem(pr, inDemo);
-  pickable(pr, 'A5 FFB print under the camera, 25–30 cm below the lens (CC BY 4.0 dataset image, attribution on the back).');
-  addItem(addLabel(textSprite('ESP32-CAM 25–30 cm above\nA5 FFB print', 16), 0, 'demo'), inDemo).position.set(cs.print[0], 420, cs.print[2]);
+  pickable(pr, 'A5 D1 test print (held-out Indonesian FFB photo, D85/D89) under the camera, ≈ 30 cm (25–40 cm) below the lens (CC BY 4.0 dataset image, attribution on the back).');
+  addItem(addLabel(textSprite('ESP32-CAM ≈ 30 cm (25–40 cm)\nabove D1 test print', 16), 0, 'demo'), inDemo).position.set(cs.print[0], 420, cs.print[2]);
   addItem(addLabel(textSprite('Soil node — OLED faces the audience', 16), 0, 'demo'), inDemo).position.set(80, 140, 60);
   addItem(addLabel(textSprite('AUDIENCE this side ↓', 18, { border: '#f4c95d' }), 0, 'demo'), inDemo).position.set(450, 30, 330);
 }

@@ -1520,7 +1520,7 @@
    "title": "Step 9 — Demo table layout",
    "guide": "02_hardware/05_demo_plan.md §2, §4; 02_system_design.md §7",
    "instruction": [
-    "Left → right: power bank → soil node (OLED facing the audience) → potted plant (moisture probe in soil) → cups REFERENCE / PLAIN / NUTRIENT (+ rinse) on a tray → ESP32-CAM 25–30 cm above the A5 FFB print → laptop (dashboard on projector).",
+    "Left → right: power bank → soil node (OLED facing the audience) → potted plant (moisture probe in soil) → cups REFERENCE / PLAIN (+ rinse) on a tray (NUTRIENT cup is rehearsal only, D89) → ESP32-CAM ≈ 30 cm (25–40 cm) above the A5 D1 test print → laptop (dashboard on projector).",
     "Start state (D-10): pot dry, pH + TDS + DS18B20 probes in REFERENCE, OLED shows IRRIGATE only.",
     "Soil node on the power bank; ESP32-CAM on laptop USB (D26). Keep the breadboard away from the water side."
    ],
@@ -1592,14 +1592,6 @@
     "label": "PLAIN",
     "pos": [
      575,
-     -8.5,
-     62
-    ]
-   },
-   {
-    "label": "NUTRIENT",
-    "pos": [
-     670,
      -8.5,
      62
     ]
