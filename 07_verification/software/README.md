@@ -1,6 +1,16 @@
 # 07_verification/software: README
 
 ## Status
+**D70 pass 4 (pre-deploy gate) is complete (14 Dec 2026, `PASS_D70_P4.md`).** Code at HEAD `df0c2ff` (software up to `f27d0e1`), real M1 + M3/M4 models, Grafilab tested against my local fake only (no key).
+- Owner pytest: **267 pass + 1 opt-in skip**; `SAWIT_LIVE_TESTS=1` live latency **pass** (soil median 7.7 ms). Smoke: **passed** (31). Contract suite: **156 · 0 · 8 obs**. `p3_api_p3.py` 42/42.
+- P3 recheck: P3-M-2, m-1, m-2, m-3, m-4, m-5, m-7 **fixed**; P3-M-1 **partial** (all P3 cases rejected, but **22 of 24 fresh adversarial replies get through**); m-6 closed by D85.
+- Over-rejection: 10/10 good phrasings and 214/214 app-generated templates pass the guard.
+- Grafilab client vs D87/D88: **24/24** (request, 401/403/404, 429 no-retry + 10-min back-off + "TEMPLATE (LLM credits)" chip, 500 retry / `x-should-retry`, empty/reasoning-only → template, key never exposed, no key = template only). `grafilab_check.py` works against the fake.
+- No metric numbers in any default GET or the rendered dashboard. Pins resolve as Python 3.12 manylinux wheels. Deploy zip runs in cloud mode; DEPLOY_AZURE §6a reset drill works. M1 PROVISIONAL on card and chips; cascade fits 1920×1080.
+- **0 blockers, 1 major, 4 minors.** P4-M-1: guard still a denylist (ripeness "harvest" for unripe/underripe passes; quantifier/"safe"/"real"/"clears" reversals pass).
+- **Verdict:** Azure deploy + device hookup **yes now**; adding `SAWIT_LLM_API_KEY` **not until P4-M-1** is fixed (or the Lead accepts the risk).
+
+Earlier status (D70 Phase 3):
 **D70 Phase 3 verification is complete (14 Dec 2026, `PASS_D70_P3.md`).** Code at HEAD `2489fb8` (software up to `4da985e`), real M1 + M3/M4 models, local D2 only.
 - Owner pytest: **148/148 pass**. Smoke test: **passed** (31 checks). My contract suite: **156 pass · 0 fail · 8 obs**.
 - Golden device test passes; firmware 0.2.6 payloads accepted unchanged. Live uvicorn: soil POST median 7.8 ms during 2 s ripeness + 2 s drone inference + stalled LLM; LLM deadline 3.01 s.
@@ -42,9 +52,11 @@ Results:
 - **Dashboard:** checked visually in the browser (D53, own tab, closed afterwards). Everything renders, Verify chain ✔, and "offline" shows when the backend stops.
 
 ## Latest pass
-`PASS_D70_P3.md` (Phase 3 verification). Before it: `PASS_D70_P1.md` (Phase 1 code review, partial), `PASS_D70_PLAN.md` (plan review). Latest test pass: `PASS_3_REPORT.md`. Earlier passes: `PASS_2_REPORT.md`, `PASS_1_REPORT.md`.
+`PASS_D70_P4.md` (P3 recheck + pre-deploy gate). Before it: `PASS_D70_P3.md` (Phase 3 verification), `PASS_D70_P1.md` (Phase 1 code review, partial), `PASS_D70_PLAN.md` (plan review). Latest test pass: `PASS_3_REPORT.md`. Earlier passes: `PASS_2_REPORT.md`, `PASS_1_REPORT.md`.
 
 ## Open defects
+**Pass 4 (PASS_D70_P4):** P4-M-1 major (guard denylist: 22/24 fresh reversals pass; blocks adding the LLM key). P4-m-1 (urllib forwards the Bearer key on a redirect; default UA), P4-m-2 (`.env.example` empty `SAWIT_DEVICE_KEYS=` → local 401), P4-m-3 (`/meta` `provisional: false` vs PROVISIONAL label), P4-m-4 (DEPLOY_AZURE required settings block sits under §4b). Of Phase 3, only P3-M-1 remains (superseded by P4-M-1).
+
 **Phase 3 (PASS_D70_P3):** P3-M-1, P3-M-2 major; P3-m-1…m-7 minor (estate facts take a device block_id unfiltered; estate brief calls the LLM every 30 s; real-uvicorn latency test missing; shipped M1 meta lacks `test_n`; 05/07/RUN_M34 doc drift; 06 §9 vs 07 §4 demo photos; unpinned requirements). They supersede the open P1 items (M-1 → P3-M-1, M-2 residual → P3-m-1, m-1 → P3-m-3, m-3 → P3-m-2, m-6 → P3-m-4).
 
 **Phase 1 (PASS_D70_P1):** M-1, M-2 and M-3 are major. m-1…m-6 are minor (latency tests use separate event loops; LLM lock released while a call is still running; LLM call on every auto-selected record; temp files left on failure; M1 fetch has no `--fail` and D2 no checksum; no `test_n` in the M1 meta). S-33 stays partly open. Of the plan-review defects, S-27, S-28, S-30, S-31, S-32, S-36 and S-38 are closed by the code. S-29, S-34 and S-37 are not yet rechecked.
@@ -72,6 +84,8 @@ Plan-review list (status at the time of the plan review):
 | File | Content |
 |---|---|
 | `TEST_PLAN.md` | All test cases with status and evidence, plus the presentation-day rehearsal checklist (§H) |
+| `PASS_D70_P4.md` | Pass 4: P3 recheck table, fresh guard cases + over-rejection sweep, Grafilab client vs D87/D88, metrics GET sweep, 3.12 pins, deploy zip + §6a reset, D89 checks, defects P4-M-1…m-4, verdict |
+| `tests/p4_*.py`, `tests/p4_cdp.mjs`, `tests/pass_d70_p4_results.md` | Pass 4 scripts (guard adv4, fake Grafilab server, client check, live GET sweep, headless dashboard check) and raw outputs |
 | `PASS_D70_P3.md` | D70 Phase 3: P1 recheck table, §6 leftovers, drone/screening/models/preload/dashboard checks, device contract, deploy zip, docs consistency, SW-P14 serving-path evidence, defects P3-M-1…m-7, verdict |
 | `tests/p3_*.py`, `tests/pass_d70_p3_*.md` | Phase 3 scripts (guard cases, API checks, live uvicorn latency, m-2/m-4, SW-P14) and raw outputs |
 | `PASS_D70_P1.md` | D70 Phase 1 code review (partial): S-27…S-38 status, concurrency and golden checks, adversarial guard cases, Colab static review, defects M-1…M-3 and m-1…m-6 |
@@ -101,12 +115,29 @@ PY=../.venv/bin/python PORT=8833 TMPDIR=$S ./smoke_test.sh
 
 ## Next pass
 It is triggered by any of these:
+- the P4-M-1 guard fix (re-run `p3_guard_adv3.py` + `p4_guard_adv4.py`), the stakeholder's first real `grafilab_check.py` output
 - the P3-M-1 / P3-M-2 fixes, the SW-P14 M1 re-export, the Azure URL (device E2E over pinned TLS), the Grafilab endpoint
 - D70 code B3–B5 with tests, or the first Colab outputs (see `PASS_D70_PLAN.md` §11)
 - the S-26 fix
 - the stakeholder's Kaggle D1→D2 model (MD-07)
 - the Azure URL (R-03/R-03b on the real `/home` share)
 - the Earth Engine `satellite.json`
+
+### Pass 4 reruns
+```bash
+S=<scratch>; PY=03_software/.venv/bin/python; SRC=<snapshot>/03_software/src
+$PY 07_verification/software/tests/p4_guard_adv4.py $SRC
+$PY -I 07_verification/software/tests/p4_fake_grafilab.py 8851 &        # fake Grafilab, then:
+$PY 07_verification/software/tests/p4_grafilab.py $SRC 8851
+$PY -I 07_verification/software/tests/p4_live.py http://127.0.0.1:8833 leak   # against a running server
+node 07_verification/software/tests/p4_cdp.mjs http://127.0.0.1:8833/ 1920 1080 $S/d1920
+```
+
+## Note for the HW verifier (D89: presentation is PLAIN-cup only, NUTRIENT beat dropped)
+I did not edit `07_verification/hardware/`. Items in its `TEST_PLAN.md` that still describe the old three-cup demo:
+- **B-09** "3 TDS cups" (REFERENCE → PLAIN → NUTRIENT). The REFERENCE baseline + PLAIN parts stay; the NUTRIENT on-stage step is no longer in the demo (`02_hardware/05_demo_plan.md` D89 note). INT-23 (NUTRIENT 900 → skip_fertiliser) is still a valid backend check, just not a demo beat.
+- **G-01** "Fallbacks … video": check that the fallback list still matches the current `05_demo_plan.md` §5 (the camera fallback is now the D1 held-out test-split original file, D86; confirm whether a fallback video is still planned).
+- **G-02** "3-cup TDS logic … 05_demo_plan §2": the demo plan now uses REFERENCE (calibration) + PLAIN only; re-point the evidence to the PLAIN-only sequence.
 
 ## Open issues for Lead
 0. D70: rule on SW-P9…SW-P13 (recommendations in `PASS_D70_PLAN.md` §10). S-27 (metrics on screen vs D51) needs an explicit ruling.
