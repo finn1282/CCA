@@ -20,12 +20,23 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
+from urllib.parse import urlsplit
 
+try:                                                  # same version string as the app (User-Agent, P4-m-1)
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from app.config import APP_VERSION
+except Exception:  # noqa: BLE001
+    APP_VERSION = "0.2.6"
+USER_AGENT = f"SawitSense/{APP_VERSION}"
 DEFAULT_BASE_URL = "https://llm.grafilab.ai/v1"
 DEFAULT_MODEL = "gemini/gemini-3.6-flash"
 HINTS = {401: "invalid key, or the key has an IP allowlist that blocks this network (turn it off, or add the "
               "App Service outbound IPs)",
          403: "billing currency not set: set the profile country/currency in the Grafilab console",
+         "403-other": "403 without Grafilab's billing_currency_unset code: a firewall / CDN on this network, or a "
+                      "wrong SAWIT_LLM_BASE_URL, blocked the request (it is NOT the billing setting); try another "
+                      "network and check the base URL",
          404: "model not found for this account's currency: pick an ID from the list above and set SAWIT_LLM_MODEL",
          429: "out of balance (prepaid credits): top up; the app shows templates until then",
          500: "Grafilab gateway error: try again later"}
@@ -39,18 +50,47 @@ def _env_file(path: str) -> None:
             os.environ.setdefault(k.strip(), v.strip().strip("'\""))
 
 
+class RedirectRefused(urllib.error.URLError):
+    pass
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """P4-m-1: never follow a redirect (urllib would re-send the Bearer key to the new host)."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise RedirectRefused(f"redirect {code} to another URL refused (key not forwarded)")
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
+def base_url_ok(base: str) -> bool:
+    u = urlsplit(base or "")
+    return u.scheme == "https" and bool(u.hostname) or (u.scheme == "http" and u.hostname in ("localhost", "127.0.0.1"))
+
+
+def _hint(status: int, payload: dict) -> str:
+    err = payload.get("error") if isinstance(payload, dict) else None
+    code = (err.get("code") or err.get("type")) if isinstance(err, dict) else None
+    if status == 403 and code != "billing_currency_unset":
+        return HINTS["403-other"]
+    return HINTS.get(status, "-")
+
+
 def _call(url: str, key: str, body: dict | None = None, timeout: float = 20.0):
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, method="POST" if data else "GET",
-                                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+                                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                                          "User-Agent": USER_AGENT})
     t0 = time.monotonic()
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with _OPENER.open(req, timeout=timeout) as r:
             return r.status, r.headers.get("X-Request-Id"), time.monotonic() - t0, json.loads(r.read(2_000_000))
     except urllib.error.HTTPError as e:
         try:
             payload = json.loads(e.read(20_000) or b"{}")
         except ValueError:
+            payload = {}
+        if not isinstance(payload, dict):
             payload = {}
         return e.code, e.headers.get("X-Request-Id") if e.headers else None, time.monotonic() - t0, payload
 
@@ -67,17 +107,23 @@ def main() -> int:
     if not key:
         print("SAWIT_LLM_API_KEY is not set (export it, or use --env-file ../.env). Nothing called.")
         return 2
+    if not base_url_ok(base):
+        print(f"SAWIT_LLM_BASE_URL {base!r} is not https (plain http only for localhost). Nothing called.")
+        return 2
     print(f"base  {base}\nmodel {model}\nkey   set ({len(key)} characters, not shown)\n")
 
     try:
         st, rid, dt, j = _call(f"{base}/models", key)
+    except RedirectRefused as e:
+        print(f"GET /models: {e}. Check SAWIT_LLM_BASE_URL (default {DEFAULT_BASE_URL}).")
+        return 1
     except (urllib.error.URLError, OSError) as e:
         print(f"GET /models: network error ({e.__class__.__name__}: {getattr(e, 'reason', e)}). "
               "On campus grafilab.ai is blocked: use a phone hotspot.")
         return 1
     print(f"1) GET /models -> HTTP {st}, X-Request-Id {rid}, {dt * 1000:.0f} ms")
     if st != 200:
-        print(f"   error {json.dumps(j.get('error', j))[:300]}\n   hint: {HINTS.get(st, '-')}")
+        print(f"   error {json.dumps(j.get('error', j))[:300]}\n   hint: {_hint(st, j)}")
         return 1
     ids = []
     for m in j.get("data", []):
@@ -95,10 +141,15 @@ def main() -> int:
     body = {"model": model, "stream": False, "temperature": 0.2, "top_p": 0.95, "max_tokens": 400,
             "messages": [{"role": "system", "content": "Reply with one short sentence."},
                          {"role": "user", "content": "Say that block DEMO-A1 needs irrigation."}]}
-    st, rid, dt, j = _call(f"{base}/chat/completions", key, body, timeout=30)
+    try:
+        st, rid, dt, j = _call(f"{base}/chat/completions", key, body, timeout=30)
+    except (urllib.error.URLError, OSError) as e:
+        print(f"\n2) POST /chat/completions: network or redirect error ({e.__class__.__name__}: "
+              f"{getattr(e, 'reason', e)}). On campus grafilab.ai is blocked: use a phone hotspot.")
+        return 1
     print(f"\n2) POST /chat/completions ({model}) -> HTTP {st}, X-Request-Id {rid}, {dt:.2f} s")
     if st != 200:
-        print(f"   error {json.dumps(j.get('error', j))[:300]}\n   hint: {HINTS.get(st, '-')}")
+        print(f"   error {json.dumps(j.get('error', j))[:300]}\n   hint: {_hint(st, j)}")
         return 1
     ch = (j.get("choices") or [{}])[0]
     content = (ch.get("message") or {}).get("content")

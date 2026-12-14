@@ -22,7 +22,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from . import analytics, config as C, db, drone, evidence, inference, nlp, recommender
 
-APP_VERSION = "0.2.6"
+APP_VERSION = C.APP_VERSION
 log = logging.getLogger("sawitsense")
 
 

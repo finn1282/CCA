@@ -39,6 +39,7 @@ import urllib.request
 from collections import deque
 
 from . import db
+from .config import APP_VERSION
 
 log = logging.getLogger("sawitsense.nlp")
 PROMPT_VERSION = "p1"
@@ -623,13 +624,37 @@ def request_body(s: dict, facts: dict) -> dict:
 
 
 def _error_code(raw: bytes, status: int) -> str:
+    """Grafilab's own error code from the JSON body. P4-m-1: a 401/403/404 WITHOUT that code (e.g. a CDN/WAF HTML
+    page, or a wrong base URL) is reported as plain http_<status>, never as Grafilab's billing/key/model error."""
     try:
         e = json.loads(raw or b"{}").get("error") or {}
         code = e.get("code") or e.get("type") if isinstance(e, dict) else None
     except (ValueError, AttributeError):
         code = None
-    return str(code or {401: "invalid_api_key", 403: "billing_currency_unset", 404: "model_not_found",
-                        429: "insufficient_quota", 500: "server_error"}.get(status, f"http_{status}"))[:60]
+    return str(code or {429: "insufficient_quota", 500: "server_error"}.get(status, f"http_{status}"))[:60]
+
+
+# ---------------------------------------------------------------- P4-m-1: transport hardening
+USER_AGENT = f"SawitSense/{APP_VERSION}"         # not Python-urllib (blocked by some CDNs / WAFs)
+
+
+class RedirectRefused(urllib.error.URLError):
+    """A redirect from the LLM endpoint is never followed (urllib would re-send the Bearer key to the new host)."""
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise RedirectRefused(f"redirect {code} refused")
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
+def base_url_ok(base: str) -> bool:
+    """HTTPS only; plain http is allowed for localhost / 127.0.0.1 (tests, local fakes)."""
+    from urllib.parse import urlsplit
+    u = urlsplit(base or "")
+    return u.scheme == "https" and bool(u.hostname) or (u.scheme == "http" and u.hostname in ("localhost", "127.0.0.1"))
 
 
 def _http_call(s: dict, facts: dict, box: dict, deadline: float | None = None) -> None:
@@ -638,11 +663,11 @@ def _http_call(s: dict, facts: dict, box: dict, deadline: float | None = None) -
     body = json.dumps(request_body(s, facts)).encode()
     for attempt in (1, 2):
         req = urllib.request.Request(f"{s['base']}/chat/completions", data=body, method="POST",
-                                     headers={"Content-Type": "application/json",
+                                     headers={"Content-Type": "application/json", "User-Agent": USER_AGENT,
                                               "Authorization": f"Bearer {s['key']}"})
         try:
             left = max(0.1, deadline - time.monotonic())
-            with urllib.request.urlopen(req, timeout=min(s["timeout"], left)) as r:
+            with _OPENER.open(req, timeout=min(s["timeout"], left)) as r:
                 box["request_id"] = r.headers.get("X-Request-Id")
                 data = json.loads(r.read(200_000))
             ch = (data.get("choices") or [{}])[0]
@@ -675,6 +700,10 @@ def _http_call(s: dict, facts: dict, box: dict, deadline: float | None = None) -
 
 def _llm(facts: dict) -> tuple[str | None, str]:
     s = settings()
+    if not base_url_ok(s["base"]):                  # P4-m-1: never send the key over plain http / to a bad URL
+        _state["last_error"] = "base_url_not_https"
+        log.warning("SAWIT_LLM_BASE_URL is not https (http only for localhost); template used, nothing sent")
+        return None, "error:base_url_not_https"
     deadline = time.monotonic() + s["timeout"]
     now = time.monotonic()
     if not _call_lock.acquire(timeout=max(0.0, min(1.0, deadline - now))):

@@ -12,18 +12,51 @@ from app.main import app
 
 SOIL = {"X-Device-Id": "soilnode-01", "X-Device-Key": "demo-soil-key"}
 FAKE = {"reply": "", "delay": 0.0, "status": 200, "hits": 0, "last_body": None, "statuses": [], "headers": {},
-        "raw": None}
+        "raw": None, "redirect": None, "html403": False, "ua": None, "gets": 0}
 
 
 class _H(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+    def _special(self) -> bool:
+        """P4-m-1: a redirect, or a WAF-style 403 HTML page."""
+        FAKE["ua"] = self.headers.get("User-Agent")
+        if FAKE["redirect"]:
+            self.send_response(302)
+            self.send_header("Location", FAKE["redirect"])
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return True
+        if FAKE["html403"]:
+            body = b"<html><body>Access denied by firewall</body></html>"
+            self.send_response(403)
+            self.send_header("Content-Type", "text/html")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return True
+        return False
+
+    def do_GET(self):
+        FAKE["gets"] += 1
+        FAKE["get_auth"] = self.headers.get("Authorization")
+        if self._special():
+            return
+        body = json.dumps({"data": [{"id": "fake-model"}, {"id": "text-embedding-x"}]}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_POST(self):
         FAKE["hits"] += 1
         FAKE["last_body"] = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         FAKE["auth"] = self.headers.get("Authorization")
         FAKE["path"] = self.path
+        if self._special():
+            return
         time.sleep(FAKE["delay"])
         status = FAKE["statuses"].pop(0) if FAKE["statuses"] else FAKE["status"]
         if FAKE["raw"] is not None and status == 200:
@@ -66,7 +99,8 @@ def fresh(tmp_path, monkeypatch):
     nlp._state.update(credits_until=0.0, last_error=None, last_request_id=None)
     for k in ("SAWIT_LLM_TEMPERATURE", "SAWIT_LLM_TOP_P", "SAWIT_LLM_MAX_TOKENS", "SAWIT_LLM_TIMEOUT_S"):
         monkeypatch.delenv(k, raising=False)
-    FAKE.update(reply="", delay=0.0, status=200, hits=0, last_body=None, statuses=[], headers={}, raw=None)
+    FAKE.update(reply="", delay=0.0, status=200, hits=0, last_body=None, statuses=[], headers={}, raw=None,
+                redirect=None, html403=False, ua=None, gets=0, get_auth=None)
     yield
 
 
@@ -790,3 +824,86 @@ def test_structural_layer_alone_rejects_p4_ripeness_drone_estate(i):
     """Defence in depth: the harvest-action / timing / quantifier checks reject these even without the allowlist."""
     facts, reply = P4_ADV[i]
     assert nlp._structural_p4(nlp._norm(reply), facts) is not None, reply
+
+
+# ---------------------------------------------------------------- PASS_D70_P4 P4-m-1: redirects, https, User-Agent
+def test_llm_sends_sawitsense_user_agent(llm_on):
+    from app.config import APP_VERSION
+    c = TestClient(app)
+    ev = _dry(c)
+    FAKE["reply"] = GOOD
+    assert c.get(f"/api/v1/summary/{ev}").json()["source"] == "llm:fake-model"
+    assert FAKE["ua"] == f"SawitSense/{APP_VERSION}"
+
+
+def test_llm_redirect_refused_key_not_forwarded(llm_on, server):
+    c = TestClient(app)
+    ev = _dry(c)
+    FAKE.update(reply=GOOD, redirect=server.replace("127.0.0.1", "localhost") + "/elsewhere")
+    r = c.get(f"/api/v1/summary/{ev}").json()
+    assert r["source"] == "template" and r["status"] == "error:RedirectRefused"
+    assert FAKE["hits"] == 1 and FAKE["gets"] == 0           # the redirect target was never called (no GET with key)
+
+
+def test_llm_403_without_billing_code_is_not_billing(llm_on):
+    c = TestClient(app)
+    ev = _dry(c)
+    FAKE.update(reply=GOOD, html403=True)
+    r = c.get(f"/api/v1/summary/{ev}").json()
+    assert r["source"] == "template" and r["status"] == "error:http_403"
+    assert nlp._error_code(b'{"error": {"code": "billing_currency_unset"}}', 403) == "billing_currency_unset"
+    assert nlp._error_code(b"<html>denied</html>", 403) == "http_403"
+
+
+@pytest.mark.parametrize("base,ok", [("https://llm.grafilab.ai/v1", True), ("http://llm.grafilab.ai/v1", False),
+                                     ("http://127.0.0.1:9/v1", True), ("http://localhost:9/v1", True),
+                                     ("http://localhost.evil.test/v1", False), ("ftp://x/v1", False),
+                                     ("https:///v1", False), ("llm.grafilab.ai/v1", False)])
+def test_base_url_must_be_https(base, ok):
+    assert nlp.base_url_ok(base) is ok
+
+
+def test_llm_plain_http_base_refused_nothing_sent(llm_on, monkeypatch):
+    monkeypatch.setenv("SAWIT_LLM_BASE_URL", "http://llm.grafilab.ai/v1")
+    c = TestClient(app)
+    ev = _dry(c)
+    calls = nlp.STATS["llm_calls"]
+    r = c.get(f"/api/v1/summary/{ev}").json()
+    assert r["source"] == "template" and r["status"] == "error:base_url_not_https"
+    assert nlp.STATS["llm_calls"] == calls and FAKE["hits"] == 0
+
+
+def _check(monkeypatch, capsys, base):
+    import importlib
+    import sys as _sys
+    from pathlib import Path
+    _sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+    gc = importlib.import_module("grafilab_check")
+    monkeypatch.setenv("SAWIT_LLM_BASE_URL", base)
+    monkeypatch.setenv("SAWIT_LLM_MODEL", "fake-model")
+    monkeypatch.setenv("SAWIT_LLM_API_KEY", "sk-test-secret-key")
+    monkeypatch.setattr(_sys, "argv", ["grafilab_check.py"])
+    rc = gc.main()
+    out = capsys.readouterr().out
+    assert "sk-test-secret-key" not in out
+    return rc, out
+
+
+def test_grafilab_check_ok_with_user_agent(server, monkeypatch, capsys):
+    FAKE["reply"] = "Block DEMO-A1 needs irrigation."
+    rc, out = _check(monkeypatch, capsys, server)
+    assert rc == 0 and "OK:" in out and FAKE["ua"].startswith("SawitSense/")
+
+
+def test_grafilab_check_refuses_redirect_and_http(server, monkeypatch, capsys):
+    FAKE["redirect"] = server.replace("127.0.0.1", "localhost") + "/elsewhere"
+    rc, out = _check(monkeypatch, capsys, server)
+    assert rc == 1 and "redirect" in out and FAKE["gets"] == 1          # only the first GET, never the target
+    rc, out = _check(monkeypatch, capsys, "http://llm.grafilab.ai/v1")
+    assert rc == 2 and "not https" in out
+
+
+def test_grafilab_check_403_html_is_not_billing(server, monkeypatch, capsys):
+    FAKE["html403"] = True
+    rc, out = _check(monkeypatch, capsys, server)
+    assert rc == 1 and "NOT the billing setting" in out and "set the profile country" not in out

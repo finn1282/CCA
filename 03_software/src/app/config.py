@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+APP_VERSION = "0.2.6"                                      # also the LLM client's User-Agent (P4-m-1)
 SRC_DIR = Path(__file__).resolve().parent.parent          # 03_software/src
 SW_DIR = SRC_DIR.parent                                    # 03_software
 RUNTIME_DIR = Path(os.getenv("SAWIT_RUNTIME_DIR", SRC_DIR / "runtime"))
