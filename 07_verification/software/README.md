@@ -1,6 +1,14 @@
 # 07_verification/software: README
 
 ## Status
+**D70 pass 6 (P5 fix recheck + slot-binding attack) is complete (14 Dec 2026, `PASS_D70_P6.md`).** Code at HEAD `7c62878` (Software's P5 fixes f0a4a47…7c62878, D96).
+- Owner pytest **425 pass + 1 opt-in skip**. Smoke **passed**. Transport 39/39. P5 guard 47/47, P4 24/24, P3 64/65 (D90).
+- P5 recheck: B-1, m-2, m-3, m-4, m-5 **fixed**; M-1 and m-1 **partly fixed**.
+- Slot binding: my 52 fresh cases in the brief's categories are **52/52 rejected** (34/52 on the P5 code). But **18 replies aimed at the binder's blind spots all pass** (P6-M-1…M-3): numbers in brackets, reversed counterfactual comparators, ok facts → "action needed", a 0-suspect tile → "Palm needs a ground check", estate roles hidden by a colon. Good phrasings 12/17 (29 % fall back to the template, P6-m-1).
+- GEE: `system:time_start` kept (independent fake: 24/24 months found; the P5 mapper finds 0). The v1_2 mask (classes 1–2, other = 0) matches the catalogue. Docs order fixed. Citation should now be Descals et al. 2024 (P6-m-2).
+- **Verdicts:** (a) Azure deploy **yes**; (b) LLM key **no** until P6-M-1…M-3 are fixed or the Lead accepts the risk; (c) EE run **yes** (Option B first).
+
+Earlier status (D70 pass 5):
 **D70 pass 5 (P4 fix recheck + D93 Earth Engine static check) is complete (14 Dec 2026, `PASS_D70_P5.md`).** Code at HEAD `d3263a5` (Software's P4 fixes 78ffa60…75e689e).
 - Owner pytest **342 pass + 1 opt-in skip**. Smoke **passed** (30 PASS, 0 FAIL).
 - P4 recheck: P4-m-1…m-4 **fixed** (redirects refused 302/307/308, https-only base, `SawitSense/0.2.6` UA, empty env = unset, `/meta` PROVISIONAL, DEPLOY_AZURE §4 order). Transport vs a local fake: **39/39**.
@@ -60,9 +68,11 @@ Results:
 - **Dashboard:** checked visually in the browser (D53, own tab, closed afterwards). Everything renders, Verify chain ✔, and "offline" shows when the backend stops.
 
 ## Latest pass
-`PASS_D70_P5.md` (P4 recheck + D93 GEE static check). Before it: `PASS_D70_P4.md` (P3 recheck + pre-deploy gate), `PASS_D70_P3.md` (Phase 3 verification), `PASS_D70_P1.md` (Phase 1 code review, partial), `PASS_D70_PLAN.md` (plan review). Latest test pass: `PASS_3_REPORT.md`. Earlier passes: `PASS_2_REPORT.md`, `PASS_1_REPORT.md`.
+`PASS_D70_P6.md` (P5 recheck + slot-binding attack + GEE v1_2). Before it: `PASS_D70_P5.md` (P4 recheck + D93 GEE static check), `PASS_D70_P4.md` (P3 recheck + pre-deploy gate), `PASS_D70_P3.md` (Phase 3 verification), `PASS_D70_P1.md` (Phase 1 code review, partial), `PASS_D70_PLAN.md` (plan review). Latest test pass: `PASS_3_REPORT.md`. Earlier passes: `PASS_2_REPORT.md`, `PASS_1_REPORT.md`.
 
 ## Open defects
+**Pass 6 (PASS_D70_P6):** P6-M-1 (soil/ripeness: bracketed/listed numbers unbound, counterfactual comparator reversible, ok → "action needed", "confidence low", "not not ready"), P6-M-2 (drone: "suspects"/"needs a ground check" without a number on a 0-suspect tile, "N palms … as suspects"), P6-M-3 (estate: `:` split hides role words, action lists check only the first ID, IDs next to "bunches"): all three major and they block the key. P6-m-1 (29 % over-reject), P6-m-2 (v1_2 citation is Descals et al. 2024, the app says 2021). Pass 5 items: B-1, m-2…m-5 closed; M-1/m-1 superseded by P6-M-1…M-3.
+
 **Pass 5 (PASS_D70_P5):** P5-B-1 blocker for the EE run only (`gee/ndvi_estate.py:78–82` + `.js`: `normalizedDifference` drops `system:time_start`, then `filterDate` finds nothing). P5-M-1 major (guard: numbers/words from the facts in the wrong slots; blocks the key). P5-m-1 (direction words / role swaps), P5-m-2 (zero-width chars), P5-m-3 (M5 "z against the estate" label), P5-m-4 (no doc says rebuild the zip after the EE run; "just reload" wrong because of `lru_cache`), P5-m-5 (`BIOPAMA/GlobalOilPalm/v1` deprecated → v1_2). All P4 items are closed.
 
 **Pass 4 (PASS_D70_P4):** P4-M-1 major (guard denylist: 22/24 fresh reversals pass; blocks adding the LLM key). P4-m-1 (urllib forwards the Bearer key on a redirect; default UA), P4-m-2 (`.env.example` empty `SAWIT_DEVICE_KEYS=` → local 401), P4-m-3 (`/meta` `provisional: false` vs PROVISIONAL label), P4-m-4 (DEPLOY_AZURE required settings block sits under §4b). Of Phase 3, only P3-M-1 remains (superseded by P4-M-1).
@@ -94,6 +104,8 @@ Plan-review list (status at the time of the plan review):
 | File | Content |
 |---|---|
 | `TEST_PLAN.md` | All test cases with status and evidence, plus the presentation-day rehearsal checklist (§H) |
+| `PASS_D70_P6.md` | Pass 6: P5 recheck, 70 slot-binding attacks + 17 good phrasings, GEE fix/v1_2/doc-order recheck, defects P6-M-1…m-2, verdicts a/b/c |
+| `tests/p6_slot_adv6.py`, `tests/p6_gee_check.py`, `tests/pass_d70_p6_results.md` | Pass 6 scripts (slot attack, property-dropping fake `ee` + mask/JS/doc checks) and raw outputs |
 | `PASS_D70_P5.md` | Pass 5: P4 recheck, 47 + 13 new guard cases, transport vs fake Grafilab, D93 GEE static check + synthetic satellite.json, defects P5-B-1…m-5, verdicts a/b/c |
 | `tests/p5_*.py`, `tests/p5_sat_cdp.mjs`, `tests/pass_d70_p5_results.md` | Pass 5 scripts (guard adv5, transport/env/meta, GEE stub harness, headless satellite panel) and raw outputs |
 | `PASS_D70_P4.md` | Pass 4: P3 recheck table, fresh guard cases + over-rejection sweep, Grafilab client vs D87/D88, metrics GET sweep, 3.12 pins, deploy zip + §6a reset, D89 checks, defects P4-M-1…m-4, verdict |
@@ -134,6 +146,14 @@ It is triggered by any of these:
 - the stakeholder's Kaggle D1→D2 model (MD-07)
 - the Azure URL (R-03/R-03b on the real `/home` share)
 - the Earth Engine `satellite.json`
+
+### Pass 6 reruns
+```bash
+PY=03_software/.venv/bin/python; SRC=03_software/src; T=07_verification/software/tests
+$PY $T/p6_slot_adv6.py $SRC                                   # round 1 + round 2 + good phrasings
+$PY $T/p6_gee_check.py <git-archive snapshot>/03_software     # no EE install; read-only on the snapshot
+$PY $T/p5_transport.py $PWD/$SRC 8872                         # absolute src path
+```
 
 ### Pass 5 reruns
 ```bash
