@@ -86,19 +86,7 @@ Full list:
 | `SAWIT_HARVEST_ROUND_DAYS` | `10` (optional) | Harvest round assumption |
 | `SAWIT_M1_LABEL` | unset = `PROVISIONAL` (default) | D89: the M1 card and camera chip say PROVISIONAL (Indonesian training photos, domain shift on Malaysian bunches). Do not set it for the demo |
 
-The LLM is used as soon as `SAWIT_LLM_API_KEY` is set; without it every summary is the English template. Grafilab error behaviour (D87): 401 (bad key, or a per-key **IP allowlist** that blocks Azure: leave the allowlist off, or add the App Service outbound IPs from `az webapp show -g $RG -n $APP --query outboundIpAddresses`), 403 (profile country/currency not set in the Grafilab console: set it, or every call is refused), 404 (model not in this account's catalogue) → template; **429 = out of prepaid balance**: no retry, the app stops calling for 10 minutes and the header chip reads "TEMPLATE (LLM credits)"; 500 → one retry inside the deadline. The `X-Request-Id` of a failed call is in `az webapp log tail` (never the key).
-
-### 4a. Grafilab key check (stakeholder, before adding the key)
-The campus network blocks grafilab.ai, so run this on a **phone hotspot** (Azure itself calls Grafilab server-side, so the deployed app is not affected):
-```bash
-cd CCA/03_software/src
-export SAWIT_LLM_API_KEY='sk-grafilab-…'          # typed in this terminal only
-../.venv/bin/python tools/grafilab_check.py      # or: --env-file ../.env
-```
-It lists the text/chat model IDs (`*` marks the configured one), then sends one tiny chat completion and prints HTTP status, `X-Request-Id`, latency and the reply; it never prints the key. Exit code 0 = key, model and endpoint work. If it reports 404 or the model is not listed, set `SAWIT_LLM_MODEL` to a listed ID as an extra app setting.
-
-### 4b. Add the key (the only stakeholder step for the LLM)
-Azure portal → **App Service** `<app-name>` → **Settings → Environment variables** → **App settings** → **+ Add**: name `SAWIT_LLM_API_KEY`, value the key → **Apply** → **Confirm** (the app restarts; if not, **Overview → Restart**). CLI equivalent: `az webapp config appsettings set -g $RG -n $APP --settings SAWIT_LLM_API_KEY="$LLM_KEY"`. Then the §6 LLM check.
+Apply the settings, the start command, HTTPS-only and the health check (**required**, every deploy):
 
 ```bash
 az webapp config appsettings set -g $RG -n $APP --settings \
@@ -121,6 +109,21 @@ az webapp update -g $RG -n $APP --https-only true
 az webapp config set -g $RG -n $APP --generic-configurations '{"healthCheckPath": "/api/v1/health"}'
 ```
 The startup command runs **one** worker (SQLite + in-process lock).
+
+The LLM is used as soon as `SAWIT_LLM_API_KEY` is set; without it every summary is the English template. Grafilab error behaviour (D87): 401 (bad key, or a per-key **IP allowlist** that blocks Azure: leave the allowlist off, or add the App Service outbound IPs from `az webapp show -g $RG -n $APP --query outboundIpAddresses`), 403 (profile country/currency not set in the Grafilab console: set it, or every call is refused), 404 (model not in this account's catalogue) → template; **429 = out of prepaid balance**: no retry, the app stops calling for 10 minutes and the header chip reads "TEMPLATE (LLM credits)"; 500 → one retry inside the deadline. The `X-Request-Id` of a failed call is in `az webapp log tail` (never the key). A 403 **without** Grafilab's `billing_currency_unset` code (e.g. a firewall page) is reported as `http_403`, not as billing. The client never follows a redirect (the key is not forwarded) and only calls an `https://` base URL.
+
+### 4a. Grafilab key check (stakeholder, before adding the key)
+The campus network blocks grafilab.ai, so run this on a **phone hotspot** (Azure itself calls Grafilab server-side, so the deployed app is not affected):
+```bash
+cd CCA/03_software/src
+export SAWIT_LLM_API_KEY='sk-grafilab-…'          # typed in this terminal only
+../.venv/bin/python tools/grafilab_check.py      # or: --env-file ../.env
+```
+It lists the text/chat model IDs (`*` marks the configured one), then sends one tiny chat completion and prints HTTP status, `X-Request-Id`, latency and the reply; it never prints the key. Exit code 0 = key, model and endpoint work. If it reports 404 or the model is not listed, set `SAWIT_LLM_MODEL` to a listed ID as an extra app setting.
+
+### 4b. Add the key (the only stakeholder step for the LLM)
+Only after SW Verification pass 5 has rechecked the summary guard (D92).
+Azure portal → **App Service** `<app-name>` → **Settings → Environment variables** → **App settings** → **+ Add**: name `SAWIT_LLM_API_KEY`, value the key → **Apply** → **Confirm** (the app restarts; if not, **Overview → Restart**). CLI equivalent: `az webapp config appsettings set -g $RG -n $APP --settings SAWIT_LLM_API_KEY="$LLM_KEY"`. Then the §6 LLM check.
 
 ## 5. Build and deploy the code
 ```bash
