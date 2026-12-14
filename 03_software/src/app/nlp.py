@@ -52,7 +52,9 @@ from . import db
 from .config import APP_VERSION
 
 log = logging.getLogger("sawitsense.nlp")
-PROMPT_VERSION = "p2-tokens"            # D97: placeholder-locked phrasing (new cache keys)
+PROMPT_VERSION = "p3-d99"              # D99 (P8-m-2): bump on every prompt/check change → new cache keys and a
+                                       # checkable version (/api/v1/models → nlp.prompt_version, /api/v1/meta).
+                                       # p1 = D70 free text, p2-tokens = D97, p3-d99 = D98 order + D99 full stops
 SYSTEM_PROMPT = (
     "You polish a short status message for an oil palm estate supervisor. The message contains placeholders "
     "written like \u27e6F1\u27e7. Each placeholder stands for a fixed fact that is filled in later; the JSON field "

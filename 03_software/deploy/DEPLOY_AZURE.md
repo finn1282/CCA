@@ -38,7 +38,7 @@ export PLAN=sawitsense-plan
 export SOIL_KEY='paste-soil-node-key'
 export CAM_KEY='paste-camera-key'
 export ADMIN_TOKEN='paste-admin-token'
-# Optional LLM: only the Grafilab key (base URL and model are the app's defaults, D88); leave empty for templates
+# Optional LLM: only the Grafilab key (base URL and model are the app's defaults, D88); leave EMPTY on a first deploy (§4b adds it after the HEAD build is confirmed, D99)
 export LLM_KEY=''                # sk-grafilab-…; never commit, never paste into a chat or a file in the repo
 ```
 On Windows, use PowerShell `$env:NAME="value"`, or run these steps in Azure Cloud Shell (bash) from the portal.
@@ -101,7 +101,8 @@ az webapp config appsettings set -g $RG -n $APP --settings \
   SAWIT_LLM_BASE_URL=https://llm.grafilab.ai/v1 \
   SAWIT_LLM_MODEL=gemini/gemini-3.6-flash \
   SAWIT_LLM_TIMEOUT_S=6
-# LLM key: only if you have it now (otherwise add it later in the portal, §4b); never put it in a file
+# LLM key: do NOT set it here on a first deploy. Add it in §4b, after the HEAD build is deployed and its prompt
+# version is confirmed (D99). Only for a redeploy of an app already confirmed on p3-d99 may it be set here.
 [ -n "$LLM_KEY" ] && az webapp config appsettings set -g $RG -n $APP --settings SAWIT_LLM_API_KEY="$LLM_KEY"
 az webapp config set -g $RG -n $APP --always-on true --http20-enabled true \
   --startup-file "python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1 --proxy-headers"
@@ -122,8 +123,20 @@ export SAWIT_LLM_API_KEY='sk-grafilab-…'          # typed in this terminal onl
 It lists the text/chat model IDs (`*` marks the configured one), then sends one tiny chat completion and prints HTTP status, `X-Request-Id`, latency and the reply; it never prints the key. Exit code 0 = key, model and endpoint work. If it reports 404 or the model is not listed, set `SAWIT_LLM_MODEL` to a listed ID as an extra app setting.
 
 ### 4b. Add the key (the only stakeholder step for the LLM)
-Only after SW Verification pass 8 has rechecked the placeholder-locked summaries (D97, tightened by D98). Step 3 of `grafilab_check.py` shows whether the configured model keeps the placeholders; a rejection there is safe (the app shows the template).
-Azure portal → **App Service** `<app-name>` → **Settings → Environment variables** → **App settings** → **+ Add**: name `SAWIT_LLM_API_KEY`, value the key → **Apply** → **Confirm** (the app restarts; if not, **Overview → Restart**). CLI equivalent: `az webapp config appsettings set -g $RG -n $APP --settings SAWIT_LLM_API_KEY="$LLM_KEY"`. Then the §6 LLM check.
+Cleared by SW Verification pass 8 (D99) **only for an app built from current HEAD**. An app (or a `deploy/sawitsense.zip`) built before D98/D99 still has the older, weaker summary check, so do these steps **in this order** (D99, P8-m-2):
+
+1. **Rebuild and redeploy from HEAD first, without the key.** `git pull` (or check that `git log -1` is the commit you were told to deploy), then run §5: `bash deploy/make_package.sh` (it deletes and rebuilds `deploy/sawitsense.zip`; never reuse an older zip) and `az webapp deploy … --src-path deploy/sawitsense.zip`. `make_package.sh` prints `summary prompt version in this zip: p3-d99 (git <commit>)`; anything else (`p1`, `p2-tokens`) means the zip is stale: stop.
+2. **Confirm the running app has the current prompt version** (needs no LLM key; the admin token stays in the shell variable and is not printed):
+   ```bash
+   URL=https://$APP.azurewebsites.net
+   curl -s "$URL/api/v1/models?token=$ADMIN_TOKEN" | python3 -c "import sys,json; n=json.load(sys.stdin)['nlp']; print(n['prompt_version'], n['label'])"
+   # expect: p3-d99 TEMPLATE        (also in /api/v1/meta → "summary_prompt_version")
+   ```
+   If it prints another version, the old code is still running: redeploy (step 1) and restart the app; do **not** add the key.
+3. Run the key check (§4a) on a phone hotspot. Step 3 of `grafilab_check.py` shows whether the configured model keeps the placeholders; a rejection there is safe (the app shows the template).
+4. **Only then add the key:** Azure portal → **App Service** `<app-name>` → **Settings → Environment variables** → **App settings** → **+ Add**: name `SAWIT_LLM_API_KEY`, value the key → **Apply** → **Confirm** (the app restarts; if not, **Overview → Restart**). CLI equivalent: `az webapp config appsettings set -g $RG -n $APP --settings SAWIT_LLM_API_KEY="$LLM_KEY"` (never echo the variable). Then run the step-2 command again (expect `p3-d99 AI-PHRASED`) and the §6 LLM check.
+
+If you deploy again later (e.g. after Earth Engine), always rebuild the zip with `make_package.sh` from HEAD and repeat step 2; the key in App Settings stays set across deploys, so an old zip would run the old check with the key.
 
 ## 5. Build and deploy the code
 **Earth Engine first (if you are doing it).** The satellite files are packed into the zip, not read from Azure storage. So run the Earth Engine step (`gee/RUN_EARTH_ENGINE.md`, Option A) **before** `make_package.sh`, and check that `src/static/precomputed/satellite.json` and `satellite_ndvi.png` exist. If you run Earth Engine **after** a deploy, run both commands below again (build + deploy); until then the Azure dashboard keeps showing the satellite panel as SIMULATED. The §6a evidence reset does not touch these files.

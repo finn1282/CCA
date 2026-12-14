@@ -1604,3 +1604,14 @@ def test_d99_full_stop_rule_follows_the_template():
 
 def test_d99_prompt_asks_to_keep_full_stops():
     assert "keep a full stop" in nlp.SYSTEM_PROMPT
+
+
+# ---------------------------------------------------------------- D99 / P8-m-2: checkable prompt version
+def test_d99_prompt_version_bumped_and_visible():
+    import hashlib
+    assert nlp.PROMPT_VERSION not in ("p1", "p2-tokens")          # D70 / D97 values: old cache keys must not match
+    c = TestClient(app)
+    assert c.get("/api/v1/models").json()["nlp"]["prompt_version"] == nlp.PROMPT_VERSION
+    assert c.get("/api/v1/meta").json()["summary_prompt_version"] == nlp.PROMPT_VERSION
+    f = {"kind": "soil_recommendation", "block": "DEMO-A1", "action": "ok"}
+    assert nlp._key("m", f) != hashlib.sha256(f"m|p2-tokens|{nlp.db.dumps(f)}".encode()).hexdigest()

@@ -140,7 +140,7 @@ Body: raw JPEG (≤ 5 MB) with device headers. The block comes from the device m
 | `GET /harvest/plan?crew=` | Harvester allocation (SIMULATED estate) | `blocks[]` (`assigned_harvesters, harvester_days_needed, bunches_at_risk, status`), `bunches_at_risk_total`, `method`, `assumptions` |
 | `GET /screening?z=-1.5&p=0.3` | Satellite → drone → ground cascade | `stage1_satellite.flagged[]`; `stage2_drone` (`source, block, palms_scored, survey_cases` = crowns matching a field-survey record, `image`, `latest_live` = the last detector run: `evidence_id, created_at, palm_count, ganoderma_suspects, tile, model_version`); `stage3_ground` (`ranked[]` with `priority, dist_to_confirmed_m`; `basis` = what is ranked, the pre-computed screening file). No metric numbers (S-27) |
 | `GET /satellite` | Pre-computed M5 NDVI panel | `blocks[]`, `months[]`, `estate_ndvi[]`, `image`, `source` |
-| `GET /meta` | Thresholds, action list, model info | `thresholds`, `actions`, `ripeness_model`, `fertiliser_model` (identity fields only; metric keys are stripped, S-27) |
+| `GET /meta` | Thresholds, action list, model info | `thresholds`, `actions`, `ripeness_model`, `fertiliser_model` (identity fields only; metric keys are stripped, S-27), `summary_prompt_version` (version of the summary prompt and check; also `/models` → `nlp.prompt_version`) |
 | `GET /health` | Liveness | `{"status":"ok","version":"0.2.6","mode":"local","ripeness_model":…,"fertiliser_model":true}` |
 | `GET /`, `GET /harvester` | Dashboard, mobile harvester view | HTML |
 

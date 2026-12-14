@@ -466,7 +466,8 @@ def meta(_=Depends(read_auth)) -> dict:
                            "ph_watch_top": C.PH_WATCH_TOP,
                            "ph_typical_top": C.PH_TYPICAL_TOP, "ph_high": C.PH_HIGH, "tds_default_margin": C.TDS_DEFAULT_MARGIN},
             "actions": list(recommender.rules.PRIORITY), "ripeness_model": _m1_meta(),
-            "fertiliser_model": _no_metrics((recommender._tree() or {}).get("meta"))}
+            "fertiliser_model": _no_metrics((recommender._tree() or {}).get("meta")),
+            "summary_prompt_version": nlp.PROMPT_VERSION}          # D99 (P8-m-2): check before adding the LLM key
 
 
 @app.get("/api/v1/health")

@@ -20,4 +20,5 @@ for m in m1_ripeness m34_drone; do   # M1 (camera) required; M3/M4 (drone) optio
 done
 (cd deploy/build && python3 -c "import shutil; shutil.make_archive('../sawitsense', 'zip', '.')")
 echo "built deploy/sawitsense.zip ($(du -h deploy/sawitsense.zip | cut -f1))"
+echo "summary prompt version in this zip: $(sed -nE 's/^PROMPT_VERSION = "([^"]+)".*/\1/p' deploy/build/app/nlp.py)  (git $(git rev-parse --short HEAD 2>/dev/null || echo '?'))"
 echo "LLM: Grafilab defaults in code (https://llm.grafilab.ai/v1, gemini/gemini-3.6-flash); only SAWIT_LLM_API_KEY goes into App Settings (DEPLOY_AZURE §4b)"
