@@ -8,7 +8,7 @@ cd 03_software && .venv/bin/python training/colab/m34_tools.py     # embeds src/
 cd src && ../.venv/bin/python -m pytest -q                          # includes "notebook in sync" check
 ```
 
-> **Status: not yet run.** No numbers exist yet. The notebook has only been checked statically: it is valid nbformat 4, every code cell compiles, and the helpers and `drone.py` pass unit tests on synthetic data (`src/tests/test_drone*.py`). Full M3/M4 training runs **only on a Colab T4 GPU** (D74/D75). Never download the 1.1 GB D4 to the laptop.
+> **Status: run done (13 Dec 2026).** Model `m34-yolov8n-0.1-colab` is in `models/` (git-ignored); metrics are in `training/ganoderma/m34_metrics_colab.json` (internal test only, not on screen, S-27). The notebook was also checked statically (valid nbformat 4, every code cell compiles; helpers and `drone.py` pass unit tests on synthetic data, `src/tests/test_drone*.py`). Full M3/M4 training runs **only on a Colab T4 GPU** (D74/D75). Never download the 1.1 GB D4 to the laptop.
 
 ## What it does
 | Step | Cell | Notes |
@@ -16,7 +16,7 @@ cd src && ../.venv/bin/python -m pytest -q                          # includes "
 | GPU guard | 0 | If no CUDA GPU is present, the notebook **stops** with a clear message. It never falls back to CPU silently (D74). The train cell asserts the GPU again and uses `device=0`. |
 | Packages | 1 | `ultralytics==8.3.253` (pinned), onnx, onnxslim, onnxruntime |
 | Drive | 2 | Only checkpoints (`MyDrive/sawitsense/runs/m34`) and outputs (`MyDrive/sawitsense/outputs/m34`) go to Drive. Parameters are set here. |
-| D4 download | 4 | Mendeley v2 main zip (1,119,535,606 B, S-38) is downloaded with `curl` into `/content`, not Drive, then extracted to `/content/d4raw`. Option B: upload the zip to `MyDrive/sawitsense/data/d4.zip` and the cell copies it. `CACHE_ZIP_ON_DRIVE=True` keeps a copy on Drive. |
+| D4 download | 4 | Mendeley v2 main zip (1,119,535,606 B, S-38). The cell first copies `MyDrive/sawitsense/data/d4.zip` if it is there; otherwise it tries `curl` into `/content`. **Mendeley usually answers HTTP 403 to scripts**, so plan on the browser download below. Then it checks size and SHA-256 and extracts to `/content/d4raw`. `CACHE_ZIP_ON_DRIVE=True` keeps a copy on Drive. |
 | Inspect | 5 | Prints the real annotation format: the COCO files, the split detected per file, category names and counts. **Read it before going on.** If no category name matches a Ganoderma keyword, set `CATEGORY_OVERRIDE` in cell 2. |
 | COCO → YOLO | 6 | The provided geographic split is kept (no reshuffle). Categories become `0 ganoderma` and `1 normal`. Train tiles that contain a Ganoderma crown are oversampled ×3 as separate symlinks (train only, S-38). |
 | Train | 7 | YOLOv8n, 640 px, 60 epochs, patience 15, batch 16, `save_period=5`. `last.pt` is saved on Drive every epoch. If the run is cut off, rerun all cells and this cell resumes. |
@@ -26,6 +26,12 @@ cd src && ../.venv/bin/python -m pytest -q                          # includes "
 | Test eval | 11 | Runs **through `drone.py`**, the code the API serves with (S-16). It reports Ganoderma recall and precision at IoU 0.5, mAP@0.5, palm-count MAE/MAPE and CPU latency (1 thread). All of these are labelled "internal test, n = …". |
 | Parity | 12 | Compares PyTorch Ultralytics counts with `drone.py` on 5 tiles. The counts should be close. |
 | Demo files | 13 | Writes `screening.json`, 5 demo test tiles (≤ 200 KB) + `tiles.json`, and `m34_outputs.zip`, which is copied to Drive and downloaded. |
+
+### D4 download (403) — what the cell prints and what to do
+- `D4 download failed (curl exit 22; Mendeley answers HTTP 403 to scripts). Download the zip in a browser from https://data.mendeley.com/datasets/s23jvbpnr3/2, upload it to MyDrive/sawitsense/data/d4.zip and run this cell again.`
+  → In a browser, open https://data.mendeley.com/datasets/s23jvbpnr3/2, click **Download All** (about 1.1 GB), rename the file to `d4.zip` and upload it to `MyDrive/sawitsense/data/d4.zip` (Drive web → New → File upload). Run cell 4 again; it prints `copying cached zip from Drive`.
+- Good result: `zip size 1,119,535,606 B (expected 1,119,535,606 B)` and `sha256 ok`.
+- `WARNING: size differs …` or `WARNING: sha256 … differs from 650c5f62ccd96c19844ad65367e349cce4753d345a27bbf78a26cb248e3fbe11`: the upload is incomplete or a different file. Delete `MyDrive/sawitsense/data/d4.zip` and `/content/d4.zip`, upload it again, and rerun the cell. Do not train on a zip that fails this check.
 
 Class imbalance: the Ultralytics 8.3 detection loss has no class-weight option. Imbalance is therefore handled by oversampling plus the threshold chosen on val, and both are recorded in `m34_metrics.json`.
 

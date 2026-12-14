@@ -1,6 +1,6 @@
 # Run M1 (ripeness) training on Google Colab (stakeholder step with the software coach; D70b, D74)
 
-> Internal build doc (D20). Full M1 training runs **only on a Colab T4 GPU** (D74). The notebook has **not been run yet**; it was checked statically, and the script's checkpoint/resume was smoke-tested on a few CPU images (D75).
+> Internal build doc (D20). Full M1 training runs **only on a Colab T4 GPU** (D74). **Run done (13 Dec 2026):** model `m1-effb0-0.2-colab` is in `models/` (git-ignored) and its metrics are in `training/ripeness/m1_metrics_colab.json` (internal test only). Use this guide again only to retrain.
 > The drone model (M3/M4) has its own guide: `training/colab/RUN_M34_ON_COLAB.md`.
 > Kaggle (`RUN_ON_KAGGLE.md`) remains the alternative for M1.
 
@@ -23,8 +23,9 @@
 ## If something goes wrong
 | Problem | Fix |
 |---|---|
-| D1 download very slow or fails | In a browser, download D1 from Mendeley (https://data.mendeley.com/datasets/424y96m6sw), rename the file to `d1.zip` and upload it to `MyDrive/sawitsense/data/`. Then Run all |
-| "D1 checksum mismatch" | Delete `MyDrive/sawitsense/data/d1.zip` and Run all again |
+| Cell 4 stops with `Download of d1.zip failed (curl exit 22; Mendeley often answers 403 to scripts)` | Expected: Mendeley blocks scripted downloads (HTTP 403). In a browser, open https://data.mendeley.com/datasets/424y96m6sw/1, click **Download All**, rename the file to `d1.zip` and upload it to `MyDrive/sawitsense/data/d1.zip`. Run cell 4 again (it prints `cached …/d1.zip`), then the rest. The same message for `d2.zip` means the Zenodo link failed: download it from the URL the message prints and upload it as `MyDrive/sawitsense/data/d2.zip` |
+| D1 download very slow | Same fix: browser download, upload to `MyDrive/sawitsense/data/d1.zip` |
+| `D1 checksum mismatch` | The uploaded file is not the expected D1 zip (the cell checks SHA-256 `c3cf88db…ebde0c5`). Delete `MyDrive/sawitsense/data/d1.zip`, download it again in the browser, upload it, and run again |
 | Out of GPU memory | In cell 6, add `--bs 16` |
 | Dry run shows only 3 classes or an empty train split | Stop and send the cell output to the software member (dataset layout changed) |
 
