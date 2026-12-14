@@ -13,7 +13,8 @@
   PLACEHOLDER-LOCKED PHRASING (D97, tightened by D98): every template is built from self-contained fact phrases;
   facts that belong together are ONE fact (an estate role with all its blocks and their counts, e.g. "Crew of 30
   is short on DEMO-B1 (25 bunches at risk) and DEMO-C3 (15 bunches at risk)"; an action with its human review;
-  the drone counts with the next step; "Reason: …" with its reasons). The LLM gets the template with each fact
+  the drone counts with the next step; "Reason: …" with its reasons). A few words are allowed only right before
+  one token ("needs" before an unreviewed soil action, "graded" before the ripeness grade). The LLM gets the template with each fact
   replaced by an opaque token ⟦F1⟧, ⟦F2⟧ … plus a short hint per token, never the values, and may only reword the
   connecting text. check() first normalises layout (markdown bullets / bold / headers, one known preamble, a
   leading "Please", line breaks, en / em dashes) and then accepts a reply only if every token appears exactly once,
@@ -120,6 +121,9 @@ ACTION_TEXT = {"ok": "no action needed", "irrigate": "irrigate", "drain": "impro
 # calibrated" would claim it is still to do), a reason, a counterfactual, a cross-check, a status or any estate fact,
 # so it can never attach "necessity" to another fact.
 NEEDS_LEAD = frozenset({"needs"})
+# "graded" only right before the ripeness-grade token: it can only call the grade a grade (it cannot label an
+# advice, a review flag or a status as "graded …", P7 A10). The human review travels inside that token.
+GRADED_LEAD = frozenset({"graded"})
 _NEEDS_OK = frozenset({"irrigate", "drain", "lime", "fertilise", "skip_fertiliser", "watch"})
 _BLOCK_RE = re.compile(r"^(?:[A-Z]{2,8}-)?[A-Z]\d{1,2}$")   # estate block pattern: DEMO-A1 or B1 (M-2)
 
@@ -212,8 +216,8 @@ def _parts_record(f: dict) -> list:
         if f.get("simulated"):
             p += [" ", Fact("Fertiliser thresholds are simulated", "data status"), "."]
     elif kind == "ripeness":
-        p += ["Block ", blk, ": bunch ", Fact(f"graded {f.get('label')}{rv}", "ripeness grade (with any human review)"),
-              "."]
+        p += ["Block ", blk, ": bunch graded ", Fact(f"{f.get('label')}{rv}", "ripeness grade (with any human review)",
+                                                     lead=GRADED_LEAD), "."]
         if f.get("advice"):
             p += [" ", Fact(f["advice"], "harvest advice"), "."]
         if f.get("needs_review"):
@@ -481,7 +485,7 @@ _PLEASE_RE = re.compile(r"(^|[.:;]\s+)please\b,?\s*", re.I)
 def normalise(text: str) -> str:
     """Strip markdown headers / bullets / bold, one known preamble ("Here is the message:"), a leading "Please";
     join lines (a line that ends without punctuation gets a full stop); space out en / em dashes; put a space after
-    , ; : before a token; collapse whitespace."""
+    a colon glued to a token; collapse whitespace."""
     t = _PREAMBLE_RE.sub("", text.replace("\r\n", "\n").replace("\r", "\n"), count=1)
     lines = []
     for line in t.split("\n"):
@@ -493,7 +497,7 @@ def normalise(text: str) -> str:
                  for i, ln in enumerate(lines))
     t = _PLEASE_RE.sub(lambda m: m.group(1), t)
     t = re.sub(r"\s*[\u2013\u2014\u2015]\s*", " - ", t)          # en / em dash = a spaced separator
-    t = re.sub(r"([,;:])(?=" + TOKEN_OPEN + ")", r"\1 ", t)
+    t = re.sub(r":(?=" + TOKEN_OPEN + ")", ": ", t)                # a glued colon only (a glued , or . stays rejected)
     return re.sub(r"\s+", " ", t).strip()
 
 

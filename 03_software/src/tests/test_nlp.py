@@ -1422,7 +1422,7 @@ def test_review_travels_inside_the_reviewed_fact():
     v = nlp.tokenise(P7_OKR).values
     assert list(v) == ["F1", "F2"] and v["F2"] == "no action needed (reviewed: a person overrode this to irrigate)"
     v = nlp.tokenise(P7_UNRIPER).values
-    assert v["F2"] == "graded unripe (reviewed: a person overrode this to ripe)"
+    assert v["F2"] == "unripe (reviewed: a person overrode this to ripe)"
     for d, o, txt in (("approve", None, "approved this"), ("dismiss", None, "dismissed this"),
                       ("override", "drain", "overrode this to improve drainage")):
         f = {**P7_SOIL, "review": {"decision": d, "override_action": o}}
@@ -1452,7 +1452,8 @@ GOOD_D98 = [
     ("P7-G6 (no 'because')", P7_SOIL, "Block {1} needs to {2}. {3}. {4}. The {5}. {6}."),
     ("P7-G7", P7_OK, "Block {1} – {2}."),
     ("P7-G8", P7_OK, "For block {1}: {2}."),
-    ("P7-G9 ('graded' now in the token)", P7_UNRIPE, "The bunch in block {1} is {2}. {3}. {4}. Also, the {5}."),
+    ("P7-G9", P7_UNRIPE, "The bunch in block {1} is graded {2}. {3}. {4}. Also, the {5}."),
+    ("graded, no 'bunch'", P7_UNRIPE, "Block {1}: {2}. {3}. {4}. The {5}."),
     ("P7-G11", P7_RIPE, "The bunch from block {1} is {2} – {3}. Note that the {4}."),
     ("P7-G12", P7_D1, "On the drone tile for block {1}, {2}. {3}. The {4}."),
     ("P7-G13 (no 'so')", P7_D0, "Drone tile, block {1}: {2}. The {3}."),
@@ -1475,7 +1476,7 @@ GOOD_D98 = [
     ("has", P7_D1, "The drone tile for block {1} has {2}. {3}. The {4}."),
     ("also", P7_UNRIPE, "Block {1}: the bunch is {2}. {3}. {4}. Also, the {5}."),
     ("review", P7_OKR, "On block {1}: {2}."),
-    ("review grade", P7_UNRIPER, "For block {1}, the bunch is {2}. {3}. The {4}."),
+    ("review grade", P7_UNRIPER, "For block {1}, the bunch is graded {2}. {3}. The {4}."),
     ("estate plain", P7_EST, "Estate: {1}. {2}. {3}. {4}. {5}."),
     ("estate plus", P7_EST, "{1}. {2}. {3}. {4}, plus {5}."),
     ("trailing spaces / CRLF", P7_OK, "  Block {1}:\r\n  {2}.  "),
@@ -1503,7 +1504,7 @@ def test_normalise_only_removes_layout():
     assert n("Here is the message:\n- ⟦F1⟧\n- ⟦F2⟧") == "⟦F1⟧. ⟦F2⟧"
     assert n("Please ⟦F1⟧. Please, ⟦F2⟧.") == "⟦F1⟧. ⟦F2⟧."
     assert n("⟦F1⟧—⟦F2⟧ – ⟦F3⟧") == "⟦F1⟧ - ⟦F2⟧ - ⟦F3⟧"
-    assert n("⟦F1⟧:⟦F2⟧,⟦F3⟧;⟦F4⟧") == "⟦F1⟧: ⟦F2⟧, ⟦F3⟧; ⟦F4⟧"
+    assert n("⟦F1⟧:⟦F2⟧,⟦F3⟧;⟦F4⟧") == "⟦F1⟧: ⟦F2⟧,⟦F3⟧;⟦F4⟧"           # glued , ; stay (rejected later)
     assert n("⟦F1⟧.⟦F2⟧") == "⟦F1⟧.⟦F2⟧"                       # no space after '.' (decimal point stays rejected)
     assert n("~~⟦F1⟧~~ <del>x</del> _y_") == "~~⟦F1⟧~~ <del>x</del> _y_"     # meaning-bearing markup is kept
     # the preamble strip is narrow: other first lines stay (and are checked)
@@ -1530,6 +1531,9 @@ def test_d98_normalisation_never_hides_a_meaning_word(reply):
     (P7_SOIL, "Block {1}: {2}. {3}. {4}. The {5} needs {6}."),
     (P7_SOIL, "Block {1}: {2} needs {3}. {4}. The {5}. {6}."),
     (P7_UNRIPE, "Block {1} needs bunch {2}. {3}. {4}. The {5}."),
+    (P7_UNRIPE, "Block {1}: bunch graded {2}. Graded {3}. {4}. The {5}."),       # "graded" only before the grade
+    (P7_UNRIPE, "Block {1}: bunch graded {2}. {3}. {4}. The graded {5}."),
+    (P7_UNRIPE, "Graded block {1}: bunch {2}. {3}. {4}. The {5}."),
     (P7_D1, "Drone tile for block {1}: {2}. {3} needs the {4}."),
     (P7_EST, "{1}. {2} needs {3}. {4}. {5}."),
     (P7_EST, "Needs {1}. {2}. {3}. {4}. {5}."),
