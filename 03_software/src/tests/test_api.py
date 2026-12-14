@@ -364,3 +364,15 @@ def test_metrics_gate_tolerates_meta_without_test_n(client, monkeypatch):
     cards = {c["id"]: c for c in client.get("/api/v1/models?include_metrics=true").json()["models"]}
     assert cards["M1"]["metrics"]["n"] is None and "not recorded" in cards["M1"]["metrics"]["note"]
     assert {c["id"]: c for c in client.get("/api/v1/models").json()["models"]}["M1"]["metrics"] is None
+
+
+def test_m1_card_provisional_by_default(client, monkeypatch):
+    """D89: the shipped M1 (meta provisional=False) is shown as PROVISIONAL unless SAWIT_M1_LABEL says otherwise."""
+    from app import config as C, inference
+    monkeypatch.setattr(inference, "model_info", lambda: {"model_version": "m1-effb0-0.2-colab", "provisional": False})
+    card = lambda: {c["id"]: c for c in client.get("/api/v1/models").json()["models"]}["M1"]  # noqa: E731
+    assert C.M1_LABEL == "PROVISIONAL" and card()["status"] == "PROVISIONAL"
+    monkeypatch.setattr(C, "M1_LABEL", "REAL DATA")
+    assert card()["status"] == "REAL DATA"
+    monkeypatch.setattr(inference, "model_info", lambda: {"available": False})
+    assert card()["status"] == "NOT AVAILABLE"

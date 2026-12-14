@@ -527,9 +527,10 @@ def models(include_metrics: bool = False, _=Depends(read_auth)) -> dict:
         {"id": "M1", "name": "Ripeness grading", "purpose": "Grade a fresh fruit bunch from a camera image",
          "input": "Bunch photo (camera node)", "method": m1.get("architecture", "CNN transfer learning") + "; CAM heat-map",
          "data": m1_data or None, "version": m1.get("model_version"),
-         "status": "NOT AVAILABLE" if m1.get("available") is False else ("PROVISIONAL" if m1.get("provisional") else "REAL DATA"),
+         "status": "NOT AVAILABLE" if m1.get("available") is False else ("PROVISIONAL" if m1.get("provisional") else C.M1_LABEL),
          "last_used": last["ripeness"], "metrics": _metrics(m1, include_metrics),
-         "caveat": "Public-dataset images, not this estate; a grader reviews low-confidence results"},
+         "caveat": "Trained on Indonesian public-dataset photos, weaker on Malaysian bunches; a grader reviews "
+                   "low-confidence results"},
         {"id": "M2", "name": "Harvest timing", "purpose": "Turn the ripeness grade into harvest advice",
          "input": "M1 grade + harvest round", "method": "Rule-based schedule", "data": "Harvest round assumption",
          "version": "m2-rules-0.1", "status": "RULE-BASED", "last_used": last["ripeness"], "metrics": None,

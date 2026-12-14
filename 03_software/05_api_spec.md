@@ -188,6 +188,7 @@ Dashboard-side only. Device endpoints (§2) are unchanged and their responses st
 | `SAWIT_MODEL` | `models/m1_ripeness.onnx` (+ `.json`), looked up next to `app/` first (deploy zip), then in `03_software/models/` | optional override |
 | `SAWIT_MODEL_URL` / `SAWIT_MODEL_META_URL` | unset | optional SAS URLs to download the model once if it is not on disk (user-delegation SAS ≤ 6 days, S-18). Not needed when the model ships in the zip |
 | `SAWIT_HARVEST_ROUND_DAYS` | 10 | — |
+| `SAWIT_M1_LABEL` | `PROVISIONAL` | Status label of the ripeness model card; `REAL_DATA` only after the model is validated on local bunches |
 | `SAWIT_DRONE_MODEL` | `models/m34_drone.onnx` (+ `m34_drone.json` beside it, same name), next to `app/` first (deploy zip), then `03_software/models/` | optional override; missing files switch the drone panel to "not available" |
 | `SAWIT_DRONE_THREADS` | 1 | ONNX Runtime threads for the drone detector (1 vCPU on B1) |
 | `SAWIT_PRELOAD_MODELS` | `0` | `1`: load models at start-up |

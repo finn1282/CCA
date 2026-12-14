@@ -84,6 +84,7 @@ Full list:
 | `SAWIT_LLM_MAX_TOKENS` | `400` (default) | Room for a Gemini flash model's reasoning before the 1–3 sentence answer; an empty reply falls back to the template |
 | `SAWIT_LLM_TIMEOUT_S` | `6` (default) | Overall deadline per summary call; on timeout the template is shown |
 | `SAWIT_HARVEST_ROUND_DAYS` | `10` (optional) | Harvest round assumption |
+| `SAWIT_M1_LABEL` | unset = `PROVISIONAL` (default) | D89: the M1 card and camera chip say PROVISIONAL (Indonesian training photos, domain shift on Malaysian bunches). Do not set it for the demo |
 
 The LLM is used as soon as `SAWIT_LLM_API_KEY` is set; without it every summary is the English template. Grafilab error behaviour (D87): 401 (bad key, or a per-key **IP allowlist** that blocks Azure: leave the allowlist off, or add the App Service outbound IPs from `az webapp show -g $RG -n $APP --query outboundIpAddresses`), 403 (profile country/currency not set in the Grafilab console: set it, or every call is refused), 404 (model not in this account's catalogue) → template; **429 = out of prepaid balance**: no retry, the app stops calling for 10 minutes and the header chip reads "TEMPLATE (LLM credits)"; 500 → one retry inside the deadline. The `X-Request-Id` of a failed call is in `az webapp log tail` (never the key).
 

@@ -48,6 +48,12 @@ TDS_DEFAULT_MARGIN = 0.30
 # Load ONNX models at start-up (Azure: first call on stage is fast)
 PRELOAD_MODELS = os.getenv("SAWIT_PRELOAD_MODELS", "0") == "1"
 
+# D89 (D85 honesty): the shipped M1 is trained on Indonesian D1 photos and grades Malaysian bunches poorly (domain
+# shift), so its card / camera chip says PROVISIONAL on screen whatever the model JSON says. Set
+# SAWIT_M1_LABEL=REAL_DATA only after a Malaysian re-export has been verified on the serving path.
+M1_LABEL = "REAL DATA" if os.getenv("SAWIT_M1_LABEL", "PROVISIONAL").strip().upper().replace("_", " ") == "REAL DATA" \
+    else "PROVISIONAL"
+
 # Harvest round interval (days): recommended 7–13 [AHMAD2020], optimum 10–12 [MPOB-NEWS2020].
 HARVEST_ROUND_DAYS = int(os.getenv("SAWIT_HARVEST_ROUND_DAYS", "10"))
 
