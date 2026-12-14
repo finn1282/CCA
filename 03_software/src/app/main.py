@@ -33,6 +33,11 @@ async def _lifespan(_app):
             log.info("M1 model preloaded")
         except inference.ModelUnavailable as e:
             log.warning("M1 preload skipped: %s", e)
+        try:
+            drone.get_model()
+            log.info("M3/M4 drone model preloaded")
+        except drone.ModelUnavailable as e:
+            log.warning("M3/M4 preload skipped: %s", e)
     yield
 
 

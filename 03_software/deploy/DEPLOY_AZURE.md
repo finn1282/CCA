@@ -22,7 +22,7 @@
    ```
 3. Model files in `03_software/models/` (git-ignored):
    - `m1_ripeness.onnx` + `m1_ripeness.json` (required for the camera; from `training/RUN_ON_COLAB.md`, or the provisional CPU model);
-   - `m34_drone.onnx` + `m34_drone.json` (optional; Phase 2 drone model). Missing files only switch that panel to "not available".
+   - `m34_drone.onnx` + `m34_drone.json` (M3/M4 drone model from `training/colab/RUN_M34_ON_COLAB.md`, about 12 MB). `make_package.sh` copies both into the zip's `models/` when they exist and prints `model: m34_drone included`; if they are missing it prints a warning and the drone panel shows "not available" (`POST /infer/drone` answers 503).
 4. **Choose secrets now** and keep them in a password manager, not in the repo:
    - one key per device, e.g. `python -c "import secrets;print(secrets.token_urlsafe(24))"`;
    - one admin token for the dashboard;
@@ -75,7 +75,10 @@ Full list:
 | `SAWIT_RUNTIME_DIR` | `/home/data` | Persistent; SQLite uses `journal_mode=DELETE` here (S-19) |
 | `SCM_DO_BUILD_DURING_DEPLOYMENT` | `true` | Installs `requirements.txt` on deploy |
 | `WEBSITES_ENABLE_APP_SERVICE_STORAGE` | `true` | Keeps `/home` mounted |
-| `SAWIT_PRELOAD_MODELS` | `1` | Loads the ONNX models at start-up so the first call on stage is fast |
+| `SAWIT_PRELOAD_MODELS` | `1` | Loads M1 and, if present, M3/M4 at start-up so the first call on stage is fast |
+| `SAWIT_DRONE_THREADS` | `1` (default) | ONNX Runtime threads for the M3/M4 drone detector; keep 1 on B1 (1 vCPU) so device POSTs stay fast |
+| `SAWIT_DRONE_MODEL` | unset (default) | Optional path override. By default the app uses `models/m34_drone.onnx` from the zip, with `m34_drone.json` beside it (same name) |
+| `SAWIT_MODEL` | unset (default) | Optional path override for M1 (`models/m1_ripeness.onnx` + `.json` from the zip) |
 | `SAWIT_LLM_BASE_URL` | **TO CONFIRM** | OpenAI-compatible base URL (the app calls `<base>/chat/completions`) |
 | `SAWIT_LLM_MODEL` | **TO CONFIRM** | Model ID from the provider console |
 | `SAWIT_LLM_API_KEY` | **secret, TO CONFIRM** | Only here and in the local git-ignored `03_software/.env`; never logged |
@@ -93,6 +96,7 @@ az webapp config appsettings set -g $RG -n $APP --settings \
   SCM_DO_BUILD_DURING_DEPLOYMENT=true \
   WEBSITES_ENABLE_APP_SERVICE_STORAGE=true \
   SAWIT_PRELOAD_MODELS=1 \
+  SAWIT_DRONE_THREADS=1 \
   SAWIT_LLM_BASE_URL="$LLM_BASE_URL" \
   SAWIT_LLM_MODEL="$LLM_MODEL" \
   SAWIT_LLM_API_KEY="$LLM_KEY" \
