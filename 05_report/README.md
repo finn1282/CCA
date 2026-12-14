@@ -1,6 +1,12 @@
 # 05_report — README
 
-## Status (24 Nov 2026, revision 2 after compliance audit 2: N-01…N-11 applied; body prose 3,715 + tables 767 ≈ 4,480 words, ≈4,560 with Figure 1; 34 references; 6 tables + 1 figure plus Table 4)
+**Status: 14 Dec 2026 (D83): DONE — report submitted by the stakeholder from REPORT_FINAL.docx; formatting/front matter done on their side; no further work.**
+
+**Closed by D83 (not applied):** the remaining should-fix and minor items in `07_verification/compliance/FINAL_DOCX_CHECK.md` (S-1…S-7) and `FINAL_REFS.md` (S-1…S-5, m-items) are closed without being applied. The D82 step "a new stripped file will replace REPORT_FINAL.docx" is cancelled; no new file will be supplied. The open issues for Lead at the end of this file are closed too. The private full copy `ITS69404_GroupNo.docx` stays on the stakeholder's disk only and is git-ignored by `05_report/.gitignore`.
+
+## History
+
+### Status (24 Nov 2026, revision 2 after compliance audit 2: N-01…N-11 applied; body prose 3,715 + tables 767 ≈ 4,480 words, ≈4,560 with Figure 1; 34 references; 6 tables + 1 figure plus Table 4)
 
 **14 Dec 2026 (post-D81 text fixes, full Word copy, delivered outside the repo):** in-text cross-references were changed to match Word's automatic heading numbers. There are 13 of them, now 2.1.1, 2.2.4, 3.2.6, 3.3.1, 3.4.2, 3.4.3, 3.5, 3.5.3 and 4.1.5, and the TOC is left for F9. "Appendix B" became "Appendix A" in the evaluation approach. The British spelling of three reference titles and URLs was restored: Ramendran 2026 and The Star 2020 ("labour"), and Chong 2026 ("fertiliser"); see FINAL_REFS M-3, M-4 and S-1. The Star (2020) stays as the harvest-round source, and no Jelani et al. citation or entry remains. Only `word/document.xml` text changed.
 
@@ -38,7 +44,11 @@ Assignment PDF; `00_lead/` SPEC, DECISIONS D1–D40, PROJECT_PLAN, `briefs/repor
 ## Outputs
 | File | Content |
 |---|---|
-| `REPORT.md` | Submission report (Markdown) |
+| `REPORT_FINAL.docx` | **Final submitted report** (D81, D83): stakeholder's Word file, private details removed |
+| `.gitignore` | Keeps the private full copy (`ITS69404_GroupNo.docx`, names/IDs) out of the public repo |
+| `figures/figure1_architecture.drawio` | Figure 1 architecture source |
+| `REPORT.md` | Removed (D81), in git history. Was the submission report (Markdown) |
+| `REPORT_SUBMISSION.md`, `REPORT_SUBMISSION_v2.md` | Removed (D81), in git history (v2 last at 23214e7). Were the Word-ready prose versions |
 | `OUTLINE.md` | Living outline (v3), with changelog (D36/D37) |
 | `RUBRIC_MAP.md` | Sub-task → section cross-reference (internal, moved out of the report per D40) |
 | `PLAN.md` | Original plan and proposals REP-P1–P3 (P1 and P2 accepted in D34) |
@@ -89,6 +99,8 @@ Dropped in revision 1: Ma (n.d.), IOI2026, Amazon (2024), AZ-REGIONS, AZ-AOAI-MO
 - RM2.2 bn is labelled as the authors' calculation and RM7.5–20 bn as an employer estimate.
 
 ## Open issues for Lead
+**All closed (D83, report submitted).** Kept below for history.
+
 1. **C-05:** member contributions and the Appendix A placeholders need the stakeholder.
 2. **MSPO clause numbering:** research confirms 4.1.3, 4.2.2, 4.5.4 and 4.5.5 in Part 3-2. Sub-indicators 4.1.3.4 (block reference) and 4.1.3.5 (IPM) are confirmed only in Part 3-1. I listed them in 3.1 to match the code's audit pack (D45). A quick check against the Part 3-2 guidance would settle it.
 3. **Residency evidence:** Malaysia West availability is cited to the Azure Retail Prices API, which is indicative only (research file 10). The text therefore says placement follows Microsoft's products-by-region listing at deployment.

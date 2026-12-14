@@ -1,0 +1,6 @@
+# Private full copy of the report (names/IDs/declarations); never commit (D81, D83; public repo)
+ITS69404_GroupNo.docx
+*GroupNo*.docx
+ITS69404_*.docx
+# Word lock files
+~$*.docx
