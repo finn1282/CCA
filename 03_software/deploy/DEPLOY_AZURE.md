@@ -122,7 +122,7 @@ export SAWIT_LLM_API_KEY='sk-grafilab-…'          # typed in this terminal onl
 It lists the text/chat model IDs (`*` marks the configured one), then sends one tiny chat completion and prints HTTP status, `X-Request-Id`, latency and the reply; it never prints the key. Exit code 0 = key, model and endpoint work. If it reports 404 or the model is not listed, set `SAWIT_LLM_MODEL` to a listed ID as an extra app setting.
 
 ### 4b. Add the key (the only stakeholder step for the LLM)
-Only after SW Verification pass 7 has rechecked the placeholder-locked summaries (D97). Step 3 of `grafilab_check.py` shows whether the configured model keeps the placeholders; a rejection there is safe (the app shows the template).
+Only after SW Verification pass 8 has rechecked the placeholder-locked summaries (D97, tightened by D98). Step 3 of `grafilab_check.py` shows whether the configured model keeps the placeholders; a rejection there is safe (the app shows the template).
 Azure portal → **App Service** `<app-name>` → **Settings → Environment variables** → **App settings** → **+ Add**: name `SAWIT_LLM_API_KEY`, value the key → **Apply** → **Confirm** (the app restarts; if not, **Overview → Restart**). CLI equivalent: `az webapp config appsettings set -g $RG -n $APP --settings SAWIT_LLM_API_KEY="$LLM_KEY"`. Then the §6 LLM check.
 
 ## 5. Build and deploy the code

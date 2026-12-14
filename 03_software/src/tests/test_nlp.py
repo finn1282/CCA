@@ -1495,7 +1495,7 @@ def test_d98_good_rewordings_pass(src, facts, reply):
 def test_d98_false_reject_rate():
     assert len(GOOD_D98) >= 20
     rejected = [src for src, f, r in GOOD_D98 if nlp.guard(R(r), f)]
-    assert not rejected, rejected                 # 0 / 32 on this set (P7-m-1 was 7 / 22)
+    assert not rejected, rejected                 # 0 / 33 on this set (P7-m-1 was 7 / 22)
 
 
 def test_normalise_only_removes_layout():
