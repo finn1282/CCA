@@ -14,11 +14,9 @@
 
 | Problem (D19) | Key evidence | Outcome | SawitSense function |
 |---|---|---|---|
-| **P1** Labour shortage & harvest losses | Harvesting relies on scarce harvesters [EDGE-SDG2025]; during shortages rounds stretched to about 20 days against the normal **10–12 days** (The Star, 2020)¹; late rounds mean over-ripe bunches and fruit drop | **O1** predict ripe-FFB harvest windows | **F1** ripeness grading + harvest window · **F2** harvester allocation |
+| **P1** Labour shortage & harvest losses | Harvesting relies on scarce harvesters [EDGE-SDG2025]; during shortages rounds stretched to about 20 days against the normal **10–12 days** [STAR2020]; late rounds mean over-ripe bunches and fruit drop | **O1** predict ripe-FFB harvest windows | **F1** ripeness grading + harvest window · **F2** harvester allocation |
 | **P2** Declining stand productivity: Ganoderma BSR (primary) + ageing | BSR on 9.2 % of surveyed smallholdings [IBRAHIM2020]; found by visual census only once symptoms show [KHOO2023]; early detection ≈ 64 % with drone/Pleiades imagery [AHMADI2023], and the best Malaysian model finds **74 % of early infections (84 % overall)** [KWANG2025] | **O2** detect Ganoderma early | **F3** satellite → drone → ground screening cascade (**screening, not diagnosis**, D32e) |
 | **P3** MSPO compliance & fertiliser efficiency | MS 2530-3-2:2022 (estates > 500 ha) and 4-1:2022 (mills) require SOP records incl. fertilising (4.1.3), FFB traceability (4.2.2) and yearly GHG reporting (4.5.4) [MPOCC-P32] [MPOCC-P41]; fertiliser ≈ 30 % of estate cost [STAR-FERT2026]; EUDR applies from 30 Dec 2026 [HL-EUDR2026] | **O3** optimise fertiliser · **O4** yield + MSPO | **F4** explained fertiliser/lime/irrigation advice · **F5** explain-to-audit evidence log · F6 productivity & compliance analytics |
-
-¹ The Star (2020) is cited in the submitted report but has **no key in `sources.md`** (flagged in the README). It replaced the earlier 7–13-day / 20–25-day wording [AHMAD2020], which the report no longer uses.
 
 ```mermaid
 flowchart LR
@@ -56,9 +54,7 @@ flowchart LR
 
 ## 2. Target (enterprise) architecture [TARGET]
 
-Summarises `03_software/02–04` and the submitted report §2. The platform is **Microsoft Azure, chosen on case fit** (D50). Report scores (base weights, out of 100): **Azure 85 / AWS 83 / Google Cloud 72 / IBM 57**; Azure and AWS are "effectively tied" on general capability. AWS led (**89 vs 85**) until AWS closed SageMaker Clarify and Model Monitor to new customers from 30 July 2026 (Amazon Web Services, 2026b)²; with that counterfactual stated, the ranking is not read as a capability gap. Azure is recommended because it meets the three case-critical requirements with managed services: SAP-run estates (Logic Apps SAP connector over IDoc/BAPI/RFC [AZ-SAP]; AWS AppFlow is OData-only [AWS-APPFLOW-SAP]); long offline periods on remote blocks (IoT Operations, recovery validated after up to 45 days offline [AZ-IOTOPS]); and audit-ready counterfactual explanations [AZ-RAI]. AWS remains stronger on in-country hosting, and for an estate group without SAP or with reliable connectivity it would be an equal or better choice. Never say "uniquely". Google Cloud IoT Core and IBM Watson IoT are retired [GCP-IOTCORE] [REG-WIOT].
-
-² Cited in the report as Amazon Web Services (2026b) and (n.d.b); no `sources.md` key (README). The older [AWS-CLARIFY] key describes Clarify's capability only.
+Summarises `03_software/02–04` and the submitted report §2. The platform is **Microsoft Azure, chosen on case fit** (D50). Report scores (base weights, out of 100): **Azure 85 / AWS 83 / Google Cloud 72 / IBM 57**; Azure and AWS are "effectively tied" on general capability. AWS led (**89 vs 85**) until AWS closed SageMaker Clarify and Model Monitor to new customers from 30 July 2026 [AWS2026B] [AWS-CLARIFY-AVAIL]; with that counterfactual stated, the ranking is not read as a capability gap. Azure is recommended because it meets the three case-critical requirements with managed services: SAP-run estates (Logic Apps SAP connector over IDoc/BAPI/RFC [AZ-SAP]; AWS AppFlow is OData-only [AWS-APPFLOW-SAP]); long offline periods on remote blocks (IoT Operations, recovery validated after up to 45 days offline [AZ-IOTOPS]); and audit-ready counterfactual explanations [AZ-RAI]. AWS remains stronger on in-country hosting, and for an estate group without SAP or with reliable connectivity it would be an equal or better choice. Never say "uniquely". Google Cloud IoT Core and IBM Watson IoT are retired [GCP-IOTCORE] [REG-WIOT].
 
 ```mermaid
 flowchart TB
