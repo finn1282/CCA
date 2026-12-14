@@ -59,8 +59,9 @@ class _H(BaseHTTPRequestHandler):
             return
         time.sleep(FAKE["delay"])
         status = FAKE["statuses"].pop(0) if FAKE["statuses"] else FAKE["status"]
-        if FAKE["raw"] is not None and status == 200:
-            body = json.dumps(FAKE["raw"]).encode()
+        raw = FAKE["raw"](FAKE["last_body"]) if callable(FAKE["raw"]) else FAKE["raw"]
+        if raw is not None and status == 200:
+            body = raw if isinstance(raw, bytes) else json.dumps(raw).encode()
         elif status == 200:
             reply = FAKE["reply"](FAKE["last_body"]) if callable(FAKE["reply"]) else FAKE["reply"]
             body = json.dumps({"choices": [{"message": {"role": "assistant", "content": reply}}]}).encode()
@@ -847,6 +848,38 @@ def test_grafilab_check_reports_placeholder_round_trip(server, monkeypatch, caps
     FAKE["reply"] = lambda b: (_reword(b) if b["messages"][1]["content"].startswith("{") else "Irrigate DEMO-A1.")
     rc, out = _check(monkeypatch, capsys, server)
     assert rc == 0 and "placeholder check: accepted" in out and "For block DEMO-A1, irrigate." in out
+
+
+def _step3_only(raw):
+    return lambda b: raw if b["messages"][1]["content"].startswith("{") else None
+
+
+@pytest.mark.parametrize("raw", [b"<html><body>gateway timeout</body></html>", b"", b"{not json", b"[1, 2]",
+                                 [{"choices": 1}], {"choices": "x"}, {"choices": [None]}, {"choices": [{"message": 3}]},
+                                 {"choices": [{"message": {"content": ["part"]}}]}, {"unexpected": True}])
+def test_grafilab_check_step3_odd_200_is_informational(server, monkeypatch, capsys, raw):
+    """P7-m-2: a non-JSON or unexpected 200 at step 3 prints one line, no traceback, no key, exit code 0."""
+    FAKE["reply"] = "OK"
+    FAKE["raw"] = _step3_only(raw)
+    rc, out = _check(monkeypatch, capsys, server)
+    assert rc == 0 and "OK:" in out and "Traceback" not in out and "sk-test-secret-key" not in out, out
+    assert "3) app" in out and ("REJECTED" in out or "unexpected reply" in out or "skipped" in out), out
+
+
+@pytest.mark.parametrize("raw", [b"<html>captive portal</html>", b"[]", [1], "just a string"])
+def test_grafilab_check_step2_odd_200_fails_cleanly(server, monkeypatch, capsys, raw):
+    FAKE["raw"] = raw
+    rc, out = _check(monkeypatch, capsys, server)
+    assert rc == 1 and "unexpected reply" in out and "Traceback" not in out and "sk-test-secret-key" not in out
+    assert "3) app" not in out
+
+
+def test_grafilab_check_step3_exception_never_escapes(server, monkeypatch, capsys):
+    from app import nlp as _nlp
+    FAKE["reply"] = "OK"
+    monkeypatch.setattr(_nlp, "prompt_messages", lambda f: (_ for _ in ()).throw(RuntimeError("boom")))
+    rc, out = _check(monkeypatch, capsys, server)
+    assert rc == 0 and "3) app placeholder check skipped (RuntimeError)" in out
 
 
 def test_grafilab_check_refuses_redirect_and_http(server, monkeypatch, capsys):

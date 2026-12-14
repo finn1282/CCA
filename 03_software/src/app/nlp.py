@@ -10,17 +10,20 @@
   (never the key). Empty / None content (reasoning models: `reasoning_content` only, finish_reason "length") →
   template.
 - The LLM only phrases facts already produced by the rules/models; it never decides and never sees a value.
-  PLACEHOLDER-LOCKED PHRASING (D97, replaces the P3-P6 free-text guard layers): every template is built from
-  self-contained fact phrases (Fact: a number WITH its unit / noun, a block WITH its role, a reading WITH its
-  threshold, an action, a ripeness grade, a status or negation phrase). The LLM gets the template with each fact
-  replaced by an opaque token ⟦F1⟧, ⟦F2⟧ … plus a short hint per token ("block ID"), never the values, and may only
-  reword the connecting text. guard() accepts a reply only if every token appears exactly once and unchanged, no
-  unknown token appears, the tokens stay in template order (D98: no reordering at all), and the
-  text outside the tokens is plain ASCII made only of CONNECTIVES (articles, linking verbs, prepositions, neutral
-  conjunctions) and plain punctuation: no digits, number words, IDs, action / ripeness / status / severity /
-  comparison / quantity / time / negation words, no Unicode format characters (Cf), within length bounds. Only
-  then does fill() put the real values back. Any failure → the template (source "template"). Wrong facts cannot be
-  written by construction: the LLM can only move whole, correct fact phrases and the words between them.
+  PLACEHOLDER-LOCKED PHRASING (D97, tightened by D98): every template is built from self-contained fact phrases;
+  facts that belong together are ONE fact (an estate role with all its blocks and their counts, e.g. "Crew of 30
+  is short on DEMO-B1 (25 bunches at risk) and DEMO-C3 (15 bunches at risk)"; an action with its human review;
+  the drone counts with the next step; "Reason: …" with its reasons). The LLM gets the template with each fact
+  replaced by an opaque token ⟦F1⟧, ⟦F2⟧ … plus a short hint per token, never the values, and may only reword the
+  connecting text. check() first normalises layout (markdown bullets / bold / headers, one known preamble, a
+  leading "Please", line breaks, en / em dashes) and then accepts a reply only if every token appears exactly once,
+  unchanged and IN TEMPLATE ORDER (D98: no reordering), no unknown token appears, and the text outside the tokens is
+  plain ASCII made only of the audited CONNECTIVES (articles, present-tense linking verbs, place prepositions,
+  additive conjunctions; no causal, inferential, negating, contrastive, limiting or role words), LEAD_IN words only
+  before the first token, "needs" only right before an unreviewed soil action, and plain punctuation: no digits,
+  IDs or Unicode format characters (Cf), within length bounds. Only then does fill() put the real values into the
+  normalised text, which is what is shown. Any failure → the template (source "template"). The LLM cannot write,
+  move or re-link a fact: it can only choose neutral words between whole facts that stay in the template's order.
 - Never on the device path and never under db._lock (S-28): the call runs in a worker thread with
   an overall deadline (not urllib's per-socket timeout); one call at a time; ~30 calls/min cap.
 - Results are cached in SQLite by SHA-256(model, prompt version, facts).

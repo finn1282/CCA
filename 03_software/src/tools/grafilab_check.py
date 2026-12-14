@@ -11,7 +11,9 @@ Steps: (1) GET <base>/models and print the text/chat model IDs; (2) one tiny cha
 SAWIT_LLM_MODEL (default gemini/gemini-3.6-flash) and print HTTP status, X-Request-Id, latency and the reply.
 Exit code 0 only if both steps succeed with a non-empty reply. (3) Informational (D97): one real app prompt (a
 soil summary with its facts as placeholders ⟦F1⟧ …) and whether the app's placeholder check would accept the reply;
-a rejection is safe (the app shows the template) and does not change the exit code.
+a rejection is safe (the app shows the template) and does not change the exit code. A non-JSON or unexpected
+200 (gateway / captive-portal page) prints one line, never a traceback or the key: steps 1-2 then exit 1, step 3
+stays informational (P7-m-2).
 """
 from __future__ import annotations
 
@@ -56,6 +58,10 @@ class RedirectRefused(urllib.error.URLError):
     pass
 
 
+class BadBody(ValueError):
+    """P7-m-2: a 200 whose body is not a JSON object (a gateway / captive-portal HTML page, a list, truncated JSON)."""
+
+
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     """P4-m-1: never follow a redirect (urllib would re-send the Bearer key to the new host)."""
     def redirect_request(self, req, fp, code, msg, headers, newurl):
@@ -86,7 +92,15 @@ def _call(url: str, key: str, body: dict | None = None, timeout: float = 20.0):
     t0 = time.monotonic()
     try:
         with _OPENER.open(req, timeout=timeout) as r:
-            return r.status, r.headers.get("X-Request-Id"), time.monotonic() - t0, json.loads(r.read(2_000_000))
+            rid, raw = r.headers.get("X-Request-Id"), r.read(2_000_000)
+            try:
+                payload = json.loads(raw)
+            except ValueError:
+                payload = None
+            if not isinstance(payload, dict):
+                kind = "not JSON" if payload is None else f"JSON {type(payload).__name__}, not an object"
+                raise BadBody(f"HTTP {r.status} body is {kind} ({len(raw)} bytes, X-Request-Id {rid})")
+            return r.status, rid, time.monotonic() - t0, payload
     except urllib.error.HTTPError as e:
         try:
             payload = json.loads(e.read(20_000) or b"{}")
@@ -119,6 +133,10 @@ def main() -> int:
     except RedirectRefused as e:
         print(f"GET /models: {e}. Check SAWIT_LLM_BASE_URL (default {DEFAULT_BASE_URL}).")
         return 1
+    except BadBody as e:
+        print(f"GET /models: unexpected reply: {e}. A proxy / captive portal on this network, or a wrong "
+              "SAWIT_LLM_BASE_URL, answered instead of Grafilab.")
+        return 1
     except (urllib.error.URLError, OSError) as e:
         print(f"GET /models: network error ({e.__class__.__name__}: {getattr(e, 'reason', e)}). "
               "On campus grafilab.ai is blocked: use a phone hotspot.")
@@ -128,13 +146,16 @@ def main() -> int:
         print(f"   error {json.dumps(j.get('error', j))[:300]}\n   hint: {_hint(st, j)}")
         return 1
     ids = []
-    for m in j.get("data", []):
+    data = j.get("data") if isinstance(j.get("data"), list) else []
+    for m in data:
+        if not isinstance(m, dict):
+            continue
         mid = m.get("id")
         kind = " ".join(str(m.get(k)) for k in ("type", "object", "mode", "modality") if m.get(k) and m.get(k) != "model")
         if mid and not any(w in (mid + " " + kind).lower() for w in ("embed", "image", "audio", "tts", "whisper",
                                                                      "rerank", "video")):
             ids.append(mid)
-    print(f"   {len(ids)} text/chat model IDs (of {len(j.get('data', []))}):")
+    print(f"   {len(ids)} text/chat model IDs (of {len(data)}):")
     for mid in sorted(ids):
         print(f"   {'*' if mid == model else ' '} {mid}")
     if model not in ids:
@@ -145,6 +166,10 @@ def main() -> int:
                          {"role": "user", "content": "Say that block DEMO-A1 needs irrigation."}]}
     try:
         st, rid, dt, j = _call(f"{base}/chat/completions", key, body, timeout=30)
+    except BadBody as e:
+        print(f"\n2) POST /chat/completions: unexpected reply: {e}. Not a Grafilab chat completion; check the "
+              "network (proxy / captive portal) and SAWIT_LLM_BASE_URL.")
+        return 1
     except (urllib.error.URLError, OSError) as e:
         print(f"\n2) POST /chat/completions: network or redirect error ({e.__class__.__name__}: "
               f"{getattr(e, 'reason', e)}). On campus grafilab.ai is blocked: use a phone hotspot.")
@@ -153,8 +178,8 @@ def main() -> int:
     if st != 200:
         print(f"   error {json.dumps(j.get('error', j))[:300]}\n   hint: {_hint(st, j)}")
         return 1
-    ch = (j.get("choices") or [{}])[0]
-    content = (ch.get("message") or {}).get("content")
+    ch = _first_choice(j)
+    content = (ch.get("message") or {}).get("content") if isinstance(ch.get("message"), dict) else None
     print(f"   finish_reason {ch.get('finish_reason')}, usage {j.get('usage')}")
     print(f"   reply: {content!r}")
     if not (isinstance(content, str) and content.strip()):
@@ -167,13 +192,23 @@ def main() -> int:
     return 0
 
 
+def _first_choice(j: dict) -> dict:
+    ch = j.get("choices")
+    ch = ch[0] if isinstance(ch, list) and ch else {}
+    return ch if isinstance(ch, dict) else {}
+
+
 def _token_round_trip(base: str, key: str, model: str) -> None:
-    """Step 3 (D97, informational): does this model keep the placeholders? Never changes the exit code."""
+    """Step 3 (D97, informational): does this model keep the placeholders? Never changes the exit code: any
+    failure (network, non-JSON or unexpected 200, odd content) prints one line, no traceback, never the key."""
     try:
-        from app import nlp
-    except Exception as e:  # noqa: BLE001
-        print(f"\n3) app placeholder check skipped ({e.__class__.__name__})")
-        return
+        _token_round_trip_inner(base, key, model)
+    except Exception as e:  # noqa: BLE001 — P7-m-2: informational step, never a traceback
+        print(f"\n3) app placeholder check skipped ({e.__class__.__name__}); informational only, exit code unchanged")
+
+
+def _token_round_trip_inner(base: str, key: str, model: str) -> None:
+    from app import nlp
     facts = {"kind": "soil_recommendation", "block": "DEMO-A1", "action": "irrigate", "rules": ["MOIST_LOW"],
              "reasons": ["Soil moisture 24.0% < 30% threshold"], "counterfactual": "Would be OK if moisture ≥ 30%",
              "simulated": False, "model_agrees": None}
@@ -181,18 +216,23 @@ def _token_round_trip(base: str, key: str, model: str) -> None:
             "messages": nlp.prompt_messages(facts)}
     try:
         st, rid, dt, j = _call(f"{base}/chat/completions", key, body, timeout=30)
+    except BadBody as e:
+        print(f"\n3) app prompt: unexpected reply ({e}); the app would show the template (safe). "
+              "Informational only, exit code unchanged.")
+        return
     except (urllib.error.URLError, OSError) as e:
         print(f"\n3) app prompt: network error ({e.__class__.__name__})")
         return
-    content = ((j.get("choices") or [{}])[0].get("message") or {}).get("content") if st == 200 else None
+    msg = _first_choice(j).get("message") if st == 200 else None
+    content = msg.get("content") if isinstance(msg, dict) else None
     print(f"\n3) app prompt (placeholders) -> HTTP {st}, X-Request-Id {rid}, {dt:.2f} s")
     print(f"   sent:  {nlp.tokenise(facts).text!r}")
     print(f"   reply: {content!r}")
-    why = nlp.guard(content or "", facts)
+    norm, why = nlp.check(content if isinstance(content, str) else "", facts)
     if why:
         print(f"   placeholder check: REJECTED ({why}); the app would show the template (safe).")
     else:
-        print(f"   placeholder check: accepted; shown as: {nlp.fill(content, nlp.tokenise(facts).values)!r}")
+        print(f"   placeholder check: accepted; shown as: {nlp.fill(norm, nlp.tokenise(facts).values)!r}")
 
 
 if __name__ == "__main__":
