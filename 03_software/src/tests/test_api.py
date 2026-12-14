@@ -397,3 +397,19 @@ def test_empty_env_values_are_unset():
     assert out.stdout.strip() == "['cam-01', 'sim-01', 'soilnode-01'] local 10 1 runtime PROVISIONAL"
     ex = (src.parent / ".env.example").read_text()
     assert "\nSAWIT_DEVICE_KEYS=" not in ex and "# SAWIT_DEVICE_KEYS=" in ex
+
+
+# ---------------------------------------------------------------- PASS_D70_P4 P4-m-3: /meta M1 label = /models
+def test_meta_reports_effective_m1_label(monkeypatch):
+    from app import config as C, inference
+    c = TestClient(app)
+    monkeypatch.setattr(inference, "model_info", lambda: {"available": True, "model_version": "m1-x",
+                                                          "provisional": False})
+    for label, prov in (("PROVISIONAL", True), ("REAL DATA", False)):
+        monkeypatch.setattr(C, "M1_LABEL", label)
+        rm = c.get("/api/v1/meta").json()["ripeness_model"]
+        m1 = {x["id"]: x for x in c.get("/api/v1/models").json()["models"]}["M1"]
+        assert rm["provisional"] is prov and rm["status"] == label == m1["status"]
+    monkeypatch.setattr(inference, "model_info", lambda: {"available": True, "provisional": True})
+    rm = c.get("/api/v1/meta").json()["ripeness_model"]
+    assert rm["provisional"] is True and rm["status"] == "PROVISIONAL"     # model file itself provisional

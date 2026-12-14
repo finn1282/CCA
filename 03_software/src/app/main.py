@@ -445,13 +445,27 @@ def _no_metrics(d):
     return d
 
 
+def _m1_status(m1: dict) -> str:
+    """Effective M1 label, the same on every surface (D89 / P4-m-3): NOT AVAILABLE, PROVISIONAL or SAWIT_M1_LABEL."""
+    if m1.get("available") is False:
+        return "NOT AVAILABLE"
+    return "PROVISIONAL" if m1.get("provisional") else C.M1_LABEL
+
+
+def _m1_meta() -> dict:
+    """/meta view of the M1 model file with the EFFECTIVE label, not the model JSON's own `provisional` flag."""
+    m1 = inference.model_info()
+    st = _m1_status(m1)
+    return {**_no_metrics(m1), "provisional": st == "PROVISIONAL", "status": st}
+
+
 @app.get("/api/v1/meta")
 def meta(_=Depends(read_auth)) -> dict:
     return {"app": "SawitSense", "version": APP_VERSION, "mode": C.DEPLOYMENT_MODE,
             "thresholds": {"moisture_low": C.MOISTURE_LOW, "moisture_high": C.MOISTURE_HIGH, "ph_lime": C.PH_LIME,
                            "ph_watch_top": C.PH_WATCH_TOP,
                            "ph_typical_top": C.PH_TYPICAL_TOP, "ph_high": C.PH_HIGH, "tds_default_margin": C.TDS_DEFAULT_MARGIN},
-            "actions": list(recommender.rules.PRIORITY), "ripeness_model": _no_metrics(inference.model_info()),
+            "actions": list(recommender.rules.PRIORITY), "ripeness_model": _m1_meta(),
             "fertiliser_model": _no_metrics((recommender._tree() or {}).get("meta"))}
 
 
@@ -527,7 +541,7 @@ def models(include_metrics: bool = False, _=Depends(read_auth)) -> dict:
         {"id": "M1", "name": "Ripeness grading", "purpose": "Grade a fresh fruit bunch from a camera image",
          "input": "Bunch photo (camera node)", "method": m1.get("architecture", "CNN transfer learning") + "; CAM heat-map",
          "data": m1_data or None, "version": m1.get("model_version"),
-         "status": "NOT AVAILABLE" if m1.get("available") is False else ("PROVISIONAL" if m1.get("provisional") else C.M1_LABEL),
+         "status": _m1_status(m1),
          "last_used": last["ripeness"], "metrics": _metrics(m1, include_metrics),
          "caveat": "Trained on Indonesian public-dataset photos, weaker on Malaysian bunches; a grader reviews "
                    "low-confidence results"},
