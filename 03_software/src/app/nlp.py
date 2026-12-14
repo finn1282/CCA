@@ -161,13 +161,35 @@ class Fact:
     hint: str                 # what the token stands for, shown to the LLM instead of the value
 
 
+def _join(items: list[str]) -> str:
+    """'A', 'A and B', 'A, B and C': a list closed with 'and' inside its fact, so nothing outside can extend it."""
+    items = [str(x) for x in items]
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def _review_note(f: dict, kind: str) -> str:
+    """D98 (3) / P7-M-2: the human review travels INSIDE the fact it reviewed, so no connective can separate the
+    overridden result from the human decision ("… ; the result is ⟦no action needed⟧")."""
+    rv = f.get("review")
+    if not rv:
+        return ""
+    o = rv.get("override_action")
+    if o:
+        o = ACTION_TEXT.get(o, o) if kind == "soil_recommendation" else o
+        return f" (reviewed: a person overrode this to {o})"
+    did = _PAST.get(rv.get("decision"))
+    return f" (reviewed: a person {did} this)" if did else " (reviewed by a person)"
+
+
 def _parts_record(f: dict) -> list:
     kind = f.get("kind")
     blk = Fact(f.get("block") or "unknown block", "block ID")
+    rv = _review_note(f, kind)
     p: list = []
     if kind == "soil_recommendation":
         act = f.get("action") or "ok"
-        p += ["Block ", blk, ": ", Fact(ACTION_TEXT.get(act, act), "recommended action"), "."]
+        p += ["Block ", blk, ": ", Fact(ACTION_TEXT.get(act, act) + rv, "recommended action (with any human review)"),
+              "."]
         rs = [r for r in (f.get("reasons") or []) if r]
         if rs and act != "ok":                    # D98 (2): the reason label lives inside the fact, never outside
             p += [" ", Fact(("Reasons: " if len(rs) > 1 else "Reason: ") + "; ".join(rs),
@@ -179,7 +201,8 @@ def _parts_record(f: dict) -> list:
         if f.get("simulated"):
             p += [" ", Fact("Fertiliser thresholds are simulated", "data status"), "."]
     elif kind == "ripeness":
-        p += ["Block ", blk, ": bunch ", Fact(f"graded {f.get('label')}", "ripeness grade"), "."]
+        p += ["Block ", blk, ": bunch ", Fact(f"graded {f.get('label')}{rv}", "ripeness grade (with any human review)"),
+              "."]
         if f.get("advice"):
             p += [" ", Fact(f["advice"], "harvest advice"), "."]
         if f.get("needs_review"):
@@ -187,47 +210,48 @@ def _parts_record(f: dict) -> list:
         p += [" The ", Fact("harvest schedule is simulated", "data status"), "."]
     elif kind == "ganoderma_screening":
         n = f.get("suspects") or 0
-        p += ["Drone tile for block ", blk, ": ", Fact(f"{f.get('palm_count')} palms counted", "palm count"), ", ",
-              Fact(f"{n} Ganoderma suspect{'s' if n != 1 else ''}", "suspect count"), "."]
+        # D98 (3): count, suspects and the next step are ONE fact, so the next step cannot be tied to another count
+        nxt = (f"send {'it' if n == 1 else 'them'} for a ground check" if n
+               else "so no palm needs a ground check from this tile")
+        p += ["Drone tile for block ", blk, ": ",
+              Fact(f"{f.get('palm_count')} palms counted, {n} Ganoderma suspect{'s' if n != 1 else ''}"
+                   f"{': ' if n else ', '}{nxt}{rv}", "palm count, suspect count and next step"), "."]
         if n:
-            p += [" ", Fact("Send the suspects for a ground check", "next step"), "; ",
-                  Fact("this is screening, not diagnosis", "caveat"), "."]
-        else:
-            p += [" ", Fact("No palm needs a ground check from this tile", "next step"), "."]
+            p += [" ", Fact("This is screening, not diagnosis", "caveat"), "."]
         p += [" The ", Fact("tile is a survey image shown for illustration", "data status"), "."]
     elif kind == "review":
         did = _PAST.get(f.get("decision"), "reviewed")                  # P3-m-5: "a person overrode …"
-        p += ["Block ", blk, ": ",
-              Fact(f"a person {did} the {f.get('original') or 'earlier'} result", "review decision")]
-        p += ([", ", Fact(f"changing it to {f['override_action']}", "review change"), "."]
-              if f.get("override_action") else ["."])
+        chg = f", changing it to {f['override_action']}" if f.get("override_action") else ""
+        p += ["Block ", blk, ": ", Fact(f"a person {did} the {f.get('original') or 'earlier'} result{chg}{rv}",
+                                        "review decision and change"), "."]
     else:
-        p += ["Block ", blk, ": ", Fact(str(f.get("action") or kind), "result"), "."]
-    rv = f.get("review")
-    if rv:
-        p += [" ", Fact(f"Reviewed: {rv['decision']}" + (f" to {rv['override_action']}" if rv.get("override_action")
-                                                          else ""), "review status"), "."]
+        p += ["Block ", blk, ": ", Fact(str(f.get("action") or kind) + rv, "result"), "."]
     return p
 
 
 def _parts_estate(f: dict) -> list:
     p: list = []
     if f["soil_actions"]:
-        p += [Fact("Soil actions", "heading"), ": "]
-        for i, a in enumerate(f["soil_actions"]):
-            p += ([", "] if i else []) + [Fact(f"{a['block']} {ACTION_TEXT.get(a['action'], a['action'])}",
-                                               "block with its soil action")]
-        p.append(".")
+        # D98 (3) / P7-M-1: heading + every block with its action = ONE fact
+        items = [f"{a['block']} {ACTION_TEXT.get(a['action'], a['action'])}" for a in f["soil_actions"]]
+        p += [Fact("Soil actions: " + _join(items), "soil actions, each block with its action"), "."]
     else:
         p += [Fact("No soil action needed on the monitored blocks", "soil status"), "."]
     if f["blocks_short_of_crew"]:
-        p += [" ", Fact(f"Crew of {f['crew']} is short on {', '.join(f['blocks_short_of_crew'])}", "crew shortage"),
-              "; ", Fact(f"{f['bunches_at_risk']} bunches at risk", "bunches at risk"), "."]
+        # D98 (3) / P7-M-1: crew size + every short block + its bunches at risk = ONE fact
+        per = f.get("crew_short") or []
+        if per and all(isinstance(x.get("bunches_at_risk"), int) for x in per):
+            lst = _join([f"{x['block']} ({x['bunches_at_risk']} bunches at risk)" for x in per])
+            txt = f"Crew of {f['crew']} is short on {lst}"
+        else:
+            txt = (f"Crew of {f['crew']} is short on {_join(f['blocks_short_of_crew'])}, "
+                   f"with {f['bunches_at_risk']} bunches at risk on those blocks")
+        p += [" ", Fact(txt, "crew shortage: each short block with its bunches at risk"), "."]
     elif f.get("crew"):
         p += [" ", Fact(f"Crew of {f['crew']} covers all ripe bunches", "crew status"), "."]
     if f["ndvi_flagged_blocks"]:
-        p += [" ", Fact("Satellite screening flags " + ", ".join(f["ndvi_flagged_blocks"]) + " for a closer look",
-                        "satellite flags"), "."]
+        p += [" ", Fact("Satellite screening flags " + _join(f["ndvi_flagged_blocks"]) + " for a closer look",
+                        "satellite flags, each flagged block"), "."]
     n = f" ({f['records']} records)" if f.get("records") is not None else ""
     p += [" ", Fact(f"Evidence chain {'intact' if f['chain_ok'] else 'BROKEN'}{n}", "evidence chain status"), "."]
     p += [" ", Fact("Estate figures are simulated", "data status"), "."]
@@ -257,6 +281,7 @@ def estate_facts(plan: dict, cascade: dict, chain: dict, soil: list[dict]) -> di
                              if s["recommendation"]["action"] != "ok"
                              and isinstance(s.get("block_id"), str) and _BLOCK_RE.match(s["block_id"])],
             "crew": plan.get("crew"), "blocks_short_of_crew": [b["block_id"] for b in blocks],
+            "crew_short": [{"block": b["block_id"], "bunches_at_risk": b.get("bunches_at_risk", 0)} for b in blocks],
             "bunches_at_risk": sum(b.get("bunches_at_risk", 0) for b in blocks),
             "ndvi_flagged_blocks": [x["block_id"] for x in flagged],
             "chain_ok": chain.get("ok"), "simulated": True}
