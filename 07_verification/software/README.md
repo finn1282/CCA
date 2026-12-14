@@ -1,6 +1,14 @@
 # 07_verification/software: README
 
 ## Status
+**D70 pass 5 (P4 fix recheck + D93 Earth Engine static check) is complete (14 Dec 2026, `PASS_D70_P5.md`).** Code at HEAD `d3263a5` (Software's P4 fixes 78ffa60…75e689e).
+- Owner pytest **342 pass + 1 opt-in skip**. Smoke **passed** (30 PASS, 0 FAIL).
+- P4 recheck: P4-m-1…m-4 **fixed** (redirects refused 302/307/308, https-only base, `SawitSense/0.2.6` UA, empty env = unset, `/meta` PROVISIONAL, DEPLOY_AZURE §4 order). Transport vs a local fake: **39/39**.
+- P4-M-1 allowlist guard: P4 24/24 and P3 64/65 rejected as expected. **47 new adversarial replies: 28 rejected, 19 get through**, all made of fact tokens in the wrong slots (e.g. a 0-suspect tile → "5 Ganoderma suspects"; unripe → "ready"; days↔rounds). Good phrasings 12/13.
+- GEE (stub `ee`, no login): output schema = what `/satellite`, D5 and the cascade read. With a synthetic satellite.json the SIMULATED labels switch to REAL DATA everywhere, and the zip carries the files. **But `ndvi()` drops `system:time_start`, so the real run would find no images (P5-B-1).**
+- **Verdicts:** (a) Azure deploy **yes**; (b) add the LLM key **not until P5-M-1** is fixed or the Lead accepts the risk; (c) EE run **not until P5-B-1** (one line in .py + .js).
+
+Earlier status (D70 pass 4):
 **D70 pass 4 (pre-deploy gate) is complete (14 Dec 2026, `PASS_D70_P4.md`).** Code at HEAD `df0c2ff` (software up to `f27d0e1`), real M1 + M3/M4 models, Grafilab tested against my local fake only (no key).
 - Owner pytest: **267 pass + 1 opt-in skip**; `SAWIT_LIVE_TESTS=1` live latency **pass** (soil median 7.7 ms). Smoke: **passed** (31). Contract suite: **156 · 0 · 8 obs**. `p3_api_p3.py` 42/42.
 - P3 recheck: P3-M-2, m-1, m-2, m-3, m-4, m-5, m-7 **fixed**; P3-M-1 **partial** (all P3 cases rejected, but **22 of 24 fresh adversarial replies get through**); m-6 closed by D85.
@@ -52,9 +60,11 @@ Results:
 - **Dashboard:** checked visually in the browser (D53, own tab, closed afterwards). Everything renders, Verify chain ✔, and "offline" shows when the backend stops.
 
 ## Latest pass
-`PASS_D70_P4.md` (P3 recheck + pre-deploy gate). Before it: `PASS_D70_P3.md` (Phase 3 verification), `PASS_D70_P1.md` (Phase 1 code review, partial), `PASS_D70_PLAN.md` (plan review). Latest test pass: `PASS_3_REPORT.md`. Earlier passes: `PASS_2_REPORT.md`, `PASS_1_REPORT.md`.
+`PASS_D70_P5.md` (P4 recheck + D93 GEE static check). Before it: `PASS_D70_P4.md` (P3 recheck + pre-deploy gate), `PASS_D70_P3.md` (Phase 3 verification), `PASS_D70_P1.md` (Phase 1 code review, partial), `PASS_D70_PLAN.md` (plan review). Latest test pass: `PASS_3_REPORT.md`. Earlier passes: `PASS_2_REPORT.md`, `PASS_1_REPORT.md`.
 
 ## Open defects
+**Pass 5 (PASS_D70_P5):** P5-B-1 blocker for the EE run only (`gee/ndvi_estate.py:78–82` + `.js`: `normalizedDifference` drops `system:time_start`, then `filterDate` finds nothing). P5-M-1 major (guard: numbers/words from the facts in the wrong slots; blocks the key). P5-m-1 (direction words / role swaps), P5-m-2 (zero-width chars), P5-m-3 (M5 "z against the estate" label), P5-m-4 (no doc says rebuild the zip after the EE run; "just reload" wrong because of `lru_cache`), P5-m-5 (`BIOPAMA/GlobalOilPalm/v1` deprecated → v1_2). All P4 items are closed.
+
 **Pass 4 (PASS_D70_P4):** P4-M-1 major (guard denylist: 22/24 fresh reversals pass; blocks adding the LLM key). P4-m-1 (urllib forwards the Bearer key on a redirect; default UA), P4-m-2 (`.env.example` empty `SAWIT_DEVICE_KEYS=` → local 401), P4-m-3 (`/meta` `provisional: false` vs PROVISIONAL label), P4-m-4 (DEPLOY_AZURE required settings block sits under §4b). Of Phase 3, only P3-M-1 remains (superseded by P4-M-1).
 
 **Phase 3 (PASS_D70_P3):** P3-M-1, P3-M-2 major; P3-m-1…m-7 minor (estate facts take a device block_id unfiltered; estate brief calls the LLM every 30 s; real-uvicorn latency test missing; shipped M1 meta lacks `test_n`; 05/07/RUN_M34 doc drift; 06 §9 vs 07 §4 demo photos; unpinned requirements). They supersede the open P1 items (M-1 → P3-M-1, M-2 residual → P3-m-1, m-1 → P3-m-3, m-3 → P3-m-2, m-6 → P3-m-4).
@@ -84,6 +94,8 @@ Plan-review list (status at the time of the plan review):
 | File | Content |
 |---|---|
 | `TEST_PLAN.md` | All test cases with status and evidence, plus the presentation-day rehearsal checklist (§H) |
+| `PASS_D70_P5.md` | Pass 5: P4 recheck, 47 + 13 new guard cases, transport vs fake Grafilab, D93 GEE static check + synthetic satellite.json, defects P5-B-1…m-5, verdicts a/b/c |
+| `tests/p5_*.py`, `tests/p5_sat_cdp.mjs`, `tests/pass_d70_p5_results.md` | Pass 5 scripts (guard adv5, transport/env/meta, GEE stub harness, headless satellite panel) and raw outputs |
 | `PASS_D70_P4.md` | Pass 4: P3 recheck table, fresh guard cases + over-rejection sweep, Grafilab client vs D87/D88, metrics GET sweep, 3.12 pins, deploy zip + §6a reset, D89 checks, defects P4-M-1…m-4, verdict |
 | `tests/p4_*.py`, `tests/p4_cdp.mjs`, `tests/pass_d70_p4_results.md` | Pass 4 scripts (guard adv4, fake Grafilab server, client check, live GET sweep, headless dashboard check) and raw outputs |
 | `PASS_D70_P3.md` | D70 Phase 3: P1 recheck table, §6 leftovers, drone/screening/models/preload/dashboard checks, device contract, deploy zip, docs consistency, SW-P14 serving-path evidence, defects P3-M-1…m-7, verdict |
@@ -122,6 +134,15 @@ It is triggered by any of these:
 - the stakeholder's Kaggle D1→D2 model (MD-07)
 - the Azure URL (R-03/R-03b on the real `/home` share)
 - the Earth Engine `satellite.json`
+
+### Pass 5 reruns
+```bash
+PY=03_software/.venv/bin/python; SRC=03_software/src; T=07_verification/software/tests
+$PY $T/p5_guard_adv5.py $SRC
+(cd $SRC && ../.venv/bin/python ../../$T/p5_transport.py $PWD 8862)     # starts its own fake on 127.0.0.1:8862
+$PY $T/p5_gee_static.py <git-archive snapshot>/03_software              # writes satellite.json + zip into the SNAPSHOT only
+node $T/p5_sat_cdp.mjs http://127.0.0.1:8864/                            # against uvicorn run from that snapshot
+```
 
 ### Pass 4 reruns
 ```bash
