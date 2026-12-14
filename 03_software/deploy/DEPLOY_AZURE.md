@@ -126,7 +126,9 @@ Only after SW Verification pass 5 has rechecked the summary guard (D92).
 Azure portal → **App Service** `<app-name>` → **Settings → Environment variables** → **App settings** → **+ Add**: name `SAWIT_LLM_API_KEY`, value the key → **Apply** → **Confirm** (the app restarts; if not, **Overview → Restart**). CLI equivalent: `az webapp config appsettings set -g $RG -n $APP --settings SAWIT_LLM_API_KEY="$LLM_KEY"`. Then the §6 LLM check.
 
 ## 5. Build and deploy the code
+**Earth Engine first (if you are doing it).** The satellite files are packed into the zip, not read from Azure storage. So run the Earth Engine step (`gee/RUN_EARTH_ENGINE.md`, Option A) **before** `make_package.sh`, and check that `src/static/precomputed/satellite.json` and `satellite_ndvi.png` exist. If you run Earth Engine **after** a deploy, run both commands below again (build + deploy); until then the Azure dashboard keeps showing the satellite panel as SIMULATED. The §6a evidence reset does not touch these files.
 ```bash
+ls src/static/precomputed/satellite.json src/static/precomputed/satellite_ndvi.png   # only if you ran Earth Engine
 bash deploy/make_package.sh       # prints which models went into the zip
 az webapp deploy -g $RG -n $APP --src-path deploy/sawitsense.zip --type zip
 ```

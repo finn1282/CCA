@@ -47,7 +47,8 @@
    - `--lon 101.45 --lat 3.05` picks another estate area (for example Selangor). Choose a spot that is mostly oil palm on Google Maps satellite view.
    - `--months 36` uses a longer history.
    - `--drive` also exports a 10 m GeoTIFF to Google Drive in the folder `sawitsense/`.
-5. Restart the backend (or just reload the dashboard). Panel "1 · Satellite" now shows the map, the estate NDVI chart, and the flagged blocks.
+5. Restart the backend (stop it with Ctrl+C and start it again). Reloading the page is **not** enough: the backend reads `satellite.json` once and keeps that result, including "missing", until it restarts. Panel "1 · Satellite" now shows the map, the estate NDVI chart, and the flagged blocks.
+   - **On Azure:** the files travel inside the deploy zip. If the app is already deployed, build and deploy again (`deploy/DEPLOY_AZURE.md` §5: `make_package.sh`, then `az webapp deploy`). Best order: run this Earth Engine step first, then build the zip.
 6. Commit the two small output files so that the presentation laptop has them offline:
    ```bash
    git add src/static/precomputed/satellite.json src/static/precomputed/satellite_ndvi.png
