@@ -1,6 +1,17 @@
 # 07_verification/software: README
 
 ## Status
+**D70 Phase 3 verification is complete (14 Dec 2026, `PASS_D70_P3.md`).** Code at HEAD `2489fb8` (software up to `4da985e`), real M1 + M3/M4 models, local D2 only.
+- Owner pytest: **148/148 pass**. Smoke test: **passed** (31 checks). My contract suite: **156 pass · 0 fail · 8 obs**.
+- Golden device test passes; firmware 0.2.6 payloads accepted unchanged. Live uvicorn: soil POST median 7.8 ms during 2 s ripeness + 2 s drone inference + stalled LLM; LLM deadline 3.01 s.
+- P1 recheck: M-2, M-3, m-2, m-4, m-5 **fixed**; M-1, m-3, m-6 **partial**; m-1 **not fixed** (deferred; behaviour verified live).
+- **0 blockers, 2 majors, 7 minors.** Majors:
+  - P3-M-1: the guard still misses in-scope reversals (negation in the next sentence, deferral, "do not harvest", "almost/too ripe", drone "no Ganoderma", lower-case IDs). Blocks enabling the LLM (C3) only
+  - P3-M-2: metric numbers bypass the S-27 gate via `/meta` (M1 incl. unexported D2 0.92) and `/screening` (M3/M4)
+- SW-P14 claim reproduced through the serving path: D2 FFBtest n = 81, accuracy 0.346, ripe recall 0.06 (28/36 ripe → underripe). Not ruled; stakeholder decides.
+- **Verdict:** ready for the software coach and the Azure deploy with template summaries. Fix P3-M-2 before the presentation and P3-M-1 before setting `SAWIT_LLM_*`.
+
+Earlier status (D70 Phase 1, partial):
 **D70 Phase 1 code review is partial (13 Dec 2026, `PASS_D70_P1.md`).** It stopped early at the Lead's request. Code reviewed as of `55c1298` plus the drone commits; Phase 2 `21af38a` was not reviewed.
 - Owner pytest: **102/102 pass** (59 in src/tests, 43 in tests). Smoke test: **24/24**.
 - The golden device-contract test passes on the pre-D70 code. The latency test fails there and passes now. A live uvicorn check gives soil POST ≈ 10 ms during a 3 s inference plus a stalled LLM, and the LLM deadline holds at 3.01 s.
@@ -31,9 +42,11 @@ Results:
 - **Dashboard:** checked visually in the browser (D53, own tab, closed afterwards). Everything renders, Verify chain ✔, and "offline" shows when the backend stops.
 
 ## Latest pass
-`PASS_D70_P1.md` (Phase 1 code review, partial). Before it: `PASS_D70_PLAN.md` (plan review). Latest test pass: `PASS_3_REPORT.md`. Earlier passes: `PASS_2_REPORT.md`, `PASS_1_REPORT.md`.
+`PASS_D70_P3.md` (Phase 3 verification). Before it: `PASS_D70_P1.md` (Phase 1 code review, partial), `PASS_D70_PLAN.md` (plan review). Latest test pass: `PASS_3_REPORT.md`. Earlier passes: `PASS_2_REPORT.md`, `PASS_1_REPORT.md`.
 
 ## Open defects
+**Phase 3 (PASS_D70_P3):** P3-M-1, P3-M-2 major; P3-m-1…m-7 minor (estate facts take a device block_id unfiltered; estate brief calls the LLM every 30 s; real-uvicorn latency test missing; shipped M1 meta lacks `test_n`; 05/07/RUN_M34 doc drift; 06 §9 vs 07 §4 demo photos; unpinned requirements). They supersede the open P1 items (M-1 → P3-M-1, M-2 residual → P3-m-1, m-1 → P3-m-3, m-3 → P3-m-2, m-6 → P3-m-4).
+
 **Phase 1 (PASS_D70_P1):** M-1, M-2 and M-3 are major. m-1…m-6 are minor (latency tests use separate event loops; LLM lock released while a call is still running; LLM call on every auto-selected record; temp files left on failure; M1 fetch has no `--fail` and D2 no checksum; no `test_n` in the M1 meta). S-33 stays partly open. Of the plan-review defects, S-27, S-28, S-30, S-31, S-32, S-36 and S-38 are closed by the code. S-29, S-34 and S-37 are not yet rechecked.
 
 Plan-review list (status at the time of the plan review):
@@ -59,6 +72,8 @@ Plan-review list (status at the time of the plan review):
 | File | Content |
 |---|---|
 | `TEST_PLAN.md` | All test cases with status and evidence, plus the presentation-day rehearsal checklist (§H) |
+| `PASS_D70_P3.md` | D70 Phase 3: P1 recheck table, §6 leftovers, drone/screening/models/preload/dashboard checks, device contract, deploy zip, docs consistency, SW-P14 serving-path evidence, defects P3-M-1…m-7, verdict |
+| `tests/p3_*.py`, `tests/pass_d70_p3_*.md` | Phase 3 scripts (guard cases, API checks, live uvicorn latency, m-2/m-4, SW-P14) and raw outputs |
 | `PASS_D70_P1.md` | D70 Phase 1 code review (partial): S-27…S-38 status, concurrency and golden checks, adversarial guard cases, Colab static review, defects M-1…M-3 and m-1…m-6 |
 | `PASS_D70_PLAN.md` | D70 plan review: coverage, feasibility vs code, CA pin, Azure/Colab claims, NLP guard, estimates and MVP, rulings for SW-P9…P13 |
 | `PASS_1_REPORT.md`, `PASS_2_REPORT.md`, `PASS_3_REPORT.md` | Pass results, defects, retests, next-pass needs |
@@ -86,6 +101,7 @@ PY=../.venv/bin/python PORT=8833 TMPDIR=$S ./smoke_test.sh
 
 ## Next pass
 It is triggered by any of these:
+- the P3-M-1 / P3-M-2 fixes, the SW-P14 M1 re-export, the Azure URL (device E2E over pinned TLS), the Grafilab endpoint
 - D70 code B3–B5 with tests, or the first Colab outputs (see `PASS_D70_PLAN.md` §11)
 - the S-26 fix
 - the stakeholder's Kaggle D1→D2 model (MD-07)
