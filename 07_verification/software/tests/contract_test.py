@@ -575,8 +575,10 @@ def t_ripeness(s):
     check("RI-10", "ripeness evidence on /latest; override to a ripeness class 200, to a soil action 422 (S-04 retest)",
           l["ripeness"] and l["ripeness"]["evidence_id"].startswith("ev_") and (c1, c2) == (200, 422), f"{c1}/{c2}")
     _, h, _ = s.req("GET", "/api/v1/health")
-    check("RI-11", "/health exposes the model_version (provisional build is labelled '-provisional')",
-          h["ripeness_model"] == j["model_version"] and "provisional" in j["model_version"], str(h["ripeness_model"]))
+    m = s.req("GET", "/api/v1/meta")[1]["ripeness_model"]
+    check("RI-11", "/health exposes the model_version; '-provisional' suffix iff the meta says provisional (P3: final Colab model)",
+          h["ripeness_model"] == j["model_version"] and (("provisional" in j["model_version"]) == bool(m.get("provisional"))),
+          f"{h['ripeness_model']} provisional={m.get('provisional')}")
     record("RI-12", "OBS", "provisional model still outputs an 'underripe' probability although D2 has no underripe images "
            "(column untrained; final D1 model fixes this)", f"p(underripe)={j['probs']['underripe']}")
     # soil POST latency while ripeness inference holds the global DB lock
