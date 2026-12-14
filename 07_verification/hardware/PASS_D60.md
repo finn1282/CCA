@@ -391,3 +391,52 @@ As written, the stakeholder cannot seat both the OLED and that jumper.
    - **≈ 54.5 mm** (or if that doesn't fit): use the strip-off + gap method.
 3. **Don't wire the red LED cathode at j6 / B−8 until H60-11 is fixed.** Seat the OLED first and check which rail holes stay reachable.
 4. Items 4–8 from Pass 1 still apply: module labels, button seating, B-01 before Po, Wokwi W-00, BusIO (now in `libraries.txt`).
+
+---
+
+# Pass 3 (D94, 14 Dec 2026): H60 fix re-check, D-13…D-18 static re-check, D89 alignment
+Static only (no hardware, no ESP32 core on this machine, D43). Repo at `d61708e`; `02_hardware` fixes in `1a96a39` (H60-11…14) and `345ec07` (D-13…D-18, firmware 0.2.6); demo plan `e1dab96`.
+
+## Verdict
+**Pass with 1 minor.** H60-11 (major) is **closed**; H60-12, -13, -14 are closed. D-13, D-14, D-15 (docs), D-16 (Software), D-17 and D-18 are closed statically; the hardware confirmations ride on B-17, B-18 and B-19. New: **H60-15 (minor)**, the 3D viewer's demo table still shows the pre-D89 set.
+
+## 1. H60-11 footprint keep-out
+- `python3 02_hardware/sim3d/check_consistency.py -v` → **233/233 checks passed**, including
+  `[PASS] layout (H60-11): body outlines defined for the ESP32, OLED and button` and
+  `[PASS] layout (H60-11): no hole used under an on-board part's body (ESP32 incl. antenna end, OLED, button); wire ends ≥ 0.4 hole clear (ok)`.
+- `wiring.json` w11 is now `BB2:g6 → BB2:B-:13` ("clear of the OLED"); guide `06_assembly_guide_beginner.md:77` says **g6 → rail 13** and that row j / rail holes at columns 1–8 are under the OLED; `sim3d/README.md:61` matches.
+- **Mutation (scratch copy of `sim3d/`, `wokwi/`, `firmware/` outside the repo):** w11 put back to `BB2:j6 → BB2:B-:8` → `[FAIL] layout (H60-11) … (BB2:j6 (w11) under/at oled; BB2:B-:8 (w11) under/at oled)`, 232/233. The check catches the original defect. **H60-11 closed.**
+- Viewer not re-opened in a browser this run (static only); the build log also notes the viewer was not visually re-checked after `1a96a39`.
+
+## 2. H60-12…14
+| ID | Evidence | Status |
+|---|---|---|
+| H60-12 | `sim3d/README.md:37,50,65` cite BB400 83.8 × 53.3 mm and give the width-dependent butt fit (53.3 mm → 9.98 holes, may fit; 54.5 mm → no); guide :32 asks the stakeholder to measure and dry-fit first | closed |
+| H60-13 | `wokwi/README.md:96` (W-14) now says an unconnected ADC pin reads like pot 0, and falls back to checking NO DATA on hardware (B-11) | closed |
+| H60-14 | guide: blank line after the "Holes used" table before "The exact hole …" | closed |
+
+## 3. D-13…D-18 (Pass 2 defects) re-checked statically
+| ID | Evidence | Status |
+|---|---|---|
+| D-13 | `soil_node.ino:292-293` `isRejected()` = 400/413/422 only; 401/403/404/408/429/5xx/transport keep the reading buffered (`:386-388`, `:400-405`). A stopped Azure app (403) no longer drops readings | closed (static); hardware: B-18 with the cloud stopped |
+| D-14 | `soil_node.ino:305` tags CLOUD/LAN by `https://` vs `http://`, not by slot | closed (static); hardware: B-17 |
+| D-15 | `04_calibration.md` §3 (REFERENCE from pot leachate, pH 4.2–6.5; PLAIN pH not below 4.0, checked at 15 s); `05_demo_plan.md` §6 pH checks 1–2 | closed (docs); hardware: B-19 |
+| D-16 | `03_software/src/app/main.py:334-335`: `/latest` = newest `captured_at`, non-buffered row (INTERFACES v0.2.6) | closed (static, Software); INT-33 not re-run here |
+| D-17 | guide §3.1 (`:46-53`) Verify first, expected `Sketch uses …` line, warnings vs `error:`; compile-error table in §6 (`:127-133`). The stakeholder's first compile succeeded (D64) | closed |
+| D-18 | `soil_node.ino:3,32` and `cam_node.ino:3,21` say 0.2.6 | closed |
+
+Nit (not a defect, no owner action needed): `soil_node.ino:328` comment still says `age_s` is "0 for fresh readings"; INTERFACES v0.2.6 defines it as seconds since capture and the code sends that.
+
+## 4. D89 alignment
+- `05_demo_plan.md` (e1dab96) matches `06_presentation/SCRIPT.md` scene 8: beat times 0:00/0:25/0:50/1:05/1:20/1:45/2:00/2:30, PLAIN cup only, D1 held-out print, cut rules 8:35 / 9:15, no video fallback (D48), Azure primary / laptop backup / phone hotspot. SCRIPT's third cut rule (past 9:50 at the cascade, don't run the detector) is operator-only and not needed in the hardware plan.
+- `02_system_design.md:159`, `03_bom.md:40`, `04_calibration.md` §3 mark NUTRIENT as rehearsal only.
+- TEST_PLAN updated: B-09 → rehearsal, new B-19 (on-stage PLAIN), G-01, G-02, G-07, G-08.
+
+## New defect
+| ID | Sev | File:line | Issue / evidence | Suggested fix | Owner | Status |
+|---|---|---|---|---|---|---|
+| H60-15 | minor | `sim3d/wiring.json:1523` (demo note "cups REFERENCE / PLAIN / NUTRIENT … ESP32-CAM 25–30 cm above the A5 FFB print"), `:1600` (NUTRIENT cup part); `sim3d/app.js:499` (NUTRIENT tooltip), `:523-524` ("25–30 cm" label and tooltip) | The viewer's demo-table step still shows the pre-D89 stage set: a NUTRIENT cup on the table and a 25–30 cm print height, while `05_demo_plan.md` §6/§7 has REFERENCE / PLAIN / RINSE only and "about 30 cm; 25–40 cm works". The remote-viewing copy published under D91 carries the same text. Cosmetic: does not affect wiring or the checker | Drop the NUTRIENT cup from the stage table (or label it "rehearsal only"), change the label to "≈ 30 cm (25–40 cm)" and "D1 test print"; republish the D91 copy if it should follow | Hardware | open |
+
+## Totals after Pass 3
+- **Open:** H60-15 (minor).
+- **Closed:** H60-01…14; D-13…D-18 (static; hardware confirmations in B-17/B-18/B-19).
