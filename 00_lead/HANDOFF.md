@@ -38,7 +38,7 @@ If using Claude Code: start a session in this repo and say *"You are the project
 Decisions through **D71**; **2026-12-13:** D67/D68 report wording applied + checked (D69); D70 demo-build scope (visual dashboard hub, Colab M1 + M3/M4, Grafilab NLP, Azure-only + laptop backup) planned in `03_software/PLAN.md` §7; **build on hold until the stakeholder says go (D71)** — then launch the Software member (`briefs/software.md`, PLAN §7.5 B-tasks), then SW Verification, then the software coach for deploy. SW Verification plan review `07_verification/software/PASS_D70_PLAN.md` (5826d00): 0 blockers, 3 majors S-27 (no metric numbers on screen by default, D51), S-28 (drone/LLM work off the DB lock / device path), S-29 (re-estimate ~30–38 h; MVP = Azure + devices end-to-end first, Colab M1 in parallel, M3/M4 last) + 9 minors; rule SW-P9…P13 with these when the build starts. **Grafilab docs are blocked on the campus network** (Taylor's web filter, "Newly Observed Domain"; also TLS inspection): stakeholder reads them on a phone hotspot or pastes base URL + model ID; Azure calls it server-side so the demo is unaffected; devices on the phone hotspot on the day. INTERFACES **v0.2.6**; no members running.
 | Deliverable | Status | Location |
 |---|---|---|
-| Report | ✅ Final Word file (D81); verification running 14 Dec (`07_verification/compliance/FINAL_DOCX_CHECK.md`, `FINAL_REFS.md`) | `05_report/REPORT_FINAL.docx` |
+| Report | ✅ **DONE — submitted (D83)**; stakeholder formats the front matter on their side | `05_report/REPORT_FINAL.docx` |
 | Presentation | ✅ Built + audit fixes (12:30 talk, 5 speakers, Q&A bank, drills) | `06_presentation/` (index.html, SCRIPT.md, REHEARSAL.md) |
 | Technical summary | ✅ Current to D57 | `04_technical/TECHNICAL_SUMMARY.md` |
 | Software | ✅ 35/35 tests; SW verification pass 3 clean | `03_software/` |
@@ -46,7 +46,9 @@ Decisions through **D71**; **2026-12-13:** D67/D68 report wording applied + chec
 | Research | ✅ 119 sources | `01_research/` |
 
 
-### 2026-12-14 session (paused at the stakeholder's request) — resume here
+### 2026-12-14 (D83): report submitted and closed — software build continues (P2-3 → P2-4 → Phase 3 SW Verification → software coach)
+
+### 2026-12-14 session (paused at the stakeholder's request) — earlier notes
 - **Report (D81/D82, 14 Dec):** final = `05_report/REPORT_FINAL.docx` (stripped copy, committed). Compliance audits `07_verification/compliance/FINAL_DOCX_CHECK.md` + `FINAL_REFS.md`. Report member edited the full private copy → `~/ITS69404_GroupNo.docx` (13 section refs renumbered to Word's auto-numbering, Chong/Ramendran/The Star 2020 British spelling + working URLs, The Star 2020 kept instead of Jelani, Appendix B→A). **Next:** stakeholder sends the new stripped file → replace `REPORT_FINAL.docx`; stakeholder still to do in Word: update TOC (F9), body font 12 pt, progress report appendix, cover rows, remaining should-fixes in the two audits, export PDF ITS69404+GroupNo.
 - Done: PASS_D70_P1 M-1/M-2/M-3 + m-2…m-6 fixed (148 pytest pass); notebooks rebuilt with 403 browser hints + D4 sha256; smoke test covers D70 endpoints (32/32 with real models); 05 API spec drone rows. Details: `03_software/README.md` Build progress.
 - **Next:** rest of P2-3 (06 guide, DEPLOY_AZURE `SAWIT_DRONE_*`, 07 rows, RUN_* 403 notes) → P2-4 visual check → Phase 3 SW Verification (recheck M-1…m-6, finish PASS_D70_P1 §6) → software coach (Azure). m-1 deferred.
