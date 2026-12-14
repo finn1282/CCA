@@ -1,6 +1,6 @@
 # 06 — Presentation Script (5 speakers, 12:30 talk + 2:30 Q&A)
 
-> Source of content: `05_report/REPORT.md`. Rules: D19 order, Azure as the chosen platform with no comparison (D48), D57 residency wording (Event Grid MQTT broker, no IoT Hub; only Azure ML, ledger and OpenAI in Southeast Asia), **no ripeness-model accuracy figure (D51)**, no Kaggle/student/price talk, hardware only in the demo.
+> Source of content: the submitted report `05_report/REPORT_FINAL.docx` (D81/D83; figures and names checked against it 14 Dec 2026). Rules: D19 order, Azure as the chosen platform with no comparison (D48), D57 residency wording (Event Grid MQTT broker, no IoT Hub; only Azure ML, ledger and OpenAI in Southeast Asia), **no ripeness-model accuracy figure (D51)**, no Kaggle/student/price talk, hardware only in the demo.
 > **[→]** = press Next (clicker, → or Space). Target pace ≈ 140 words/min. Each block shows its planned start–end on the master clock (the presenter window shows this live).
 
 | Speaker | Owns | Scenes | Time |
@@ -25,15 +25,15 @@ What they share is a weak point. Ripeness is judged by eye, *Ganoderma* is found
 ## Scene 3 — Three problems, ranked · [Member 2] · 1:35–3:10
 "We tested the case brief's problems against evidence and ranked them.
 Number one is labour. When harvesters are missing, ripe bunches go over-ripe, as you can see on the map, or they get cut under-ripe. Either way the oil extraction rate drops. Losing half a point of extraction is about **2.2 billion ringgit** a year. That's our own calculation from MPOB figures. **[→]**
-Number two is *Ganoderma* basal stem rot. On the surface these palms look healthy. **[the X-ray runs]** Underground, the fungus is spreading from root to root. A palm shows nothing until it's sixty to seventy per cent infected, and an outbreak can cut a plantation's returns by forty-three per cent within six months. **[→]**
-Number three is compliance. MSPO certification is mandatory and needs fertilising, traceability and nitrous-oxide records. The EU deforestation regulation applies in [read the countdown] days. Fertiliser is about thirty per cent of production cost. **[→]**
+Number two is *Ganoderma* basal stem rot. On the surface these palms look healthy. **[the X-ray runs]** Underground, the fungus is spreading from root to root. A palm shows nothing until it's sixty to seventy per cent infected, and an outbreak can cut a plantation's economic returns by up to forty-three per cent within six months. **[→]**
+Number three is compliance. MSPO certification is mandatory and needs records of fertilising, traceability and greenhouse-gas reporting. The EU deforestation regulation applies in [read the countdown] days. Fertiliser is about thirty per cent of production cost. **[→]**
 We ranked them on scale, urgency, how much today's fix depends on scarce labour, and whether the real constraint is judgement. The key point is that all three draw on the same scarce field labour. That's why one integrated system is better than three separate tools."
 
 ## Scene 4 — Why cognitive · [Member 2] · 3:10–4:05
 "Here is how each problem is handled today. Every one of these methods needs people the estates don't have. **[→]**
 For P1, computer vision grades every visible bunch the same way, shows a heat-map and a confidence, and turns the grades into a crew plan. **[→]**
-For P2, a cascade goes from satellite to drone to ground. We're careful here: research puts early detection at only 64 to 84 per cent, so SawitSense ranks palms for lab confirmation. It screens; it doesn't diagnose. **[→]**
-For P3, a normal dashboard shows an acidic reading. SawitSense says: lime first, because the soil is more acidic than the knowledge base allows, and inside the optimal band the advice would be to fertilise. Conventional systems store the data. Cognitive systems reason over it and explain the result. [Member 3]."
+For P2, a cascade goes from satellite to drone to ground. We're careful here: the best recent Malaysian model caught only seventy-four per cent of early infections, so SawitSense ranks palms for lab confirmation. It screens; it doesn't diagnose. **[→]**
+For P3, a normal dashboard shows an acidic reading. SawitSense says: lime first, because the soil is more acidic than the knowledge base allows; if the pH were within the optimum range, the advice would be to fertilise. Conventional systems store the data. Cognitive systems reason over it and explain the result. [Member 3]."
 
 ## Scene 5 — Meet SawitSense · [Member 3] · 4:05–4:45
 "*Sawit* is Malay for oil palm, and *sense* means both sensing and making sense. SawitSense has five functions, one for each decision that depends on a scarce person today: ripeness and harvest window, harvester allocation, the *Ganoderma* screening cascade, explained fertiliser advice, and the explain-to-audit evidence log. **[→]**
@@ -45,7 +45,7 @@ It's built on Microsoft Azure, our chosen platform. Everything that touches pers
 
 ## Scene 7 — Integration, roadmap, risks · [Member 4] · 6:00–7:30
 "SawitSense plugs into what estates already run. It reads the block master from SAP, sends approved actions back as work orders, takes mill grading as feedback, feeds MSPO reporting, and alerts managers through Power BI and Teams. Field sensors come in over LoRaWAN to the MQTT broker, with an edge cluster for blocks that lose signal. **[→]**
-We roll it out in three phases. The pilot is one estate and two or three blocks, on a rule-based baseline, with a human approving every action. Then come all estates in a region, with estate-trained models and SAP write-back. After that it goes group-wide, out to smallholder co-operatives, with yield forecasting. Success is measured against the 7-to-13-day harvesting-round norm from Part 1, so the gains are shown rather than assumed. **[→]**
+We roll it out in three phases. The pilot is one estate and two or three blocks, on a rule-based baseline, with a human approving every action. Then come all estates in a region, with estate-trained models and SAP write-back. After that it goes group-wide, out to smallholder co-operatives, with yield forecasting. Success is measured against the normal 10-to-12-day harvesting round from Part 1, so the gains are shown rather than assumed. **[→]**
 We scored the risks on likelihood times impact. **[click chip 3 or 4 if time]** **[→]** The top two are cold-start data and user trust. Those are about data and people, not technology, which is why the pilot keeps a human in every decision. [Member 5] will show you one of those decisions."
 
 ## Scene 8 — Live demo · [Member 5] (+ [Member 3] 1:55–2:30) · 7:30–10:15
@@ -80,13 +80,13 @@ Keep each answer to about 20 seconds. If unsure, say what the report says and of
 ### Case and problems ([Member 1], [Member 2])
 - **Why is labour ranked above *Ganoderma*?** Labour scores highest on scale, urgency and dependence on scarce people, and it's the root: *Ganoderma* census and compliance paperwork draw on the same labour (report 1.2, Table 1).
 - **Where does RM2.2 bn come from?** It's our calculation. About 103 Mt of FFB was processed in 2025, so 0.5 points of OER is about 0.51 Mt of CPO, which is about RM2.2 bn at RM4,292.50/t (MPOB, 2026). It's labelled as ours on the slide.
-- **Isn't the labour shortage easing?** It eased in 2024–25 and is returning: 30,000 short in October 2026, and policy targets 10 % foreign workers by 2030. The need is structural resilience.
+- **Isn't the labour shortage easing?** MPOB credits part of the 2025 gain to a better labour situation, but by late 2026 the shortage was back: 30,000 workers short in October 2026. It keeps returning, so the need is ongoing resilience (report 1.2.2).
 - **Why not tackle ageing trees?** The constraint there is replanting capital, not judgement, so it isn't cognitively addressable. BSR is the part of P2 we can address.
 - **The EU is only 6.8 % of exports, so why care about EUDR?** MSPO applies to every producer and is the main driver. EUDR adds plot-level geolocation, which the evidence log supports.
 
 ### Cognitive capability ([Member 2])
 - **What makes this cognitive and not just analytics?** It perceives unstructured data (images, spectra), reasons over domain knowledge (agronomic thresholds, MS 2530 clauses) and explains its conclusions. A dashboard only stores and displays.
-- **How accurate is early *Ganoderma* detection?** Research reports 64–84 % (Kwang et al., 2025). That's why SawitSense ranks palms for lab confirmation instead of diagnosing them.
+- **How accurate is early *Ganoderma* detection?** The best recent Malaysian model caught 74 % of early-infected trees, with 84 % overall accuracy (Kwang et al., 2025); a drone-versus-satellite study reported only about 64 % at the early stage (Ahmadi et al., 2023). That's why SawitSense ranks palms for lab confirmation instead of diagnosing them.
 - **What about false positives?** They cost one ground check, not a felled palm. Spectral signals can confuse BSR with nutrient deficiency, so the soil data and the ground check both matter.
 
 ### Solution and architecture ([Member 3])
@@ -94,13 +94,13 @@ Keep each answer to about 20 seconds. If unsure, say what the report says and of
 - **Why is a language model in the stack? Can it decide?** No. It only rewrites the structured explanation into plain language. It receives non-personal text, and the decision comes from the rules and models.
 - **Where is personal data kept?** Everything that touches personal data is in Malaysia West: the Event Grid MQTT broker, Event Hubs, Functions, App Service and Storage. Only Azure ML, the confidential ledger and Azure OpenAI run in Southeast Asia, and they receive non-personal or hashed data only. Any transfer follows PDPA s129 safeguards. Placement is indicative and checked against Microsoft's region listing at deployment.
 - **Why not IoT Hub?** The Event Grid MQTT broker, with devices registered by certificate, is offered in Malaysia West, so device data and the identities linked to it stay in-country. IoT Hub doesn't appear in the Malaysia West listing.
-- **Why LoRaWAN?** Long range and low power across large estates, with 4G backhaul where it exists (IOI's estate-wide 4G).
+- **Why LoRaWAN, not 4G or NB-IoT sensors?** Cellular sensors only work where the operator's signal reaches each block. LoRaWAN runs as a private network the estate owns, with long range and multi-year batteries, and a few gateways forward over whatever link exists, including IOI's LTE sites; the edge queues readings when that link drops. A block with good LTE coverage and few sensors would use cellular sensors (report 2.2.7).
 
 ### Platform, plan and risks ([Member 4])
-- **Why Azure, not AWS?** "On generic capability AWS scores slightly higher, 89 against 85, which is within scoring noise. We chose Azure because it meets the case's three critical requirements: SAP-run estates (IOI runs S/4HANA, SD Guthrie keeps its estate master data in SAP), long outages on remote blocks (IoT Operations is validated after 45 days offline), and audit-ready counterfactual explanations for MSPO decisions. For an estate without SAP, or with reliable connectivity, AWS would be the better choice." Report section 2.3, Tables 3 and 4.
-- **What about an estate without SAP, like FGV?** The recommendation is explicitly conditional. FGV would use the same integration pattern with its own ERP, but without SAP the connector advantage disappears, and if connectivity is reliable AWS would fit better.
-- **What about Google, which is strong on geospatial?** Google leads on geospatial and vision, but has no Malaysian region and has retired its IoT platform. We use open Sentinel-2 data through a standard STAC catalogue anyway.
-- **Isn't that lock-in?** It's a listed risk. We use open formats (ONNX, STAC, MLflow) and a containerised API, and a fallback platform is documented.
+- **Why Azure, not AWS?** "On general capability the two are effectively tied: Azure 85, AWS 83 out of 100, which is within scoring noise. AWS was ahead until July 2026, when it closed its managed explainability and monitoring features to new customers; with them it would still lead, 89 to 85. So we didn't decide on the score. We chose Azure because its managed services meet all three case-critical requirements: SAP-run estates (IOI runs S/4HANA, SD Guthrie keeps its estate master data in SAP), long outages on remote blocks (IoT Operations recovery validated after up to 45 days offline), and audit-ready counterfactual explanations. AWS would need custom development for two of those and has no published offline duration for the third. For an estate without SAP, or with reliable connectivity, AWS would be equally strong or better." Report section 2.3, Tables 3 and 4.
+- **What about an estate without SAP, like FGV?** FGV's estate ERP isn't named in the public sources, so an FGV pilot starts by discovering the interfaces: if it is SAP, the same connector is reused; otherwise we start read-only (file or API exchange) until a write-back interface is agreed. The recommendation is explicitly conditional: for an estate group without SAP, or with reliable connectivity, AWS would be an equally strong or better choice (report 2.3.4, 2.4.1).
+- **What about Google, which is strong on geospatial?** Google is strongest on vision and geospatial, but it hasn't opened its announced Malaysian region yet, has retired its own IoT device service and is shutting down Vertex Explainable AI. We use open Sentinel-2 data through a standard STAC catalogue anyway.
+- **Isn't that lock-in?** It's a listed risk (Table 6, risk 4). We use open formats (ONNX, STAC, Kafka protocol, MLflow) and a containerised API, and AWS is documented as the fallback, with IoT and machine learning available in its Malaysian region.
 - **Why is the pilot only 2–3 blocks?** It's the cold-start phase. We measure baselines, collect labels and keep a human on every decision before scaling.
 - **What does it cost?** At enterprise scale we treat cost as a risk with controls: budgets and alerts, edge aggregation, autoscaling, and retraining triggered by drift. We didn't choose the platform on price.
 
@@ -115,7 +115,7 @@ Keep each answer to about 20 seconds. If unsure, say what the report says and of
 - **Why the empty drone stage in the cascade?** The drone model isn't trained yet, and we label it "not yet available" rather than fake it. The satellite panel is placeholder data until the satellite pipeline runs on real Sentinel-2 imagery.
 
 ### Extra answers (Audit 1)
-- **What is your biggest risk?** ([Member 4]) Cold start: no labelled estate data at launch, and early-BSR accuracy is only 64–84 %. We launch on a rule-based baseline with human review, treat *Ganoderma* as screening, validate across countries before go-live, and retrain when drift appears (Table 6, risk 1).
+- **What is your biggest risk?** ([Member 4]) Cold start: no labelled estate data at launch, and the best research model detects only 74 % of early-infected palms. We launch on rule-based logic with human review, treat *Ganoderma* as screening with ground confirmation, validate on Malaysian images before go-live, and retrain on pilot data when drift appears (Table 6, risk 1).
 - **How is this different from MPOB's SawitSCAN?** ([Member 5]) SawitSCAN grades bunches at the mill. SawitSense links grading to harvest planning, disease screening, fertiliser advice and an auditable evidence log across the estate.
 - **Why these three organisations?** ([Member 1]) They cover the sector's three operating models: a settler scheme (FELDA), a multinational (SD Guthrie) and a digitising group (IOI).
 - **What did you personally contribute?** (each member, 15 s) "[Member N]: I worked on [part], mainly [one concrete output], and I can answer on [area]." Fill this in from Appendix A2 of the report before the rehearsal.

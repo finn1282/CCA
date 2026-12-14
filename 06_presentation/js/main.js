@@ -138,7 +138,7 @@
   };
   $$(".layer").forEach((l) => l.addEventListener("click", () => l.classList.toggle("open")));
 
-  // risks grid (Table 5)
+  // risks grid (report Table 6)
   const CAT = { tech: "Technical", ops: "Operational", vendor: "Vendor & cost" };
   (function buildRisks() {
     const g = $("#riskgrid");

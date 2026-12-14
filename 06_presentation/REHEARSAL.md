@@ -84,4 +84,4 @@ Run this twice before the day, about 10 minutes each time.
 1. Each member answers **two questions from another member's area**, picked at random from the SCRIPT.md Q&A bank: M1 takes M4's, M2 takes M5's, M3 takes M2's, M4 takes M3's, M5 takes M1/M2's. Rotate the pairing in the second run.
 2. Keep each answer to 20 s. The owner of that area corrects it in one sentence.
 3. Each member then gives a **15 s contribution statement** ("I worked on …, mainly …, and I can answer on …"), matching Appendix A2 of the report.
-4. Must-know for everyone: the 89 vs 85 Azure answer, the residency split (no IoT Hub; only Azure ML, ledger and OpenAI in Southeast Asia), "screening, not diagnosis", and the ripeness-accuracy answer (validation plan; no figure).
+4. Must-know for everyone: the Azure answer (effectively tied, Azure 85 vs AWS 83; chosen on the three case-critical requirements, not the score), the residency split (no IoT Hub; only Azure ML, ledger and OpenAI in Southeast Asia), "screening, not diagnosis", and the ripeness-accuracy answer (validation plan; no figure).

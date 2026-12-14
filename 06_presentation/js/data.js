@@ -1,5 +1,5 @@
 // SawitSense presentation: shared data (scenes, timings, cues, figures).
-// Figures are copied from 05_report/REPORT.md (Tables 1, 4, 5; sections 1.1-3.2). Update them here only.
+// Figures match the submitted report 05_report/REPORT_FINAL.docx (Tables 1, 5, 6; sections 1.1-3.2). Update them here only.
 window.SAWIT = {};
 
 // Talk = 12:30 (D48). Q&A fills 12:30-15:00. dur in seconds; start is computed.
@@ -12,14 +12,14 @@ SAWIT.SCENES = [
            "Who uses it and who is affected.",
            "Same weak point everywhere: manual decisions, records kept apart. Hand over to [Member 2]."] },
   { id: "problems", title: "Three problems, ranked", speaker: "[Member 2]", dur: 95,
-    cues: ["P1: ripe bunches go over-ripe because harvesters are missing. RM2.2 bn per 0.5 OER point (our calculation).",
+    cues: ["P1: ripe bunches go over-ripe because harvesters are missing; rounds stretch from 10-12 to ~20 days. RM2.2 bn per 0.5 OER point (our calculation).",
            "P2: press for the X-ray. Ganoderma is invisible until 60-70 % infected; -43 % in 6 months.",
-           "P3: MSPO records + EUDR from 30 Dec 2026; fertiliser is ~30 % of cost.",
+           "P3: MSPO records (fertilising, traceability, GHG reporting) + EUDR from 30 Dec 2026; fertiliser is ~30 % of cost.",
            "Ranking: four criteria, P1 > P2 > P3. They share the same scarce labour."] },
   { id: "cognitive", title: "Why cognitive, not conventional", speaker: "[Member 2]", dur: 55,
     cues: ["Conventional methods on the left: all need scarce people.",
            "P1 flips: computer vision + harvest window + crew optimisation.",
-           "P2 flips: satellite -> drone -> ground screening. Screening, not diagnosis (64-84 %).",
+           "P2 flips: satellite -> drone -> ground screening. Screening, not diagnosis (best Malaysian model: 74 % of early infections).",
            "P3 flips: reasoning + explanation. Read the counterfactual aloud. Hand over to [Member 3]."] },
   { id: "sawitsense", title: "Meet SawitSense", speaker: "[Member 3]", dur: 40,
     cues: ["Sawit = oil palm; sense = sensing and sense-making. Five functions, one per decision.",
@@ -98,12 +98,12 @@ SAWIT.CHAIN = [
   { id: "EV-0105", block: "B2", decision: "GROUND CHECK", reason: "NDVI z -2.1; neighbour of confirmed palm", cf: "no check if z > -1.5", approval: "override: re-check in 30 days", clause: "MS 2530 4.1.3.5" }
 ];
 
-// Table 5 (report 2.5): prioritised risks
+// Table 6 (report 2.5): prioritised risk register
 SAWIT.RISKS = [
-  { n: 1, cat: "tech", L: 3, I: 3, risk: "Cold start: no labelled estate data; early-BSR accuracy only 64-84 %", mit: "Launch on a rule-based agronomic baseline with human review; Ganoderma as screening with ground confirmation; validate across countries; retrain on drift", owner: "Data science lead" },
+  { n: 1, cat: "tech", L: 3, I: 3, risk: "Cold start: no labelled estate data; best research model detects only 74 % of early-infected palms", mit: "Rule-based agronomic logic with human review; Ganoderma as screening with ground confirmation; validation on Malaysian images before go-live; retrain on pilot data when drift is detected", owner: "Data science lead" },
   { n: 2, cat: "ops", L: 3, I: 2, risk: "Low adoption and trust in a largely foreign, mixed-literacy workforce", mit: "Multilingual counterfactual explanations; one-tap approve/override; mandore champions; paper fallback in pilot", owner: "Estate manager" },
   { n: 3, cat: "tech", L: 2, I: 3, risk: "Legacy SAP customisation; weak coverage on remote blocks", mit: "Read-only integration first, write-back in phase 2; block-master clean-up; edge buffering with local rules", owner: "IT lead" },
-  { n: 4, cat: "vendor", L: 2, I: 2, risk: "Platform lock-in", mit: "Open formats (ONNX, STAC, Kafka protocol, MLflow); containerised API; documented fallback platform", owner: "Architecture board" },
+  { n: 4, cat: "vendor", L: 2, I: 2, risk: "Platform lock-in", mit: "Open formats (ONNX, STAC, Kafka protocol, MLflow); containerised API; AWS documented as fallback", owner: "Architecture board" },
   { n: 5, cat: "vendor", L: 2, I: 2, risk: "Enterprise spend growth (GPU training, endpoints, messages)", mit: "Budgets and alerts; edge aggregation; scheduled autoscale; drift-triggered retraining; quarterly FinOps review", owner: "Finance and IT" },
-  { n: 6, cat: "vendor", L: 2, I: 2, risk: "Services not offered in Malaysia West; PDPA cross-border transfer", mit: "Residency split, only non-personal data offshore; template text if the LLM is unavailable; DPO sign-off before phase 2", owner: "Data protection officer" }
+  { n: 6, cat: "vendor", L: 2, I: 2, risk: "Key services not offered in Malaysia West; PDPA cross-border transfer; vendor withdrawal of managed features", mit: "Residency split, only non-personal or hashed data offshore; template text if the LLM is unavailable; DPO approval before phase 2; open-source fallbacks for explanation components", owner: "DPO (data protection officer)" }
 ];

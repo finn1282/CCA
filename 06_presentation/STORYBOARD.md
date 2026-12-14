@@ -14,7 +14,7 @@
 - Story order follows the report: hook → case → problems (D19: P1 labour & harvest losses > P2 *Ganoderma* > P3 MSPO & fertiliser) → cognitive capability → SawitSense → architecture → integration, roadmap, risks → **live demo** → novelty → extension → close.
 - **Azure-native framing (D20/D23):** Azure is presented as the chosen platform, with no comparison matrix and no justification on the slides (D48). Residency (D57): everything touching personal data stays in **Malaysia West** (Event Grid MQTT broker with certificate-based registration, Event Hubs, Functions, App Service, Storage). **Only Azure ML, the confidential ledger and Azure OpenAI run in Southeast Asia**, on non-personal or hashed data. No IoT Hub/DPS anywhere.
 - **Hardware appears only in the demo.** No Kaggle, student, credit or price talk.
-- **No ripeness-model accuracy figure** in the slides, script or Q&A (D51). The demo shows the live grade, its confidence and the heat-map only. The only accuracy number shown is the *literature* range for early *Ganoderma* detection (64–84 %, Kwang et al., 2025), used to justify "screening, not diagnosis".
+- **No ripeness-model accuracy figure** in the slides, script or Q&A (D51). The demo shows the live grade, its confidence and the heat-map only. The only accuracy number shown is the *literature* figure for early *Ganoderma* detection (best Malaysian model: 74 % of early infections, 84 % overall; Kwang et al., 2025), used to justify "screening, not diagnosis".
 - Every number on screen carries a short Harvard citation (D11). RM2.2 bn is labelled "authors' calculation".
 
 ## 1. Run-of-show (12:30)
@@ -44,15 +44,15 @@
 3. **Problems.** One step per problem:
    - P1: ripe bunches turn red on the map, with RM2.2 bn per 0.5-pt OER labelled as our calculation.
    - P2: soil X-ray showing root infection spreading in block B2; invisible until 60–70 %, −43 % in 6 months.
-   - P3: a live EUDR countdown to 30 Dec 2026, fertiliser ≈30 % of cost, and MS 2530 clause stamps.
+   - P3: a live EUDR countdown to 30 Dec 2026, fertiliser ≈30 % of cost, and MS 2530 clause stamps (4.1.3, 4.2.2, 4.5.4 GHG reporting).
    - Then the Table 1 ranking overlay with the interaction line.
-4. **Why cognitive.** Three cards flip from conventional to cognitive (P1, P2, P3). P3 shows the report's counterfactual "Lime first: soil is more acidic than the knowledge base allows; inside the optimal band, fertilise".
+4. **Why cognitive.** Three cards flip from conventional to cognitive (P1, P2, P3). P3 shows the report's counterfactual "Lime first: the soil is more acidic than the knowledge base allows; if the pH were within the optimum range, the advice would be to fertilise".
 5. **SawitSense.** Name meaning, functions F1–F5 with their problem and outcome, then the user strip.
 6. **Architecture.** Five layers build bottom-up, one per key press. Clicking a layer shows "why this technology". The cross-cutting band follows, with data particles flowing upward. The last step shows "Built on **Microsoft Azure**, our chosen platform" and two region pins with the D57 residency split.
 7. **Integration, roadmap and risks.**
    - Integration hub: SAP ERP, mill grading, MSPO reporting, field data.
-   - Short/medium/long timeline (Table 4).
-   - 3×3 likelihood × impact risk grid (Table 5); clicking a chip shows its mitigation and owner.
+   - Short/medium/long timeline (report Table 5).
+   - 3×3 likelihood × impact risk grid (report Table 6); clicking a chip shows its mitigation and owner.
    - Final step: "Top risks are data and people → a human approves every decision in the pilot."
 8. **Live demo.** The dashboard is embedded beside a 9-beat rail. Each beat scrolls the dashboard to its panel, and a health light pings `GET /api/v1/health`. The choreography is in §3.
 9. **Novelty.**
