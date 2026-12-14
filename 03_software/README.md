@@ -1,7 +1,7 @@
 # 03_software — README
 
 ## Build progress (D73) — resume here
-Phase 1 (MVP) done; **Phase 2 complete (14 Dec 2026)**, checklist below Phase 1. **SW-P14 ruled D85 (14 Dec):** D1 test-split photos for the camera demo (open issue 9). **Next: Phase 3 = SW Verification (dispatched by the Lead); do not start it from here.** Order and state:
+Phase 1 (MVP) done; **Phase 2 complete (14 Dec 2026)**, checklist below Phase 1. **SW-P14 ruled D85 (14 Dec):** D1 test-split photos for the camera demo (open issue 9). Phase 3 verification passes 3 and 4 done and fixed (D90, D94). **Lead re-run after D94: 342 pytest pass, 1 skipped (opt-in live test).** **Now: SW Verification pass 5 running (D94/D95: recheck + static GEE check, D93); no code changes until its verdict.** Then: Azure deploy (C5), Grafilab key (C3), Earth Engine M5 run (D93). Order and state:
 - [x] **1. S-28** ripeness inference off `db._lock` and off the event loop (`main.py` `_ripeness`); tests `tests/test_device_contract.py` (golden byte-identical device responses incl. duplicate replay, recorded before the change; soil POST < 1 s during a 2 s inference)
 - [x] **2. Azure readiness** (SW-P12, S-34): `deploy/DEPLOY_AZURE.md` rewritten (B1 Linux, SQLite on /home/data, models in zip, full app-settings table incl. `SAWIT_LLM_*` TO CONFIRM, F1-scale/delete-RG cost control, laptop = offline backup, phone hotspot, CA pin sentence, device E2E checklist); `make_package.sh` packs M1 + optional M3/M4; `.env.example`; `SAWIT_PRELOAD_MODELS`; ALTERNATIVES header
 - [x] **3. NLP + model cards**: `src/app/nlp.py` (stdlib OpenAI-compatible client, overall deadline in a worker thread, own lock not `db._lock`, 30/min cap, SQLite `summaries` cache, numeric/action guard with negation + spelled-out numbers, review notes excluded, template fallback); `/summary/estate` before `/summary/{id}` (S-36); `/models` cards with SW-P10 labels, metrics hidden (S-27); review stores `summary_seen` source+sha256; `ganoderma_screening` override set (S-30); M6 `output.ml.path`; `/meta` `ph_typical_top` (S-31); `evidence.verify_cached` (S-32); 05 §3.1 + §5 (provider-neutral, S-37); `tests/test_nlp.py` (fake server: success/cache, timeout, HTTP error, guard reject, unset, 12 adversarial guard cases, stalled-LLM soil latency)
@@ -23,22 +23,22 @@ Phase 2:
 - [x] **PASS_D70_P4 fixes (D92, 14 Dec):** P4-M-1 summary guard is now an **allowlist** on top of the earlier layers: NFKC + apostrophe/quote/dash folding, any non-ASCII letter → template; every content word must come from the template, the fact values or `nlp.SAFE_WORDS` (25 reviewed connective/presentational words) plus a few words derived from the facts (`<`/`>` in the reason → below/above…, irrigate → dry, drain → wet, `~` → about); "harvest" is the ripeness action (only when the M2 advice says Harvest, with the advice's own timing); drone quantifiers vs the suspect count; no estate "all blocks". Verifier's 24 P4 replies 24/24 rejected, 10/10 good phrasings pass, P1 16/16 + P3 42/42 expected rejects rejected; every app template passes (verifier sweep 214/214; own test over 600+ facts of every kind/action + API-built records) (78ffa60). P4-m-1 no redirects, https-only base (http only localhost), `User-Agent: SawitSense/0.2.6`, 403 without `billing_currency_unset` → `http_403`, same in `grafilab_check.py` (+ step-2 network error caught) (e184563). P4-m-2 empty env value = unset (`config.env`), `.env.example` device-keys line commented out (9f47d38). P4-m-3 `/meta` `ripeness_model.provisional`/`status` = effective M1 label, same helper as `/models` (7690c22). P4-m-4 DEPLOY_AZURE §4 order (f20e05d). **342 pytest pass + 1 opt-in skip; live 3/3; smoke PASSED.** Next: SW Verification pass 5 before the key
 Parallel instance (Lead, D73) owns only: `training/colab/m34_*`, `src/app/drone.py`, `src/tests/test_drone*.py`.
 
-## Status (13 Dec 2026)
+## Status (14 Dec 2026, after D94)
 | Milestone | State |
 |---|---|
 | Plan (SW-P1…P8) | All accepted (D24–D29) |
 | M1 milestone: backend + simulator + rules + dashboard | **Done.** INTERFACES **v0.2.6** implemented. 35/35 pytest pass (team run 23 Nov). Asserted smoke test passes (`src/tests/smoke_output.txt`) |
 | HW verification pass 1 defects (D-04, D-12) | **Fixed** (b3cb4fe) with tests |
 | SW verification pass 1 defects (S-01…S-15) | **Fixed** (9bd2e04), see table below |
-| M2 milestone: M1 ripeness model | **Provisional model trained on CPU** (D2-only, see Training results). The full D1→D2 run is the stakeholder's Kaggle step (D31) |
+| M2 milestone: M1 ripeness model | **Done on Colab T4** (`m1-effb0-0.2-colab`, D70); kept as shipped and labelled PROVISIONAL (D85/D89). The earlier CPU D2-only model is superseded |
 | Design docs 01–05 | **Done** (D32 applied). M1 numbers filled in 03 §9 |
 | Run guides (D31) | `training/RUN_ON_KAGGLE.md`, `deploy/DEPLOY_AZURE.md` + `deploy/ALTERNATIVES.md`, `gee/RUN_EARTH_ENGINE.md` |
 | 06 implementation guide, 07 build-vs-target | Done |
 | D69: 07 target ingestion | **Done.** `07_actual_build_vs_target.md` now maps the device rows to the D57 target (Event Grid MQTT broker, certificate-based client registration, no IoT Hub/DPS). Report-facing 01–05 were already D57-consistent; PLAN.md's original IoT Hub/DPS wording is annotated as superseded |
-| D70: presentation build | SW-P9–P13 accepted (D72). **Phases 1 and 2 done** (D73, checklist above): 148 pytest pass, smoke test passes (31 checks, real M1 + M3/M4). M1 and M3/M4 trained on Colab T4. Not yet deployed (C5); Grafilab not connected (C3). Next: Phase 3 SW Verification |
+| D70: presentation build | SW-P9–P13 accepted (D72). **Phases 1 and 2 done** (D73, checklist above); PASS_D70_P1/P3/P4 findings fixed (D86, D90, D94). **342 pytest pass, 1 skipped** (Lead re-run, D94); smoke test passes (real M1 + M3/M4). M1 and M3/M4 trained on Colab T4; M1 shown PROVISIONAL (D89), camera demo on D1 test-split photos (D85). Grafilab wired (`gemini/gemini-3.6-flash`), key not yet added (C3); allowlist guard (D92). Azure B1 deploy-ready, not yet deployed (C5); laptop = offline backup. Earth Engine M5 in scope (D93), not yet run. Next: SW Verification pass 5 verdict |
 
 ## Inputs used
-`00_lead/SPEC.md`, `PROJECT_PLAN.md`, `DECISIONS.md` (D1–D70), `INTERFACES.md` v0.2.6, assignment PDF pp.5–8, `01_research/00`–`08`, `sources.md`, `07_verification/hardware/PASS_1_REPORT.md`, `07_verification/software/PASS_1_REPORT.md`.
+`00_lead/SPEC.md`, `PROJECT_PLAN.md`, `DECISIONS.md` (D1–D94), `INTERFACES.md` v0.2.6, assignment PDF pp.5–8, `01_research/00`–`08`, `sources.md`, `07_verification/hardware/PASS_1_REPORT.md`, `07_verification/software/PASS_1_REPORT.md`.
 
 ## Outputs
 | Path | Content |
