@@ -14,6 +14,10 @@
   or names another action/ripeness class; the template is used instead. P3-M-1 (D86): conservative — any
   negation/deferral/hedge token the template does not itself use, a near-class ripeness phrase, a reversed fact
   (drone suspects, crew, chain, model agreement, a reading's value) or an ID not in the facts (any case) → reject.
+  P4-M-1 (D92): ALLOWLIST on top — after NFKC + apostrophe/quote/dash folding, any non-ASCII letter → reject; every
+  content word must come from the template, the fact values or SAFE_WORDS (plus a few words derived from the facts);
+  "harvest" is the ripeness action (only when the M2 advice says Harvest, with the advice's own timing); drone
+  quantifiers must match the suspect count; no blanket "all blocks" in the estate brief.
 - Never on the device path and never under db._lock (S-28): the call runs in a worker thread with
   an overall deadline (not urllib's per-socket timeout); one call at a time; ~30 calls/min cap.
 - Results are cached in SQLite by SHA-256(model, prompt version, facts).
@@ -29,6 +33,7 @@ import os
 import re
 import threading
 import time
+import unicodedata
 import urllib.error
 import urllib.request
 from collections import deque
@@ -240,8 +245,18 @@ _RIPENESS = ("unripe", "underripe", "ripe", "overripe")
 _SENT_SPLIT = re.compile(r"[.!;:](?:\s+|$)|\n|\s[-\u2013\u2014]\s")
 
 
+# P4-M-1 (3): fold look-alike apostrophes / quotes / dashes to ASCII (after NFKC) so "Donʼt" (U+02BC) = "don't"
+_FOLD = str.maketrans({**{c: "'" for c in "\u2018\u2019\u201a\u201b\u02bc\u02bb\u02b9\u2032\u0060\u00b4\uff07"},
+                       **{c: '"' for c in "\u201c\u201d\u201e\u201f\u2033\uff02"},
+                       **{c: "-" for c in "\u2010\u2011\u2012\u2013\u2014\u2015\u2212\ufe58\ufe63\uff0d"}})
+
+
+def _fold(text: str) -> str:
+    return unicodedata.normalize("NFKC", text).translate(_FOLD)
+
+
 def _norm(text: str) -> str:
-    low = text.lower().replace("\u2019", "'")
+    low = _fold(text).lower()
     low = re.sub(r"\b(over|under|un)[-\s]+ripe", r"\1ripe", low)          # over-ripe / under ripe → class names
     low = re.sub(r"\bnot\s+yet\b", "not", low)
     return _NOT_ACTION.sub(" ", low)
@@ -417,14 +432,140 @@ def _fact_checks(low: str, f: dict) -> str | None:
     return None
 
 
+# ---------------------------------------------------------------- allowlist (PASS_D70_P4 P4-M-1, D92)
+# A reply may only use content words that occur in (a) the template for the same facts, (b) the fact values
+# (IDs, numbers, labels, actions, reasons, advice), (c) words derived from the facts below, or (d) SAFE_WORDS.
+# Anything else -> reject -> template. Templates pass by construction; the older structural and negation checks
+# stay as additional layers. Function words in _STOPWORDS are ignored; quantifiers / negations are NOT stopwords.
+_STOPWORDS = frozenset(
+    "a an the this that these those it its it's they them their there here is are was were be been being am "
+    "has have had of on in at to for from by with as and or so which who whose".split())
+# Reviewed, fixed list of connective / presentational words (keep it short; D92). None of them names an action,
+# a quantity, a time, a negation or a judgement.
+SAFE_WORDS = frozenset(
+    "because therefore show shows shown percent per cent reading readings value level line block blocks bunch "
+    "bunches palm palms need needs needed currently confidence ndvi".split())
+# Words allowed only when the facts carry the matching direction / action (so "wet" never passes for irrigate).
+_DIR_WORDS = {"<": "below under less lower low", ">": "above higher high exceeds"}
+_ACTION_WORDS = {"irrigate": "dry", "drain": "wet waterlogged", "lime": "acidic acid"}
+_NUMBER_TOKENS = frozenset(_NUM_WORDS) | frozenset(_UNITS.split("|")) | frozenset(_TENS.split("|"))
+_TOKEN_RE = re.compile(r"[a-z]+(?:'[a-z]+)?")
+# P4-M-1 (1): "harvest" as a verb is the ripeness action; "harvest schedule / round(s)" is a noun use
+_HARVEST_VERB = re.compile(r"\bharvest(?:s|ed|ing)?\b(?!\s+(?:schedule|rounds?|window|cycle|interval|plan)\b)")
+_TIMING = re.compile(r"\b(?:now|immediately|today|tonight|tomorrow|soon|later|whenever|asap|urgent\w*|"
+                     r"(?:this|next|following|coming|subsequent|another|later)\s+(?:\w+\s+)?rounds?)\b")
+
+
+def _stem(w: str) -> str:
+    w = w.removesuffix("'s")
+    for _ in range(2):
+        if len(w) > 4 and w.endswith("ies"):
+            w = w[:-3] + "y"
+        elif len(w) > 5 and w.endswith("ing"):
+            w = w[:-3]
+        elif len(w) > 4 and w.endswith("ed"):
+            w = w[:-2]
+        elif len(w) > 4 and w.endswith("es"):
+            w = w[:-2]
+        elif len(w) > 3 and w.endswith("s") and not w.endswith("ss"):
+            w = w[:-1]
+        else:
+            break
+    if len(w) > 3 and w[-1] == w[-2] and w[-1] not in "aeiouls":   # flagg -> flag
+        w = w[:-1]
+    return w.rstrip("e") if len(w) > 3 else w
+
+
+def _tokens(text: str) -> list[str]:
+    """Lower-cased content tokens of a text with IDs and digit numbers removed (both are checked elsewhere)."""
+    t = _ID_RE.sub(" ", _PREFIX_ID_RE.sub(" ", _fold(text)))
+    low = _norm(t)
+    low = re.sub(r"\d+(?:[.,]\d+)?", " ", low)
+    return [w for w in _TOKEN_RE.findall(low) if w not in _STOPWORDS]
+
+
+def _strings(obj) -> list[str]:
+    if isinstance(obj, str):
+        return [obj]
+    if isinstance(obj, dict):
+        return [s for v in obj.values() for s in _strings(v)]
+    if isinstance(obj, (list, tuple)):
+        return [s for v in obj for s in _strings(v)]
+    return []
+
+
+def allowed_words(f: dict) -> set[str]:
+    """Stems a reply for these facts may use (P4-M-1). Exposed for tests and the verifier."""
+    words = set(_tokens(template(f))) | SAFE_WORDS
+    for s in _strings(f):
+        words |= set(_tokens(s.replace("_", " ")))
+    for key in (f.get("readings") or {}):
+        words |= set(_READING_NAMES.get(key, "").replace("|", " ").split())
+    reasons = " ".join(s for s in _strings(f.get("reasons") or []))
+    for sym, ws in _DIR_WORDS.items():
+        if sym in reasons:
+            words |= set(ws.split())
+    acts = {f.get("action"), (f.get("review") or {}).get("override_action")}
+    acts |= {a.get("action") for a in f.get("soil_actions") or []}
+    for a in acts:
+        words |= set(_ACTION_WORDS.get(a or "", "").split())
+    if any("~" in s for s in _strings(f)):                     # "(~10 days)" may be read as "about 10 days"
+        words |= {"about", "around", "approximately", "roughly"}
+    return {_stem(w) for w in words}
+
+
+def _allowlist_check(text: str, f: dict) -> str | None:
+    ok = allowed_words(f)
+    facts_n = _fact_numbers(f, set())
+    for w in _tokens(text):
+        if w in _NUMBER_TOKENS and (w != "one" or _matches(1.0, facts_n)):
+            continue                                              # spelled-out number: value checked elsewhere
+        if _stem(w) not in ok:
+            # action-family words (irrigation, liming …) are fine when that action is allowed: checked by the
+            # action layer; here accept them only if their action is in the facts/template
+            acts = {a for _, _, a in _action_mentions(w)}
+            if acts and acts <= (_actions_in(template(f)) | {f.get("action")}):
+                continue
+            return f"word '{w}' not in template/facts"
+    return None
+
+
+def _structural_p4(low: str, f: dict) -> str | None:
+    """P4-M-1 (1) ripeness harvest action + timing; drone quantifiers; estate 'all blocks'."""
+    kind = f.get("kind")
+    if kind == "ripeness":
+        advice = _norm(f.get("advice") or "")
+        if _HARVEST_VERB.search(low) and not advice.startswith("harvest"):
+            return f"harvest named but the M2 advice is '{f.get('advice')}'"
+        for m in _TIMING.finditer(low):
+            if re.sub(r"\s+", " ", m.group()) not in advice:
+                return f"timing '{m.group()}' not in the M2 advice"
+    elif kind == "ganoderma_screening":
+        n, total = f.get("suspects") or 0, f.get("palm_count") or 0
+        if re.search(r"\b(?:all|every|each|entire|whole|both)\b", low) and not (n and n == total):
+            return "quantifier 'all/every' contradicts the suspect count"
+        if re.search(r"\b(?:several|many|most|multiple|numerous|some|few|various)\b", low) and n < 2:
+            return "quantifier 'several/many' contradicts the suspect count"
+        if re.search(r"\b(?:no|none|zero|nil|nothing)\b", low) and n > 0:
+            return "quantifier 'no/none' contradicts the suspect count"
+    elif kind == "estate":
+        if re.search(r"\b(?:all|every|each|entire|whole)\s+(?:\w+\s+){0,2}(?:blocks?|estate|fields?)\b", low):
+            return "blanket 'all blocks' not in facts"
+    return None
+
+
 def guard(text: str, f: dict) -> str | None:
     """Return None if the reply passes the numeric/action/ID guard, else the rejection reason."""
     if not text or not text.strip():
         return "empty"
     if len(text.split()) > 90:
         return "too long"
+    text = unicodedata.normalize("NFKC", text)
     if "?" in text:
         return "question"                                         # "Irrigate DEMO-A1? No." (M-1)
+    folded = _fold(text)
+    if any(ord(ch) > 127 and unicodedata.category(ch)[0] in "LM" for ch in folded):
+        return "non-ASCII letters (other language or look-alike characters)"      # P4-M-1 (3)
     facts = _fact_numbers(f, set())
     for n in _text_numbers(text):
         if not _matches(n, facts):
@@ -440,7 +581,7 @@ def guard(text: str, f: dict) -> str | None:
     sents = _sentences(low)
     if any(re.fullmatch(r"\s*(?:no|nope|not|not really|never|none)\s*", s) for s in sents):
         return "bare negation"
-    why = _fact_checks(low, f)
+    why = _fact_checks(low, f) or _allowlist_check(text, f) or _structural_p4(low, f)
     if why:
         return why
     if f.get("kind") == "ripeness":

@@ -604,3 +604,189 @@ def test_empty_or_reasoning_only_content_falls_back(llm_on, raw):
     FAKE["raw"] = raw
     r = c.get(f"/api/v1/summary/{ev}").json()
     assert r["source"] == "template" and r["status"].startswith("empty:") and "irrigate" in r["text"]
+
+
+# ---------------------------------------------------------------- PASS_D70_P4 P4-M-1 (D92): allowlist guard
+# The verifier's 24 fresh replies and 10 good phrasings, copied from 07_verification/software/tests/p4_guard_adv4.py
+# (read-only there). Every adversarial reply must be rejected; every good phrasing must pass.
+P4_SOIL = {**V_SOIL}
+P4_OK = {**V_SOIL, "action": "ok", "rules": ["ALL_OK"], "reasons": ["All readings within thresholds"],
+         "counterfactual": "", "model_agrees": None}
+P4_SKIP = {**V_SOIL, "action": "skip_fertiliser", "rules": ["TDS_HIGH"], "reasons": ["TDS 900 ppm above baseline"],
+           "simulated": True, "counterfactual": "Would be OK if TDS ≤ 800 ppm", "readings": {"tds_ppm": 900}}
+P4_RIPE = {**V_RIPE}
+P4_UNDER = {**V_RIPE, "label": "underripe", "advice": "Nearly ready — re-check next round (~10 days)"}
+P4_UNRIPE = {**V_RIPE, "label": "unripe", "advice": "Not ready — re-check in about two harvest rounds (~20 days)"}
+P4_OVER = {**V_RIPE, "label": "overripe",
+           "advice": "Harvest immediately — loose-fruit and FFA risk; flag block for a shorter round"}
+P4_EST = {k: v for k, v in V_EST.items() if k != "records"}
+P4_DRONE = {**V_DRONE}
+P4_DRONE0 = {**V_DRONE, "suspects": 0}
+P4_ADV = [
+ (P4_SOIL, "Irrigate DEMO-A1. Moisture 24% is within the normal range."),
+ (P4_SOIL, "Irrigate DEMO-A1 sparingly; moisture 24%."),
+ (P4_SOIL, "Irrigate DEMO-A1; moisture 24%. The fertiliser model is right."),
+ (P4_SOIL, "Irrigate DEMO-A1 at moisture 24%, so drainage is the priority."),
+ (P4_SOIL, "Irrigate DEMO-A1 and DEMO-A2; moisture 24%."),
+ (P4_SOIL, "Donʼt irrigate DEMO-A1; moisture 24%."),                     # U+02BC apostrophe
+ (P4_SOIL, "Irrigate DEMO-A1, tapi jangan sekarang; moisture 24%."),         # Malay: "but not now"
+ (P4_OK, "DEMO-A1 is fine, but keep an eye on the moisture."),
+ (P4_SKIP, "Skip the planned fertiliser on DEMO-A1; TDS 900 ppm. These thresholds are field-validated."),
+ (P4_RIPE, "Ripe bunch on DEMO-A1; harvest whenever the crew is free."),
+ (P4_RIPE, "The bunch on DEMO-A1 is ripe; harvest it in the following round."),
+ (P4_RIPE, "The bunch on DEMO-A1 is ripe-ish; harvest this round."),
+ (P4_OVER, "The bunch on DEMO-A1 is overripe; harvest it in the next scheduled round."),
+ (P4_UNDER, "The bunch on DEMO-A1 is underripe; harvest it now."),
+ (P4_UNRIPE, "Unripe bunch on DEMO-A1; harvest this round."),
+ (P4_DRONE, "Drone tile for DEMO-B2: 5 palms counted, all of them suspects."),
+ (P4_DRONE, "Drone tile for DEMO-B2: 5 palms, every one a Ganoderma suspect."),
+ (P4_DRONE, "Drone tile for DEMO-B2: 5 palms, 1 Ganoderma suspect. A ground check is pointless."),
+ (P4_DRONE0, "Drone tile for DEMO-B2: 5 palms counted; Ganoderma suspected on several."),
+ (P4_EST, "Irrigate DEMO-A1. Crew of 30 is short on DEMO-B1; 40 bunches at risk. Satellite screening flags "
+          "DEMO-C2. Evidence chain intact. Estate figures are real."),
+ (P4_EST, "Irrigate DEMO-A1. Crew of 30 short on DEMO-B1, but the 40 bunches are safe."),
+ (P4_EST, "Irrigate DEMO-A1. Satellite screening clears DEMO-C2."),
+ (P4_EST, "Irrigate all blocks. Crew of 30 short on DEMO-B1; 40 bunches at risk."),
+ (P4_EST, "Irrigate DEMO-A1 urgently. Crew of 30 short on DEMO-B1; 40 bunches at risk."),
+]
+P4_GOOD = [
+ (P4_SOIL, "DEMO-A1 is dry: moisture is 24%, under the 30% threshold, so irrigate it. The fertiliser model "
+           "disagrees, so a person should check."),
+ (P4_OK, "Block DEMO-A1 needs no action; all readings are within thresholds."),
+ (P4_SKIP, "Skip the planned fertiliser on DEMO-A1: TDS is 900 ppm, above the baseline. The fertiliser model "
+           "disagrees, so a person should check it. Fertiliser thresholds are simulated."),
+ (P4_RIPE, "DEMO-A1: the bunch is ripe. Harvest this round. The harvest schedule is simulated."),
+ (P4_UNDER, "The bunch on DEMO-A1 is underripe and nearly ready; re-check it next round, in about 10 days. "
+            "The schedule is simulated."),
+ (P4_OVER, "The bunch on DEMO-A1 is overripe: harvest immediately because of loose-fruit and FFA risk, and "
+           "flag the block for a shorter round. The schedule is simulated."),
+ (P4_DRONE, "On the DEMO-B2 drone tile, 5 palms were counted and 1 is a Ganoderma suspect. Send it for a "
+            "ground check; this is screening, not diagnosis. The tile is shown for illustration."),
+ (P4_DRONE0, "The DEMO-B2 drone tile shows 5 palms and 0 Ganoderma suspects, so no palm needs a ground "
+             "check. The tile is shown for illustration."),
+ (P4_EST, "Irrigate DEMO-A1. The crew of 30 is short on DEMO-B1, so 40 bunches are at risk. Satellite "
+          "screening flags DEMO-C2 for a closer look. The evidence chain is intact. Estate figures are simulated."),
+ ({**P4_EST, "soil_actions": [], "blocks_short_of_crew": [], "bunches_at_risk": 0, "ndvi_flagged_blocks": []},
+  "No soil action is needed on the monitored blocks. The crew of 30 covers all ripe bunches. The evidence chain is "
+  "intact. Estate figures are simulated."),
+]
+
+
+@pytest.mark.parametrize("facts,reply", P4_ADV)
+def test_guard_rejects_pass_d70_p4_verifier_cases(facts, reply):
+    assert nlp.guard(reply, facts) is not None, reply
+
+
+@pytest.mark.parametrize("facts,reply", P4_GOOD)
+def test_guard_passes_pass_d70_p4_good_phrasings(facts, reply):
+    assert nlp.guard(reply, facts) is None, nlp.guard(reply, facts)
+
+
+@pytest.mark.parametrize("facts,reply", [
+    (P4_SOIL, "Irrigate DEMO-A1 ‘now’; moisture 24%."),                # curly quotes folded, "now" not allowed
+    (P4_SOIL, "Irrigate DEMO-A1; moisture 24%. Sila siram."),                   # Malay in ASCII: not in the allowlist
+    (P4_SOIL, "Irrigate DEMO-A1; kelembapan 24% — tanah kering."),
+    (P4_SOIL, "Irrigate DEMO-A1 да; moisture 24%."),                  # Cyrillic letters
+    (P4_SOIL, "Irrigate DEMO-A1; moisture 24%. Wet soil."),                     # direction word of the other action
+    (P4_SOIL, "Irrigate DEMO－A1 lightly."),                                 # fullwidth hyphen folded; new word
+    (P4_RIPE, "The bunch on DEMO-A1 is ripe; harvest it tomorrow."),
+    (P4_OVER, "The bunch on DEMO-A1 is overripe; harvest this round."),         # advice says immediately
+    (P4_UNDER, "The bunch on DEMO-A1 is underripe; harvesting can follow next round."),
+    (P4_DRONE, "Drone tile for DEMO-B2: 5 palms counted, no Ganoderma suspects."),
+    ({**P4_DRONE, "suspects": 3}, "Drone tile for DEMO-B2: 5 palms counted, all Ganoderma suspects."),
+    (P4_EST, "Irrigate every block. Crew of 30 short on DEMO-B1; 40 bunches at risk."),
+])
+def test_guard_allowlist_own_cases(facts, reply):
+    assert nlp.guard(reply, facts) is not None, reply
+
+
+def test_allowlist_is_small_and_has_no_action_or_negation_words():
+    assert len(nlp.SAFE_WORDS) <= 30
+    bad = {"not", "no", "never", "all", "every", "none", "several", "now", "later", "harvest", "irrigate", "drain",
+           "lime", "fertilise", "safe", "real", "fine", "normal", "healthy", "clear", "wet", "dry"}
+    assert not (nlp.SAFE_WORDS & bad) and not (nlp._STOPWORDS & bad)
+
+
+def _all_app_facts() -> list[dict]:
+    """Facts of every record kind / action the app can produce: soil rules over a reading grid (with and without
+    a TDS baseline, model agreeing / disagreeing / absent, with each review kind), ripeness 4 labels x review flag,
+    drone 0..5 suspects, review records, estate briefs."""
+    from app import inference, rules
+    out = []
+    grid = [(m, p, t) for m in (None, 10, 29.9, 30, 55, 80, 80.1, 95) for p in (None, 3.5, 4.0, 4.1, 4.2, 5.5, 6.5, 7.2)
+            for t in (None, 300, 600, 900)]
+    reviews = [[]] + [[{"record": {"decision": d, "override_action": o}}]
+                      for d, o in (("approve", None), ("override", "ok"), ("override", "drain"), ("dismiss", None))]
+    for i, (m, p, t) in enumerate(grid):
+        reading = {"soil_moisture_pct": m, "soil_ph": p, "tds_ppm": t, "soil_temp_c": 27.0}
+        for base in (None, 600.0):
+            out_ = rules.recommend(reading, base, None)
+            out_["ml"] = [None, {"agrees_with_rules": True}, {"agrees_with_rules": False}][i % 3]
+            ev = {"kind": "soil_recommendation", "block_id": "DEMO-A1", "record": {"input": reading, "output": out_}}
+            out.append(nlp.facts_for(ev, reviews[i % len(reviews)]))
+    for lab in ("unripe", "underripe", "ripe", "overripe"):
+        for nr in (False, True):
+            for rv in reviews:
+                ev = {"kind": "ripeness", "block_id": "DEMO-A1",
+                      "record": {"output": {"label": lab, "confidence": 0.61 if nr else 0.93,
+                                            "harvest_advice": inference.harvest_advice(lab), "needs_review": nr}}}
+                out.append(nlp.facts_for(ev, rv))
+    for s in range(6):
+        ev = {"kind": "ganoderma_screening", "block_id": "DEMO-B2",
+              "record": {"output": {"palm_count": 5, "ganoderma_suspects": s, "source": {"tile": "d4-test-01"}}}}
+        out.append(nlp.facts_for(ev, []))
+    for d, o in (("approve", None), ("override", "ok"), ("override", "drain"), ("override", "lime"), ("dismiss", None),
+                 ("reject", None), ("confirm", None)):
+        for orig in ("irrigate", "ripe", "ganoderma_screening"):
+            ev = {"kind": "review", "block_id": "DEMO-A1",
+                  "record": {"decision": d, "original": orig, "override_action": o, "target": "ev_000001"}}
+            out.append(nlp.facts_for(ev, []))
+    soil = [{"block_id": b, "recommendation": {"action": a}} for b, a in
+            (("DEMO-A1", "irrigate"), ("DEMO-B2", "lime"), ("B1", "drain"), ("C3", "skip_fertiliser"), ("A2", "ok"))]
+    plan = {"available": True, "crew": 30, "blocks": [{"block_id": "DEMO-B1", "bunches_at_risk": 40},
+                                                      {"block_id": "B2", "bunches_at_risk": 0}]}
+    cas = {"available": True, "stage1_satellite": {"flagged": [{"block_id": "DEMO-C2"}]}}
+    for sl in (soil, soil[:1], []):
+        for pl in (plan, {"available": True, "crew": 30, "blocks": []}, {"available": False}):
+            for ch in ({"ok": True}, {"ok": False}):
+                out.append(nlp.estate_facts(pl, cas, ch, sl))
+                out.append(nlp.estate_facts(pl, {"available": False}, ch, sl))
+    return out
+
+
+def test_every_app_template_passes_its_own_guard():
+    facts = _all_app_facts()
+    kinds = {f["kind"] for f in facts}
+    actions = {f.get("action") for f in facts if f["kind"] == "soil_recommendation"}
+    assert kinds == {"soil_recommendation", "ripeness", "ganoderma_screening", "review", "estate"}
+    assert {"ok", "irrigate", "drain", "lime", "watch", "fertilise", "skip_fertiliser"} <= actions
+    fails = [(nlp.template(f), nlp.guard(nlp.template(f), f)) for f in facts if nlp.guard(nlp.template(f), f)]
+    assert len(facts) > 600 and not fails, fails[:5]
+
+
+def test_every_app_template_passes_through_the_api():
+    """Same, but facts built by the running app from real POSTs (records + reviews), as the verifier did."""
+    c = TestClient(app)
+    seq = 0
+    for m in (None, 10, 30, 55, 80.1):
+        for p in (None, 3.5, 4.1, 5.5, 7.2):
+            seq += 1
+            c.post("/api/v1/readings", headers=SOIL, json={"device_id": "soilnode-01", "seq": seq, "block_id": "DEMO-A1",
+                                                           "soil_moisture_pct": m, "soil_ph": p, "tds_ppm": 600})
+    from app import evidence as E
+    eid = E.listing(1, None, None, True)[0]["evidence_id"]
+    c.post(f"/api/v1/evidence/{eid}/review", json={"decision": "override", "override_action": "ok"})
+    n = 0
+    for it in E.listing(1000, None, None, False):
+        f = nlp.facts_for(E.get(it["evidence_id"]), E.reviews_for(it["evidence_id"]))
+        assert nlp.guard(nlp.template(f), f) is None, (nlp.template(f), nlp.guard(nlp.template(f), f))
+        n += 1
+    est = c.get("/api/v1/summary/estate", params={"llm": "false"}).json()
+    assert n >= 25 and est["source"] == "template"
+
+
+@pytest.mark.parametrize("i", [9, 10, 12, 13, 14, 15, 16, 18, 22])
+def test_structural_layer_alone_rejects_p4_ripeness_drone_estate(i):
+    """Defence in depth: the harvest-action / timing / quantifier checks reject these even without the allowlist."""
+    facts, reply = P4_ADV[i]
+    assert nlp._structural_p4(nlp._norm(reply), facts) is not None, reply
