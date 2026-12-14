@@ -50,6 +50,19 @@ def month_starts(n_months: int) -> list[str]:
     return sorted(out)
 
 
+def make_ndvi(cs_threshold: float, palm_mask):
+    """Per-image NDVI mapper. normalizedDifference does NOT keep the input image's properties (EE API docs), so
+    system:time_start is copied back explicitly; without it every later per-month filterDate finds no images
+    (PASS_D70_P5 P5-B-1)."""
+
+    def ndvi(img):
+        clear = img.select("cs").gte(cs_threshold)
+        out = img.normalizedDifference(["B8", "B4"]).rename("ndvi").updateMask(clear).updateMask(palm_mask)
+        return ee.Image(out.copyProperties(img, ["system:time_start"]))
+
+    return ndvi
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--lon", type=float, default=103.30, help="AOI centre longitude (default: Kluang district, Johor)")
@@ -75,11 +88,7 @@ def main() -> None:
     s2 = ee.ImageCollection("COPERNICUS/S2_SR_HARMONIZED").filterBounds(aoi)
     csp = ee.ImageCollection("GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED")
 
-    def ndvi(img):
-        clear = img.select("cs").gte(a.cs)
-        return img.normalizedDifference(["B8", "B4"]).rename("ndvi").updateMask(clear).updateMask(palm_mask)
-
-    s2 = s2.linkCollection(csp, ["cs"]).map(ndvi)
+    s2 = s2.linkCollection(csp, ["cs"]).map(make_ndvi(a.cs, palm_mask))
 
     # Grid of blocks
     step = a.size_km / a.grid / 111.32

@@ -8,8 +8,9 @@ var csp = ee.ImageCollection('GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED');
 var s2 = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED').filterBounds(aoi)
   .linkCollection(csp, ['cs'])
   .map(function (img) {
-    return img.normalizedDifference(['B8', 'B4']).rename('ndvi')
-      .updateMask(img.select('cs').gte(csThreshold)).updateMask(palm);
+    return ee.Image(img.normalizedDifference(['B8', 'B4']).rename('ndvi')
+      .updateMask(img.select('cs').gte(csThreshold)).updateMask(palm)
+      .copyProperties(img, ['system:time_start']));  // normalizedDifference drops properties; filterDate needs this
   });
 var end = ee.Date(Date.now()).update(null, null, 1);
 var months = ee.List.sequence(1, 24).map(function (i) { return end.advance(ee.Number(i).multiply(-1), 'month'); });
