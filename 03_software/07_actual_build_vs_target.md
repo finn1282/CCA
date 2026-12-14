@@ -51,7 +51,7 @@
 ## 4. Known deviations from the brief
 - Brief item 4 asked for "student implementation within credits; local fallback; cost table" in `04_cloud_design.md`. Under D23 these moved here and to `deploy/` (internal). Doc 04 keeps enterprise cost drivers framed only as a vendor & cost risk.
 - M3/M4 (drone YOLO) was a stretch goal (SW-P6); **D70 promoted it to in scope** and it is now trained on Colab (§1, §6) and wired into the API and dashboard.
-- The shipped M1 ONNX keeps the D1-trained head. On the Malaysian D2 test it scores far lower zero-shot than on D1 (§6); the D2 head-adapted variant measured in the notebook is **not** exported. Demo photos should therefore come from D1 test images, or the M1 export needs a re-run with the adapted head (open issue for the Lead, PLAN SW-P14).
+- The shipped M1 ONNX keeps the D1-trained head. On the Malaysian D2 test it scores far lower zero-shot than on D1 (§6); the D2 head-adapted variant measured in the notebook is **not** exported. Ruled D85 (SW-P14 option b): the shipped model is kept, and the live camera beat and the camera-offline fallback use D1 held-out test-split photos (`training/ripeness/d1_test_photos.py`, 06 §9). The D2 gap stays a stated limitation.
 
 ## 5. Demonstration sequence (live presentation; moved from 02 per S-22)
 

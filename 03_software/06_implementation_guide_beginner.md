@@ -61,7 +61,7 @@ All tests live in `src/tests/`, so this one `pytest -q` (run from `src/`) collec
    The tiles and chart update. The recommendation card walks through OK → IRRIGATE → LIME → … with reasons and counterfactuals.
 4. In the **TDS calibration** card, choose `sim-01` and click **Use current reading**. The fertilise / skip-fertiliser rules (SIMULATED agronomy) now become active.
 5. Try **Approve / Override**, **Verify chain** and **MSPO audit pack ↗** in the evidence card.
-6. Optional: send a bunch photo, once the model exists (§6):
+6. Optional: send a bunch photo, once the model exists (§6). Use a D1 test-split photo (how to pick one: §9):
    ```bash
    ../.venv/bin/python simulator.py --count 1 --image path/to/ffb.jpg
    ```
@@ -152,7 +152,12 @@ Follow `gee/RUN_EARTH_ENGINE.md`. Afterwards, commit `src/static/precomputed/sat
 - [ ] **One backend chosen (D39)**, either the laptop or the cloud. Devices, dashboard and keys all point at it.
 - [ ] Phone hotspot ready as Wi-Fi plan B.
 - [ ] TDS baseline set and pH calibrated.
-- [ ] Printed FFB photos ready for the camera. Use only D2 **FFBtest** images, and **not** the 8 that duplicate training photos (S-17): TestOverripe(11), TestRipe(9), TestRipe(15), TestRipe(16), TestRipe(18), TestRipe(39), TestUnripe(8), TestUnripe(15).
+- [ ] Printed FFB photos ready for the camera, plus the same files on the laptop as the camera-offline fallback (`python simulator.py --count 1 --image <file>`). Use only **D1 (Indonesia) photos from the model's held-out test split** (D85), never training or validation photos. The shipped M1 grades Malaysian D2 photos poorly, so do not use D2 FFBtest images. To pick them (Linux, macOS or Colab; d1.zip from https://data.mendeley.com/datasets/424y96m6sw/1):
+  ```bash
+  cd training/ripeness
+  ../../.venv/bin/python d1_test_photos.py ~/Downloads/d1.zip --per-class 4 --copy-to ~/demo_photos
+  ```
+  The script rebuilds the training split (seed 42, 70/15/15) and must print `OK: counts match the shipped model's test split`. If it prints a WARNING instead, do not use those photos. From `~/demo_photos/<class>/`, choose **1–2 photos per class** (unripe, underripe, ripe, overripe). Print each in colour, about A5 (15 × 20 cm), with the bunch filling most of the page, so that the ESP32-CAM can frame it from about 30–40 cm. **Before demo day**, hold each print to the camera once and check the grade that `/infer` returns on the dashboard. Keep only the prints that are graded correctly, and use the same files for the fallback.
 - [ ] For cloud, the dashboard is opened as `https://…/?token=<admin token>`.
 - [ ] The simulator is ready in a terminal, in case the soil node fails: `python simulator.py --scenario acidic --interval 3`.
 

@@ -89,11 +89,12 @@ You can use **Option A (website, no command line)** or **Option B (Kaggle CLI wi
    cd src && ../.venv/bin/uvicorn app.main:app --port 8000
    curl http://localhost:8000/api/v1/health
    ```
-4. Test with a D2 image:
+4. Test with a D1 test-split image (D85: the D1-trained head grades Malaysian D2 photos poorly, so do not judge the model on one D2 photo):
    ```bash
-   ../.venv/bin/python simulator.py --count 1 --image ../data/raw/d2/FFBtest/TestRipe/<file>.jpg
+   (cd ../training/ripeness && ../../.venv/bin/python d1_test_photos.py /path/to/d1 --per-class 1 --copy-to ~/demo_photos)
+   ../.venv/bin/python simulator.py --count 1 --image ~/demo_photos/ripe/<file>.jpg
    ```
-   The simulator downsizes the image to under the API's 5 MB limit. Pick a test image that is not in the duplicate list printed by the training cell (`d2_test_duplicates_removed` in `m1_metrics.json`).
+   The simulator downsizes the image to under the API's 5 MB limit. `d1_test_photos.py` lists only photos from the held-out test split (seed 42), never training or validation photos.
 5. Tell the Software member or the Lead. They will record the numbers in `07_actual_build_vs_target.md` §6 (internal; the report describes validation as a planned step, D40).
 
 ## Troubleshooting
