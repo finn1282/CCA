@@ -27,7 +27,7 @@ def _fetch_from_blob() -> None:
     import os
     import urllib.request
     for url_var, dst in (("SAWIT_MODEL_URL", C.MODEL_PATH), ("SAWIT_MODEL_META_URL", C.MODEL_META_PATH)):
-        url = os.getenv(url_var)
+        url = (os.getenv(url_var) or "").strip()             # P4-m-2: empty value = unset
         if url and not dst.exists():
             dst.parent.mkdir(parents=True, exist_ok=True)
             tmp = dst.with_suffix(dst.suffix + ".part")

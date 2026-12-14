@@ -39,13 +39,20 @@ except ImportError:  # standalone (Colab notebook, scripts)
     _SW_DIR = _SRC_DIR.parent
     _STATIC_DIR = _SRC_DIR / "static"
 
+
+
+def _env(name: str, default):
+    v = os.getenv(name)
+    return default if v is None or not v.strip() else v.strip()      # P4-m-2: empty value = unset
+
+
 EVIDENCE_KIND = "ganoderma_screening"
 _pkg_model = _SRC_DIR / "models" / "m34_drone.onnx"
-MODEL_PATH = Path(os.getenv("SAWIT_DRONE_MODEL", _pkg_model if _pkg_model.exists() else _SW_DIR / "models" / "m34_drone.onnx"))
+MODEL_PATH = Path(_env("SAWIT_DRONE_MODEL", _pkg_model if _pkg_model.exists() else _SW_DIR / "models" / "m34_drone.onnx"))
 META_PATH = MODEL_PATH.with_suffix(".json")
 TILES_DIR = _STATIC_DIR / "precomputed" / "drone"
 TILES_URL = "/static/precomputed/drone"
-THREADS = int(os.getenv("SAWIT_DRONE_THREADS", "1"))       # 1 vCPU on App Service B1
+THREADS = int(_env("SAWIT_DRONE_THREADS", "1"))       # 1 vCPU on App Service B1
 
 MAX_JPEG_BYTES = 5 * 1024 * 1024
 MAX_PIXELS = 25_000_000                                      # decompression-bomb guard (≈ 5000 × 5000)

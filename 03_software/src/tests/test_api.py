@@ -376,3 +376,24 @@ def test_m1_card_provisional_by_default(client, monkeypatch):
     assert card()["status"] == "REAL DATA"
     monkeypatch.setattr(inference, "model_info", lambda: {"available": False})
     assert card()["status"] == "NOT AVAILABLE"
+
+
+# ---------------------------------------------------------------- PASS_D70_P4 P4-m-2: empty env value = unset
+def test_empty_env_values_are_unset():
+    """`SAWIT_DEVICE_KEYS=` (as in an unedited .env) must not wipe the local demo keys; same for other settings."""
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+    src = Path(__file__).resolve().parent.parent
+    env = {k: v for k, v in os.environ.items() if not k.startswith("SAWIT_")}
+    env.update(SAWIT_DEVICE_KEYS="", SAWIT_MODE=" ", SAWIT_HARVEST_ROUND_DAYS="", SAWIT_DRONE_THREADS="",
+               SAWIT_RUNTIME_DIR="", SAWIT_M1_LABEL="", SAWIT_MODEL_URL="")
+    code = ("from app import config as C, drone; "
+            "print(sorted(C.DEVICE_KEYS), C.DEPLOYMENT_MODE, C.HARVEST_ROUND_DAYS, drone.THREADS, "
+            "C.RUNTIME_DIR.name, C.M1_LABEL)")
+    out = subprocess.run([sys.executable, "-c", code], cwd=src, env=env, capture_output=True, text=True, timeout=60)
+    assert out.returncode == 0, out.stderr
+    assert out.stdout.strip() == "['cam-01', 'sim-01', 'soilnode-01'] local 10 1 runtime PROVISIONAL"
+    ex = (src.parent / ".env.example").read_text()
+    assert "\nSAWIT_DEVICE_KEYS=" not in ex and "# SAWIT_DEVICE_KEYS=" in ex
