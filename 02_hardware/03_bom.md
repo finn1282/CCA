@@ -28,7 +28,7 @@
 | P2 | Distilled (or RO) water, 1 L | Approved (D27) | Must | 3–5 | |
 | P3 | Small clear plastic cups ×10 | Approved (D27) | Must | 2–4 | |
 | P4 | Water-soluble NPK fertiliser, small pack | Approved (D27) | Must | 5–10 | |
-| P5 | Colour A5 prints of FFB (ripe / unripe / overripe) from D1/D2 (CC BY 4.0, attribution on the back) | Approved (D27) | Must | 3–5 | |
+| P5 | Colour A5 prints of FFB (ripe / unripe / overripe) from D1/D2 (CC BY 4.0, attribution on the back). *Demo (D85/D89): only D1 held-out test-split photos, picked with `03_software/training/ripeness/d1_test_photos.py` and pre-checked through `/infer` (`05_demo_plan.md` §4a)* | Approved (D27) | Must | 3–5 | |
 | P6 | 2 × micro-USB **data** cables, ≤50 cm | Approved (D27) | Nice | 8–15 | |
 | P7 | 2-port power bank ≥2 A/port or 5 V/2 A adaptor | Approved (D27) | Nice | 15–30 | |
 | P8 | Spare tactile buttons + LEDs pack | Approved (D27) | Nice | 3–5 | |
@@ -37,4 +37,4 @@
 **Approved total ≈ RM44–84** (including D21 buffers). Divider and pull-up resistors come from the owned kit.
 
 ## 3. Household items for the demo (no purchase expected)
-Tray or plate under the pot, paper towels, a spoon for slurry, marker for cup labels ("BUFFER 4.01", "BUFFER 6.86", "RINSE", "REFERENCE", "PLAIN", "NUTRIENT"), tape, a small stand/box to hold the ESP32-CAM ~25–30 cm above the print, USB meter (optional).
+Tray or plate under the pot, paper towels, a spoon for slurry, marker for cup labels ("BUFFER 4.01", "BUFFER 6.86", "RINSE", "REFERENCE", "PLAIN", "NUTRIENT" — the last for rehearsal only, D89), tape, a small stand/box to hold the ESP32-CAM ~25–30 cm above the print, USB meter (optional).

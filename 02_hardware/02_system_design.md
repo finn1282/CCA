@@ -156,8 +156,8 @@ flowchart LR
   subgraph TABLE[Presentation table, left → right]
     PB[Power bank] --- BB[Breadboard node<br/>OLED facing audience]
     BB --- POT[Potted plant<br/>moisture probe + DS18B20 in soil]
-    POT --- CUP[Cups: REFERENCE / PLAIN / NUTRIENT / rinse<br/>pH + TDS probes]
-    CUP --- CAM[ESP32-CAM on stand<br/>25-30 cm above A5 FFB print]
+    POT --- CUP[Cups: REFERENCE / PLAIN / rinse<br/>(NUTRIENT rehearsal only)<br/>pH + TDS probes]
+    CUP --- CAM[ESP32-CAM on stand<br/>25-40 cm above A5 D1 test-photo print]
     CAM --- LAP[Laptop: dashboard on projector]
   end
 ```

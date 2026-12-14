@@ -4,6 +4,7 @@
 **Step 2 deliverables written and pushed (23 Nov 2026).** Contract: `00_lead/INTERFACES.md` **v0.2.6** (D25, D30, D33, D39, D46). Firmware 0.2.6 (both sketches). Verification Pass 1 fixes applied (see below).
 **Build status (D64, 12 Dec 2026):** stakeholder compiled and flashed both sketches; soil-node steps 1–7 wired and passing, moisture/pH calibrated, camera `[cam] ok` + `/preview`; WiFi/backend, TDS baseline, demo run and the remaining bench tests pending — see `00_lead/build_log.md` and `07_verification/hardware/TEST_PLAN.md`.
 **Compile = stakeholder build step (D43):** no ESP32 core on the team machine; firmware reviewed statically by Verification (Pass 1–2). First compile follows `06_assembly_guide_beginner.md` §3.1. Bench test on real hardware still needed (only the person holding the parts can do it).
+**D89 (14 Dec 2026):** `05_demo_plan.md` rewritten to the D70 presentation demo (SCRIPT.md scene 8, 8 beats): dry pot → water → **PLAIN cup only** → camera on a printed **D1 held-out test photo** (D85, picked with `03_software/training/ripeness/d1_test_photos.py`, pre-checked through `/infer`); Azure primary / laptop offline backup, devices + laptop on the phone hotspot (D70d); no video fallback (D48). TDS baseline from REFERENCE kept as a pre-demo calibration step (FERTILISE is relative to it). NUTRIENT cup kept as an optional rehearsal check (B-09), not on stage. Wording aligned in `04_calibration.md` §3, `03_bom.md`, `02_system_design.md` §7, `01_requirements_and_specs.md`, guide §5. Firmware unchanged (0.2.6).
 Audience (D23): demo, Verification and presentation — hardware detail does not go into the report.
 **D60 (12 Dec 2026):** stakeholder's boards confirmed as a **30-pin ESP32 DevKit V1** (soil node) and an **AI-Thinker ESP32-CAM on the MB USB base**. Docs corrected (38-pin/NodeMCU → 30-pin DevKit V1, silkscreen labels added). Built: **`sim3d/`** 3D assembly viewer and **`wokwi/`** firmware simulation, plus a consistency checker (233/233 pass, incl. footprint keep-out). Firmware unchanged. Visual check of `sim3d/` done on localhost (D53). **Re-layout (D60, later):** stakeholder has **two 400-point half-size boards** whose rail strips come off, numbered from the other end (column 1 away from the USB socket): ESP32 headers in BB1 j29–j15 / BB2 a29–a15 with a ≈ 7–8 mm gap set by the ESP32 (not butted); OLED, LEDs, button, pH divider and DS18B20 pull-up in columns 14–1; moisture, pH board, TDS board, DHT22 module and DS18B20 leads off-board on F-M jumpers. HW verification PASS_D60 items H60-01…09 folded in; `Adafruit BusIO` added to the library list.
 
@@ -22,7 +23,7 @@ Audience (D23): demo, Verification and presentation — hardware detail does not
 | `firmware/cam_node/cam_node.ino` + `secrets.h.example` | Command-poll capture, local `/capture` + `/preview` page, capture on boot, raw JPEG POST, same cloud/LAN logic; both examples pin DigiCert Global Root G2 + Microsoft RSA Root CA 2017 |
 | `firmware/.gitignore` | Keeps `secrets.h` out of git |
 | `04_calibration.md` | Moisture dry/wet, pH 6.86/4.01 two-point + temperature slope, TDS compensation + backend baseline, log table |
-| `05_demo_plan.md` | 2:30 script, setup timeline, fallbacks, pre-show checklist |
+| `05_demo_plan.md` | Hardware side of the 8-beat D70 demo (D89: PLAIN cup only, D1 test photo, Azure primary), setup timeline, fallbacks, pre-show checklist, rehearsal-only cups |
 | `06_assembly_guide_beginner.md` | Tools, IDE/core/libraries, breadboard basics (two-breadboard layout for the 30-pin board), one-sensor-at-a-time tests, flashing, troubleshooting |
 | `sim3d/` | **3D assembly viewer** (Three.js r170 vendored, offline): `index.html` + `app.js` render `wiring.json` (every part, hole and wire; steps 0–9 = setup, guide §4 steps 1–7, camera, demo table); hover/click shows the net, e.g. `DS18B20 yellow → hole BB2-h53 → GPIO4 (D4)`. Run: `python3 -m http.server` in the folder. README has the breadboard-layout decision with cited dimensions |
 | `sim3d/check_consistency.py` | Stdlib checker: `wiring.json` ⇔ `wokwi/diagram.json` ⇔ `const int PIN_*` in `soil_node.ino`; every GPIO exists on the 30-pin board; safety nets (pH Po never on a GPIO, moisture on 3V3) |
@@ -51,7 +52,7 @@ LEDs G/A/R 18/19/23 (`D18`/`D19`/`D23`) · status LED 2 (`D2`, on-board) · butt
 ## Verification Pass 1 fixes (D33)
 | ID | Fix | Files |
 |---|---|---|
-| D-01 | Three TDS cups: REFERENCE sets baseline, PLAIN → FERTILISE, NUTRIENT → SKIP | `04_calibration.md` §3, `05_demo_plan.md` |
+| D-01 | Three TDS cups: REFERENCE sets baseline, PLAIN → FERTILISE, NUTRIENT → SKIP (D89: NUTRIENT now rehearsal only) | `04_calibration.md` §3, `05_demo_plan.md` |
 | D-02 | Default pH constants 2.525 V (6.86) / 3.035 V (4.01); guide expects pH≈7.0 at PO 2.50 V | `soil_node.ino`, `06_…md` |
 | D-03 | Pin self-signed DigiCert Global Root G2 (+ Microsoft RSA Root CA 2017 backup) with SHA-256 fingerprints, checked against the system trust store [AZ-CA] | both `secrets.h.example` |
 | D-04 (HW side) | Buffer replayed before the fresh reading | `soil_node.ino` `cycle()` |

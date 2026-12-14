@@ -6,9 +6,9 @@
 ## 1. Demo objectives (tied to outcomes)
 | # | Objective | Outcome | Evidence the demo shows | Why it matters |
 |---|---|---|---|---|
-| DO1 | Turn live soil readings into an explained action (irrigate / drain / lime / fertilise / skip / watch / ok) | **O3** fertiliser optimisation, **O4** MSPO | Watering the pot flips IRRIGATE → OK; nutrient solution raises TDS and flips FERTILISE → OK/SKIP | Fertiliser ≈30 % of estate production cost [STAR-FERT2026]; oil-palm yield falls ~10 % per 100 mm soil-water deficit [CARR2011] |
+| DO1 | Turn live soil readings into an explained action (irrigate / drain / lime / fertilise / skip / watch / ok) | **O3** fertiliser optimisation, **O4** MSPO | Watering the pot flips IRRIGATE → OK; the nutrient-depleted PLAIN cup shows FERTILISE (NUTRIENT cup → SKIP is a rehearsal check only, D89) | Fertiliser ≈30 % of estate production cost [STAR-FERT2026]; oil-palm yield falls ~10 % per 100 mm soil-water deficit [CARR2011] |
 | DO2 | Every reading is traceable (device, seq, calibration date, evidence id) | **O4** MSPO records | Dashboard evidence log row for each reading/decision | MSPO 2022 requires fertilising/soil-fertility SOPs and records [MPOCC-P21] |
-| DO3 | Capture a bunch image at the "field edge" and get ripeness + explanation from the cloud model | **O1** ripe FFB harvest windows (and the same capture path serves **O2** imagery inference) | ESP32-CAM photo of a printed FFB → label + confidence + heatmap on dashboard | Labour shortage drives under-ripe harvesting [MA-POEB] [EDGE-LAB2026] |
+| DO3 | Capture a bunch image at the "field edge" and get ripeness + explanation from the cloud model | **O1** ripe FFB harvest windows (and the same capture path serves **O2** imagery inference) | ESP32-CAM photo of a printed FFB (D1 held-out test photo, D85) → label + confidence + heatmap on dashboard | Labour shortage drives under-ripe harvesting [MA-POEB] [EDGE-LAB2026] |
 | DO4 | Keep working when connectivity fails | Credibility | OLED shows LOCAL decision, readings buffered and replayed with `buffered:true` | Rural estates have patchy coverage; estate-wide connectivity is a recent investment [IOI2026] |
 
 Out of scope: on-device ML inference, drone/satellite hardware, real fertiliser dosing.

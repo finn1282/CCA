@@ -1,71 +1,83 @@
-# 05 — Live Demo Plan (2–3 min)
+# 05 — Live Demo Plan (hardware side of the D70 demo)
 
-> Owner: Hardware, for Presentation. The demo is one short segment of the 15-minute talk (SPEC §4): it shows the
-> IoT soil-sensing layer and the camera path feeding SawitSense's explained decisions. Contract: INTERFACES v0.2.
+> Owner: Hardware, for Presentation. The demo is scene 8 of the 12:30 talk (7:30–10:15, **8 beats, 2:45**; `06_presentation/SCRIPT.md` scene 8, `STORYBOARD.md` §3, `REHEARSAL.md`). It walks the D70 dashboard; the hardware supplies the live soil readings (beats 2–4) and the camera capture (beat 5). Contract: INTERFACES v0.2.6, firmware 0.2.6 (unchanged).
+> **D89 (14 Dec 2026):** this plan now matches the presentation: dry pot → water → **PLAIN cup only** → camera on a printed **D1 (Indonesian) held-out test photo** (D85). The NUTRIENT cup beat is dropped on stage ("skip fertilising after fertiliser" is said, not shown); the NUTRIENT cup stays as an optional rehearsal check (§7). Hosting: **Azure primary, laptop offline backup**, devices and laptop on the **phone hotspot** (D70d).
 
 ## 1. Roles
 | Role | Who | Does |
 |---|---|---|
-| Presenter | `[Member X]` | Speaks, pours water/nutrient, holds the FFB print |
-| Operator | `[Member Y]` | Laptop: dashboard on projector, Capture button, fallback switching |
+| Presenter | [Member 5] | Speaks beats 1–5 and 8; presses the node's send button, pours the water, dips the probes, holds the FFB print |
+| Operator | [Member 3] | Laptop: advances beats, clicks Capture and the heat-map slider, narrates beats 6–7, calls fallbacks (F/O/S/U, `REHEARSAL.md` §4) |
+| Cups | [Member 4] | Stands by the cups: rinses the probes and holds the PLAIN cup ready, so [Member 5] only dips and presses |
 
-## 2. Script (target 2:30)
-| Time | Action (on the table) | What the audience sees | Line (say) |
+## 2. Script (demo-relative time; master clock = 7:30 + t)
+Hardware beats in **bold**; lines are in `SCRIPT.md` scene 8 (the presenter says those, not this table).
+
+| t | Beat | Table action | What the audience sees |
 |---|---|---|---|
-| 0:00 | Start state (D-10): pot dry, moisture probe in soil; pH + TDS + DS18B20 in **REFERENCE** cup. Point at pot + node | Dashboard live panel; OLED "SawitSense CLOUD" | "This pot stands in for one management block. The node measures moisture, pH, nutrients and temperature, and sends them to SawitSense every ten seconds." |
-| 0:15 | Pot is dry (not watered since rehearsal) | Red LED, OLED **IRRIGATE** "moist 24%<30%" (only rule firing: pH OK, TDS = baseline); dashboard reason + counterfactual | "It isn't just a number — it gives an action and the reason: moisture 24 %, below 30 %. It would be OK at 30 %." |
-| 0:35 | Pour ~100 mL water; press button (send now) | Moisture rises → **OK, green** (probes still in REFERENCE); new evidence-log row | "Every decision is logged with its reading number and calibration date — the audit trail MSPO needs for fertiliser and soil records." |
-| 1:00 | Rinse; probes into **PLAIN** (distilled water) cup, wait ~60 s for pH to settle, press button | TDS < 0.7 × baseline → amber **FERTILISE (simulated)** | "This cup is a nutrient-depleted block. Nutrients are low against this block's baseline, so it recommends fertilising — labelled simulated agronomy." |
-| 1:25 | Rinse; probes to **NUTRIENT** cup, press button | TDS > 1.3 × baseline → **SKIP FERTILISER** | "After fertiliser, it says skip the next round — saving cost and runoff. Fertiliser is about 30 % of estate cost." |
-| 1:50 | Hold A5 FFB print under the ESP32-CAM; operator clicks **Capture** | Dashboard: label + confidence + heatmap | "At harvest time the same platform grades bunches: ripe, 0.87 — and the heatmap shows what the model looked at." |
-| 2:20 | Wrap | Dashboard overview | "Field sensors, camera and satellite all flow into one explained, auditable decision." |
-Optional (if time): **acidic** cup → red **LIME** "pH 3.8<4.0".
+| 0:00 | 1 Header + map | — (pot dry, probes + DS18B20 in **REFERENCE**, start state D-10) | Model chips, estate map, NDVI layer |
+| **0:25** | **2 Dry pot** | Press the node's send button | Red LED, OLED **IRRIGATE** "moist 24%<30%" (only rule firing: pH OK, TDS ≈ baseline); dashboard decision flow: reading → rule → tree → IRRIGATE + counterfactual → summary → hash |
+| **0:50** | **3 Water** | Pour ~100 mL water, press send | Moisture rises → **OK, green**; new dot on the timeline, new hash link |
+| **1:05** | **4 PLAIN cup** | [Member 4] hands over the PLAIN cup (distilled water); probes + DS18B20 in, press send | TDS < 0.7 × baseline → amber **FERTILISE**, labelled **SIMULATED agronomy**. "Skip the next round after fertilising" is **said only** (no NUTRIENT cup) |
+| **1:20** | **5 Camera** | Hold the A5 print of a **D1 held-out test photo** under the ESP32-CAM; operator clicks **Capture**, slides heat-map opacity | Grade + confidence + heat-map; **no accuracy figure** (D51); spoken: public Indonesian dataset, provisional for Malaysian bunches (D85) |
+| 1:45 | 6 Crew | — | Crew allocation (simulated) |
+| 2:00 | 7 Cascade | — | NDVI → drone tile → ground-check list |
+| 2:30 | 8 Verify | — | Chain links green, MSPO audit pack |
 
-## 3. One backend at a time (D39)
-- **At the rehearsal, pick the primary:** cloud (Azure) if it is deployed and stable on the presentation hotspot, otherwise the laptop.
-- Set `API_BASE` on both boards to the primary; `API_BASE_LOCAL` = laptop (only used if the primary fails). If the laptop is the primary, see the tag note below.
-- Open the dashboard **on the primary** only. Both backends use the same `SAWIT_DEVICE_KEYS`.
-- OLED tags follow the URL scheme (v0.2.6): an `https://` base shows **CLOUD**, an `http://` (laptop) base shows **LAN** — so if the laptop is the primary, the OLED honestly says LAN. When the laptop is primary, set `API_BASE_LOCAL ""` (or the same URL; the node does not retry an identical URL).
-- If the primary fails on stage, the nodes switch to LAN by themselves; the operator then opens the laptop dashboard (`http://localhost:8000`).
+**Cut rules (X-08, SCRIPT.md):** past **8:35** when the water beat ends → skip the PLAIN cup beat (probes stay in REFERENCE). Past 9:15 after the camera beat → skip crew (never the camera). Hard stop 10:15.
+**pH settle time:** on stage the probes sit in PLAIN only ~10–15 s before send, not the 60 s used in calibration. The rehearsal check in §6 is therefore done at **15 s**.
+
+## 3. Backend: Azure primary, laptop offline backup (D70d, supersedes the D39 laptop-primary option)
+- Both boards: `API_BASE` = the Azure App Service URL (`https://…azurewebsites.net`, OLED tag **CLOUD**); `API_BASE_LOCAL` = the laptop's IP on the phone hotspot, port 8000 (OLED tag **LAN** if used). Steps: `03_software/deploy/DEPLOY_AZURE.md` §7–8.
+- The laptop runs the same API as a standby with the **same `SAWIT_DEVICE_KEYS`**; nobody opens its dashboard unless the operator presses **F**.
+- Both devices **and the presentation laptop** join the **phone hotspot** (no venue Wi-Fi). `WIFI_SSID_2` may hold a spare network but is not planned for use.
+- If Azure fails on stage, the nodes switch to LAN by themselves and retry the cloud every 5 min; the operator presses **F**. The two backends keep separate evidence logs (after F, the chain shown is the laptop's).
 
 ## 4. Setup timeline (venue)
 | T− | Task |
 |---|---|
-| Day before | Full rehearsal on the **same phone hotspot** and power; calibrate moisture; charge power bank + phone; record the fallback video |
-| Morning | pH two-point calibration (`04_calibration.md` §2), set `cal_id`; prepare cups (fresh buffers) |
-| 30 min | Check the **primary** backend `GET /api/v1/health`; start the laptop server as standby with the same `SAWIT_DEVICE_KEYS` |
+| Day before | Full rehearsal on the **same phone hotspot**, power and projector, against the Azure URL (`REHEARSAL.md` §3); calibrate moisture; charge power bank + phone. Pick and pre-check the **D1 test photos** (§4a) |
+| Morning | pH two-point calibration (`04_calibration.md` §2), set `cal_id`; prepare cups (fresh buffers, REFERENCE from pot leachate, PLAIN = distilled water) |
+| 30 min | Azure `GET /api/v1/health` green; start the laptop backup with the same `SAWIT_DEVICE_KEYS`; laptop and both devices on the hotspot; 3 warm-up readings + one Capture against Azure (first calls load the models) |
 | 15 min | Table layout (`02_system_design.md` §7); power bank → soil node; laptop USB → CAM |
-| 10 min | Hotspot on; both nodes join (OLED network page shows IP, CAM Serial shows IP) |
-| 8 min | Probes in **REFERENCE** cup → set TDS baseline in dashboard; dip-check PLAIN (FERTILISE) and NUTRIENT (SKIP); probes back to REFERENCE; check node shows CLOUD; one test capture |
-| 5 min | Dry soil check (IRRIGATE showing); dashboard on projector; probes rinsed, pH probe in water cup |
+| 10 min | Both nodes joined (OLED network page shows IP and **CLOUD**; CAM Serial shows IP) |
+| 8 min | **TDS baseline (pre-demo calibration, still needed):** probes in **REFERENCE** → set the TDS baseline in the dashboard calibration panel (`04_calibration.md` §3). FERTILISE fires only against this baseline (< 0.7 ×), so without it the PLAIN beat shows nothing. Dip-check PLAIN (FERTILISE at 15 s), rinse, probes back to REFERENCE. CAM framing with `/preview` |
+| 5 min | Dry soil check (IRRIGATE only showing); probes rinsed and in REFERENCE; PLAIN cup with [Member 4]; D1 print by the camera stand |
 
-## 5. Fallbacks (decide fast — operator calls it)
+### 4a. Camera photo (D85)
+- Use only **D1 (Indonesian) photos from the model's held-out test split**, never training/validation and **not D2 FFBtest** photos (the shipped M1 grades D2 poorly). Pick them with `03_software/training/ripeness/d1_test_photos.py` (must print `OK: counts match the shipped model's test split`; steps in `03_software/06_implementation_guide_beginner.md` §9).
+- Print 1–2 per class in colour, about A5, bunch filling most of the page; attribution (CC BY 4.0) on the back.
+- **Pre-check through `/infer`:** before demo day, hold each print under the ESP32-CAM, click Capture, and keep only prints graded correctly on the dashboard. The stage print is one of these.
+- Keep the **original file** of the stage print on the laptop as the camera-offline fallback (`REHEARSAL.md` §4, `CAMERA_CMD`), not a phone photo of the print.
+
+## 5. Fallbacks (operator calls it; presenter keeps talking)
 | Failure | Symptom | Fallback | Time |
 |---|---|---|---|
-| Venue WiFi blocked/captive | Nodes don't connect | Phone hotspot is **primary** already; WIFI_SSID_2 = venue as spare | 0 s |
-| Cloud API down / slow | OLED tag changes CLOUD → **LAN** | Laptop runs the same API (`API_BASE_LOCAL`); nodes fall back automatically and retry the cloud every 5 min; operator switches dashboard URL to localhost | 10 s |
-| TLS certificate error (HTTP −1 on cloud only) | LAN tag, local base works | Continue on local base; do **not** reflash on stage | 0 s |
-| No network at all | OLED **LOCAL** + "NO NET", buffer count rising | Demo runs on OLED/LEDs (LOCAL decisions); explain buffering; buffered readings replay first with `buffered:true` and `age_s` when the link returns | 0 s |
-| Dashboard Capture does nothing | No new result after 5 s | Open `http://<cam-ip>/capture` on laptop; else press RST on CAM (capture on boot) | 10 s |
-| CAM brownout loop | CAM Serial "Brownout detector was triggered" | Move CAM to the 2-port power bank / shorter cable | 30 s |
-| Sensor reads `--` | OLED shows `--`, payload `null`; all soil sensors null → amber **NO DATA** | Say "failed sensors are sent as null, never faked" — reseat the wire, continue | 0 s |
-| Everything fails | — | Play recorded video (laptop desktop, 2:30) | 5 s |
+| Hotspot has no internet / Azure down or slow | OLED tag CLOUD → **LAN**; health light red | Nodes already post to the laptop; operator presses **F** | 5 s |
+| TLS certificate error (HTTP −1 on cloud only) | LAN tag, laptop base works | Continue on the laptop (F); do **not** reflash on stage | 0 s |
+| Hotspot lost completely | OLED **LOCAL** + "NO NET", buffer count rising | Decisions continue on OLED/LEDs (LOCAL); operator presses F, then **S** (simulator against localhost) to keep the beats; buffered readings replay with `buffered:true` and `age_s` when the link returns | 10 s |
+| Node readings don't arrive, backend up | No new dot after send | Operator presses **S** and runs the simulator command | 10 s |
+| Dashboard Capture does nothing | No new result after 5 s | Open `http://<cam-ip>/capture` on the laptop; else press RST on the CAM (capture on boot) | 10 s |
+| Camera offline / CAM brownout loop | CAM unreachable; Serial "Brownout detector was triggered" | Operator presses **S** and runs the camera command (posts the checked D1 original file as cam-01). Later: move the CAM to the 2-port power bank / shorter cable | 10 s |
+| Sensor reads `--` | OLED `--`, payload `null`; all soil sensors null → amber **NO DATA** | "Failed sensors are sent as null, never faked" — reseat the wire, continue | 0 s |
+| Running long | Presenter clock amber/red | Cut rules in §2 (skip PLAIN beat first) | — |
+No recorded-video fallback (D48): if everything fails, finish the beats verbally on the OLED/LEDs and move on at 10:15.
 
 ## 6. Pre-show checklist
-- [ ] `secrets.h` filled on both boards (hotspot SSID, `API_BASE` = primary chosen at rehearsal, `API_BASE_LOCAL` = laptop IP on hotspot, device keys)
-- [ ] Laptop server started with the same `SAWIT_DEVICE_KEYS` as the cloud; dashboard opened on the primary only
-- [ ] Laptop IP on hotspot noted and matches `API_BASE_LOCAL` (set a fixed IP if the phone allows)
-- [ ] Power bank stays on ≥15 min at node load (auto-off test)
-- [ ] Laptop power saving / sleep off; USB ports stay powered
+- [ ] `secrets.h` filled on both boards: hotspot SSID, `API_BASE` = Azure URL, `API_BASE_LOCAL` = laptop IP on the hotspot (fixed IP if the phone allows), device keys, root CA
+- [ ] Laptop backup started with the same `SAWIT_DEVICE_KEYS` as Azure; dashboard opened on Azure only
+- [ ] Power bank stays on ≥ 15 min at node load (auto-off test); laptop sleep off, USB ports stay powered
 - [ ] pH calibrated today, `cal show` slope 0.16–0.19 V/pH, `cal_id` = today
-- [ ] REFERENCE cup made from **pot leachate** (not tap water); TDS baseline set from it
-- [ ] pH check 1: REFERENCE reads **4.2–6.5** (OK, green — else WATCH spoils the 0:35 beat)
-- [ ] pH check 2: PLAIN reads **not below 4.0** after 60 s (else LIME outranks FERTILISE)
-- [ ] PLAIN reads < baseline × 0.7, NUTRIENT > baseline × 1.3
-- [ ] Start state: pot dry, probes in REFERENCE, OLED shows IRRIGATE only
-- [ ] Pot soil dry enough for IRRIGATE (< 30 %)
-- [ ] Cups labelled and filled; rinse water; paper towels; tray
-- [ ] FFB prints (ripe + one other class) and attribution on the back
-- [ ] CAM framing checked with `/preview` at 25–30 cm
-- [ ] Fallback video on desktop; local server command ready
+- [ ] REFERENCE cup made from **pot leachate** (not tap water); **TDS baseline set from it**
+- [ ] pH check 1: REFERENCE reads **4.2–6.5** (OK, green — else WATCH spoils the water beat)
+- [ ] pH check 2: PLAIN reads **not below 4.0 at 15 s** after dipping (stage timing; else LIME outranks FERTILISE)
+- [ ] PLAIN reads < baseline × 0.7 → FERTILISE
+- [ ] Start state: pot dry (< 30 %), probes in REFERENCE, OLED shows IRRIGATE only
+- [ ] Cups labelled and filled (REFERENCE, PLAIN, RINSE); paper towels; tray
+- [ ] D1 held-out test print(s) (§4a), pre-checked through `/infer`; attribution on the back; original file on the laptop
+- [ ] CAM framing checked with `/preview` (about 30 cm; 25–40 cm works)
 - [ ] No analog wire on an ADC2 pin; pH pin ≤ 3.1 V (Verification checks [ESPFAQ] [RAW-PH])
+
+## 7. Optional / rehearsal only (not on stage)
+- **NUTRIENT cup** (≈ ½ teaspoon NPK in 250 mL, `04_calibration.md` §3): dip at rehearsal → must show **SKIP FERTILISER** (> 1.3 × baseline). Proves the "skip after fertilising" rule the presenter only says aloud (TEST_PLAN B-09). Not on the stage table in the D70 demo.
+- **Acidic cup** → red **LIME** "pH 3.8<4.0": rehearsal check only (no lime beat since D48).

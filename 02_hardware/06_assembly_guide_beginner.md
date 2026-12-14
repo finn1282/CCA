@@ -86,11 +86,11 @@ Type `raw` in the Serial Monitor to print raw millivolts any time. TDS mV in `ra
 The exact hole for every wire in these steps is shown in `sim3d/` (one 3D step per row above). The pot-based Wokwi version of the same circuit is in `wokwi/`.
 
 ## 5. Integrate and flash for the demo
-1. In `firmware/soil_node/`, copy `secrets.h.example` → `secrets.h` and fill in hotspot SSID/password, `API_BASE`, `API_BASE_LOCAL` (laptop IP on the hotspot, port 8000), `DEVICE_KEY` (from Software — **one key for both backends**: start the laptop server with the same `SAWIT_DEVICE_KEYS` as the cloud app, otherwise the LAN fallback answers 401) and the root CA (instructions inside the file). **Never commit `secrets.h`** (it is git-ignored).
+1. In `firmware/soil_node/`, copy `secrets.h.example` → `secrets.h` and fill in the **phone hotspot** SSID/password, `API_BASE` (the Azure App Service URL, D70d), `API_BASE_LOCAL` (laptop IP on the hotspot, port 8000 — the offline backup), `DEVICE_KEY` (from Software — **one key for both backends**: start the laptop server with the same `SAWIT_DEVICE_KEYS` as the cloud app, otherwise the LAN fallback answers 401) and the root CA (instructions inside the file). **Never commit `secrets.h`** (it is git-ignored).
 2. Verify (§3.1), then Upload; Serial must show `[wifi] connected …` and, once the backend is up, `[CLOUD] action=… ev=…` (or `[LAN] …` when the answering base is an `http://` laptop URL).
 3. Calibrate (`04_calibration.md`).
 4. **Camera:** in `firmware/cam_node/`, create `secrets.h` the same way (`DEVICE_ID "cam-01"`). Seat the ESP32-CAM on its USB base (camera facing away from the USB socket), *Board* **AI Thinker ESP32-CAM**. Open `cam_node.ino` in **its own IDE window** and check the tab name says `cam_node` before you click Upload (flashing `soil_node` to the CAM gives a `LoadProhibited` boot loop; just re-upload `cam_node`, D64). Upload (the base handles boot mode; if it fails, hold IO0 on the base, tap RST, release IO0). After upload press **RST**. Serial shows `[cam] ok`, `[wifi] … local page http://<ip>/` and a boot capture `[infer] ripe (0.87) …`.
-5. Open `http://<cam-ip>/preview` to aim the camera, then use the dashboard **Capture** button.
+5. Open `http://<cam-ip>/preview` to aim the camera, then use the dashboard **Capture** button. For the demo, aim at a printed **D1 held-out test photo** (D85), pre-checked through `/infer` (`05_demo_plan.md` §4a); the TDS baseline is set from the REFERENCE cup before the demo (`04_calibration.md` §3).
 
 CLI equivalent (full sequence from the repo root; nobody has run it yet — your build is the first compile):
 ```
