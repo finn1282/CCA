@@ -353,3 +353,14 @@ def test_no_metric_numbers_in_default_read_endpoints(client, monkeypatch):
     assert "metrics" not in client.get("/api/v1/screening").json().get("stage2_drone", {})
     # /models: still null even when asked, because no meta carries serving_path_verified
     assert all(c["metrics"] is None for c in client.get("/api/v1/models?include_metrics=true").json()["models"])
+
+
+def test_metrics_gate_tolerates_meta_without_test_n(client, monkeypatch):
+    """P3-m-4: the shipped M1 meta predates `test_n`; a verified meta without it must not break /models."""
+    from app import inference
+    meta = {"model_version": "m1-test", "classes": ["unripe", "underripe", "ripe", "overripe"],
+            "serving_path_verified": True, "metrics_summary_serving_path": {"d1_test": 0.9}}
+    monkeypatch.setattr(inference, "model_info", lambda: dict(meta))
+    cards = {c["id"]: c for c in client.get("/api/v1/models?include_metrics=true").json()["models"]}
+    assert cards["M1"]["metrics"]["n"] is None and "not recorded" in cards["M1"]["metrics"]["note"]
+    assert {c["id"]: c for c in client.get("/api/v1/models").json()["models"]}["M1"]["metrics"] is None

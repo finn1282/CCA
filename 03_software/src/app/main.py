@@ -479,7 +479,13 @@ def _metrics(meta: dict | None, include: bool) -> dict | None:
     if not include or not meta or not meta.get("serving_path_verified"):
         return None
     m = meta.get("metrics_summary_serving_path")
-    return {"values": m, "n": meta.get("test_n"), "note": "internal test, not a field result"} if m else None
+    if not m:
+        return None
+    # P3-m-4: the shipped m1_ripeness.json predates the m-6 fix and has no `test_n`; tolerate it, say so
+    n = meta.get("test_n")
+    note = "internal test, not a field result" + ("" if n is not None else
+                                                   "; n not recorded in this model file (exported before test_n)")
+    return {"values": m, "n": n, "note": note}
 
 
 def _drone_metrics(include: bool) -> dict | None:
