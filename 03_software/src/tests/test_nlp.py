@@ -1327,7 +1327,8 @@ def test_d98_lead_in_words_only_before_the_first_token(word):
     assert nlp.guard(f"{word.capitalize()} " + tk.text, V_SOIL) is None or word in ("drone", "tile")  # lead-in ok
     assert nlp.guard(tk.text.replace("⟦F2⟧. ⟦F3⟧", f"⟦F2⟧ {word} ⟦F3⟧"), V_SOIL) is not None
     assert nlp.guard("For block ⟦F1⟧: ⟦F2⟧. ⟦F3⟧. ⟦F4⟧. The ⟦F5⟧.", V_SOIL) is None
-    assert nlp.guard("On the drone tile for block ⟦F1⟧: ⟦F2⟧. ⟦F3⟧. ⟦F4⟧. The ⟦F5⟧.", V_SOIL) is None
+    # D99 / P8-m-3: "drone"/"tile" only on drone summaries (a soil or ripeness summary cannot claim a drone source)
+    assert nlp.guard("On the drone tile for block ⟦F1⟧: ⟦F2⟧. ⟦F3⟧. ⟦F4⟧. The ⟦F5⟧.", V_SOIL) is not None
 
 
 # ---------------------------------------------------------------- D98 (3): grouped facts; the 12 P7 meaning cases
@@ -1615,3 +1616,47 @@ def test_d99_prompt_version_bumped_and_visible():
     assert c.get("/api/v1/meta").json()["summary_prompt_version"] == nlp.PROMPT_VERSION
     f = {"kind": "soil_recommendation", "block": "DEMO-A1", "action": "ok"}
     assert nlp._key("m", f) != hashlib.sha256(f"m|p2-tokens|{nlp.db.dumps(f)}".encode()).hexdigest()
+
+
+
+# ---------------------------------------------------------------- D99 / P8-m-3: lead-ins per kind, fewer false rejects
+@pytest.mark.parametrize("facts,reply", [
+    (P7_SOIL, "Drone tile for block {1}: {2}. {3}. {4}. The {5}. {6}."),          # P8 L1
+    (P7_UNRIPE, "Drone tile for block {1}: bunch graded {2}. {3}. {4}. The {5}."),  # P8 L2
+    (P7_REV, "Tile for block {1}: {2}."),
+    (P7_EST, "Drone summary: {1}. {2}. {3}. {4}. {5}."),
+    (P7_EST, "Block {1}. {2}. {3}. {4}. {5}."),                                     # no block token in the estate
+    (P7_SOIL, "Block {1}: bunch {2}. {3}. {4}. The {5}. {6}."),                     # "bunch" only for ripeness
+    (P7_D1, "Drone tile for block {1}: bunch {2}. {3}. The {4}."),
+    (P7_SOIL, "Block {1}: {2}. {3}'s {4}. The {5}. {6}."),                          # "'s" only after the block ID
+    (P7_SOIL, "Block {1}: {2}. {3}. {4}. The {5} summary. {6}."),                   # label nouns only as lead-in
+    (P7_OK, "Here is the message: Here is the summary: Block {1}: {2}."),          # P8 M17: second preamble
+    (P7_OK, "Block summary: {1}: {2}."),
+    (P7_EST, "The update: {1}. {2}. {3}. {4}. {5}."),
+])
+def test_d99_kind_specific_words_rejected_elsewhere(facts, reply):
+    assert nlp.guard(R(reply), facts) is not None, R(reply)
+
+
+@pytest.mark.parametrize("facts,reply", [
+    (P7_D1, "Drone tile for block {1}: {2}. {3}. The {4}."),
+    (P7_EST, "## Estate summary\n{1}. {2}. {3}. {4}. {5}."),                        # P8 G19
+    (P7_EST, "Estate update: {1}. {2}. {3}. {4}. {5}."),                            # P8 G22
+    (P7_SOIL, "Summary for block {1}: {2}. {3}. {4}. The {5}. {6}."),
+    (P7_UNRIPE, "Block {1}'s bunch is graded {2}. {3}. {4}. The {5}."),              # P8 G13 without "was"
+    (P7_UNRIPE, "Block {1}’s bunch: {2}. {3}. {4}. The {5}."),
+])
+def test_d99_meaning_neutral_rewordings_now_pass(facts, reply):
+    norm, why = nlp.check(R(reply), facts)
+    assert why is None, (R(reply), why)
+    assert "#" not in nlp.fill(norm, nlp.tokenise(facts).values)
+
+
+def test_d99_prompt_lists_only_the_kinds_words():
+    sp = {k: nlp.prompt_messages(f)[0]["content"] for k, f in
+          (("soil", P7_SOIL), ("ripe", P7_UNRIPE), ("drone", P7_D1), ("estate", P7_EST))}
+    lead = {k: v.split("placeholder only: ")[1] for k, v in sp.items()}
+    assert "drone" in lead["drone"] and "tile" in lead["drone"]
+    assert not any(w in lead[k] for k in ("soil", "ripe", "estate") for w in ("drone", "tile"))
+    assert "bunch" in sp["ripe"] and "bunch" not in sp["soil"] and "bunch" not in sp["drone"]
+    assert "block" not in lead["estate"] and "summary" in lead["estate"]

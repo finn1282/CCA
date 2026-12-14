@@ -23,7 +23,8 @@
   token appears, and the text outside the tokens is
   plain ASCII made only of the audited CONNECTIVES (articles, present-tense linking verbs, place prepositions,
   additive conjunctions; no causal, inferential, negating, contrastive, limiting or role words), LEAD_IN words only
-  before the first token, "needs" only right before an unreviewed soil action, and plain punctuation: no digits,
+  before the first token and only those of the summary's kind (D99: "drone"/"tile" only on drone summaries, "block"/
+  "from" only on record summaries, "bunch" only on ripeness; "summary"/"update" only as the opening label), "needs" only right before an unreviewed soil action, and plain punctuation: no digits,
   IDs or Unicode format characters (Cf), within length bounds. Only then does fill() put the real values into the
   normalised text, which is what is shown. Any failure → the template (source "template"). The LLM cannot write,
   move or re-link a fact: it can only choose neutral words between whole facts that stay in the template's order.
@@ -366,7 +367,7 @@ CONNECTIVE_AUDIT = {
     # additive conjunctions (no contrast, no condition)
     "and": "additive", "also": "additive", "plus": "additive",
     # neutral nouns the templates or common rewordings use
-    "bunch": "'Block ⟦F1⟧: bunch ⟦graded …⟧'; the grade itself is inside the token",
+    "bunch": "ripeness summaries only (D99): 'Block ⟦F1⟧: bunch ⟦graded …⟧'; the grade itself is inside the token",
     "estate": "scope noun ('estate summary'); not a block, not a status",
     "note": "'Note: ⟦F⟧' marks an aside; it does not relabel a fact as a reason or result",
 }
@@ -375,12 +376,34 @@ CONNECTIVES = frozenset(CONNECTIVE_AUDIT)
 # "The bunch from block ⟦F1⟧"). Between two facts "for" / "from" can mean "because" / "results from", and "block"
 # can be a verb ("X block Y"), so they are not allowed there.
 LEAD_IN_AUDIT = {
-    "block": "noun before the block-ID token (the first token); between facts it could be the verb 'block'",
-    "drone": "'Drone tile for block ⟦F1⟧'", "tile": "'Drone tile for block ⟦F1⟧'",
+    "block": "record summaries only: noun before the block-ID token (the first token); between facts it could be the "
+             "verb 'block'",
+    "drone": "drone summaries only (D99, P8-m-3): 'Drone tile for block ⟦F1⟧'", "tile": "drone summaries only: "
+             "'Drone tile for block ⟦F1⟧' (on a soil or ripeness summary it would name a wrong source)",
     "for": "'For block ⟦F1⟧'; between facts 'for' can mean 'because'",
-    "from": "'The bunch from block ⟦F1⟧'; between facts 'from' can state a cause ('results from')",
+    "from": "record summaries only: 'The bunch from block ⟦F1⟧'; between facts 'from' can state a cause",
+    "summary": "label noun, only as the reply's very first word(s) ('Estate summary:', '## Summary', 'Summary for "
+               "block ⟦F1⟧'); D99 P8-m-3. Not after 'Here is the' (a second preamble stays rejected)",
+    "update": "label noun, only as the reply's very first word(s) ('Estate update:'); it cannot act on a fact",
 }
-LEAD_IN = frozenset(LEAD_IN_AUDIT)
+LEAD_IN = frozenset(LEAD_IN_AUDIT)                  # union over all kinds; lead_in_for(kind) is what is allowed
+# D99 / P8-m-3: lead-in words and the noun "bunch" depend on the summary kind, so a lead-in cannot name a wrong
+# source ("Drone tile for block ⟦F1⟧: ⟦irrigate⟧", P8 L1/L2) and "bunch" cannot label a soil action.
+_LEAD_ALL = frozenset({"for"})
+# "summary" / "update" only as an opening label: optional "estate", the noun, optional ":" / "." / "-" (then the
+# rest of the lead-in is checked as usual). Anywhere else they are rejected.
+_LABEL_RE = re.compile(r"^\s*(?:estate\s+)?(?:summary|update)(?:\s*[.:-])?(?:\s+|$)", re.I)
+_LEAD_RECORD = frozenset({"block", "from"})
+_LEAD_KIND = {"ganoderma_screening": frozenset({"drone", "tile"})}
+_KIND_ONLY_WORDS = {"bunch": "ripeness"}             # connective -> the only kind it is allowed for
+
+
+def lead_in_for(kind: str | None) -> frozenset:
+    return _LEAD_ALL | (frozenset() if kind == "estate" else _LEAD_RECORD) | _LEAD_KIND.get(kind, frozenset())
+
+
+def connectives_for(kind: str | None) -> frozenset:
+    return CONNECTIVES - {w for w, k in _KIND_ONLY_WORDS.items() if k != kind}
 REMOVED_D98 = frozenset(
     "because since so given as thus hence therefore while where result reason reasons recommended recommendation "
     "grade graded was were been being had have be they their these those which by into blocks".split())
@@ -444,12 +467,18 @@ def deny_reason(word_or_text: str) -> str | None:
     return None
 
 
-def _outside_check(gap: str, prev_token: bool, next_token: bool, extra: frozenset = frozenset()) -> str | None:
-    """Text between (or around) the tokens: connecting words and plain punctuation only. LEAD_IN words only in the
-    text before the first token; `extra` = the next token's own lead words (D98 (4))."""
+def _outside_check(gap: str, prev_token: bool, next_token: bool, extra: frozenset = frozenset(),
+                   kind: str | None = None, possessive: bool = False) -> str | None:
+    """Text between (or around) the tokens: connecting words and plain punctuation only. Lead-in words of this kind
+    only in the text before the first token; `extra` = the next token's own lead words (D98 (4)); `possessive` =
+    the previous token is the block ID, so a leading "'s" is allowed ("Block ⟦F1⟧'s bunch", D99 P8-m-3)."""
     if TOKEN_OPEN in gap or TOKEN_CLOSE in gap or "【" in gap or "〚" in gap:
         return "malformed or altered token"
     t = _fold(gap)
+    if possessive and re.match(r"'s(?![A-Za-z])", t):
+        t = t[2:]
+    if not prev_token:
+        t = _LABEL_RE.sub(" ", t, count=1)
     if re.search(r"\d", t):
         return "digit outside the tokens"
     if any(ord(ch) > 127 for ch in t):
@@ -465,11 +494,16 @@ def _outside_check(gap: str, prev_token: bool, next_token: bool, extra: frozense
             return "hyphen attached to a word or a token outside the tokens"
     if _ID_RE.search(t) or _PREFIX_ID_RE.search(t):
         return "ID pattern outside the tokens"
-    allowed = (CONNECTIVES if prev_token else CONNECTIVES | LEAD_IN) | extra
+    words = connectives_for(kind)
+    allowed = (words if prev_token else words | lead_in_for(kind)) | extra
     for w in _WORD_RE.findall(t.lower()):
         if w not in allowed:
+            if w in LEAD_IN and not prev_token:
+                return f"word '{w}' not a lead-in for a {kind or 'record'} summary"
             if w in LEAD_IN:
                 return f"word '{w}' allowed only before the first token"
+            if w in CONNECTIVES:
+                return f"word '{w}' not allowed in a {kind or 'record'} summary"
             return (deny_reason(w) or f"word '{w}'") + " outside the tokens"
     return None
 
@@ -564,7 +598,8 @@ def check(text: str, f: dict) -> tuple[str | None, str | None]:
             if why:
                 return None, f"{why} after {TOKEN_OPEN}{names[i - 1]}{TOKEN_CLOSE}"
         extra = tk.leads.get(names[i], frozenset()) if i < len(names) else frozenset()
-        why = _outside_check(gap, prev_token=i > 0, next_token=i < len(gaps) - 1, extra=extra)
+        why = _outside_check(gap, prev_token=i > 0, next_token=i < len(gaps) - 1, extra=extra, kind=f.get("kind"),
+                             possessive=i > 0 and tk.hints.get(names[i - 1]) == "block ID")
         if why:
             return None, why
     n_words = sum(len(_WORD_RE.findall(g.lower())) for g in gaps)
@@ -583,8 +618,10 @@ def prompt_messages(facts: dict) -> list[dict]:
     """System + user message for one summary: the tokenised template and the token hints only, never the values
     (so review notes, IDs and numbers cannot leak into or be altered by the prompt, S-33)."""
     tk = tokenise(facts)
-    return [{"role": "system", "content": SYSTEM_PROMPT.format(words=", ".join(sorted(CONNECTIVES)),
-                                                                    lead=", ".join(sorted(LEAD_IN)))},
+    kind = facts.get("kind")                      # D99: the prompt lists only the words this kind may use
+    lead = sorted(lead_in_for(kind)) + ["summary / update as the first word"]
+    return [{"role": "system", "content": SYSTEM_PROMPT.format(words=", ".join(sorted(connectives_for(kind))),
+                                                                    lead=", ".join(lead))},
             {"role": "user", "content": json.dumps({"message": tk.text, "placeholders": tk.hints},
                                                    ensure_ascii=False)}]
 
