@@ -52,7 +52,8 @@ SYSTEM_PROMPT = (
     "written like \u27e6F1\u27e7. Each placeholder stands for a fixed fact that is filled in later; the JSON field "
     "'placeholders' says what each one is. Rules: keep EVERY placeholder exactly once, written exactly as given; do "
     "not change, split, translate or invent placeholders. You may only reword the plain words between "
-    "them so the message reads naturally, using only these connecting words: {words}. Never write numbers, names, "
+    "them so the message reads naturally, using only these connecting words: {words} (and, before the first "
+    "placeholder only: {lead}). Never write numbers, names, "
     "IDs, actions, conditions, negations, judgements or any other word of your own. Keep the placeholders in the "
     "order given. Reply with the message only, at most 60 words.")
 
@@ -167,11 +168,10 @@ def _parts_record(f: dict) -> list:
     if kind == "soil_recommendation":
         act = f.get("action") or "ok"
         p += ["Block ", blk, ": ", Fact(ACTION_TEXT.get(act, act), "recommended action"), "."]
-        if f.get("reasons") and act != "ok":
-            p.append(" Reason: ")
-            for i, r in enumerate(r for r in f["reasons"] if r):
-                p += (["; "] if i else []) + [Fact(r, "reason: reading against its threshold")]
-            p.append(".")
+        rs = [r for r in (f.get("reasons") or []) if r]
+        if rs and act != "ok":                    # D98 (2): the reason label lives inside the fact, never outside
+            p += [" ", Fact(("Reasons: " if len(rs) > 1 else "Reason: ") + "; ".join(rs),
+                            "reason(s): reading against its threshold"), "."]
         if f.get("counterfactual") and act != "ok":
             p += [" ", Fact(f["counterfactual"], "what would change the result"), "."]
         if f.get("model_agrees") is False:
@@ -179,7 +179,7 @@ def _parts_record(f: dict) -> list:
         if f.get("simulated"):
             p += [" ", Fact("Fertiliser thresholds are simulated", "data status"), "."]
     elif kind == "ripeness":
-        p += ["Block ", blk, ": bunch graded ", Fact(str(f.get("label")), "ripeness grade"), "."]
+        p += ["Block ", blk, ": bunch ", Fact(f"graded {f.get('label')}", "ripeness grade"), "."]
         if f.get("advice"):
             p += [" ", Fact(f["advice"], "harvest advice"), "."]
         if f.get("needs_review"):
@@ -292,16 +292,50 @@ def fill(reply: str, values: dict) -> str:
     return _TOKEN_RE.sub(lambda m: values[f"F{m.group(1)}"], reply).strip()
 
 
-# The ONLY words allowed outside the tokens: articles, pronouns, linking verbs, prepositions, neutral conjunctions
-# and a few neutral nouns the templates themselves use ("block", "bunch graded", "drone tile", "reason"). None of
-# them is a number, an action, a ripeness class, a status / severity / quantity / comparison / time word or a
-# negation (test_connectives_carry_no_facts checks this against the deny lists below).
-CONNECTIVES = frozenset(
-    "a an the this that these those it its it's they their there here which "
-    "is are was were be been being has have had "
-    "of on in at to for from by with as into "
-    "and also plus so because since given while where thus hence therefore "
-    "block blocks bunch graded grade tile drone estate reason reasons note result recommended recommendation".split())
+# The ONLY words allowed outside the tokens (D98 audit). Tokens keep template order and every fact is a whole,
+# self-contained phrase, so a connective can only sit between two facts that already stand in the template's order.
+# A word is allowed only if, in that position, it cannot state a cause, an inference, a negation, a contrast, a
+# limit, a time / condition or a judgement, and cannot turn into a verb or a label that relabels the next fact.
+# Removed in D98 (P7-M-2): because since so given as thus hence therefore while where (cause / inference / contrast),
+# result reason reasons recommended recommendation grade graded (role labels that relabel a fact; "Reason:" and
+# "graded" now live inside the facts), was were been being had have be (tense: "had irrigate" reads as done),
+# they their these those which (back-references that re-attach a fact), by into (cause / means), blocks (a verb:
+# "X blocks Y"). Never allowed: not no never instead unless except only already but however … (deny lists below).
+CONNECTIVE_AUDIT = {
+    # articles / demonstratives / pronouns: point at the next fact, add nothing to it
+    "a": "article", "an": "article", "the": "article",
+    "this": "demonstrative before a fact ('this ⟦F⟧')", "that": "'Note that ⟦F⟧'; relative use only joins two "
+    "self-contained facts in template order", "it": "pronoun subject ('it is ⟦F⟧')",
+    "its": "possessive before a fact that names its own subject", "it's": "= 'it is'",
+    "there": "'there is ⟦F⟧' (existential)", "here": "'Here, ⟦F⟧' / 'Here is …' (presentational)",
+    # linking verbs (present tense only: no past tense that could read as 'already done')
+    "is": "copula; between two whole facts it gives ungrammatical text, not a new claim",
+    "are": "copula (plural)", "has": "'Block ⟦F1⟧ has ⟦F2⟧' (a count / a bunch)",
+    # place / part prepositions without a causal or temporal sense ('by', 'from', 'for', 'as' are causal)
+    "of": "part / possession", "on": "place ('on block ⟦F1⟧')", "in": "place ('in block ⟦F1⟧')",
+    "at": "place", "to": "'needs to ⟦action⟧', 'changing it to'; no purpose clause can link two facts in order",
+    "with": "accompaniment; facts are grouped (D98 (3)) so nothing free-floating can be attached to a block",
+    # additive conjunctions (no contrast, no condition)
+    "and": "additive", "also": "additive", "plus": "additive",
+    # neutral nouns the templates or common rewordings use
+    "bunch": "'Block ⟦F1⟧: bunch ⟦graded …⟧'; the grade itself is inside the token",
+    "estate": "scope noun ('estate summary'); not a block, not a status",
+    "note": "'Note: ⟦F⟧' marks an aside; it does not relabel a fact as a reason or result",
+}
+CONNECTIVES = frozenset(CONNECTIVE_AUDIT)
+# Words allowed ONLY before the first token (the lead-in "For block ⟦F1⟧", "On the drone tile for block ⟦F1⟧",
+# "The bunch from block ⟦F1⟧"). Between two facts "for" / "from" can mean "because" / "results from", and "block"
+# can be a verb ("X block Y"), so they are not allowed there.
+LEAD_IN_AUDIT = {
+    "block": "noun before the block-ID token (the first token); between facts it could be the verb 'block'",
+    "drone": "'Drone tile for block ⟦F1⟧'", "tile": "'Drone tile for block ⟦F1⟧'",
+    "for": "'For block ⟦F1⟧'; between facts 'for' can mean 'because'",
+    "from": "'The bunch from block ⟦F1⟧'; between facts 'from' can state a cause ('results from')",
+}
+LEAD_IN = frozenset(LEAD_IN_AUDIT)
+REMOVED_D98 = frozenset(
+    "because since so given as thus hence therefore while where result reason reasons recommended recommendation "
+    "grade graded was were been being had have be they their these those which by into blocks".split())
 # Deny lists for the text outside the tokens. The allowlist above already rejects all of these; the lists give a
 # precise reason and stay in force if someone ever widens the allowlist.
 _NUM_WORDS = frozenset(
@@ -363,7 +397,8 @@ def deny_reason(word_or_text: str) -> str | None:
 
 
 def _outside_check(gap: str, prev_token: bool, next_token: bool) -> str | None:
-    """Text between (or around) the tokens: connecting words and plain punctuation only."""
+    """Text between (or around) the tokens: connecting words and plain punctuation only. LEAD_IN words only in the
+    text before the first token."""
     if TOKEN_OPEN in gap or TOKEN_CLOSE in gap or "【" in gap or "〚" in gap:
         return "malformed or altered token"
     t = _fold(gap)
@@ -382,8 +417,11 @@ def _outside_check(gap: str, prev_token: bool, next_token: bool) -> str | None:
             return "hyphen attached to a word or a token outside the tokens"
     if _ID_RE.search(t) or _PREFIX_ID_RE.search(t):
         return "ID pattern outside the tokens"
+    allowed = CONNECTIVES if prev_token else CONNECTIVES | LEAD_IN
     for w in _WORD_RE.findall(t.lower()):
-        if w not in CONNECTIVES:
+        if w not in allowed:
+            if w in LEAD_IN:
+                return f"word '{w}' allowed only before the first token"
             return (deny_reason(w) or f"word '{w}'") + " outside the tokens"
     return None
 
@@ -430,7 +468,8 @@ def prompt_messages(facts: dict) -> list[dict]:
     """System + user message for one summary: the tokenised template and the token hints only, never the values
     (so review notes, IDs and numbers cannot leak into or be altered by the prompt, S-33)."""
     tk = tokenise(facts)
-    return [{"role": "system", "content": SYSTEM_PROMPT.format(words=", ".join(sorted(CONNECTIVES)))},
+    return [{"role": "system", "content": SYSTEM_PROMPT.format(words=", ".join(sorted(CONNECTIVES)),
+                                                                    lead=", ".join(sorted(LEAD_IN)))},
             {"role": "user", "content": json.dumps({"message": tk.text, "placeholders": tk.hints},
                                                    ensure_ascii=False)}]
 

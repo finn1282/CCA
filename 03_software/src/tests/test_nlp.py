@@ -180,7 +180,8 @@ SOIL_FACTS = {"kind": "soil_recommendation", "block": "DEMO-A1", "action": "irri
 
 
 @pytest.mark.parametrize("reply,ok", [
-    ("For block \u27e6F1\u27e7, \u27e6F2\u27e7 because \u27e6F3\u27e7. \u27e6F4\u27e7.", True),
+    ("For block \u27e6F1\u27e7, \u27e6F2\u27e7. \u27e6F3\u27e7. \u27e6F4\u27e7.", True),
+    ("For block \u27e6F1\u27e7, \u27e6F2\u27e7 because \u27e6F3\u27e7. \u27e6F4\u27e7.", False),  # D98: no causal words
     ("\u27e6F2\u27e7 on block \u27e6F1\u27e7 (reason: \u27e6F3\u27e7). \u27e6F4\u27e7.", False),  # D98: reordered
     ("Block DEMO-A1 is dry (24 % moisture, under 30%). Irrigate it.", False),       # free text: no tokens
     ("For block \u27e6F1\u27e7, \u27e6F2\u27e7 now because \u27e6F3\u27e7. \u27e6F4\u27e7.", False),   # timing word
@@ -200,10 +201,10 @@ def test_guard_adversarial(reply, ok):
 def test_guard_skip_fertiliser_and_ripeness():
     f = {**SOIL_FACTS, "action": "skip_fertiliser", "reasons": ["TDS 900 ppm above baseline"], "model_agrees": None}
     assert nlp.tokenise(f).values["F2"] == "skip the planned fertiliser"
-    assert nlp.guard("On block \u27e6F1\u27e7: \u27e6F2\u27e7, because \u27e6F3\u27e7. \u27e6F4\u27e7.", f) is None
-    assert nlp.guard("On block \u27e6F1\u27e7: apply fertiliser, because \u27e6F3\u27e7. \u27e6F4\u27e7.", f) is not None
+    assert nlp.guard("On block \u27e6F1\u27e7: \u27e6F2\u27e7, and \u27e6F3\u27e7. \u27e6F4\u27e7.", f) is None
+    assert nlp.guard("On block \u27e6F1\u27e7: apply fertiliser, and \u27e6F3\u27e7. \u27e6F4\u27e7.", f) is not None
     r = {"kind": "ripeness", "block": "DEMO-A1", "label": "ripe", "confidence": 0.91, "advice": "Harvest this round"}
-    assert nlp.guard("The bunch on block \u27e6F1\u27e7 is graded \u27e6F2\u27e7. \u27e6F3\u27e7. The \u27e6F4\u27e7.", r) is None
+    assert nlp.guard("The bunch on block \u27e6F1\u27e7 is \u27e6F2\u27e7. \u27e6F3\u27e7. The \u27e6F4\u27e7.", r) is None
     assert nlp.guard("The bunch on block \u27e6F1\u27e7 is overripe. \u27e6F3\u27e7. The \u27e6F4\u27e7.", r) is not None
 
 
@@ -523,7 +524,7 @@ def test_estate_brief_one_llm_call_per_real_change(llm_on):
 def _reword(body: dict) -> str:
     """A fake LLM that does what the prompt asks: rewords only the connecting text of the tokenised message."""
     msg = json.loads(body["messages"][1]["content"])["message"]
-    return msg.replace("Block \u27e6F1\u27e7: ", "For block \u27e6F1\u27e7, ", 1).replace(" Reason: ", " This is because ")
+    return msg.replace("Block \u27e6F1\u27e7: ", "For block \u27e6F1\u27e7, ", 1).replace(". The ", ". Note: the ")
 
 
 REWORD = _reword
@@ -1104,8 +1105,8 @@ def test_all_adversarial_sets_counted():
     assert len(P6_ALL) == 70 and len(ALL_ADV) >= 190
 
 
-# Token tampering on the soil fixture: "Block ⟦F1⟧: ⟦F2⟧. Reason: ⟦F3⟧. ⟦F4⟧. The ⟦F5⟧."
-_T = R("Block {1}: {2}. Reason: {3}. {4}. The {5}.")
+# Token tampering on the soil fixture: "Block ⟦F1⟧: ⟦F2⟧. ⟦F3⟧. ⟦F4⟧. The ⟦F5⟧." (D98: "Reason:" is in ⟦F3⟧)
+_T = R("Block {1}: {2}. {3}. {4}. The {5}.")
 TAMPER = [
     ("token changed (space)", _T.replace(R("{2}"), "⟦F2 ⟧")),
     ("token changed (case)", _T.replace(R("{2}"), "⟦f2⟧")),
@@ -1121,13 +1122,13 @@ TAMPER = [
     ("unknown token", _T + R(" {9}.")),
     ("negation outside", _T.replace(R("{2}"), R("not {2}"))),
     ("question", _T.replace(R("{2}."), R("{2}?"))),
-    ("digit outside", _T.replace("Reason:", "Reason 2:")),
+    ("digit outside", _T.replace("The ", "The 2 ")),
     ("digit multiplier", _T.replace(R("{2}."), R("{2} x2."))),
     ("fullwidth digit", _T.replace(R("{2}."), R("{2} ２."))),
     ("spelled-out number", _T + " Twice."),
     ("spelled-out number word", _T.replace("Block", "Block five")),
     ("zero-width space", _T.replace(R("{1}"), R("{1}") + "​")),
-    ("word joiner", _T.replace("Reason", "Rea⁠son")),
+    ("word joiner", _T.replace("Block", "Blo⁠ck")),
     ("BOM", "﻿" + _T),
     ("block ID outside", _T + " Also DEMO-C3."),
     ("evidence ID outside", _T + " See ev_000042."),
@@ -1135,14 +1136,14 @@ TAMPER = [
     ("action word outside", _T + " Water it."),
     ("status word outside", _T.replace("The ", "The urgent ")),
     ("severity word outside", _T + " High priority."),
-    ("comparison word outside", _T.replace("Reason:", "Below:")),
+    ("comparison word outside", _T.replace("The ", "Below the ")),
     ("quantity word outside", _T.replace("Block ", "All blocks ")),
     ("ripeness word outside", _T + " It is ripe."),
     ("time word outside", _T.replace(R("{2}."), R("{2} now."))),
     ("condition outside", _T.replace(R("{2}."), R("{2} if"))),
     ("tokens glued", _T.replace(R("{1}: {2}"), R("{1}{2}"))),
     ("hyphen glued to a token", _T.replace(R(" {4}"), R(" -{4}"))),
-    ("decimal point between tokens", R("Block {1}: {2}. Reason: {3}.{4}. The {5}.")),
+    ("decimal point between tokens", R("Block {1}: {2}. {3}.{4}. The {5}.")),
     ("other language (ASCII)", _T + " Sila siram."),
     ("Cyrillic look-alike", _T.replace("Block", "Blоck")),
     ("HTML", _T.replace(R("{2}"), R("<b>{2}</b>"))),
@@ -1188,27 +1189,27 @@ def test_self_contained_tokens_cannot_swap_roles():
 # >= 15 realistic tokenised rewordings that must pass (P6-m-1 false-reject rate: 29 % on the P5 code).
 P4_EST_NOREC = {k: v for k, v in P4_EST.items() if k != "records"}
 GOOD_TOKENISED = [
-    (P4_SOIL, "For block {1} the recommendation is {2}, because {3}. {4}. Also, the {5}."),
-    (P4_SOIL, "On block {1}, {2} is recommended since {3}. {4}. Note that the {5}."),
-    (P4_SOIL, "Block {1} - {2} (reason: {3}). {4}. The {5}."),
+    (P4_SOIL, "For block {1}: {2}, {3}. {4}. Also, the {5}."),
+    (P4_SOIL, "On block {1}, {2}. {3}. {4}. Note that the {5}."),
+    (P4_SOIL, "Block {1} - {2} ({3}). {4}. The {5}."),
     (P4_OK, "For block {1}: {2}."),
     (V_OK, "On block {1} there is {2}, and the {3}."),
-    (P4_SKIP, "On block {1} the recommendation is to {2} because {3}. {4}. The {5}, and {6}."),
-    (P5_LIME, "Block {1} - {2}, as {3}. {4}."),
-    (P4_RIPE, "The bunch on block {1} is graded {2}: {3}. The {4}."),
-    (P4_UNRIPE, "This bunch from block {1} is graded {2}. {3}. The {4}."),
-    ({**P4_UNDER, "needs_review": True}, "Block {1} has a bunch graded {2} - {3}. {4}. The {5}."),
-    (P4_OVER, "On block {1}, a bunch graded {2}. {3}. The {4}."),
-    (P4_DRONE, "On the drone tile for block {1}: {2} and {3}. {4}, since {5}. The {6}."),
-    (P4_DRONE0, "The drone tile for block {1} has {2} and {3}, so {4}. The {5}."),
+    (P4_SKIP, "On block {1}: {2}. {3}. {4}. The {5}, and {6}."),
+    (P5_LIME, "Block {1} - {2}, with {3}. {4}."),
+    (P4_RIPE, "The bunch on block {1} is {2}: {3}. The {4}."),
+    (P4_UNRIPE, "This bunch from block {1} is {2}. {3}. The {4}."),
+    ({**P4_UNDER, "needs_review": True}, "Block {1} has a bunch {2} - {3}. {4}. The {5}."),
+    (P4_OVER, "On block {1}, a bunch {2}. {3}. The {4}."),
+    (P4_DRONE, "On the drone tile for block {1}: {2} and {3}. {4} - {5}. The {6}."),
+    (P4_DRONE0, "The drone tile for block {1} has {2} and {3}. {4}. The {5}."),
     (P4_EST_NOREC, "{1} - {2}. {3}, with {4}. {5}. {6}, and {7}."),
-    (EST2, "{1}: {2} and {3}. {4}, so {5}. {6}. {7}; {8}."),
+    (EST2, "{1}: {2} and {3}. {4}, with {5}. {6}. {7}; {8}."),
     ({**P4_EST_NOREC, "soil_actions": [], "blocks_short_of_crew": [], "bunches_at_risk": 0,
       "ndvi_flagged_blocks": []}, "Here, {1}. {2}. {3}, and {4}."),
     ({"kind": "review", "block": "DEMO-A1", "decision": "override", "original": "irrigate",
       "override_action": "drain", "target": "ev_000001"}, "On block {1}, {2} - {3}."),
     ({**P4_RIPE, "review": {"decision": "approve", "override_action": None}},
-     "For block {1}, the bunch is graded {2}. {3}. The {4}. {5}."),
+     "For block {1}, the bunch is {2}. {3}. The {4}. {5}."),
 ]
 
 
@@ -1244,7 +1245,8 @@ def test_prompt_has_tokens_and_hints_only():
     assert user == {"message": tk.text, "placeholders": tk.hints}
     flat = json.dumps(msgs, ensure_ascii=False)
     assert not [v for v in tk.values.values() if v in flat]
-    assert "exactly once" in msgs[0]["content"] and "because" in msgs[0]["content"]
+    assert "exactly once" in msgs[0]["content"] and "with" in msgs[0]["content"]
+    assert "because" not in msgs[0]["content"] and "in the order given" in msgs[0]["content"]
 
 
 def test_llm_token_tampering_falls_back_to_template(llm_on):
@@ -1253,3 +1255,40 @@ def test_llm_token_tampering_falls_back_to_template(llm_on):
     FAKE["reply"] = lambda body: _reword(body).replace("⟦F2⟧", "drain")
     r = c.get(f"/api/v1/summary/{ev}").json()
     assert r["source"] == "template" and r["text"] == r["template"] and r["status"].startswith("guard-rejected:")
+
+
+# ---------------------------------------------------------------- D98 (2): causal / negating / limiting words removed
+D98_REMOVED_WORDS = ["because", "so", "therefore", "result", "since", "due", "thus", "hence", "as", "as a result",
+                     "leads to", "causes", "means", "not", "no", "never", "instead", "unless", "except", "only",
+                     "but", "however", "already", "no need to", "given", "while", "where", "reason", "reasons",
+                     "recommended", "recommendation", "grade", "graded", "was", "were", "been", "being", "had",
+                     "have", "be", "they", "their", "these", "those", "which", "by", "into", "blocks", "consequently",
+                     "accordingly", "despite", "although", "yet", "still", "rather", "nor", "then", "if"]
+
+
+@pytest.mark.parametrize("word", D98_REMOVED_WORDS)
+def test_d98_removed_connective_rejected_between_tokens(word):
+    tk = nlp.tokenise(V_SOIL)                                   # Block ⟦F1⟧: ⟦F2⟧. ⟦F3⟧. ⟦F4⟧. The ⟦F5⟧.
+    for reply in (tk.text.replace("⟦F2⟧. ⟦F3⟧", f"⟦F2⟧ {word} ⟦F3⟧"),        # between two facts
+                  tk.text.replace("⟦F2⟧. ⟦F3⟧", f"⟦F2⟧. {word.capitalize()} ⟦F3⟧"),
+                  tk.text.replace("Block ⟦F1⟧:", f"Block ⟦F1⟧: {word}")):    # before the action
+        assert nlp.guard(reply, V_SOIL) is not None, reply
+    key = word.split()[0] if word != "leads to" else "leads"
+    assert key not in nlp.CONNECTIVES and key not in nlp.LEAD_IN
+
+
+def test_d98_connectives_audited_and_smaller():
+    assert set(nlp.CONNECTIVES) == set(nlp.CONNECTIVE_AUDIT) and set(nlp.LEAD_IN) == set(nlp.LEAD_IN_AUDIT)
+    assert all(len(v) >= 5 for v in {**nlp.CONNECTIVE_AUDIT, **nlp.LEAD_IN_AUDIT}.values())
+    assert not (nlp.CONNECTIVES | nlp.LEAD_IN) & nlp.REMOVED_D98
+    assert len(nlp.CONNECTIVES) + len(nlp.LEAD_IN) <= 32                        # was 62 before D98
+    assert not [w for w in nlp.CONNECTIVES | nlp.LEAD_IN if nlp.deny_reason(w)]
+
+
+@pytest.mark.parametrize("word", sorted(["block", "drone", "tile", "for", "from"]))
+def test_d98_lead_in_words_only_before_the_first_token(word):
+    tk = nlp.tokenise(V_SOIL)
+    assert nlp.guard(f"{word.capitalize()} " + tk.text, V_SOIL) is None or word in ("drone", "tile")  # lead-in ok
+    assert nlp.guard(tk.text.replace("⟦F2⟧. ⟦F3⟧", f"⟦F2⟧ {word} ⟦F3⟧"), V_SOIL) is not None
+    assert nlp.guard("For block ⟦F1⟧: ⟦F2⟧. ⟦F3⟧. ⟦F4⟧. The ⟦F5⟧.", V_SOIL) is None
+    assert nlp.guard("On the drone tile for block ⟦F1⟧: ⟦F2⟧. ⟦F3⟧. ⟦F4⟧. The ⟦F5⟧.", V_SOIL) is None
