@@ -839,6 +839,13 @@ def test_grafilab_check_ok_with_user_agent(server, monkeypatch, capsys):
     FAKE["reply"] = "Block DEMO-A1 needs irrigation."
     rc, out = _check(monkeypatch, capsys, server)
     assert rc == 0 and "OK:" in out and FAKE["ua"].startswith("SawitSense/")
+    assert "3) app prompt (placeholders)" in out and "REJECTED" in out          # plain reply: template (safe)
+
+
+def test_grafilab_check_reports_placeholder_round_trip(server, monkeypatch, capsys):
+    FAKE["reply"] = lambda b: (_reword(b) if b["messages"][1]["content"].startswith("{") else "Irrigate DEMO-A1.")
+    rc, out = _check(monkeypatch, capsys, server)
+    assert rc == 0 and "placeholder check: accepted" in out and "For block DEMO-A1, irrigate." in out
 
 
 def test_grafilab_check_refuses_redirect_and_http(server, monkeypatch, capsys):

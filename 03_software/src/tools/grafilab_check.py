@@ -9,7 +9,9 @@ the key to Azure, and again afterwards if something looks wrong:
 
 Steps: (1) GET <base>/models and print the text/chat model IDs; (2) one tiny chat completion with
 SAWIT_LLM_MODEL (default gemini/gemini-3.6-flash) and print HTTP status, X-Request-Id, latency and the reply.
-Exit code 0 only if both steps succeed with a non-empty reply.
+Exit code 0 only if both steps succeed with a non-empty reply. (3) Informational (D97): one real app prompt (a
+soil summary with its facts as placeholders ⟦F1⟧ …) and whether the app's placeholder check would accept the reply;
+a rejection is safe (the app shows the template) and does not change the exit code.
 """
 from __future__ import annotations
 
@@ -161,7 +163,36 @@ def main() -> int:
         return 1
     print("\nOK: the key, the model and the endpoint work. The app's own timeout is SAWIT_LLM_TIMEOUT_S "
           f"(default 6 s); this call took {dt:.2f} s.")
+    _token_round_trip(base, key, model)
     return 0
+
+
+def _token_round_trip(base: str, key: str, model: str) -> None:
+    """Step 3 (D97, informational): does this model keep the placeholders? Never changes the exit code."""
+    try:
+        from app import nlp
+    except Exception as e:  # noqa: BLE001
+        print(f"\n3) app placeholder check skipped ({e.__class__.__name__})")
+        return
+    facts = {"kind": "soil_recommendation", "block": "DEMO-A1", "action": "irrigate", "rules": ["MOIST_LOW"],
+             "reasons": ["Soil moisture 24.0% < 30% threshold"], "counterfactual": "Would be OK if moisture ≥ 30%",
+             "simulated": False, "model_agrees": None}
+    body = {"model": model, "stream": False, "temperature": 0.2, "top_p": 0.95, "max_tokens": 400,
+            "messages": nlp.prompt_messages(facts)}
+    try:
+        st, rid, dt, j = _call(f"{base}/chat/completions", key, body, timeout=30)
+    except (urllib.error.URLError, OSError) as e:
+        print(f"\n3) app prompt: network error ({e.__class__.__name__})")
+        return
+    content = ((j.get("choices") or [{}])[0].get("message") or {}).get("content") if st == 200 else None
+    print(f"\n3) app prompt (placeholders) -> HTTP {st}, X-Request-Id {rid}, {dt:.2f} s")
+    print(f"   sent:  {nlp.tokenise(facts).text!r}")
+    print(f"   reply: {content!r}")
+    why = nlp.guard(content or "", facts)
+    if why:
+        print(f"   placeholder check: REJECTED ({why}); the app would show the template (safe).")
+    else:
+        print(f"   placeholder check: accepted; shown as: {nlp.fill(content, nlp.tokenise(facts).values)!r}")
 
 
 if __name__ == "__main__":
