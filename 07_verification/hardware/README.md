@@ -58,6 +58,7 @@ Closed in Pass 2: D-01…D-06 and D-08…D-12. Accepted: D-07.
 | `PASS_1_REPORT.md` | Pass 1 (v0.2.1) results and defects D-01…D-12 |
 | `PASS_2_REPORT.md` | Pass 2 (v0.2.4) re-check, new defects D-13…D-18, integration log |
 | `PASS_D60.md` | D60 Pass 1 (3D viewer, Wokwi kit, 30-pin doc fixes, H60-01…10) and Pass 2 (400-point re-layout re-check, H60-11…14), checker mutation tests, stakeholder physical checks |
+| `HW_REMAINING.md` | D94 ordered readiness checklist before the demo (25 items, R-01…R-25) for the build coach |
 | `README.md` | This file |
 
 ## Inputs used
