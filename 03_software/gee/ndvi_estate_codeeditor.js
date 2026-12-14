@@ -3,7 +3,9 @@
 var lon = 103.30, lat = 1.96, sizeKm = 4, csThreshold = 0.60;
 var half = sizeKm / 2 / 111.32;
 var aoi = ee.Geometry.Rectangle([lon - half, lat - half, lon + half, lat + half]);
-var palm = ee.ImageCollection('BIOPAMA/GlobalOilPalm/v1').select('classification').mosaic().lte(2);
+// v1_2 (v1 is deprecated): classification 1 industrial, 2 smallholder, 0 other (v1 used 3) -> keep 1-2.
+var palmClass = ee.ImageCollection('BIOPAMA/GlobalOilPalm/v1_2').select('classification').mosaic();
+var palm = palmClass.gte(1).and(palmClass.lte(2));
 var csp = ee.ImageCollection('GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED');
 var s2 = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED').filterBounds(aoi)
   .linkCollection(csp, ['cs'])

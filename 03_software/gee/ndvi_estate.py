@@ -2,7 +2,7 @@
 
 What it does
   1. AOI: a 4 km x 4 km oil-palm area in Johor (default, editable with --lon/--lat/--size-km).
-  2. Masks to industrial/smallholder oil palm (Descals et al. 2021, BIOPAMA/GlobalOilPalm/v1, CC BY 4.0).
+  2. Masks to industrial/smallholder oil palm (Descals et al. 2021, BIOPAMA/GlobalOilPalm/v1_2, CC BY 4.0).
   3. Sentinel-2 L2A (COPERNICUS/S2_SR_HARMONIZED) cloud-masked with Cloud Score+ → monthly median NDVI.
   4. Splits the AOI into a 3x3 grid of blocks named like the demo estate (S-24): rows A/B/C, columns 1–3,
      with A1 = DEMO-A1 → DEMO-A1, A2, A3, B1, B2, B3, C1, C2, C3 (same IDs as estate_blocks.json and the cascade).
@@ -82,8 +82,11 @@ def main() -> None:
     half = a.size_km / 2 / 111.32
     aoi = ee.Geometry.Rectangle([a.lon - half, a.lat - half, a.lon + half, a.lat + half])
 
-    palm = ee.ImageCollection("BIOPAMA/GlobalOilPalm/v1").select("classification").mosaic()
-    palm_mask = palm.lte(2)  # 1 industrial, 2 smallholder, 3 other land cover
+    # v1_2 (current; v1 is deprecated in the EE catalogue): same `classification` band (10 m), 1 industrial,
+    # 2 smallholder closed-canopy oil palm; "other" is 0 in v1_2 (was 3 in v1). Keep classes 1-2 only, which is
+    # correct under either coding.
+    palm = ee.ImageCollection("BIOPAMA/GlobalOilPalm/v1_2").select("classification").mosaic()
+    palm_mask = palm.gte(1).And(palm.lte(2))
 
     s2 = ee.ImageCollection("COPERNICUS/S2_SR_HARMONIZED").filterBounds(aoi)
     csp = ee.ImageCollection("GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED")

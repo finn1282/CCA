@@ -9,6 +9,8 @@
 > - a z-score of the latest month against each block's own history.
 >
 > Blocks with z ≤ −1.5 are flagged for drone survey.
+>
+> **Oil-palm mask version:** both scripts use `BIOPAMA/GlobalOilPalm/v1_2` (Descals et al., Global Oil Palm Extent and Planting Year v1.2). The older `v1` is marked deprecated in the Earth Engine catalogue. Checked on the public catalogue pages (14 Dec 2026): v1_2 is an ImageCollection with the same `classification` band at 10 m, where 1 = industrial and 2 = smallholder closed-canopy oil palm, as in v1; only the "other" code changed (v1: 3, v1_2: 0). It maps 2016–2021 (v1: 2019) and adds a `planting_year` band we do not use. The scripts keep classes 1–2 only, which is correct under either coding. **Option B is the quick visual check** that the mask covers the plantation before you run Option A.
 
 **Windows users:** replace `.venv/bin/…` with `.venv\Scripts\…` in every command below (for example `.venv\Scripts\python gee\ndvi_estate.py`), and use the PowerShell lines where given (S-25).
 
