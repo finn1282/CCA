@@ -11,7 +11,8 @@ from app import db, nlp
 from app.main import app
 
 SOIL = {"X-Device-Id": "soilnode-01", "X-Device-Key": "demo-soil-key"}
-FAKE = {"reply": "", "delay": 0.0, "status": 200, "hits": 0, "last_body": None}
+FAKE = {"reply": "", "delay": 0.0, "status": 200, "hits": 0, "last_body": None, "statuses": [], "headers": {},
+        "raw": None}
 
 
 class _H(BaseHTTPRequestHandler):
@@ -22,10 +23,22 @@ class _H(BaseHTTPRequestHandler):
         FAKE["hits"] += 1
         FAKE["last_body"] = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         FAKE["auth"] = self.headers.get("Authorization")
+        FAKE["path"] = self.path
         time.sleep(FAKE["delay"])
-        body = json.dumps({"choices": [{"message": {"role": "assistant", "content": FAKE["reply"]}}]}).encode()
+        status = FAKE["statuses"].pop(0) if FAKE["statuses"] else FAKE["status"]
+        if FAKE["raw"] is not None and status == 200:
+            body = json.dumps(FAKE["raw"]).encode()
+        elif status == 200:
+            body = json.dumps({"choices": [{"message": {"role": "assistant", "content": FAKE["reply"]}}]}).encode()
+        else:
+            body = json.dumps({"error": {"code": {401: "invalid_api_key", 403: "billing_currency_unset",
+                                                  404: "model_not_found", 429: "insufficient_quota"}
+                                         .get(status, "server_error"), "message": "x"}}).encode()
         try:
-            self.send_response(FAKE["status"])
+            self.send_response(status)
+            self.send_header("X-Request-Id", f"req-{FAKE['hits']}")
+            for k, v in FAKE["headers"].items():
+                self.send_header(k, v)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
@@ -50,7 +63,10 @@ def fresh(tmp_path, monkeypatch):
     nlp._recent.clear()
     nlp._inflight.clear()
     nlp._rejected.clear()
-    FAKE.update(reply="", delay=0.0, status=200, hits=0, last_body=None)
+    nlp._state.update(credits_until=0.0, last_error=None, last_request_id=None)
+    for k in ("SAWIT_LLM_TEMPERATURE", "SAWIT_LLM_TOP_P", "SAWIT_LLM_MAX_TOKENS", "SAWIT_LLM_TIMEOUT_S"):
+        monkeypatch.delenv(k, raising=False)
+    FAKE.update(reply="", delay=0.0, status=200, hits=0, last_body=None, statuses=[], headers={}, raw=None)
     yield
 
 
@@ -492,3 +508,99 @@ def test_estate_brief_one_llm_call_per_real_change(llm_on):
     _dry(c, seq=3, moist=50)                                         # real change: DEMO-A1 no longer needs water
     c.get("/api/v1/summary/estate")
     assert FAKE["hits"] == 2
+
+
+# ---------------------------------------------------------------- D87 / D88: Grafilab defaults and error handling
+GOOD = "Block DEMO-A1 is dry at 24% moisture, below 30%. Irrigate the block."
+
+
+def test_defaults_are_grafilab_and_enabled_only_with_key(monkeypatch):
+    s = nlp.settings()
+    assert s["base"] == "https://llm.grafilab.ai/v1" and s["model"] == "gemini/gemini-3.6-flash"
+    assert s["temperature"] == 0.2 and s["top_p"] == 0.95 and s["max_tokens"] == 400
+    assert not nlp.enabled() and nlp.status()["model"] is None and nlp.status()["label"] == "TEMPLATE"
+    monkeypatch.setenv("SAWIT_LLM_BASE_URL", "")                  # empty setting = default, not "disabled"
+    monkeypatch.setenv("SAWIT_LLM_API_KEY", "sk-grafilab-test")
+    assert nlp.enabled() and nlp.settings()["base"] == "https://llm.grafilab.ai/v1"
+    st = nlp.status()
+    assert st["model"] == "gemini/gemini-3.6-flash" and st["label"] == "AI-PHRASED"
+    assert "sk-grafilab" not in json.dumps(st)
+    card = {c["id"]: c for c in TestClient(app).get("/api/v1/models").json()["models"]}["NLP"]
+    assert "gemini/gemini-3.6-flash" in card["method"] and "sk-grafilab" not in json.dumps(card)
+
+
+def test_request_body_shape(llm_on, monkeypatch):
+    monkeypatch.setenv("SAWIT_LLM_TEMPERATURE", "0.3")
+    c = TestClient(app)
+    ev = _dry(c)
+    FAKE["reply"] = GOOD
+    assert c.get(f"/api/v1/summary/{ev}").json()["source"] == "llm:fake-model"
+    b = FAKE["last_body"]
+    assert FAKE["path"] == "/v1/chat/completions"
+    assert set(b) == {"model", "messages", "temperature", "top_p", "max_tokens", "stream"}
+    assert b["model"] == "fake-model" and b["stream"] is False and b["temperature"] == 0.3 and b["top_p"] == 0.95
+    assert b["max_tokens"] == 400 and [m["role"] for m in b["messages"]] == ["system", "user"]
+
+
+@pytest.mark.parametrize("status,code", [(401, "invalid_api_key"), (403, "billing_currency_unset"),
+                                         (404, "model_not_found")])
+def test_client_errors_fall_back_without_retry(llm_on, status, code, caplog):
+    c = TestClient(app)
+    ev = _dry(c)
+    FAKE.update(status=status, reply=GOOD)
+    with caplog.at_level("WARNING", logger="sawitsense.nlp"):
+        r = c.get(f"/api/v1/summary/{ev}").json()
+    assert r["source"] == "template" and r["status"] == f"error:{code}" and FAKE["hits"] == 1
+    assert "req-1" in caplog.text and "test-key" not in caplog.text          # X-Request-Id logged, never the key
+    assert nlp.status()["last_error"] == code
+
+
+def test_429_out_of_credits_no_retry_and_backoff(llm_on):
+    c = TestClient(app)
+    ev = _dry(c)
+    FAKE.update(status=429, reply=GOOD)
+    r = c.get(f"/api/v1/summary/{ev}").json()
+    assert r["source"] == "template" and r["status"] == "credits" and FAKE["hits"] == 1
+    assert nlp.status()["state"] == "credits"
+    FAKE.update(status=200)
+    r = c.get("/api/v1/summary/estate").json()                                # backing off: no new call
+    assert r["status"] == "credits" and FAKE["hits"] == 1
+
+
+def test_500_retried_once_then_succeeds(llm_on):
+    c = TestClient(app)
+    ev = _dry(c)
+    FAKE.update(statuses=[500], reply=GOOD)
+    r = c.get(f"/api/v1/summary/{ev}").json()
+    assert r["source"] == "llm:fake-model" and FAKE["hits"] == 2 and nlp.STATS["retries"] >= 1
+
+
+def test_500_retried_at_most_once(llm_on):
+    c = TestClient(app)
+    ev = _dry(c)
+    FAKE.update(status=500, reply=GOOD)
+    r = c.get(f"/api/v1/summary/{ev}").json()
+    assert r["status"] == "error:server_error" and FAKE["hits"] == 2
+
+
+def test_500_not_retried_when_x_should_retry_false(llm_on):
+    c = TestClient(app)
+    ev = _dry(c)
+    FAKE.update(status=500, reply=GOOD, headers={"x-should-retry": "false"})
+    r = c.get(f"/api/v1/summary/{ev}").json()
+    assert r["status"] == "error:server_error" and FAKE["hits"] == 1
+
+
+@pytest.mark.parametrize("raw", [
+    {"choices": [{"message": {"role": "assistant", "content": ""}, "finish_reason": "stop"}]},
+    {"choices": [{"message": {"role": "assistant", "content": None, "reasoning_content": "thinking…"},
+                  "finish_reason": "length"}]},
+    {"choices": [{"message": {"role": "assistant", "reasoning_content": "Irrigate DEMO-A1."}}]},
+    {"choices": []},
+])
+def test_empty_or_reasoning_only_content_falls_back(llm_on, raw):
+    c = TestClient(app)
+    ev = _dry(c)
+    FAKE["raw"] = raw
+    r = c.get(f"/api/v1/summary/{ev}").json()
+    assert r["source"] == "template" and r["status"].startswith("empty:") and "irrigate" in r["text"]

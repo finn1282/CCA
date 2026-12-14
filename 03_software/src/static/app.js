@@ -236,7 +236,9 @@ async function renderModels() {
     <div class="cav">${esc(c.caveat)}</div></div>`).join("");
   $("model-chips").innerHTML = m.models.map((c) => `<span class="mchip">${esc(c.id)} ${lab(c.status)}</span>`).join("");
   const nl = m.nlp;
-  $("nlp-chip").textContent = nl.enabled ? "summaries: AI-PHRASED" : "summaries: TEMPLATE";
+  $("nlp-chip").textContent = !nl.enabled ? "summaries: TEMPLATE"
+    : nl.state === "credits" ? "summaries: TEMPLATE (LLM credits)" : "summaries: AI-PHRASED";
+  $("nlp-chip").title = nl.enabled ? `Plain-language summaries · model ${nl.model}` : "Plain-language summaries (templates)";
   $("nlp-chip").className = "pill" + (nl.enabled ? " ai" : "");
   M1_STATUS = (m.models.find((c) => c.id === "M1") || {}).status;
   $("cam-lab").innerHTML = M1_STATUS ? lab(M1_STATUS) : "";

@@ -1,8 +1,14 @@
 """Plain-language summaries (D70c, SW-P11): English templates, optionally re-phrased by an LLM.
 
-- Client: OpenAI-compatible chat completions over stdlib urllib (no SDK). Configured by env vars
-  SAWIT_LLM_BASE_URL, SAWIT_LLM_MODEL, SAWIT_LLM_API_KEY (+ _TIMEOUT_S, _MAX_TOKENS). Enabled only
-  when all three are set; otherwise every summary is the template.
+- Client: OpenAI-compatible chat completions over stdlib urllib (no SDK), non-streaming. Provider = Grafilab
+  (D87/D88): SAWIT_LLM_BASE_URL defaults to https://llm.grafilab.ai/v1 and SAWIT_LLM_MODEL to
+  gemini/gemini-3.6-flash, so the only setting to add is SAWIT_LLM_API_KEY. Enabled when a key is present;
+  otherwise every summary is the template. Optional: _TIMEOUT_S, _MAX_TOKENS, _TEMPERATURE, _TOP_P.
+- Grafilab errors (D87): 401 invalid key / IP allowlist, 403 billing currency unset, 404 model not found → template;
+  429 = out of balance → no retry, back off for CREDITS_BACKOFF_S and report state "credits"; 500 → at most one
+  retry, only if `x-should-retry` is not "false" and inside the overall deadline. X-Request-Id is logged on errors
+  (never the key). Empty / None content (reasoning models: `reasoning_content` only, finish_reason "length") →
+  template.
 - The LLM only phrases facts already produced by the rules/models; it never decides. A
   numeric/action guard (S-33) discards any reply that adds a number, changes or negates the action,
   or names another action/ripeness class; the template is used instead. P3-M-1 (D86): conservative — any
@@ -40,29 +46,47 @@ _call_lock = threading.Lock()          # one LLM call at a time (NOT db._lock)
 _recent: deque[float] = deque()        # timestamps of recent calls (rate cap), changed under _call_lock
 _inflight: list[threading.Thread] = []  # HTTP threads still alive after a timeout (m-2)
 RATE_PER_MIN = 30
+CREDITS_BACKOFF_S = 600                # after a 429 (Grafilab: insufficient balance) do not call again for 10 min
+DEFAULT_BASE_URL = "https://llm.grafilab.ai/v1"       # D87 (confirmed from docs.grafilab.ai)
+DEFAULT_MODEL = "gemini/gemini-3.6-flash"             # D88 (stakeholder's console sample)
+_state = {"credits_until": 0.0, "last_error": None, "last_request_id": None}
 _rejected: dict[str, bool] = {}        # keys whose LLM reply the guard rejected (P3-m-2: do not re-ask)
-STATS = {"llm_calls": 0, "llm_ok": 0, "guard_rejected": 0, "timeouts": 0, "errors": 0, "cache_hits": 0}
+STATS = {"llm_calls": 0, "llm_ok": 0, "guard_rejected": 0, "timeouts": 0, "errors": 0, "cache_hits": 0,
+         "empty": 0, "retries": 0, "out_of_credits": 0}
 
 
 # ---------------------------------------------------------------- config
+def _env(name: str, default: str) -> str:
+    return (os.getenv(name) or "").strip() or default          # an empty App Setting / .env line = the default
+
+
 def settings() -> dict:
-    return {"base": os.getenv("SAWIT_LLM_BASE_URL", "").strip().rstrip("/"),
-            "model": os.getenv("SAWIT_LLM_MODEL", "").strip(),
-            "key": os.getenv("SAWIT_LLM_API_KEY", "").strip(),
-            "timeout": float(os.getenv("SAWIT_LLM_TIMEOUT_S", "6") or 6),
-            "max_tokens": int(os.getenv("SAWIT_LLM_MAX_TOKENS", "160") or 160)}
+    # temperature: low on purpose (D88). The console sample uses 1.0, but our model only re-phrases facts the
+    # rules/models already decided and the guard rejects any drift, so a creative temperature only raises the
+    # rejection rate. max_tokens 400 (was 160): Gemini "flash" models may spend part of the budget on reasoning
+    # before the 1–3 sentence answer; a reply is still capped at ~60 words by the prompt and 90 by the guard.
+    return {"base": _env("SAWIT_LLM_BASE_URL", DEFAULT_BASE_URL).rstrip("/"),
+            "model": _env("SAWIT_LLM_MODEL", DEFAULT_MODEL),
+            "key": (os.getenv("SAWIT_LLM_API_KEY") or "").strip(),
+            "timeout": float(_env("SAWIT_LLM_TIMEOUT_S", "6")),
+            "max_tokens": int(_env("SAWIT_LLM_MAX_TOKENS", "400")),
+            "temperature": float(_env("SAWIT_LLM_TEMPERATURE", "0.2")),
+            "top_p": float(_env("SAWIT_LLM_TOP_P", "0.95"))}
 
 
 def enabled() -> bool:
     s = settings()
-    return bool(s["base"] and s["model"] and s["key"])
+    return bool(s["base"] and s["model"] and s["key"])         # in practice: a key is set (D88)
 
 
 def status() -> dict:
     s = settings()
     calls = STATS["llm_calls"] or 1
-    return {"enabled": enabled(), "model": s["model"] or None, "prompt_version": PROMPT_VERSION,
-            "label": "AI-PHRASED" if enabled() else "TEMPLATE", **STATS,
+    on = enabled()
+    credits = on and time.monotonic() < _state["credits_until"]
+    return {"enabled": on, "model": s["model"] if on else None, "prompt_version": PROMPT_VERSION,
+            "label": "AI-PHRASED" if on else "TEMPLATE", "state": "credits" if credits else ("on" if on else "off"),
+            "last_error": _state["last_error"], **STATS,
             "guard_rejection_rate": round(STATS["guard_rejected"] / calls, 3) if STATS["llm_calls"] else None}
 
 
@@ -450,18 +474,62 @@ def guard(text: str, f: dict) -> str | None:
 
 
 # ---------------------------------------------------------------- LLM call (overall deadline, off the DB lock)
-def _http_call(s: dict, facts: dict, box: dict) -> None:
-    body = json.dumps({"model": s["model"], "temperature": 0.2, "max_tokens": s["max_tokens"],
-                       "messages": [{"role": "system", "content": SYSTEM_PROMPT},
-                                    {"role": "user", "content": json.dumps(facts, ensure_ascii=False)}]}).encode()
-    req = urllib.request.Request(f"{s['base']}/chat/completions", data=body, method="POST",
-                                 headers={"Content-Type": "application/json", "Authorization": f"Bearer {s['key']}"})
+def request_body(s: dict, facts: dict) -> dict:
+    return {"model": s["model"], "stream": False, "temperature": s["temperature"], "top_p": s["top_p"],
+            "max_tokens": s["max_tokens"],
+            "messages": [{"role": "system", "content": SYSTEM_PROMPT},
+                         {"role": "user", "content": json.dumps(facts, ensure_ascii=False)}]}
+
+
+def _error_code(raw: bytes, status: int) -> str:
     try:
-        with urllib.request.urlopen(req, timeout=s["timeout"]) as r:
-            data = json.loads(r.read(200_000))
-        box["text"] = str(data["choices"][0]["message"]["content"]).strip()
-    except Exception as e:  # noqa: BLE001 — any failure means "use the template"
-        box["error"] = type(e).__name__   # never log the key or the request headers
+        e = json.loads(raw or b"{}").get("error") or {}
+        code = e.get("code") or e.get("type") if isinstance(e, dict) else None
+    except (ValueError, AttributeError):
+        code = None
+    return str(code or {401: "invalid_api_key", 403: "billing_currency_unset", 404: "model_not_found",
+                        429: "insufficient_quota", 500: "server_error"}.get(status, f"http_{status}"))[:60]
+
+
+def _http_call(s: dict, facts: dict, box: dict, deadline: float | None = None) -> None:
+    """One chat completion (+ at most one retry on a 500). Fills box with text, or error/http/request_id."""
+    deadline = deadline or (time.monotonic() + s["timeout"])
+    body = json.dumps(request_body(s, facts)).encode()
+    for attempt in (1, 2):
+        req = urllib.request.Request(f"{s['base']}/chat/completions", data=body, method="POST",
+                                     headers={"Content-Type": "application/json",
+                                              "Authorization": f"Bearer {s['key']}"})
+        try:
+            left = max(0.1, deadline - time.monotonic())
+            with urllib.request.urlopen(req, timeout=min(s["timeout"], left)) as r:
+                box["request_id"] = r.headers.get("X-Request-Id")
+                data = json.loads(r.read(200_000))
+            ch = (data.get("choices") or [{}])[0]
+            content = (ch.get("message") or {}).get("content")
+            text = content.strip() if isinstance(content, str) else ""
+            if not text:                    # reasoning models: reasoning_content only / finish_reason "length"
+                box["empty"] = ch.get("finish_reason") or "empty"
+            else:
+                box["text"] = text
+            return
+        except urllib.error.HTTPError as e:
+            box["http"] = e.code
+            box["request_id"] = e.headers.get("X-Request-Id") if e.headers else None
+            try:
+                raw = e.read(20_000)
+            except Exception:  # noqa: BLE001
+                raw = b""
+            box["error"] = _error_code(raw, e.code)
+            retry_ok = (e.headers.get("x-should-retry") or "").lower() != "false" if e.headers else True
+            if e.code >= 500 and attempt == 1 and retry_ok and deadline - time.monotonic() > 0.5:
+                box["retried"] = True
+                box.pop("error", None)
+                box.pop("http", None)
+                continue
+            return
+        except Exception as e:  # noqa: BLE001 — any failure means "use the template"
+            box["error"] = type(e).__name__   # never log the key or the request headers
+            return
 
 
 def _llm(facts: dict) -> tuple[str | None, str]:
@@ -479,10 +547,12 @@ def _llm(facts: dict) -> tuple[str | None, str]:
             _recent.popleft()
         if len(_recent) >= RATE_PER_MIN:
             return None, "rate-limited"
+        if now < _state["credits_until"]:   # 429 earlier: out of balance → do not call (D87)
+            return None, "credits"
         _recent.append(now)
         STATS["llm_calls"] += 1
         box: dict = {}
-        t = threading.Thread(target=_http_call, args=(s, facts, box), daemon=True)
+        t = threading.Thread(target=_http_call, args=(s, facts, box, deadline), daemon=True)
         t.start()
         t.join(max(0.0, deadline - time.monotonic()))     # overall deadline, whatever the socket does
         if t.is_alive():
@@ -490,10 +560,24 @@ def _llm(facts: dict) -> tuple[str | None, str]:
             STATS["timeouts"] += 1
             log.warning("LLM summary timed out after %.1fs; template used", s["timeout"])
             return None, "timeout"
+        if box.get("retried"):
+            STATS["retries"] += 1
         if "error" in box:
             STATS["errors"] += 1
-            log.warning("LLM summary failed (%s); template used", box["error"])
+            _state["last_error"] = box["error"]
+            _state["last_request_id"] = box.get("request_id")
+            log.warning("LLM summary failed (HTTP %s %s, X-Request-Id %s); template used",
+                        box.get("http"), box["error"], box.get("request_id"))
+            if box.get("http") == 429:      # Grafilab: insufficient balance, not throttling → no retry, back off
+                STATS["out_of_credits"] += 1
+                _state["credits_until"] = time.monotonic() + CREDITS_BACKOFF_S
+                return None, "credits"
             return None, f"error:{box['error']}"
+        if "empty" in box:
+            STATS["empty"] += 1
+            log.info("LLM reply had no content (%s, X-Request-Id %s); template used", box["empty"], box.get("request_id"))
+            return None, f"empty:{box['empty']}"
+        _state["last_error"] = None
         return box.get("text"), "ok"
     finally:
         _call_lock.release()
