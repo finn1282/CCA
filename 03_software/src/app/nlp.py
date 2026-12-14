@@ -18,7 +18,9 @@
   replaced by an opaque token ⟦F1⟧, ⟦F2⟧ … plus a short hint per token, never the values, and may only reword the
   connecting text. check() first normalises layout (markdown bullets / bold / headers, one known preamble, a
   leading "Please", line breaks, en / em dashes) and then accepts a reply only if every token appears exactly once,
-  unchanged and IN TEMPLATE ORDER (D98: no reordering), no unknown token appears, and the text outside the tokens is
+  unchanged and IN TEMPLATE ORDER (D98: no reordering), every full stop the template puts between two tokens is
+  kept (D99: no ";", ",", ":", "(", "and", "plus", "with" … can continue an open fact with the next one), no unknown
+  token appears, and the text outside the tokens is
   plain ASCII made only of the audited CONNECTIVES (articles, present-tense linking verbs, place prepositions,
   additive conjunctions; no causal, inferential, negating, contrastive, limiting or role words), LEAD_IN words only
   before the first token, "needs" only right before an unreviewed soil action, and plain punctuation: no digits,
@@ -59,7 +61,8 @@ SYSTEM_PROMPT = (
     "them so the message reads naturally, using only these connecting words: {words} (and, before the first "
     "placeholder only: {lead}). Never write numbers, names, "
     "IDs, actions, conditions, negations, judgements or any other word of your own. Keep the placeholders in the "
-    "order given. Reply with the message only, at most 60 words.")
+    "order given. Wherever the message has a full stop between two placeholders, keep a full stop there: never "
+    "join those sentences with a comma, semicolon, colon, dash, bracket or connecting word. Reply with the message only, at most 60 words.")
 
 _call_lock = threading.Lock()          # one LLM call at a time (NOT db._lock)
 _recent: deque[float] = deque()        # timestamps of recent calls (rate cap), changed under _call_lock
@@ -469,6 +472,26 @@ def _outside_check(gap: str, prev_token: bool, next_token: bool, extra: frozense
     return None
 
 
+# D99 / P8-m-1: KEEP THE TEMPLATE'S SENTENCE BREAKS. Where the template ends a sentence after a token ("⟦F3⟧. ⟦F4⟧"),
+# the reply must also end the sentence before the next token: after the token only closing quotes / brackets and the
+# words in SENTENCE_TAIL may come, then a full stop. So no ";", ",", ":", "(", "-", "and", "plus", "with", "that" …
+# can continue an OPEN fact (the "Reason(s):" list, the counterfactual's "Would be OK if …" clause, the "Soil
+# actions:" list, the crew list) with the next fact, which would read as one more reason, an extra condition or a
+# sub-item. After the full stop the usual connectives are allowed ("⟦F4⟧. Also, the ⟦F5⟧").
+SENTENCE_TAIL = frozenset({"here", "there"})                      # "⟦F2⟧ here." (cannot join or relabel a fact)
+
+
+def _sentence_break(gap: str) -> str | None:
+    t = _fold(gap)
+    if "." not in t:
+        return "sentence break missing (the template ends a sentence here)"
+    head = t.split(".", 1)[0]
+    rest = re.sub(r"[\s\")']+", " ", head)
+    if any(ch in head for ch in ";:,(-") or any(w not in SENTENCE_TAIL for w in _WORD_RE.findall(rest.lower())):
+        return "next fact joined onto an open sentence"
+    return None
+
+
 # ---------------------------------------------------------------- D98 (4): normalise before checking (P7-m-1)
 # Only layout is removed; never a word that carries meaning. The NORMALISED text is what is checked and what is shown
 # (summarise fills it), so anything stripped here never reaches the screen. Strikethrough (~~), HTML, italics with
@@ -504,7 +527,7 @@ def normalise(text: str) -> str:
 def check(text: str, f: dict) -> tuple[str | None, str | None]:
     """D97/D98 acceptance test for an LLM reply: (normalised reply to fill, None) if accepted, else (None, reason).
     After normalise(), the reply must contain every token of tokenise(f) exactly once, unchanged and in template
-    order, no other token, and outside the tokens only CONNECTIVES (LEAD_IN words only before the first token, a
+    order, no other token, the template's sentence breaks kept (D99), and outside the tokens only CONNECTIVES (LEAD_IN words only before the first token, a
     token's own lead words only right before it) and plain punctuation. The template text itself is accepted."""
     if not isinstance(text, str) or not text.strip():
         return None, "empty"
@@ -530,9 +553,14 @@ def check(text: str, f: dict) -> tuple[str | None, str | None]:
         i = next(i for i, (a, b) in enumerate(zip(names, tk.values)) if a != b)
         return None, f"token {TOKEN_OPEN}{names[i]}{TOKEN_CLOSE} out of template order"
     gaps = _TOKEN_RE.split(t)[::2]                                 # text before, between and after the tokens
+    tgaps = _TOKEN_RE.split(tk.text)[::2]                          # the template's own gaps (same positions)
     for i, gap in enumerate(gaps):
         if 0 < i < len(gaps) - 1 and not re.search(r"\s", gap):
             return None, "two tokens not separated by a space"
+        if 0 < i < len(gaps) - 1 and "." in tgaps[i]:
+            why = _sentence_break(gap)                             # D99 / P8-m-1: keep the template's full stop
+            if why:
+                return None, f"{why} after {TOKEN_OPEN}{names[i - 1]}{TOKEN_CLOSE}"
         extra = tk.leads.get(names[i], frozenset()) if i < len(names) else frozenset()
         why = _outside_check(gap, prev_token=i > 0, next_token=i < len(gaps) - 1, extra=extra)
         if why:

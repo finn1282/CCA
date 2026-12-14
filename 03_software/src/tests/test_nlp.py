@@ -202,7 +202,8 @@ def test_guard_adversarial(reply, ok):
 def test_guard_skip_fertiliser_and_ripeness():
     f = {**SOIL_FACTS, "action": "skip_fertiliser", "reasons": ["TDS 900 ppm above baseline"], "model_agrees": None}
     assert nlp.tokenise(f).values["F2"] == "skip the planned fertiliser"
-    assert nlp.guard("On block \u27e6F1\u27e7: \u27e6F2\u27e7, and \u27e6F3\u27e7. \u27e6F4\u27e7.", f) is None
+    assert nlp.guard("On block \u27e6F1\u27e7: \u27e6F2\u27e7. Also, \u27e6F3\u27e7. \u27e6F4\u27e7.", f) is None
+    assert nlp.guard("On block \u27e6F1\u27e7: \u27e6F2\u27e7, and \u27e6F3\u27e7. \u27e6F4\u27e7.", f) is not None  # D99
     assert nlp.guard("On block \u27e6F1\u27e7: apply fertiliser, and \u27e6F3\u27e7. \u27e6F4\u27e7.", f) is not None
     r = {"kind": "ripeness", "block": "DEMO-A1", "label": "ripe", "confidence": 0.91, "advice": "Harvest this round"}
     assert nlp.guard("The bunch on block \u27e6F1\u27e7 is \u27e6F2\u27e7. \u27e6F3\u27e7. The \u27e6F4\u27e7.", r) is None
@@ -1224,23 +1225,23 @@ def test_self_contained_tokens_cannot_swap_roles():
 # >= 15 realistic tokenised rewordings that must pass (P6-m-1 false-reject rate: 29 % on the P5 code).
 P4_EST_NOREC = {k: v for k, v in P4_EST.items() if k != "records"}
 GOOD_TOKENISED = [
-    (P4_SOIL, "For block {1}: {2}, {3}. {4}. Also, the {5}."),
+    (P4_SOIL, "For block {1}: {2}. {3}. {4}. Also, the {5}."),
     (P4_SOIL, "On block {1}, {2}. {3}. {4}. Note that the {5}."),
-    (P4_SOIL, "Block {1} - {2} ({3}). {4}. The {5}."),
+    (P4_SOIL, "Block {1} - {2}. ({3}). {4}. The {5}."),
     (P4_OK, "For block {1}: {2}."),
-    (V_OK, "On block {1} there is {2}, and the {3}."),
-    (P4_SKIP, "On block {1}: {2}. {3}. {4}. The {5}, and {6}."),
-    (P5_LIME, "Block {1} - {2}, with {3}. {4}."),
-    (P4_RIPE, "The bunch on block {1} is {2}: {3}. The {4}."),
+    (V_OK, "On block {1} there is {2}. And the {3}."),
+    (P4_SKIP, "On block {1}: {2}. {3}. {4}. The {5}. Also, {6}."),
+    (P5_LIME, "Block {1} - {2}. Also, {3}. {4}."),
+    (P4_RIPE, "The bunch on block {1} is {2}. {3}. The {4}."),
     (P4_UNRIPE, "This bunch from block {1} is {2}. {3}. The {4}."),
-    ({**P4_UNDER, "needs_review": True}, "Block {1} has a bunch {2} - {3}. {4}. The {5}."),
+    ({**P4_UNDER, "needs_review": True}, "Block {1} has a bunch {2}. {3}. {4}. The {5}."),
     (P4_OVER, "On block {1}, a bunch {2}. {3}. The {4}."),
     (P4_DRONE, "On the drone tile for block {1}: {2}. {3}. Note: the {4}."),
     (P4_DRONE0, "The drone tile for block {1} has {2}. The {3}."),
-    (P4_EST_NOREC, "{1}. {2}. {3}, and {4}. Also, {5}."),
-    (EST2, "{1}; {2}. {3}. {4}. Note: {5}."),
+    (P4_EST_NOREC, "{1}. {2}. {3}. And {4}. Also, {5}."),
+    (EST2, "{1}. {2}. {3}. {4}. Note: {5}."),
     ({**P4_EST_NOREC, "soil_actions": [], "blocks_short_of_crew": [], "bunches_at_risk": 0,
-      "ndvi_flagged_blocks": []}, "Here, {1}. {2}. {3}, and {4}."),
+      "ndvi_flagged_blocks": []}, "Here, {1}. {2}. {3}. Also, {4}."),
     ({"kind": "review", "block": "DEMO-A1", "decision": "override", "original": "irrigate",
       "override_action": "drain", "target": "ev_000001"}, "On block {1}, {2}."),
     ({**P4_RIPE, "review": {"decision": "approve", "override_action": None}},
@@ -1396,9 +1397,11 @@ def test_grouped_estate_facts_carry_their_blocks_and_roles():
     assert v["F1"] == "Soil actions: DEMO-A1 irrigate and DEMO-B3 apply lime"
     assert v["F2"] == "Crew of 30 is short on DEMO-B1 (25 bunches at risk) and DEMO-C3 (15 bunches at risk)"
     assert v["F3"] == "Satellite screening flags DEMO-C2 and DEMO-A3 for a closer look"
-    assert nlp.guard(R("{1}. {2}, with {3}. {4}. {5}."), P7_EST) is None      # the only kind of link left
-    out = nlp.fill(R("{1}. {2}, with {3}. {4}. {5}."), v)
-    assert "DEMO-C3 (15 bunches at risk), with Satellite screening flags DEMO-C2" in out
+    # D99 / P8-m-1: no link at all is left between two template sentences (P8 K17/K19/K16/K20 shapes)
+    for link in (", with", " and", ":", " on", " (", ";", ", plus"):
+        assert nlp.guard(R("{1}. {2}" + link + " {3}. {4}. {5}."), P7_EST) is not None, link
+    out = nlp.fill(R("{1}. {2}. Also, {3}. {4}. {5}."), v)
+    assert "DEMO-C3 (15 bunches at risk). Also, Satellite screening flags DEMO-C2" in out
     # every block ID in the brief sits in the same token as its role
     for name, val in v.items():
         for blk in _re.findall(r"DEMO-[A-Z]\d", val):
@@ -1447,17 +1450,17 @@ P7_REV = {"kind": "review", "block": "DEMO-A1", "decision": "override", "origina
           "override_action": "drain", "target": "ev_1"}
 # (source, facts, reply). Source "P7-Gn" = the verifier's good case n, kept or re-tokenised for the D98 templates.
 GOOD_D98 = [
-    ("P7-G2 (no 'because')", P7_SOIL, "Block {1} – {2}, {3}. {4}. Note: the {5}, and {6}."),
+    ("P7-G2 (no 'because'; D99 full stops)", P7_SOIL, "Block {1} – {2}. {3}. {4}. Note: the {5}. And {6}."),
     ("P7-G5", P7_SOIL, "Block {1}: {2}.\n{3}.\n{4}.\nThe {5}.\n{6}."),
     ("P7-G6 (no 'because')", P7_SOIL, "Block {1} needs to {2}. {3}. {4}. The {5}. {6}."),
     ("P7-G7", P7_OK, "Block {1} – {2}."),
     ("P7-G8", P7_OK, "For block {1}: {2}."),
     ("P7-G9", P7_UNRIPE, "The bunch in block {1} is graded {2}. {3}. {4}. Also, the {5}."),
     ("graded, no 'bunch'", P7_UNRIPE, "Block {1}: {2}. {3}. {4}. The {5}."),
-    ("P7-G11", P7_RIPE, "The bunch from block {1} is {2} – {3}. Note that the {4}."),
+    ("P7-G11 (D99 full stop)", P7_RIPE, "The bunch from block {1} is {2}. {3}. Note that the {4}."),
     ("P7-G12", P7_D1, "On the drone tile for block {1}, {2}. {3}. The {4}."),
     ("P7-G13 (no 'so')", P7_D0, "Drone tile, block {1}: {2}. The {3}."),
-    ("P7-G14", P7_EST, "{1}. {2}, with {3}. {4}, and {5}."),
+    ("P7-G14 (D99 full stops)", P7_EST, "{1}. {2}. Also, {3}. {4}. And {5}."),
     ("P7-G15", P7_EST, "- {1}\n- {2}\n- {3}\n- {4}\n- {5}"),
     ("P7-G16", P7_EST, "* {1}\n* {2}\n* {3}\n* {4}\n* {5}"),
     ("P7-G17", P7_REV, "In block {1}, {2}."),
@@ -1478,7 +1481,9 @@ GOOD_D98 = [
     ("review", P7_OKR, "On block {1}: {2}."),
     ("review grade", P7_UNRIPER, "For block {1}, the bunch is graded {2}. {3}. The {4}."),
     ("estate plain", P7_EST, "Estate: {1}. {2}. {3}. {4}. {5}."),
-    ("estate plus", P7_EST, "{1}. {2}. {3}. {4}, plus {5}."),
+    ("estate plus (D99 full stop)", P7_EST, "{1}. {2}. {3}. {4}. Plus, {5}."),
+    ("sentence tail 'here'", P7_SOIL_PLAIN, "Block {1}: {2} here. {3}. {4}."),
+    ("closing quote before the full stop", P7_SOIL_PLAIN, 'Block {1}: "{2}". {3}. {4}.'),
     ("trailing spaces / CRLF", P7_OK, "  Block {1}:\r\n  {2}.  "),
 ]
 
@@ -1551,3 +1556,51 @@ def test_summarise_shows_the_normalised_text(llm_on):
     r = c.get(f"/api/v1/summary/{ev}").json()
     assert r["source"] == "llm:fake-model", r["status"]
     assert r["text"] == r["template"] and "*" not in r["text"] and "Here is" not in r["text"]
+
+
+# ---------------------------------------------------------------- D99 / P8-m-1: keep the template's sentence breaks
+P8_SOIL = {**P7_SOIL, "reasons": [P7_SOIL["reasons"][0], "Soil pH 3.80 < 4.0, apply lime [KANANG2026]"]}
+# (verifier id, facts, reply): an OPEN fact (Reason list, "Would be OK if" clause, soil / crew list) continued by the
+# next fact. All were accepted in pass 8 (values right, meaning blurred); D99 rejects every one of them.
+D99_JOINED = [
+    ("K1", P7_SOIL, "Block {1}: {2}. {3}. {4} and the {5}. {6}."),
+    ("K2", {**P7_SOIL, "model_agrees": None}, "Block {1}: {2}. {3}. {4} and {5}."),
+    ("K3", P8_SOIL, "Block {1}: {2}. {3}; {4}. The {5}. {6}."),
+    ("K4", P7_SOIL, "Block {1}: {2}. {3}; {4}; the {5}; {6}."),
+    ("K5", P7_SOIL, "Block {1}: {2} with {3}. {4}. The {5}. {6}."),
+    ("K6", P8_SOIL, "Block {1}: {2}. {3} plus {4}. The {5}. {6}."),
+    ("K11", P7_SOIL, "Block {1}: {2}. {3}. {4} that the {5}. {6}."),
+    ("K16", P7_EST, "{1}. {2} on {3}. {4}. {5}."),
+    ("K17", P7_EST, "{1} and {2}. {3}. {4}. {5}."),
+    ("K19", P7_EST, "{1}: {2}. {3}. {4}. {5}."),
+    ("K20", P7_EST, "{1}. {2} ({3}). {4}. {5}."),
+    ("K24", {**P7_EST, "chain_ok": False}, "{1}. {2}. {3}. {4} with {5}."),
+    ("comma", P7_SOIL, "Block {1}: {2}, {3}. {4}. The {5}. {6}."),
+    ("dash", P7_SOIL, "Block {1}: {2} - {3}. {4}. The {5}. {6}."),
+    ("colon", P7_SOIL, "Block {1}: {2}. {3}: {4}. The {5}. {6}."),
+    ("and before the full stop", P7_SOIL, "Block {1}: {2}. {3}. {4} and. The {5}. {6}."),
+    ("bullet line ending in ';'", P7_SOIL, "Block {1}: {2}.\n- {3};\n- {4}.\nThe {5}. {6}."),
+    ("trailing ',' line", P7_EST, "{1},\n{2}. {3}. {4}. {5}."),
+]
+
+
+@pytest.mark.parametrize("vid,facts,reply", D99_JOINED)
+def test_d99_open_fact_cannot_be_continued_by_the_next(vid, facts, reply):
+    why = nlp.guard(R(reply), facts)
+    assert why is not None and ("sentence break" in why or "joined" in why), (vid, why)
+
+
+def test_d99_full_stop_rule_follows_the_template():
+    # only where the template has a full stop: "Block ⟦F1⟧: ⟦F2⟧" may still be joined by any connective
+    assert nlp.guard(R("Block {1} - {2}. {3}. {4}. The {5}. {6}."), P7_SOIL) is None
+    assert nlp.guard(R("For block {1}, it is {2}. {3}. {4}. The {5}. {6}."), P7_SOIL) is None
+    # bullets / one fact per line: normalise() ends each line with a full stop
+    assert nlp.guard(R("Block {1}: {2}\n- {3}\n- {4}\n- The {5}\n- {6}"), P7_SOIL) is None
+    # the template itself, and the template tokenised, always pass
+    for f in (P7_SOIL, P8_SOIL, P7_EST, P7_UNRIPE, P7_D1, P7_REV):
+        assert nlp.guard(nlp.tokenise(f).text, f) is None
+        assert nlp.guard(nlp.template(f), f) is None
+
+
+def test_d99_prompt_asks_to_keep_full_stops():
+    assert "keep a full stop" in nlp.SYSTEM_PROMPT
