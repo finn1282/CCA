@@ -148,6 +148,25 @@ Expect `-> lime red ...` on the last lines. Then open the dashboard **with the t
 
 LLM check (only once the key is set, §4b): the header chip should read `summaries: AI-PHRASED` (hover: the model ID), the NLP model card names `gemini/gemini-3.6-flash`, and `curl -s "$URL/api/v1/summary/estate?token=$ADMIN_TOKEN"` should show `"source": "llm:gemini/gemini-3.6-flash"`. If it shows `"status": "error:…"` or `"credits"`, see §4 and `curl -s "$URL/api/v1/models?token=$ADMIN_TOKEN"` → `nlp.last_error`. Check this **on the Azure URL**: a laptop on a network with TLS inspection may fall back to `template`, which is acceptable by design.
 
+### 6a. Clean evidence log for the day (reset; D89)
+The evidence chain lives in one SQLite file, `/home/data/sawitsense.db` (plus `images/` and `heatmaps/` beside it). There is deliberately **no reset endpoint**: a reset is a manual, logged-in step. Do it once, before the rehearsal or the presentation, with the devices and the simulator **switched off**:
+```bash
+az webapp ssh -g $RG -n $APP          # opens a shell in the running app container (or: portal → App Service → Development Tools → SSH → Go)
+```
+In that shell:
+```bash
+cd /home/data
+TS=$(date +%Y%m%d-%H%M%S)
+mkdir -p old-$TS && mv sawitsense.db* images heatmaps old-$TS/ 2>/dev/null; ls -la
+exit
+```
+Then restart at once so the app opens a new, empty file (until the restart it may still hold the moved one):
+```bash
+az webapp restart -g $RG -n $APP
+curl -s "$URL/api/v1/evidence/verify?token=$ADMIN_TOKEN"     # expect "checked":0 (or a small number once devices post)
+```
+Alternative without the CLI: `https://<app-name>.scm.azurewebsites.net` (Kudu, same Azure login) → **Bash** or **File manager** → `/home/data`, rename the same files, then portal → **Overview → Restart**. The old log stays in `old-<time>/` for the after-demo backup (§3); delete it afterwards if not needed. Re-run the TDS calibration (06 §5) after a reset, because the baseline lives in the same database.
+
 ## 7. Point the devices at the cloud (S-29: prove this end-to-end first)
 In each `secrets.h` (git-ignored; see `02_hardware/firmware/*/secrets.h.example`):
 - `API_BASE` = `https://<app-name>.azurewebsites.net` (primary)
