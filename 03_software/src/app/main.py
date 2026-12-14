@@ -562,7 +562,7 @@ def models(include_metrics: bool = False, _=Depends(read_auth)) -> dict:
          "version": (dmeta or {}).get("version"), "status": dm.get("status_label") or ("REAL DATA" if dmeta else "NOT AVAILABLE"),
          "last_used": last["ganoderma_screening"], "metrics": None, "caveat": "Illustrative tiles"},
         {"id": "M5", "name": "NDVI anomaly (satellite)", "purpose": "Find blocks whose canopy greenness drops",
-         "input": "Sentinel-2 NDVI per block", "method": "Per-block z-score against the estate",
+         "input": "Sentinel-2 NDVI per block", "method": "Per-block z-score against the block's own NDVI history",
          "data": (cas.get("stage1_satellite") or {}).get("source") if cas.get("available") else None,
          "version": "m5-z-0.1",
          "status": "REAL DATA" if sat.get("available") and not sat.get("simulated") else "SIMULATED",

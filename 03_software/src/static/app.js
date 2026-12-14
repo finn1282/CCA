@@ -530,7 +530,7 @@ async function renderCascade() {
   const zcol = blocks.map((b) => (b.z <= s1.threshold_z ? css("--red") : css("--green")));
   const zd = { labels: blocks.map((b) => b.id), datasets: [{ label: "NDVI z-score", data: blocks.map((b) => b.z), backgroundColor: zcol }] };
   if (!zChart) zChart = new Chart($("ch-z"), { type: "bar", data: zd, plugins: [cutPlugin],
-    options: { animation: false, maintainAspectRatio: false, plugins: { legend: { display: false }, title: { display: true, text: "Block NDVI z-score (lower = less green than the estate)" }, cut: { y: s1.threshold_z } },
+    options: { animation: false, maintainAspectRatio: false, plugins: { legend: { display: false }, title: { display: true, text: "Block NDVI z-score (lower = less green than this block's own history)" }, cut: { y: s1.threshold_z } },
       scales: { y: { suggestedMin: -2.5, suggestedMax: 1 } } } });
   else { zChart.data = zd; zChart.update(); }
   const months = (satData && satData.months) || [];
