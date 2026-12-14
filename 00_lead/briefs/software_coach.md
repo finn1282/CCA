@@ -61,6 +61,16 @@ You coach; you do **not** redesign. The contract is INTERFACES **v0.2.6**; firmw
   - The laptop IP can change between sessions: re-check with `ip addr` and update `API_BASE_LOCAL`.
 - **Account-bound steps are the stakeholder's (D31):** Google Colab (+ Drive), Grafilab, Earth Engine, Azure. The old Kaggle token was exposed earlier; they must **generate a new one** and never paste it into chat.
 
+## Current order (D85–D99, 15 Dec 2026) — overrides the table below where they differ
+Code is cleared: SW Verification passes 8–9 say Azure yes, Earth Engine yes, LLM key yes **only after redeploying from current HEAD** (`PROMPT_VERSION` `p3-d99` visible in `/meta`). Colab M1 (`m1-effb0-0.2-colab`, label PROVISIONAL via `SAWIT_M1_LABEL`, D85) and M3/M4 (`m34-yolov8n-0.1-colab`) are **done** — ONNX + json are in `03_software/models/` on the stakeholder's disk; skip S6/S9 except copying them into the zip. Earth Engine is **in scope** (D93), no longer optional. Order:
+1. **S0** local pytest + smoke (count per 03_software/README; 915 pass, 1 skip at D99).
+2. **EE (was S10)**: `gee/RUN_EARTH_ENGINE.md`, Option B first; stakeholder supplies an EE Cloud project ID (noncommercial) and runs `earthengine authenticate` themselves. Output satellite.json + PNG land before packaging.
+3. **Package**: `deploy/make_package.sh` from HEAD (includes models + satellite files).
+4. **S1 Azure** (`DEPLOY_AZURE.md`), LLM settings empty; confirm `/meta` shows `p3-d99`, M1 PROVISIONAL, satellite REAL DATA.
+5. **S8 Grafilab**: key only in Azure App Settings (`SAWIT_LLM_API_KEY`; base URL + model `gemini/gemini-3.6-flash` are defaults, D88); run `grafilab_check.py` (step 3 shows whether the model keeps the tokens — many TEMPLATE fallbacks are safe, just less polished).
+6. **S2–S4 devices** → Azure over the phone hotspot, with the build coach's `07_verification/hardware/HW_REMAINING.md` (TDS AO fix + baseline, PLAIN-cup check B-19; NUTRIENT cup is rehearsal-only, D89; camera on the printed D1 test photo).
+7. **S5** laptop failover drill, **S7** dashboard walk-through, **S11** demo setup + rehearsal + cost control.
+
 ## Sequence (D70–D72; track in the software log)
 **Starts only after the stakeholder says go (D71) and the Software member has written the D70 code and SW Verification has passed it.** You do not write application code: you walk the stakeholder through running, training and deploying what `03_software/PLAN.md` §7 describes. Order follows D72 / PASS_D70_PLAN S-29 (Azure + devices first, M3/M4 last).
 
