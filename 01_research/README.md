@@ -20,7 +20,7 @@
 | `08_platform_comparison_capability.md` | Capability-only platform matrix for the report (D23) + sensitivity checks + caveats |
 | `09_report_requests.md` | R-REP1: FELDA scale & FGV relationship, EUDR commodity scope, Malaysian rubber traceability (MSNR) |
 | `10_audit_wave.md` | Wave 4 (audit): AWS rescored → **AWS 89 vs Azure 85**; ERP evidence (IOI S/4HANA, SD Guthrie SAP); MSPO Part 3-2/4-1 correction; 2023+ current-practice sources |
-| `sources.md` | 118 Harvard entries with stable keys, grouped by type |
+| `sources.md` | 122 Harvard entries with stable keys, grouped by type (incl. STAR2020, AWS2026B, AWS-CLARIFY-AVAIL added 14 Dec 2026 for the final report) |
 | `REQUESTS.md` | Request log for on-demand research waves |
 | `PLAN.md` | Approach, ideas, conflicts, proposals (R-P1…R-P8) for Lead ruling |
 
