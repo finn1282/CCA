@@ -26,7 +26,7 @@
 4. **Choose secrets now** and keep them in a password manager, not in the repo:
    - one key per device, e.g. `python -c "import secrets;print(secrets.token_urlsafe(24))"`;
    - one admin token for the dashboard;
-   - the LLM settings for the plain-language summaries (optional; **TO CONFIRM by the stakeholder** from the provider console): base URL, model ID, API key. Without them the dashboard uses the English templates, which is fine for the demo.
+   - the **Grafilab API key** for the plain-language summaries (optional; D87/D88). Base URL (`https://llm.grafilab.ai/v1`) and model (`gemini/gemini-3.6-flash`) are already the app's defaults, so the key is the only LLM setting. Create it at app.grafilab.ai/api (it looks like `sk-grafilab-…`). Before using it, run the key check in §4a. Without a key the dashboard uses the English templates, which is fine for the demo.
 
 ## 1. Set variables (one terminal session)
 ```bash
@@ -38,10 +38,8 @@ export PLAN=sawitsense-plan
 export SOIL_KEY='paste-soil-node-key'
 export CAM_KEY='paste-camera-key'
 export ADMIN_TOKEN='paste-admin-token'
-# Optional LLM (values TO CONFIRM from the provider console; leave empty to use templates)
-export LLM_BASE_URL=''           # OpenAI-compatible base URL ending before /chat/completions, e.g. https://<host>/v1
-export LLM_MODEL=''
-export LLM_KEY=''                # never commit, never paste into a chat or a file in the repo
+# Optional LLM: only the Grafilab key (base URL and model are the app's defaults, D88); leave empty for templates
+export LLM_KEY=''                # sk-grafilab-…; never commit, never paste into a chat or a file in the repo
 ```
 On Windows, use PowerShell `$env:NAME="value"`, or run these steps in Azure Cloud Shell (bash) from the portal.
 
@@ -79,13 +77,27 @@ Full list:
 | `SAWIT_DRONE_THREADS` | `1` (default) | ONNX Runtime threads for the M3/M4 drone detector; keep 1 on B1 (1 vCPU) so device POSTs stay fast |
 | `SAWIT_DRONE_MODEL` | unset (default) | Optional path override. By default the app uses `models/m34_drone.onnx` from the zip, with `m34_drone.json` beside it (same name) |
 | `SAWIT_MODEL` | unset (default) | Optional path override for M1 (`models/m1_ripeness.onnx` + `.json` from the zip) |
-| `SAWIT_LLM_BASE_URL` | **TO CONFIRM** | OpenAI-compatible base URL (the app calls `<base>/chat/completions`) |
-| `SAWIT_LLM_MODEL` | **TO CONFIRM** | Model ID from the provider console |
-| `SAWIT_LLM_API_KEY` | **secret, TO CONFIRM** | Only here and in the local git-ignored `03_software/.env`; never logged |
+| `SAWIT_LLM_API_KEY` | **secret** (`sk-grafilab-…`) | **The only LLM setting to add** (D88). Only here and in the local git-ignored `03_software/.env`; never logged, never committed |
+| `SAWIT_LLM_BASE_URL` | `https://llm.grafilab.ai/v1` (default) | Confirmed from docs.grafilab.ai (D87); the app calls `<base>/chat/completions`, non-streaming |
+| `SAWIT_LLM_MODEL` | `gemini/gemini-3.6-flash` (default) | Stakeholder's console sample (D88). Override only with an ID that `grafilab_check.py` lists (`GET /v1/models`; the catalogue depends on the account currency) |
+| `SAWIT_LLM_TEMPERATURE` / `SAWIT_LLM_TOP_P` | `0.2` / `0.95` (defaults) | Lower than the console sample's 1.0 on purpose: the model only re-phrases decided facts and the guard rejects any drift, so a creative temperature would only raise the template fallback rate |
+| `SAWIT_LLM_MAX_TOKENS` | `400` (default) | Room for a Gemini flash model's reasoning before the 1–3 sentence answer; an empty reply falls back to the template |
 | `SAWIT_LLM_TIMEOUT_S` | `6` (default) | Overall deadline per summary call; on timeout the template is shown |
 | `SAWIT_HARVEST_ROUND_DAYS` | `10` (optional) | Harvest round assumption |
 
-The LLM is used only when base URL, model and key are all set; otherwise every summary is the English template.
+The LLM is used as soon as `SAWIT_LLM_API_KEY` is set; without it every summary is the English template. Grafilab error behaviour (D87): 401 (bad key, or a per-key **IP allowlist** that blocks Azure: leave the allowlist off, or add the App Service outbound IPs from `az webapp show -g $RG -n $APP --query outboundIpAddresses`), 403 (profile country/currency not set in the Grafilab console: set it, or every call is refused), 404 (model not in this account's catalogue) → template; **429 = out of prepaid balance**: no retry, the app stops calling for 10 minutes and the header chip reads "TEMPLATE (LLM credits)"; 500 → one retry inside the deadline. The `X-Request-Id` of a failed call is in `az webapp log tail` (never the key).
+
+### 4a. Grafilab key check (stakeholder, before adding the key)
+The campus network blocks grafilab.ai, so run this on a **phone hotspot** (Azure itself calls Grafilab server-side, so the deployed app is not affected):
+```bash
+cd CCA/03_software/src
+export SAWIT_LLM_API_KEY='sk-grafilab-…'          # typed in this terminal only
+../.venv/bin/python tools/grafilab_check.py      # or: --env-file ../.env
+```
+It lists the text/chat model IDs (`*` marks the configured one), then sends one tiny chat completion and prints HTTP status, `X-Request-Id`, latency and the reply; it never prints the key. Exit code 0 = key, model and endpoint work. If it reports 404 or the model is not listed, set `SAWIT_LLM_MODEL` to a listed ID as an extra app setting.
+
+### 4b. Add the key (the only stakeholder step for the LLM)
+Azure portal → **App Service** `<app-name>` → **Settings → Environment variables** → **App settings** → **+ Add**: name `SAWIT_LLM_API_KEY`, value the key → **Apply** → **Confirm** (the app restarts; if not, **Overview → Restart**). CLI equivalent: `az webapp config appsettings set -g $RG -n $APP --settings SAWIT_LLM_API_KEY="$LLM_KEY"`. Then the §6 LLM check.
 
 ```bash
 az webapp config appsettings set -g $RG -n $APP --settings \
@@ -97,10 +109,11 @@ az webapp config appsettings set -g $RG -n $APP --settings \
   WEBSITES_ENABLE_APP_SERVICE_STORAGE=true \
   SAWIT_PRELOAD_MODELS=1 \
   SAWIT_DRONE_THREADS=1 \
-  SAWIT_LLM_BASE_URL="$LLM_BASE_URL" \
-  SAWIT_LLM_MODEL="$LLM_MODEL" \
-  SAWIT_LLM_API_KEY="$LLM_KEY" \
+  SAWIT_LLM_BASE_URL=https://llm.grafilab.ai/v1 \
+  SAWIT_LLM_MODEL=gemini/gemini-3.6-flash \
   SAWIT_LLM_TIMEOUT_S=6
+# LLM key: only if you have it now (otherwise add it later in the portal, §4b); never put it in a file
+[ -n "$LLM_KEY" ] && az webapp config appsettings set -g $RG -n $APP --settings SAWIT_LLM_API_KEY="$LLM_KEY"
 az webapp config set -g $RG -n $APP --always-on true --http20-enabled true \
   --startup-file "python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1 --proxy-headers"
 az webapp update -g $RG -n $APP --https-only true
@@ -132,7 +145,7 @@ python simulator.py --base $URL --device soilnode-01 --key "$SOIL_KEY" --scenari
 ```
 Expect `-> lime red ...` on the last lines. Then open the dashboard **with the token**: `https://<app-name>.azurewebsites.net/?token=<ADMIN_TOKEN>`. Without it the panels show "offline" (403), which is intended.
 
-LLM check (only if §4 LLM settings are set): the plain-language summary chip should read `AI-PHRASED`, and `curl -s "$URL/api/v1/summary/estate?token=$ADMIN_TOKEN"` should show `"source": "llm:<model>"`. Check this **on the Azure URL**: a laptop on a network with TLS inspection may fall back to `template`, which is acceptable by design.
+LLM check (only once the key is set, §4b): the header chip should read `summaries: AI-PHRASED` (hover: the model ID), the NLP model card names `gemini/gemini-3.6-flash`, and `curl -s "$URL/api/v1/summary/estate?token=$ADMIN_TOKEN"` should show `"source": "llm:gemini/gemini-3.6-flash"`. If it shows `"status": "error:…"` or `"credits"`, see §4 and `curl -s "$URL/api/v1/models?token=$ADMIN_TOKEN"` → `nlp.last_error`. Check this **on the Azure URL**: a laptop on a network with TLS inspection may fall back to `template`, which is acceptable by design.
 
 ## 7. Point the devices at the cloud (S-29: prove this end-to-end first)
 In each `secrets.h` (git-ignored; see `02_hardware/firmware/*/secrets.h.example`):

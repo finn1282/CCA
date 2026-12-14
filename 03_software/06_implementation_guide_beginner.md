@@ -73,7 +73,7 @@ All tests live in `src/tests/`, so this one `pytest -q` (run from `src/`) collec
 | Endpoint | What it gives |
 |---|---|
 | `GET /models` | One card per model (M1–M7, F2 crew allocation, NLP) with its status label (e.g. PROVISIONAL, SIMULATED). No metric numbers by default (S-27) |
-| `GET /summary/estate` | Plain-language estate brief: English template, or LLM phrasing if `SAWIT_LLM_*` is set |
+| `GET /summary/estate` | Plain-language estate brief: English template, or LLM phrasing once `SAWIT_LLM_API_KEY` is set (base URL and model default to Grafilab `gemini/gemini-3.6-flash`) |
 | `GET /summary/{evidence_id}` | Plain-language summary of one decision record |
 | `GET /drone/tiles` | The bundled D4 drone tiles the detector can run on |
 | `POST /infer/drone` | **Admin action** (sends `X-Admin-Token` when `SAWIT_ADMIN_TOKEN` is set). Body `{"tile": "<name from /drone/tiles>"}` or a JPEG ≤ 5 MB. Answers 503 with `not_yet_available` when no drone model is loaded |
@@ -143,6 +143,11 @@ Follow `gee/RUN_EARTH_ENGINE.md`. Afterwards, commit `src/static/precomputed/sat
 
 ## 8. Deploy to the cloud
 - Azure App Service (stakeholder): `deploy/DEPLOY_AZURE.md`. `deploy/make_package.sh` puts both models from `models/` into the zip; check that it prints `model: m1_ripeness included` and `model: m34_drone included`.
+- **LLM summaries (optional, stakeholder, D87/D88):** the app already defaults to Grafilab (`https://llm.grafilab.ai/v1`, model `gemini/gemini-3.6-flash`); the only step is the key.
+  1. Create a key at app.grafilab.ai/api (looks like `sk-grafilab-…`). Set the profile country/currency in the console (otherwise every call is refused), and leave the key's IP allowlist off (or add the App Service outbound IPs).
+  2. Check it on a **phone hotspot** (the campus network blocks grafilab.ai): `cd src && export SAWIT_LLM_API_KEY='sk-grafilab-…' && ../.venv/bin/python tools/grafilab_check.py`. It lists the model IDs, sends one tiny request and prints status, `X-Request-Id`, latency and the reply (never the key). Exit 0 = OK.
+  3. Azure portal → App Service → **Settings → Environment variables** → add `SAWIT_LLM_API_KEY` → **Apply** → restart (DEPLOY_AZURE §4b). Locally, put the same line in the git-ignored `03_software/.env` and start uvicorn with `--env-file ../.env`. Never commit the key.
+  4. The header chip turns to `summaries: AI-PHRASED`. `TEMPLATE (LLM credits)` means the prepaid balance ran out (HTTP 429); the app then uses templates, which is fine for the demo.
 - If Azure is not available, see `deploy/ALTERNATIVES.md`. The laptop-local setup (§3–4) is the first-class fallback.
 
 ## 9. Demo-day checklist

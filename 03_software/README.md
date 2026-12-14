@@ -150,7 +150,7 @@ No device-facing change (firmware frozen at 0.2.6, D61). Proposed for D70: **das
 10. PASS_D70_P1 m-1 (real-uvicorn latency test) still deferred; SW Verification may want it in Phase 3.
 11. `deploy/sawitsense.zip` was rebuilt locally (git-ignored) for the zip check; rebuild it again right before deploying.
 6. **Rulings needed for D70:** SW-P9 (dashboard-only endpoints; does INTERFACES.md record them?), SW-P10 (status labels / which metrics may be shown), SW-P11 (NLP guard rails, LLM text outside the hash chain), SW-P12 (B1 + SQLite on `/home`, Azure primary, supersedes D39 laptop-primary in SW docs), SW-P13 (software-coach sequence: Colab, Grafilab, Azure primary — Lead edits `briefs/software_coach.md`).
-7. **Grafilab base URL and model ID: TO CONFIRM** from the stakeholder's Grafilab console (the docs site could not be fetched). The key goes only into App Settings / local `.env`.
+7. ~~Grafilab base URL and model ID~~ **resolved by D87/D88**: defaults in code (`https://llm.grafilab.ai/v1`, `gemini/gemini-3.6-flash`). Remaining stakeholder step: add `SAWIT_LLM_API_KEY` in App Settings after `src/tools/grafilab_check.py` passes on a hotspot. Not tested against the real API (no key here).
 8. D4 Mendeley file URLs and the Ultralytics version to pin: TO CONFIRM on the first Colab run.
 4. Satellite panel shows a labelled SIMULATED placeholder until the stakeholder runs `gee/ndvi_estate.py`.
 5. Brief item 4 (student build and cost table in 04) conflicts with D23. Resolved by moving that content to 07 and `deploy/`, and keeping enterprise cost drivers as risk only in 04.

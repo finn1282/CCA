@@ -191,5 +191,7 @@ Dashboard-side only. Device endpoints (§2) are unchanged and their responses st
 | `SAWIT_DRONE_MODEL` | `models/m34_drone.onnx` (+ `m34_drone.json` beside it, same name), next to `app/` first (deploy zip), then `03_software/models/` | optional override; missing files switch the drone panel to "not available" |
 | `SAWIT_DRONE_THREADS` | 1 | ONNX Runtime threads for the drone detector (1 vCPU on B1) |
 | `SAWIT_PRELOAD_MODELS` | `0` | `1`: load models at start-up |
-| `SAWIT_LLM_BASE_URL` / `SAWIT_LLM_MODEL` / `SAWIT_LLM_API_KEY` | unset (templates only) | OpenAI-compatible chat-completions endpoint for summary phrasing; the key is a secret held in the platform's settings store, never in the repository or logs. All three are needed to enable it |
-| `SAWIT_LLM_TIMEOUT_S` / `SAWIT_LLM_MAX_TOKENS` | 6 / 160 | overall deadline per call / reply length |
+| `SAWIT_LLM_API_KEY` | unset (templates only) | Secret for the OpenAI-compatible chat-completions endpoint used for summary phrasing; held only in the platform's settings store, never in the repository or logs. Setting it is the only step needed to enable phrasing |
+| `SAWIT_LLM_BASE_URL` / `SAWIT_LLM_MODEL` | `https://llm.grafilab.ai/v1` / `gemini/gemini-3.6-flash` | Endpoint (`<base>/chat/completions`, non-streaming) and model ID |
+| `SAWIT_LLM_TEMPERATURE` / `SAWIT_LLM_TOP_P` | 0.2 / 0.95 | Low temperature: the model only re-phrases decided facts and the guard rejects drift |
+| `SAWIT_LLM_TIMEOUT_S` / `SAWIT_LLM_MAX_TOKENS` | 6 / 400 | Overall deadline per call / reply budget (room for a reasoning model's hidden tokens; an empty reply falls back to the template). Provider errors: invalid key, billing or unknown model → template; out of balance (HTTP 429) → no retry, 10-minute back-off; gateway 5xx → one retry inside the deadline |
