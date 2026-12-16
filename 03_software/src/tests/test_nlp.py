@@ -1991,3 +1991,42 @@ def test_p10a_m3_grafilab_check_cut_off_reply_is_not_checked(server, monkeypatch
     rc, out = _check(monkeypatch, capsys, server)
     assert rc == 0 and "cut off: the app shows the template" in out, out
     assert "placeholder check:" not in out and "shown as:" not in out, out
+
+
+# ---------------------------------------------------------------- P10b-m-3: one recommendation per block
+def _soil(dev, block, action, at, ev):
+    return {"device_id": dev, "block_id": block, "captured_at": at, "evidence_id": ev, "recommendation": {"action": action}}
+
+
+def test_p10b_m3_two_devices_on_one_block_give_one_action():
+    soil = [_soil("soilnode-01", "DEMO-A1", "lime", "2026-12-16T11:30:00Z", "ev_000010"),
+            _soil("sim-01", "DEMO-A1", "lime", "2026-12-16T11:33:00Z", "ev_000012")]
+    f = nlp.estate_facts({"available": False}, {"available": False}, {"ok": True}, soil)
+    assert f["soil_actions"] == [{"block": "DEMO-A1", "action": "lime"}]
+    assert nlp.template(f).count("DEMO-A1") == 1, nlp.template(f)
+
+
+def test_p10b_m3_newest_reading_wins_per_block():
+    older_lime = _soil("soilnode-01", "DEMO-A1", "lime", "2026-12-16T11:30:00Z", "ev_000010")
+    newer_ok = _soil("sim-01", "DEMO-A1", "ok", "2026-12-16T11:35:00Z", "ev_000014")
+    newer_irr = _soil("sim-01", "DEMO-A1", "irrigate", "2026-12-16T11:35:00Z", "ev_000015")
+    other = _soil("soilnode-02", "DEMO-B2", "drain", "2026-12-16T11:00:00Z", "ev_000003")
+    f = nlp.estate_facts({"available": False}, {"available": False}, {"ok": True}, [older_lime, newer_ok, other])
+    assert f["soil_actions"] == [{"block": "DEMO-B2", "action": "drain"}]          # the block's newest is ok
+    f = nlp.estate_facts({"available": False}, {"available": False}, {"ok": True}, [newer_irr, older_lime])
+    assert f["soil_actions"] == [{"block": "DEMO-A1", "action": "irrigate"}]
+    # same captured_at: the later evidence ID wins
+    f = nlp.estate_facts({"available": False}, {"available": False}, {"ok": True}, [newer_irr, newer_ok])
+    assert f["soil_actions"] == [{"block": "DEMO-A1", "action": "irrigate"}]
+
+
+def test_p10b_m3_estate_summary_endpoint_with_two_devices():
+    c = TestClient(app)
+    _dry(c, seq=1)                                                        # soilnode-01 on DEMO-A1: irrigate
+    r = c.post("/api/v1/readings", headers={"X-Device-Id": "sim-01", "X-Device-Key": "demo-sim-key"},
+               json={"device_id": "sim-01", "seq": 1, "block_id": "DEMO-A1", "soil_moisture_pct": 22,
+                     "soil_ph": 5.0, "tds_ppm": 600, "soil_temp_c": 27.5})
+    assert r.status_code == 200, r.text
+    assert len(c.get("/api/v1/latest").json()["soil"]) == 2              # two devices on one block
+    t = c.get("/api/v1/summary/estate?llm=false").json()["text"]
+    assert "Soil actions: DEMO-A1 irrigate." in t and t.count("DEMO-A1 irrigate") == 1, t

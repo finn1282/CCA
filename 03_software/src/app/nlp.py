@@ -371,7 +371,21 @@ def template_estate(f: dict) -> str:
     return template({**f, "kind": "estate"})
 
 
+def _newest_per_block(soil: list[dict]) -> list[dict]:
+    """P10b-m-3: one soil recommendation per block, the newest (captured_at, then evidence ID), whatever the device.
+    Two devices on one block (soilnode-01 + the simulator's sim-01) gave "DEMO-A1 apply lime and DEMO-A1 apply lime";
+    an older non-ok reading from a second device no longer shows once the block's newest reading is ok."""
+    best: dict = {}
+    for s in soil:
+        b = s.get("block_id")
+        k = (s.get("captured_at") or "", s.get("evidence_id") or "")
+        if b not in best or k > best[b][0]:
+            best[b] = (k, s)
+    return [x for x in soil if best.get(x.get("block_id"), (None, None))[1] is x]
+
+
 def estate_facts(plan: dict, cascade: dict, chain: dict, soil: list[dict]) -> dict:
+    soil = _newest_per_block(soil)
     blocks = [b for b in plan.get("blocks", []) if b.get("bunches_at_risk")] if plan.get("available") else []
     flagged = ((cascade.get("stage1_satellite") or {}).get("flagged") or []) if cascade.get("available") else []
     # P3-m-1: device-supplied block IDs enter the facts only if they match the estate block pattern
