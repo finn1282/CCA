@@ -13,7 +13,7 @@
 | S0 Local pytest + smoke | ✅ | 2026-12-16 | `915 passed, 1 skipped` (15 s); `SMOKE TEST PASSED (all assertions)` |
 | EE Earth Engine M5 | ✅ | 2026-12-16 | Option B: mask covers the AOI, estate NDVI ≈ 0.75–0.85, one hazy dip (2026-09, 0.65). Option A (`EE_PROJECT=sawitsense`, default AOI 103.30/1.96, 24 months): latest month 2026-11; z: DEMO-A1 −2.81, B1 −3.74, C3 −1.69 flagged (≤ −1.5), C1 −1.1, rest > −1. Committed `3c65f16`. Drone tile is shown against DEMO-A1, which is flagged → cascade consistent |
 | Package (`make_package.sh`) | ✅ | 2026-12-16 | 26 MB, both models, both satellite files, `p3-d99 (git 3c65f16)`; no .env/secrets/db in the zip |
-| S1 Azure deploy | ✅ API / ⏳ dashboard view by stakeholder | 2026-12-16 | malaysiawest + southeastasia refused by subscription policy (allowed: japaneast, uaenorth, koreacentral, indiasouthcentral, australiaeast) → Japan East (D101). App settings per DEPLOY_AZURE §4, no LLM key. Deploy: CLI showed Kudu 504 but deployment log "Deployment successful", 0 errors. `/health` ok, cloud, `m1-effb0-0.2-colab`; `/meta` `p3-d99`, M1 PROVISIONAL; `/models` nlp `p3-d99 TEMPLATE`; `/screening` stage 1 source Sentinel-2 (EE), flagged B1, DEMO-A1, C3; no token → 403; wrong device key → 401; simulator acidic ×6 → `lime red` from seq 4; `/` 200 in 0.34 s |
+| S1 Azure deploy | ✅ | 2026-12-16 | malaysiawest + southeastasia refused by subscription policy (allowed: japaneast, uaenorth, koreacentral, indiasouthcentral, australiaeast) → Japan East (D101). App settings per DEPLOY_AZURE §4, no LLM key. Deploy: CLI showed Kudu 504 but deployment log "Deployment successful", 0 errors. `/health` ok, cloud, `m1-effb0-0.2-colab`; `/meta` `p3-d99`, M1 PROVISIONAL; `/models` nlp `p3-d99 TEMPLATE`; `/screening` stage 1 source Sentinel-2 (EE), flagged B1, DEMO-A1, C3; no token → 403; wrong device key → 401; simulator acidic ×6 → `lime red` from seq 4; `/` 200 in 0.34 s. Dashboard with token (headless Chromium screenshot, 1600 px): CLOUD, live, chain 9 intact, summaries TEMPLATE; chips M1 PROVISIONAL, M5 REAL DATA, M6/F2 SIMULATED; brief names B1, DEMO-A1, C3; DEMO-A1 LIME flow end to end; camera empty (until S4) |
 | S8 Grafilab key | ⏳ | | §4a check on a phone hotspot, then key in App Settings only |
 | S2–S4 devices → Azure | ⏳ | | With build coach, `HW_REMAINING.md` (R-03 TDS AO fix first) |
 | S5 Laptop failover drill | ⏳ | | |
@@ -22,6 +22,8 @@
 | S12 Hand to Lead | ⏳ | | |
 
 ## Open issues
+- Dashboard redesign: stakeholder collects wishes during S7, one batch to the Lead after S7 (D100 freeze); Software edits once, then pytest + smoke + rebuild + redeploy.
+- Browser tools: Playwright MCP timed out at session start, Chrome extension not connected; headless shell in `~/.cache/ms-playwright` works for screenshots.
 - Simulated test readings (ev_000001–ev_000009 + whatever follows) are in the Azure evidence log: reset per DEPLOY_AZURE §6a before rehearsal/demo, then redo the TDS baseline.
 - Doc nit: DEPLOY_AZURE §6 `--scenario acidic --count 3` expects `lime red`, but the simulator drifts 35 %/step from pH 5.0, so lime appears at reading 4–5 → `--count 6`.
 - `07_actual_build_vs_target.md` line 17 still says "Malaysia West if allowed, else Southeast Asia … not yet deployed" (pending stakeholder OK to edit).
@@ -30,5 +32,4 @@
 - Old Kaggle token was exposed earlier: revoke it if not done (Kaggle no longer used, D70).
 
 ## Next session
-- Stakeholder opens the dashboard `https://sawitsense-16696.azurewebsites.net/?token=<admin token>` and confirms panels load (closes S1).
-- Then S8 Grafilab (§4a on a phone hotspot → key in App Settings → expect `p3-d99 AI-PHRASED`), then devices with the build coach.
+- S8 Grafilab (§4a on a phone hotspot → key in App Settings → expect `p3-d99 AI-PHRASED`), then devices with the build coach.
