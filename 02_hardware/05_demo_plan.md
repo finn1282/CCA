@@ -6,9 +6,9 @@
 ## 1. Roles
 | Role | Who | Does |
 |---|---|---|
-| Presenter | [Member 5] | Speaks beats 1–5 and 8; presses the node's send button, pours the water, dips the probes, holds the FFB print |
-| Operator | [Member 3] | Laptop: advances beats, clicks Capture and the heat-map slider, narrates beats 6–7, calls fallbacks (F/O/S/U, `REHEARSAL.md` §4) |
-| Cups | [Member 4] | Stands by the cups: rinses the probes and holds the PLAIN cup ready, so [Member 5] only dips and presses |
+| Presenter | [Member 3] (demo 0:00–1:45), then [Member 4] (1:45–2:45) | [Member 3] speaks the soil beats, presses the node's send button, pours the water, dips the probes; [Member 4] takes over after the camera beat (crew → Screening → Evidence) (D109) |
+| Operator | [Member 2] | Laptop: advances beats, does every dashboard click (Capture, heat-map slider, Tamper/Undo), calls fallbacks (F/O/S/U, `REHEARSAL.md` §4) |
+| Cups + FFB print | [Member 1] | Stands by the cups: rinses the probes, holds the PLAIN cup ready and puts the FFB print under the camera, so [Member 3] only dips and presses |
 
 ## 2. Script (demo-relative time; master clock = 7:30 + t)
 Hardware beats in **bold**; lines are in `SCRIPT.md` scene 8 (the presenter says those, not this table).
@@ -18,7 +18,7 @@ Hardware beats in **bold**; lines are in `SCRIPT.md` scene 8 (the presenter says
 | 0:00 | 1 Header + map | — (pot dry, probes + DS18B20 in **REFERENCE**, start state D-10) | Model chips, estate map, NDVI layer |
 | **0:25** | **2 Dry pot** | Press the node's send button | Red LED, OLED **IRRIGATE** "moist 24%<30%" (only rule firing: pH OK, TDS ≈ baseline); dashboard decision flow: reading → rule → tree → IRRIGATE + counterfactual → summary → hash |
 | **0:50** | **3 Water** | Pour ~100 mL water, press send | Moisture rises → **OK, green**; new dot on the timeline, new hash link |
-| **1:05** | **4 PLAIN cup** | [Member 4] hands over the PLAIN cup (distilled water); probes + DS18B20 in, press send | TDS < 0.7 × baseline → amber **FERTILISE**, labelled **SIMULATED agronomy**. "Skip the next round after fertilising" is **said only** (no NUTRIENT cup) |
+| **1:05** | **4 PLAIN cup** | [Member 1] hands over the PLAIN cup (distilled water); probes + DS18B20 in, press send | TDS < 0.7 × baseline → amber **FERTILISE**, labelled **SIMULATED agronomy**. "Skip the next round after fertilising" is **said only** (no NUTRIENT cup) |
 | **1:20** | **5 Camera** | Hold the A5 print of a **D1 held-out test photo** under the ESP32-CAM; operator clicks **Capture**, slides heat-map opacity | Grade + confidence + heat-map; **no accuracy figure** (D51); spoken: public Indonesian dataset, provisional for Malaysian bunches (D85) |
 | 1:45 | 6 Crew | — | Crew allocation (simulated) |
 | 2:00 | 7 Cascade | — | NDVI → drone tile → ground-check list |
@@ -42,7 +42,7 @@ Hardware beats in **bold**; lines are in `SCRIPT.md` scene 8 (the presenter says
 | 15 min | Table layout (`02_system_design.md` §7); power bank → soil node; laptop USB → CAM |
 | 10 min | Both nodes joined (OLED network page shows IP and **CLOUD**; CAM Serial shows IP) |
 | 8 min | **TDS baseline (pre-demo calibration, still needed):** probes in **REFERENCE** → set the TDS baseline in the dashboard calibration panel (`04_calibration.md` §3). FERTILISE fires only against this baseline (< 0.7 ×), so without it the PLAIN beat shows nothing. Dip-check PLAIN (FERTILISE at 15 s), rinse, probes back to REFERENCE. CAM framing with `/preview` |
-| 5 min | Dry soil check (IRRIGATE only showing); probes rinsed and in REFERENCE; PLAIN cup with [Member 4]; D1 print by the camera stand |
+| 5 min | Dry soil check (IRRIGATE only showing); probes rinsed and in REFERENCE; PLAIN cup with [Member 1]; D1 print by the camera stand |
 
 ### 4a. Camera photo (D85)
 - Use only **D1 (Indonesian) photos from the model's held-out test split**, never training/validation and **not D2 FFBtest** photos (the shipped M1 grades D2 poorly). Pick them with `03_software/training/ripeness/d1_test_photos.py` (must print `OK: counts match the shipped model's test split`; steps in `03_software/06_implementation_guide_beginner.md` §9).
