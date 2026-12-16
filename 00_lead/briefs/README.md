@@ -24,6 +24,7 @@ subagents belong to the session that started them and cannot be resumed from ano
 | `hardware_sim.md` | Hardware: 3D assembly viewer + Wokwi simulation (D60) | On request (done once; relaunch to resume) |
 | `build_coach.md` | Hands-on hardware build coach for the stakeholder (keeps `00_lead/build_log.md`, D62) | When the stakeholder is building |
 | `software_coach.md` | Hands-on backend/cloud/AI setup coach for the stakeholder (keeps `00_lead/software_log.md`, D65) | When the stakeholder sets up the backend |
+| `design.md` | UI/UX Design: modern interactive dashboard design + static prototype in `08_design/` (D104) | On request |
 | `educator.md` | Project educator / tutor for the stakeholder (keeps `00_lead/learning_log.md`) | Any time the stakeholder wants to learn |
 
 Shared rules for every member live in `00_lead/PROJECT_PLAN.md` (working rules, citations, git, PLAN.md/proposals).
