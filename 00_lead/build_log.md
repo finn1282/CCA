@@ -33,7 +33,8 @@
 | R-12 TDS baseline (D117 two cups) | ✅ | 2026-12-17 | REFERENCE = tap water + fertiliser: TDS 510–520 ppm, pH 8.1–8.2, moisture 56–58 % → **WATCH** (pH > 6.5). Baseline **514.6 ppm**, margin 0.30, saved 01:39 |
 | R-13 PLAIN check (tap water) | ✅ | 2026-12-17 | First reading after dip (~10 s): 123 ppm → **FERTILISE**; then 54–70 ppm, pH 6.3–8.3 (never < 4.0), FERTILISE held 4 min. Tap water alone ≈ pH 7.5–8 → REFERENCE pH 8.1 is the water, not the probe |
 | B-16 button | ⏳ | 2026-12-17 | Short press during R-13 gave no extra off-cycle reading on Azure (10 s rhythm unchanged); check `[read]` in Serial Monitor |
-| Demo run · other B-tests | ⏳ | | |
+| D Demo run (step 5, 17 Dec) | ✅ functional; timing **not confirmed** | 2026-12-17 | Stakeholder: "the demo works good". Azure records (local time): 01:52:13 IRRIGATE (moist 7.9 %) → 01:53:17 human review → 01:53:33 WATCH after water (moist 52 %, pH 8.2, D117 option A) → 01:54:29 ripeness via `upload.sh` (`1_ripe_FullyRipe1032.jpg`): RIPE 0.999, heat-map, "Harvest this round" → 01:55:24 Ganoderma screening run → 01:56:33 FERTILISE (tap water 54.6 ppm) → 01:57:25 back in REFERENCE, WATCH (515 ppm). Evidence chain 161/161 intact. Deviations: PLAIN beat done after camera + screening (dry → PLAIN 4:20, vs 0:40 planned); at the dry beat the probes were in tap water, not REFERENCE (masked by IRRIGATE). Stopwatch total not yet reported (target ≤ 2:45) |
+| Other B-tests | ⏳ | | |
 
 ## Open issues
 - **D117 option A (stakeholder, 17 Dec):** REFERENCE pH 8.1 accepted. On stage the water beat goes IRRIGATE → **WATCH (amber, pH > 6.5)**, not OK/green as `05_demo_plan.md` §2 says; the speaker says "watch: pH above 6.5". Presentation (SCRIPT.md / water beat) to align.
@@ -47,7 +48,7 @@
 - Viewer not visually re-checked since commit 1a96a39. Ask the stakeholder whether the holes in `sim3d/` match their boards.
 
 ## Handoff to the Lead (17 Dec, 01:5x, build coach)
-Status: steps 1–3 of tonight's test pass (soil node on Azure, TDS baseline, PLAIN cup). The full demo run (step 5) is **not yet done**; the run sheet given to the stakeholder follows `05_demo_plan.md` §2 + `SCRIPT.md` scene 8. Changes for the Lead to make or dispatch:
+Status: steps 1–3 of tonight's test pass (soil node on Azure, TDS baseline, PLAIN cup). The full demo run (step 5) **worked end to end** (see the D row above; beat order and timing still to confirm); the run sheet given to the stakeholder follows `05_demo_plan.md` §2 + `SCRIPT.md` scene 8. Changes for the Lead to make or dispatch:
 1. **Camera beat = photo upload, not the ESP32-CAM** (stakeholder decision tonight; D113 fallback made the plan). Command: `cd ~/sawitsense_demo_photos && ./upload.sh 1_ripe_FullyRipe1032.jpg` (posts a D1 held-out photo to `/api/v1/infer/ripeness` as `cam-01`; key read from `~/secrets.txt`, not printed; folder is outside the repo). Needs a DECISIONS row, and updates to `05_demo_plan.md` §2 beat 5 / roles (M1 no longer lays a print under the camera; M2 runs the command instead of clicking Capture), `SCRIPT.md` 1:20 (say it is an uploaded test photo, per D113), `HW_REMAINING.md` R-16/R-17 (camera hardware tests not run). Cam `secrets.h` is filled but the board was not re-uploaded.
 2. **D117 two cups + option A:** `SCRIPT.md:58` (0:50 water beat) says "The advice clears" — with REFERENCE pH 8.1 the screen shows **WATCH (amber)** after watering; M3 adds "only a pH watch is left: the water is above pH 6.5" (or the stakeholder acidifies REFERENCE later and re-sets the baseline).
 3. **HW Verification alignment to D117:** `HW_REMAINING.md` R-12/R-13/R-14 and `TEST_PLAN.md` B-09/B-19 still say pot leachate / distilled water / NUTRIENT cup; `sim3d/app.js` mentions distilled water.
