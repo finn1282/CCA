@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SawitSense Console</title>
+<link rel="icon" href="data:,">
 <script>/* theme before first paint: ?theme= wins, then the saved choice */
   (function () { var q = new URLSearchParams(location.search).get("theme"), s = null; try { s = localStorage.getItem("sawit-theme"); } catch (e) {}
     document.documentElement.dataset.theme = q === "light" || q === "dark" ? q : s || "dark"; })();</script>
@@ -118,7 +119,7 @@
         <div id="flow" class="flow"><p class="muted">Waiting for the first decision…</p></div>
       </section>
       <!-- D2 soil series -->
-      <section class="card" id="soil-card">
+      <section class="card" id="soil-card" title="Bands = INTERFACES §4 thresholds (green ok, amber watch, red act now; hatched pH 5.5-6.5 = above the typical range, still ok). TDS band = calibrated baseline ± margin. Dashed lines = action changed. Hollow points = buffered replays.">
         <div class="ch"><h2>Soil series</h2><span class="sub" id="soil-series-dev">last 60 readings</span></div>
         <div class="charts4">
           <div class="chart-box"><div class="chart-wrap"><canvas id="ch-moist" aria-label="Soil moisture chart"></canvas></div></div>
