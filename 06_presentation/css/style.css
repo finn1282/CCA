@@ -126,7 +126,7 @@ h2 { font-size: 64px; }
 .estate.m-manual .crown { fill: #3f6a4c; }
 
 .mapwrap { position: relative; }
-.sticker { position: absolute; background: var(--soil); color: #fff5e0; font-size: 26px; font-weight: 700; padding: 8px 18px; border-radius: 10px;
+.sticker { white-space: nowrap; position: absolute; background: var(--soil); color: #fff5e0; font-size: 26px; font-weight: 700; padding: 8px 18px; border-radius: 10px;
   box-shadow: var(--shadow); transform: rotate(-3deg); }
 .sticker:nth-child(odd) { transform: rotate(2deg); }
 

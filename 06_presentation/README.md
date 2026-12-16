@@ -35,12 +35,12 @@ cd 06_presentation && python -m http.server 8080      # open http://localhost:80
 | `js/main.js` | Scene engine, keyboard, estate map, architecture, risks, demo embed + fallbacks, evidence chain, presenter sync |
 | `js/sha256.js` | Own SHA-256 implementation (self-tested at load) |
 | `img/still-*.jpg` | Rehearsal screenshots of the five dashboard views (from `03_software/docs/screenshots/` + one local run), shown only when the dashboard is unreachable, labelled "not live" |
-| `screenshots/` | Headless check of the deck (D109): a few scenes at 1280×720 and 1920×1080 |
+| `screenshots/` | Headless check of the deck (D109): a few scenes at 1280×720 and 1920×1080 (the 1920 ones saved at 1280 px width, `-at1280w`) |
 | `STORYBOARD.md` | Approved storyboard v2 + changelog |
 | `SCRIPT.md` | Word-for-word script for 4 speakers with timings, handover lines + Q&A bank with a primary answerer per area |
 | `REHEARSAL.md` | Run-of-show, hosting (Azure primary, laptop backup, one backend at a time), setup checklist, fallback drill, visual check list |
 
-No third-party libraries, no CDN, no web fonts. The only network calls go to the configured dashboard (iframe + `/api/v1/health`). The folder stays under 1.5 MB (stills and check screenshots included). The one console message without a token file is the expected 404 for the optional `config.local.js`.
+No third-party libraries, no CDN, no web fonts. The only network calls go to the configured dashboard (iframe + `/api/v1/health`). The folder is about 1.6 MB with the stills (~550 KB) and the check screenshots (~0.9 MB, safe to delete before packaging). The one console message without a token file is the expected 404 for the optional `config.local.js`.
 
 ## Rules followed
 D19 problem order · figures as in the submitted REPORT_FINAL.docx · Azure as the chosen platform with no comparison on slides (D48; scores only in Q&A, report wording) · D57 residency wording (Event Grid MQTT, no IoT Hub) · no ripeness-model accuracy figure and no metric numbers from our models (D51, S-27) · no Kaggle/student/price talk (D20/D23) · hardware only in the demo · Harvard in-text citations on every scene (D11) · no large downloads (D43) · browser checks limited to our own localhost pages (D52/D53).
