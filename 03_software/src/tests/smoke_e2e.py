@@ -130,7 +130,7 @@ else:
     st, dr = req("POST", "/api/v1/infer/drone", {"tile": "no_such_tile"})
     check("drone without model/tile → 503 or 404", st in (503, 404), (st, dr))
 
-for path in ("/", "/harvester", "/static/app.js", "/static/vendor/chart.umd.min.js"):
+for path in ("/", "/harvester", "/static/app.js", "/static/api.js", "/static/style.css", "/static/vendor/chart.umd.min.js"):
     st, _ = req("GET", path)
     check(f"GET {path} 200", st == 200)
 

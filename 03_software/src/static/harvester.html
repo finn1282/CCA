@@ -1,45 +1,57 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SawitSense Harvester</title>
+<link rel="icon" href="data:,">
+<script>(function () { var q = new URLSearchParams(location.search).get("theme"); if (q === "dark" || q === "light") document.documentElement.dataset.theme = q; })();</script>
 <link rel="stylesheet" href="/static/style.css">
 <style>
-  .job { border: 1px solid var(--line); border-left: 6px solid var(--green); border-radius: 8px; padding: 10px 12px; margin: 10px 0; background: var(--card); }
-  .job.partial { border-left-color: var(--amber); } .job.deferred { border-left-color: var(--red); opacity: .7; }
-  .big { font-size: 22px; font-weight: 800; } main { max-width: 520px; margin: 0 auto; padding: 8px 16px; }
+  /* mobile harvest-round view: light by default (outdoor sunlight), one column, big touch targets */
+  html { font-size: 17px; } body { min-height: 100vh; }
+  .hv-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: .6rem; padding: .8rem 1rem; background: var(--rail); border-bottom: 1px solid var(--line); }
+  .hv-top b { font-size: 1.25rem; } .hv-top .sub { color: var(--muted); font-size: .9rem; }
+  main { max-width: 34rem; margin: 0 auto; padding: .8rem 1rem 2rem; display: grid; gap: .7rem; }
+  .job { display: grid; grid-template-columns: 2.6rem 1fr; gap: .2rem .7rem; align-items: center; padding: .8rem .9rem; border-radius: var(--r-lg);
+         background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--ok); box-shadow: var(--shadow); }
+  .job.partial { border-left-color: var(--watch); } .job.deferred { border-left-color: var(--act); }
+  .job .n { grid-row: span 2; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--ink); color: var(--surface); font-weight: 900; font-size: 1.1rem; }
+  .job .t { font-size: 1.25rem; font-weight: 850; display: flex; justify-content: space-between; gap: .5rem; align-items: center; }
+  .job .d { color: var(--ink-2); font-size: .95rem; }
+  .job .s { grid-column: 2; font-size: .9rem; font-weight: 700; }
+  .job.covered .s { color: var(--ok); } .job.partial .s { color: var(--watch); } .job.deferred .s { color: var(--act); }
 </style>
 </head>
 <body>
-<header class="top"><div class="brand"><span class="logo">◉</span> SawitSense <small>Today's harvest round</small></div></header>
+<header class="hv-top"><b>SawitSense</b><span class="sub">Today's harvest round</span><span style="margin-left:auto" class="lab SIMULATED">SIMULATED estate</span></header>
 <main>
-  <p class="small muted">Mobile view for harvest mandores (SIMULATED estate data). Target design: native harvester app with BM / Bahasa Indonesia / Nepali text.</p>
-  <div id="ripe" class="card small"></div>
+  <p class="note" style="margin:0">Mobile view for harvest mandores. Target design: native harvester app with BM / Bahasa Indonesia / Nepali text.</p>
+  <div id="ripe" class="card"><div class="skel" style="height:2.4rem"></div></div>
   <div id="jobs"></div>
 </main>
+<script>window.SAWIT_CONFIG = { live: true };</script>
+<script src="/static/api.js"></script>
 <script>
 (async () => {
-  const TOKEN = new URLSearchParams(location.search).get("token") || "";
-  const opt = { headers: TOKEN ? { "X-Admin-Token": TOKEN } : {} };
+  const A = window.SawitAPI, $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let h, l;
   try {
-    h = await (await fetch("/api/v1/harvest/plan", opt)).json();
-    l = await (await fetch("/api/v1/latest", opt)).json();
+    h = await A.get("/harvest/plan"); l = await A.get("/latest");
     if (!h.blocks) throw new Error(h.detail || "no plan");
   } catch (e) {
-    document.getElementById("ripe").textContent = "Offline — cannot reach SawitSense (" + e.message + "). Pull to refresh.";
-    return;
+    $("ripe").innerHTML = `<b class="act-txt">▲ Offline</b>: cannot reach SawitSense (${esc(e.message)}). Pull to refresh.`; $("jobs").innerHTML = ""; return;
   }
-  if (l.ripeness) document.getElementById("ripe").innerHTML =
-    `Latest bunch check (${l.ripeness.block_id}): <b>${l.ripeness.label}</b> — ${l.ripeness.harvest_advice}`;
-  else document.getElementById("ripe").textContent = "No bunch photo graded yet today.";
-  document.getElementById("jobs").innerHTML = h.blocks.map((b, i) => `
-    <div class="job ${b.status}">
-      <div class="big">${i + 1}. Block ${b.block_id}</div>
-      <div>${b.assigned_harvesters} harvester(s) · ~${b.ripe_bunches_est} ripe bunches · ${Math.round(b.overripe_share * 100)}% over-ripe risk</div>
-      <div class="small muted">${b.status === "covered" ? "Fully covered" : b.status === "partial" ? b.bunches_at_risk + " bunches left for next round" : "Deferred — no crew left"}</div>
-    </div>`).join("");
+  const r = l.ripeness;
+  $("ripe").innerHTML = r ? `<div class="kicker">Latest bunch check · ${esc(r.block_id)}</div><div style="font-size:1.4rem;font-weight:900;text-transform:uppercase">${esc(r.label)}${r.needs_review ? ' <span class="flag" style="font-size:.9rem;text-transform:none">⚑ grader check</span>' : ""}</div><div>${esc(r.harvest_advice)}</div>`
+    : "No bunch photo graded yet today.";
+  const ST = { covered: "✓ Fully covered", partial: (b) => `◆ ${b.bunches_at_risk} bunches left for next round`, deferred: "▲ Deferred: no crew left" };
+  $("jobs").innerHTML = h.blocks.map((b, i) => `
+    <div class="job ${esc(b.status)}"><span class="n">${i + 1}</span>
+      <div class="t"><span>Block ${esc(b.block_id)}</span><span class="muted" style="font-size:.95rem;font-weight:700">${b.assigned_harvesters} crew</span></div>
+      <div class="d">${b.assigned_harvesters} harvester(s) · ~${b.ripe_bunches_est} ripe bunches · ${Math.round(b.overripe_share * 100)}% over-ripe risk</div>
+      <div class="s">${typeof ST[b.status] === "function" ? ST[b.status](b) : ST[b.status] || esc(b.status)}</div></div>`).join("");
 })();
 </script>
 </body>
