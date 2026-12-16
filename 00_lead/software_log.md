@@ -35,3 +35,9 @@
 ## Next session
 - **First: scale back to B1** (`az appservice plan update -g sawitsense-rg -n sawitsense-plan --sku B1` + `az webapp config set -g sawitsense-rg -n sawitsense-16696 --always-on true`), check `/api/v1/health`.
 - Without hardware: S7 dashboard walk-through on Azure with the simulator (collect design wishes into the change list); optional laptop-backup `.env`. With hardware: S2–S4 devices → Azure with the build coach (`HW_REMAINING.md`, R-03 TDS AO fix first); `secrets.h` keys = the ones in `~/secrets.txt`.
+
+## For the Lead (session 16 Dec, software coach)
+- Done: S0, Earth Engine (real Sentinel-2, flagged DEMO-A1/B1/C3), package from `3c65f16`, S1 Azure (`sawitsense-16696`, **Japan East**, D101), S8 Grafilab key live (AI-PHRASED; D102 max_tokens 1500 / timeout 12 s). Azure parked on F1.
+- Decisions needing the Lead's eye: D101 (demo region ≠ report region; `07_actual_build_vs_target.md` line 17 left unedited at the stakeholder's request), D102 (two LLM defaults overridden in App Settings).
+- `00_lead/software_change_requests.md`: batch for Software after S7 (NLP wording #1 needs SW Verification; #2–#4 small). Code freeze (D100) unchanged; no application code was changed this session.
+- Waiting on hardware: S2–S4, S5; then S7, S11 rehearsal (evidence reset §6a first).
