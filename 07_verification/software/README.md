@@ -1,6 +1,14 @@
 # 07_verification/software: README
 
 ## Status
+**D70 pass 10a (D104 Phase A: NLP labelled layout, reasoning effort, change list #2–#4) is complete (16 Dec 2026, `PASS_D70_P10a.md`).** Code at `042bf02` (`PROMPT_VERSION p4-d104`).
+- Owner pytest **1004 pass + 1 opt-in skip**. Smoke **passed** (port 8896).
+- Old must-reject sets rebuilt for the labelled layout (each reply checked as written AND with the fixed labels inserted): **122/122 rejected** (p8 94 + p9 28), p7 78/78, 0/44 possible-harm accepted. Fresh D104 attack: 95 cases, **74/74 must-reject rejected, 0 leaks**; 3 accepted possible-harm cases = P10a-m-1 (trailing "on the estate", minor, not new in D104).
+- False rejects: new natural set 0/26; live Grafilab 17/18 accepted (1.0–1.4 s). Case-fitting sweep: 754 accepted contexts, 0 ID / acronym / status-word changes.
+- Reasoning effort / 400 retry / `length` / `grafilab_check` vs a fake server: 38/38 (P10a-m-2: any 400 disables `minimal` for good and invisibly; P10a-m-3: `grafilab_check` step 3 still says "accepted" on a cut-off reply).
+- **Verdict:** (a) Phase A NLP **safe to deploy: yes**; minors only. Pass 10b (dashboard labels) after Phase B.
+
+Earlier status (D70 pass 9):
 **D70 pass 9 (D99 minors recheck) is complete (15 Dec 2026, `PASS_D70_P9.md`).** Code at `d92d98a` (Software's D99 commits a6cd612…d92d98a).
 - Owner pytest **915 pass + 1 opt-in skip**. Smoke **passed**. Transport 23/23.
 - P8-m-1 fixed (15 → 1 accepted possible-harm cases in p8; ellipsis residual P9-m-1). P8-m-2 fixed (`p3-d99` in `/meta` and `/models`, no secrets; §4b order right). P8-m-3 fixed (per-kind lead-ins; 27 % safe false rejects).
@@ -105,9 +113,11 @@ Results:
 - **Dashboard:** checked visually in the browser (D53, own tab, closed afterwards). Everything renders, Verify chain ✔, and "offline" shows when the backend stops.
 
 ## Latest pass
-`PASS_D70_P8.md` (D98 recheck). Before it: `PASS_D70_P7.md` (D97 placeholder-lock recheck), `PASS_D70_P6.md` (P5 recheck + slot-binding attack + GEE v1_2), `PASS_D70_P5.md` (P4 recheck + D93 GEE static check), `PASS_D70_P4.md` (P3 recheck + pre-deploy gate), `PASS_D70_P3.md` (Phase 3 verification), `PASS_D70_P1.md` (Phase 1 code review, partial), `PASS_D70_PLAN.md` (plan review). Latest test pass: `PASS_3_REPORT.md`. Earlier passes: `PASS_2_REPORT.md`, `PASS_1_REPORT.md`.
+`PASS_D70_P10a.md` (D104 Phase A). Before it: `PASS_D70_P9.md` (D99 minors), `PASS_D70_P8.md` (D98 recheck), `PASS_D70_P7.md` (D97 placeholder-lock recheck), `PASS_D70_P6.md` (P5 recheck + slot-binding attack + GEE v1_2), `PASS_D70_P5.md` (P4 recheck + D93 GEE static check), `PASS_D70_P4.md` (P3 recheck + pre-deploy gate), `PASS_D70_P3.md` (Phase 3 verification), `PASS_D70_P1.md` (Phase 1 code review, partial), `PASS_D70_PLAN.md` (plan review). Latest test pass: `PASS_3_REPORT.md`. Earlier passes: `PASS_2_REPORT.md`, `PASS_1_REPORT.md`.
 
 ## Open defects
+**Pass 10a (PASS_D70_P10a):** minors only. P10a-m-1 (`nlp.py` the gap after the last token takes the general connectives incl. "estate": "Block DEMO-A1: no action needed on the estate"), P10a-m-2 (`nlp.py:889–896` any HTTP 400 sets `effort_refused` for the process lifetime; not shown in `/models`), P10a-m-3 (`grafilab_check.py:242–253` cut-off reply still checked and reported "accepted"). P9-m-1 and P9-m-2 fixed. Rerun: `python tests/p10_labelled.py <src>`, `python tests/p10_effort.py <src> 8884`.
+
 **Pass 8 (PASS_D70_P8):** minors only.
 - P8-m-1: an open fact (the "Reason:" list, the counterfactual's "if" clause, the "Soil actions:" list) can be continued by the next fact with `;` / "and" / "plus" / "with" / ":" / "(". The 05 sentence "cannot state a cause" overstates. Fix: keep the template's sentence breaks.
 - P8-m-2: `PROMPT_VERSION` is still `p2-tokens` (same cache keys; the deployed version cannot be checked), and §4b does not require a redeploy from HEAD before the key.
