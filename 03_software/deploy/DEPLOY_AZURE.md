@@ -189,7 +189,7 @@ Then restart at once so the app opens a new, empty file (until the restart it ma
 az webapp restart -g $RG -n $APP
 curl -s -H "X-Admin-Token: $ADMIN_TOKEN" "$URL/api/v1/evidence/verify"     # expect "checked":0 (or a small number once devices post)
 ```
-Alternative without the CLI: `https://<app-name>.scm.azurewebsites.net` (Kudu, same Azure login) → **Bash** or **File manager** → `/home/data`, rename the same files, then portal → **Overview → Restart**. The old log stays in `old-<time>/` for the after-demo backup (§3); delete it afterwards if not needed. Re-run the TDS calibration (06 §5) after a reset, because the baseline lives in the same database.
+Alternative without the CLI: `https://<app-name>.scm.azurewebsites.net` (Kudu, same Azure login) → **Bash** or **File manager** → `/home/data`, rename the same files, then portal → **Overview → Restart**. The old log stays in `old-<time>/` for the after-demo backup (§3); delete it afterwards if not needed. Re-run the TDS calibration (06 §5) after a reset, because the baseline lives in the same database. **Wait until `/evidence/verify` shows `"checked":0` before re-calibrating:** the old container keeps writing to the moved file for ~2 min after `az webapp restart` (17 Dec reset). To keep a baseline you already set, read it first with `GET /api/v1/devices/<id>/calibration` and POST the same `tds_baseline_ppm` / `tds_margin` / `cal_id` back once the new log is empty.
 
 ## 7. Point the devices at the cloud (S-29: prove this end-to-end first)
 In each `secrets.h` (git-ignored; see `02_hardware/firmware/*/secrets.h.example`):
