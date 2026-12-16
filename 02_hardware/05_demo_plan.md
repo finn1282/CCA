@@ -18,7 +18,7 @@ Hardware beats in **bold**; lines are in `SCRIPT.md` scene 8 (the presenter says
 | 0:00 | 1 Header + map | — (pot dry, probes + DS18B20 in **REFERENCE**, start state D-10) | Model chips, estate map, NDVI layer |
 | **0:25** | **2 Dry pot** | Press the node's send button | Red LED, OLED **IRRIGATE** "moist 24%<30%" (only rule firing: pH OK, TDS ≈ baseline); dashboard decision flow: reading → rule → tree → IRRIGATE + counterfactual → summary → hash |
 | **0:50** | **3 Water** | Pour ~100 mL water, press send | Moisture rises → **OK, green**; new dot on the timeline, new hash link |
-| **1:05** | **4 PLAIN cup** | [Member 1] hands over the PLAIN cup (distilled water); probes + DS18B20 in, press send | TDS < 0.7 × baseline → amber **FERTILISE**, labelled **SIMULATED agronomy**. "Skip the next round after fertilising" is **said only** (no NUTRIENT cup) |
+| **1:05** | **4 PLAIN cup** | [Member 1] hands over the PLAIN cup (tap water, D117); probes + DS18B20 in, press send | TDS < 0.7 × baseline → amber **FERTILISE**, labelled **SIMULATED agronomy**. "Skip the next round after fertilising" is **said only** (no NUTRIENT cup) |
 | **1:20** | **5 Camera** | Hold the A5 print of a **D1 held-out test photo** under the ESP32-CAM; operator clicks **Capture**, slides heat-map opacity | Grade + confidence + heat-map; **no accuracy figure** (D51); spoken: public Indonesian dataset, provisional for Malaysian bunches (D85) |
 | 1:45 | 6 Crew | — | Crew allocation (simulated) |
 | 2:00 | 7 Cascade | — | NDVI → drone tile → ground-check list |
@@ -37,7 +37,7 @@ Hardware beats in **bold**; lines are in `SCRIPT.md` scene 8 (the presenter says
 | T− | Task |
 |---|---|
 | Day before | Full rehearsal on the **same phone hotspot**, power and projector, against the Azure URL (`REHEARSAL.md` §3); calibrate moisture; charge power bank + phone. Pick and pre-check the **D1 test photos** (§4a) |
-| Morning | pH two-point calibration (`04_calibration.md` §2), set `cal_id`; prepare cups (fresh buffers, REFERENCE from pot leachate, PLAIN = distilled water) |
+| Morning | pH two-point calibration (`04_calibration.md` §2), set `cal_id`; prepare cups (fresh buffers; REFERENCE = tap water + fertiliser, PLAIN = tap water from a bottle brought from the same tap, D117) |
 | 30 min | Azure `GET /api/v1/health` green; start the laptop backup with the same `SAWIT_DEVICE_KEYS`; laptop and both devices on the hotspot; 3 warm-up readings + one Capture against Azure (first calls load the models) |
 | 15 min | Table layout (`02_system_design.md` §7); power bank → soil node; laptop USB → CAM |
 | 10 min | Both nodes joined (OLED network page shows IP and **CLOUD**; CAM Serial shows IP) |
@@ -68,16 +68,16 @@ No recorded-video fallback (D48): if everything fails, finish the beats verbally
 - [ ] Laptop backup started with the same `SAWIT_DEVICE_KEYS` as Azure; dashboard opened on Azure only
 - [ ] Power bank stays on ≥ 15 min at node load (auto-off test); laptop sleep off, USB ports stay powered
 - [ ] pH calibrated today, `cal show` slope 0.16–0.19 V/pH, `cal_id` = today
-- [ ] REFERENCE cup made from **pot leachate** (not tap water); **TDS baseline set from it**
-- [ ] pH check 1: REFERENCE reads **4.2–6.5** (OK, green — else WATCH spoils the water beat)
+- [ ] REFERENCE cup = **tap water + fertiliser** (D117); **TDS baseline set from it**
+- [ ] pH check 1: REFERENCE reads **4.2–6.5** (OK, green). If it reads > 6.5 (WATCH, amber), the start state is amber: the 17 Dec test records the reading and the choice (accept, or acidify/change REFERENCE) in `build_log.md` (D117)
 - [ ] pH check 2: PLAIN reads **not below 4.0 at 15 s** after dipping (stage timing; else LIME outranks FERTILISE)
 - [ ] PLAIN reads < baseline × 0.7 → FERTILISE
 - [ ] Start state: pot dry (< 30 %), probes in REFERENCE, OLED shows IRRIGATE only
-- [ ] Cups labelled and filled (REFERENCE, PLAIN, RINSE); paper towels; tray
+- [ ] Cups labelled and filled (REFERENCE, PLAIN); rinse under the tap / water bottle, never in PLAIN; paper towels; tray
 - [ ] D1 held-out test print(s) (§4a), pre-checked through `/infer`; attribution on the back; original file on the laptop
 - [ ] CAM framing checked with `/preview` (about 30 cm; 25–40 cm works)
 - [ ] No analog wire on an ADC2 pin; pH pin ≤ 3.1 V (Verification checks [ESPFAQ] [RAW-PH])
 
 ## 7. Optional / rehearsal only (not on stage)
-- **NUTRIENT cup** (≈ ½ teaspoon NPK in 250 mL, `04_calibration.md` §3): dip at rehearsal → must show **SKIP FERTILISER** (> 1.3 × baseline). Proves the "skip after fertilising" rule the presenter only says aloud (TEST_PLAN B-09). Not on the stage table in the D70 demo.
+- ~~**NUTRIENT cup**~~: dropped (D117, two cups only). The "skip after fertilising" rule is said aloud only; TEST_PLAN B-09 is not run on hardware.
 - **Acidic cup** → red **LIME** "pH 3.8<4.0": rehearsal check only (no lime beat since D48).

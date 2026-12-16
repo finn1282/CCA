@@ -7,7 +7,7 @@
 ## 0. Before you start
 - Do the pH divider check **first** (§2.1), before the pH board's PO wire touches the ESP32.
 - Room temperature, DS18B20 connected (it gives the buffer/solution temperature).
-- Cups: `BUFFER 6.86`, `BUFFER 4.01`, `RINSE` (distilled water), and the TDS cups `REFERENCE`, `PLAIN`, `NUTRIENT` (§3). On stage only REFERENCE (start state + baseline) and PLAIN are used; NUTRIENT is a rehearsal check (D89).
+- Cups: `BUFFER 6.86`, `BUFFER 4.01`, `RINSE` (distilled water), and the two TDS cups `REFERENCE` (fertiliser water) and `PLAIN` (tap water) (§3, D117). Both are used on stage: REFERENCE = start state + baseline, PLAIN = the FERTILISE beat. The NUTRIENT cup is dropped (D117).
 - Buffer sachets: dissolve each in the stated volume (usually 250 mL) of distilled water; label with today's date. Use them the same day.
 
 ## 1. Capacitive moisture (two-point: dry / wet) [DFR-SEN0193]
@@ -58,15 +58,16 @@ TDS    = (133.42·V_comp³ − 255.86·V_comp² + 857.39·V_comp) × 0.5 × K
 - T comes from the DS18B20 **in the same cup** (move the probe there for TDS/pH steps). If DS18B20 fails, 25 °C is used and `soil_temp_c` is sent as `null`.
 - **K (cell constant)**: if you have a known solution or a reference TDS pen, read it and set `cal tdsk <K>` with K = reference ÷ displayed (default 1.0). Otherwise leave 1.0 — the demo rules are **relative to a baseline**, so absolute accuracy is not needed.
 - **Baseline for the fertilise rules (INTERFACES §4):** owned by the backend. On the day:
-  Three cups (Verification D-01 — a cup used to *set* the baseline can never trigger a rule against it):
+  Two cups (D117; stakeholder has only tap water and fertiliser on hand. Verification D-01 still holds: the cup used to *set* the baseline never has to trigger a rule against it):
   | Cup | Contents | Role | Must read |
   |---|---|---|---|
-  | `REFERENCE` | **Pot leachate** (water poured through the pot, collected underneath — not tap water, which can read pH > 6.5) + a **small pinch** of NPK, ~250 mL | Sets the baseline ("adequately fertilised block") | = baseline **and pH 4.2–6.5** (OK) |
-  | `PLAIN` | Distilled water | "Nutrient-depleted block" → `fertilise` | **< 0.7 × baseline**, pH **not below 4.0** (else LIME outranks FERTILISE) |
-  | `NUTRIENT` *(optional, rehearsal only — not on stage since D89)* | ≈ ½ teaspoon NPK in 250 mL | "Just fertilised block" → `skip_fertiliser` | **> 1.3 × baseline** |
+  | `REFERENCE` | **Fertiliser water**: tap water + fertiliser, ~250 mL (a pinch is enough; it only has to read well above tap water) | Sets the baseline ("adequately fertilised block") | = baseline; OK if pH 4.2–6.5, **WATCH** (amber) if pH > 6.5 — note which, it is the demo start state |
+  | `PLAIN` | **Tap water** (bring a bottle from the same tap on the day; venue tap water may differ) | "Nutrient-depleted block" → `fertilise` | **< 0.7 × baseline**, pH **not below 4.0** (else LIME outranks FERTILISE). pH > 6.5 only adds WATCH, which FERTILISE outranks (`rules.py` PRIORITY) |
+  | ~~`NUTRIENT`~~ | dropped (D117) | `skip_fertiliser` is said only, not shown (as on stage since D89); B-09 not run | — |
+  - **Moisture outranks the TDS rules** (IRRIGATE < 30 %, DRAIN > 80 %). During the cup checks the moisture probe must sit in **watered soil (30–80 %)**, or FERTILISE is hidden. On stage this holds because the cup beat comes after the water beat.
   1. Probes + DS18B20 in `REFERENCE`, wait 30 s → note the dashboard TDS; set it as the device baseline in the dashboard calibration panel (default margin 30 %).
-  2. Check REFERENCE shows **OK** (pH 4.2–6.5). Move to `PLAIN`, give the pH electrode **60 s** to settle (distilled water makes glass electrodes drift) → must show FERTILISE, not LIME/WATCH; also check it already shows FERTILISE at **15 s** (the on-stage dip time, `05_demo_plan.md` §2); (rehearsal) move to `NUTRIENT` → must show SKIP FERTILISER. If either is inside ±30 %, adjust the pinch in `REFERENCE` (more NPK if PLAIN is not low enough; less if NUTRIENT is not high enough) and re-set the baseline.
-  3. Rinse probes in `RINSE` between cups; return them to `REFERENCE` (the demo start state).
+  2. Check REFERENCE shows **OK** (or WATCH only from pH > 6.5). Move to `PLAIN`: it must show **FERTILISE at 15 s** (the on-stage dip time, `05_demo_plan.md` §2), not LIME; then leave it 60 s and check it still shows FERTILISE. If PLAIN is not below 0.7 × baseline, add more fertiliser to `REFERENCE` and re-set the baseline.
+  3. Rinse probes under the tap between cups and shake dry (never rinse in the PLAIN cup: fertiliser residue raises its ppm); return them to `REFERENCE` (the demo start state).
   4. The node fetches the baseline (boot + every 5 min) for LOCAL mode; without it, LOCAL mode skips TDS rules.
 - pH and TDS are read **sequentially**: the firmware powers the TDS module (GPIO25) only during its own reading, so both probes may sit in one cup.
 - Fertiliser decisions are **simulated agronomy** (no published slurry-EC target for oil palm) — the dashboard labels them.
