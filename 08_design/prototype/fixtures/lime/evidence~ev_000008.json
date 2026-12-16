@@ -1,0 +1,170 @@
+{
+ "evidence_id": "ev_000008",
+ "created_at": "2026-12-16T10:10:44Z",
+ "kind": "soil_recommendation",
+ "device_id": "sim-01",
+ "block_id": "DEMO-A1",
+ "record": {
+  "block_id": "DEMO-A1",
+  "calibration": {
+   "device_cal_id": "2026-12-16",
+   "tds_baseline_ppm": 600.0,
+   "tds_cal_id": "2026-12-16",
+   "tds_margin": 0.3
+  },
+  "captured_at": "2026-12-16T10:10:44Z",
+  "input": {
+   "age_s": 0,
+   "air_rh_pct": 80.3,
+   "air_temp_c": 29.6,
+   "block_id": "DEMO-A1",
+   "buffered": false,
+   "cal_id": "2026-12-16",
+   "captured_at": "2026-12-16T10:10:44Z",
+   "device_id": "sim-01",
+   "ec_derived": true,
+   "ec_us_cm": 1214.0,
+   "fw_version": "sim-0.2.6",
+   "rssi_dbm": -62,
+   "seq": 4,
+   "soil_moisture_pct": 29.3,
+   "soil_ph": 4.99,
+   "soil_temp_c": 27.2,
+   "tds_ppm": 607.0,
+   "ts": "2026-12-16T10:10:44Z"
+  },
+  "output": {
+   "action": "irrigate",
+   "actions": [
+    {
+     "action": "irrigate",
+     "reason": "Soil moisture 29.3% < 30% threshold (water deficit lowers yield [CARR2011])",
+     "rule_id": "MOIST_LOW",
+     "severity": "high"
+    }
+   ],
+   "confidence": 0.67,
+   "counterfactual": "Would be OK if moisture ≥ 30%",
+   "led": "red",
+   "method": "rules+ml",
+   "ml": {
+    "agrees_with_rules": true,
+    "attributions": [
+     {
+      "contribution": 0.38,
+      "feature": "moisture"
+     },
+     {
+      "contribution": 0.092,
+      "feature": "soil temp"
+     },
+     {
+      "contribution": -0.016,
+      "feature": "pH"
+     }
+    ],
+    "model_version": "m6-tree-0.1",
+    "path": [
+     {
+      "feature": "moisture",
+      "threshold": 29.825,
+      "value": 29.3,
+      "went": "<="
+     },
+     {
+      "feature": "moisture",
+      "threshold": 26.964,
+      "value": 29.3,
+      "went": ">"
+     },
+     {
+      "feature": "TDS vs baseline",
+      "threshold": 1.278,
+      "value": 1.012,
+      "went": "<="
+     },
+     {
+      "feature": "TDS vs baseline",
+      "threshold": 0.644,
+      "value": 1.012,
+      "went": ">"
+     },
+     {
+      "feature": "pH",
+      "threshold": 4.223,
+      "value": 4.99,
+      "went": ">"
+     },
+     {
+      "feature": "moisture",
+      "threshold": 28.517,
+      "value": 29.3,
+      "went": ">"
+     },
+     {
+      "feature": "soil temp",
+      "threshold": 29.674,
+      "value": 27.2,
+      "went": "<="
+     }
+    ],
+    "probs": {
+     "drain": 0.0,
+     "fertilise": 0.024,
+     "irrigate": 0.706,
+     "lime": 0.0,
+     "ok": 0.259,
+     "skip_fertiliser": 0.0,
+     "watch": 0.012
+    },
+    "simulated_training_data": true
+   },
+   "needs_review": false,
+   "notes": [],
+   "oled": [
+    "IRRIGATE",
+    "moist 29%<30%"
+   ],
+   "reason": "Soil moisture 29.3% < 30% threshold (water deficit lowers yield [CARR2011])",
+   "simulated": false
+  },
+  "received_at": "2026-12-16T10:10:44Z",
+  "rules_version": "INTERFACES-v0.2.6"
+ },
+ "mspo": [
+  "TRACEABILITY",
+  "SOIL_FERTILITY",
+  "WATER_MGMT"
+ ],
+ "prev_hash": "f99ad913e0a7197bf52b40b949c62743cd25162ea3dd87f4e8bcfeda47d77244",
+ "hash": "aa969d79a94e8f944906f6c3843815e8d8ecfc35851e0dffea2eac4cbeba6fe8",
+ "reviews": [
+  {
+   "evidence_id": "ev_000009",
+   "created_at": "2026-12-16T10:10:45Z",
+   "kind": "review",
+   "device_id": "sim-01",
+   "block_id": "DEMO-A1",
+   "record": {
+    "block_id": "DEMO-A1",
+    "by": "agronomist",
+    "decision": "approve",
+    "note": "checked",
+    "original": "irrigate",
+    "output": {
+     "action": "irrigate",
+     "reason": "approve by agronomist: checked"
+    },
+    "override_action": null,
+    "retraining_candidate": false,
+    "target": "ev_000008"
+   },
+   "mspo": [
+    "TRACEABILITY",
+    "HUMAN_OVERSIGHT"
+   ],
+   "prev_hash": "aa969d79a94e8f944906f6c3843815e8d8ecfc35851e0dffea2eac4cbeba6fe8",
+   "hash": "da11c97f0ebb9381e548f2a500049639f970d0be10702570ad703861e640ecd3"
+  }
+ ]
+}

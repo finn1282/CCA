@@ -1,0 +1,10 @@
+{
+ "scope": "record",
+ "evidence_id": "ev_000008",
+ "text": "Block DEMO-A1: irrigate (reviewed: a person approved this). Reason: Soil moisture 29.3% < 30% threshold (water deficit lowers yield [CARR2011]). Would be OK if moisture ≥ 30%.",
+ "source": "template",
+ "template": "Block DEMO-A1: irrigate (reviewed: a person approved this). Reason: Soil moisture 29.3% < 30% threshold (water deficit lowers yield [CARR2011]). Would be OK if moisture ≥ 30%.",
+ "status": "disabled",
+ "cached": false,
+ "summary_sha256": "e32aed119ae0ea321950c38717f97c84ac347147863a26cd6814c1458fbd3ca2"
+}

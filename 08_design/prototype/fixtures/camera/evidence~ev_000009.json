@@ -1,0 +1,28 @@
+{
+ "evidence_id": "ev_000009",
+ "created_at": "2026-12-16T10:10:45Z",
+ "kind": "review",
+ "device_id": "sim-01",
+ "block_id": "DEMO-A1",
+ "record": {
+  "block_id": "DEMO-A1",
+  "by": "agronomist",
+  "decision": "approve",
+  "note": "checked",
+  "original": "irrigate",
+  "output": {
+   "action": "irrigate",
+   "reason": "approve by agronomist: checked"
+  },
+  "override_action": null,
+  "retraining_candidate": false,
+  "target": "ev_000008"
+ },
+ "mspo": [
+  "TRACEABILITY",
+  "HUMAN_OVERSIGHT"
+ ],
+ "prev_hash": "aa969d79a94e8f944906f6c3843815e8d8ecfc35851e0dffea2eac4cbeba6fe8",
+ "hash": "da11c97f0ebb9381e548f2a500049639f970d0be10702570ad703861e640ecd3",
+ "reviews": []
+}

@@ -1,0 +1,93 @@
+{
+ "tiles": [
+  {
+   "name": "d4-test-01",
+   "url": "/static/precomputed/drone/d4-test-01.jpg",
+   "caption": "D4 test tile 1 (Indonesia, field-survey labels)",
+   "dataset_file": "P6G_T000073_test_positive_context.png",
+   "split": "test",
+   "gt_palms": 6,
+   "gt_ganoderma": 2,
+   "pred_palms": 5,
+   "pred_suspects": 1
+  },
+  {
+   "name": "d4-test-02",
+   "url": "/static/precomputed/drone/d4-test-02.jpg",
+   "caption": "D4 test tile 2 (Indonesia, field-survey labels)",
+   "dataset_file": "P6G_T000062_test_positive_context.png",
+   "split": "test",
+   "gt_palms": 4,
+   "gt_ganoderma": 2,
+   "pred_palms": 3,
+   "pred_suspects": 1
+  },
+  {
+   "name": "d4-test-03",
+   "url": "/static/precomputed/drone/d4-test-03.jpg",
+   "caption": "D4 test tile 3 (Indonesia, field-survey labels)",
+   "dataset_file": "P6G_T000076_test_positive_context.png",
+   "split": "test",
+   "gt_palms": 9,
+   "gt_ganoderma": 1,
+   "pred_palms": 5,
+   "pred_suspects": 1
+  },
+  {
+   "name": "d4-test-04",
+   "url": "/static/precomputed/drone/d4-test-04.jpg",
+   "caption": "D4 test tile 4 (Indonesia, field-survey labels)",
+   "dataset_file": "P6G_T000012_test_negative_context.png",
+   "split": "test",
+   "gt_palms": 10,
+   "gt_ganoderma": 0,
+   "pred_palms": 7,
+   "pred_suspects": 0
+  },
+  {
+   "name": "d4-test-05",
+   "url": "/static/precomputed/drone/d4-test-05.jpg",
+   "caption": "D4 test tile 5 (Indonesia, field-survey labels)",
+   "dataset_file": "P6G_T000027_test_negative_context.png",
+   "split": "test",
+   "gt_palms": 8,
+   "gt_ganoderma": 0,
+   "pred_palms": 5,
+   "pred_suspects": 0
+  }
+ ],
+ "attribution": "Mimboro, P., Soeparno, H., Soewito, B. and Budiharto, W. (2026) UAV RGB Image Dataset for Object Detection of Ganoderma-Affected Oil Palm Trees. Mendeley Data, v2. doi:10.17632/s23jvbpnr3.2 (CC BY 4.0)",
+ "note": "D4 tiles are Indonesian survey tiles shown against a demo block for illustration (SW-P10). Screening, not diagnosis.",
+ "model": {
+  "available": true,
+  "status": "ok",
+  "evidence_kind": "ganoderma_screening",
+  "thresholds": {
+   "palm_conf": 0.5,
+   "ganoderma_conf": 0.7,
+   "nms_iou": 0.5,
+   "match_iou": 0.5
+  },
+  "model": "m34_drone",
+  "version": "m34-yolov8n-0.1-colab",
+  "architecture": "YOLOv8n",
+  "status_label": "REAL DATA",
+  "classes": [
+   "ganoderma",
+   "normal"
+  ],
+  "input_size": 640,
+  "licence": {
+   "model": "YOLOv8n (Ultralytics, AGPL-3.0); fine-tuned weights distributed under AGPL-3.0; source: project repository",
+   "source_url": "https://github.com/finn1282/CCA",
+   "upstream": "https://github.com/ultralytics/ultralytics",
+   "runtime": "served with onnxruntime + numpy (src/app/drone.py); Ultralytics used only for training/export"
+  },
+  "dataset": {
+   "id": "D4",
+   "citation": "Mimboro, P., Soeparno, H., Soewito, B. and Budiharto, W. (2026) UAV RGB Image Dataset for Object Detection of Ganoderma-Affected Oil Palm Trees. Mendeley Data, v2. doi:10.17632/s23jvbpnr3.2 (CC BY 4.0)",
+   "licence": "CC BY 4.0",
+   "note": "Indonesian UAV tiles, field-survey labels; provided geographic split kept; shown against a demo block for illustration"
+  }
+ }
+}

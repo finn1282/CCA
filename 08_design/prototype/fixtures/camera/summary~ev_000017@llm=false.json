@@ -1,0 +1,10 @@
+{
+ "scope": "record",
+ "evidence_id": "ev_000017",
+ "text": "Block DEMO-A1: apply fertiliser. Reason: TDS 371 ppm < 420 ppm (baseline 600 −30%) — nutrient level low, fertilise (SIMULATED agronomy). Would be OK if TDS ≥ 420 ppm. Fertiliser thresholds are simulated.",
+ "source": "template",
+ "template": "Block DEMO-A1: apply fertiliser. Reason: TDS 371 ppm < 420 ppm (baseline 600 −30%) — nutrient level low, fertilise (SIMULATED agronomy). Would be OK if TDS ≥ 420 ppm. Fertiliser thresholds are simulated.",
+ "status": "disabled",
+ "cached": false,
+ "summary_sha256": "59e0b55b865f69d0dd5617f920c398468786873fc2691dde9d12926dc0ac2987"
+}

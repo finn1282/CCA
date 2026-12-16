@@ -1,0 +1,39 @@
+{
+ "evidence_id": "ev_000024",
+ "created_at": "2026-12-16T10:11:19Z",
+ "kind": "ripeness",
+ "device_id": "cam-01",
+ "block_id": "DEMO-A1",
+ "record": {
+  "block_id": "DEMO-A1",
+  "harvest_rule": "M2 rule-based schedule (SIMULATED)",
+  "image": "/media/images/ev_000024.jpg",
+  "output": {
+   "attention": {
+    "colour": "deep red",
+    "hot_fraction": 0.2,
+    "region": "centre"
+   },
+   "confidence": 0.329,
+   "explanation": "Model attends to the centre of the image (top-20% heat), where the dominant colour is deep red; 33% underripe vs 30% unripe. Low confidence — send to grader for review.",
+   "harvest_advice": "Nearly ready — re-check next round (~10 days)",
+   "heatmap_url": "/static/heatmaps/ev_000024.png",
+   "label": "underripe",
+   "model_version": "m1-effb0-0.2-colab",
+   "needs_review": true,
+   "probs": {
+    "overripe": 0.227,
+    "ripe": 0.147,
+    "underripe": 0.329,
+    "unripe": 0.297
+   }
+  }
+ },
+ "mspo": [
+  "TRACEABILITY",
+  "HARVEST_QUALITY"
+ ],
+ "prev_hash": "bdcd9d9c8d57a4e403b23dbe6c9cba8d68712fc80f4e37fe534b0925f425e0f3",
+ "hash": "5af25bbf5d5b06f8eeb1ae51245648eebb45f82e94663a17d23edeffe2234a07",
+ "reviews": []
+}

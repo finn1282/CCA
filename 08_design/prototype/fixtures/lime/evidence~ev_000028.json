@@ -1,0 +1,141 @@
+{
+ "evidence_id": "ev_000028",
+ "created_at": "2026-12-16T10:11:20Z",
+ "kind": "soil_recommendation",
+ "device_id": "sim-01",
+ "block_id": "DEMO-A1",
+ "record": {
+  "block_id": "DEMO-A1",
+  "calibration": {
+   "device_cal_id": "2026-12-16",
+   "tds_baseline_ppm": 600.0,
+   "tds_cal_id": "2026-12-16",
+   "tds_margin": 0.3
+  },
+  "captured_at": "2026-12-16T10:11:20Z",
+  "input": {
+   "age_s": 0,
+   "air_rh_pct": 77.4,
+   "air_temp_c": 29.9,
+   "block_id": "DEMO-A1",
+   "buffered": false,
+   "cal_id": "2026-12-16",
+   "captured_at": "2026-12-16T10:11:20Z",
+   "device_id": "sim-01",
+   "ec_derived": true,
+   "ec_us_cm": 1250.0,
+   "fw_version": "sim-0.2.6",
+   "rssi_dbm": -55,
+   "seq": 3,
+   "soil_moisture_pct": 51.9,
+   "soil_ph": 4.02,
+   "soil_temp_c": 27.4,
+   "tds_ppm": 625.0,
+   "ts": "2026-12-16T10:11:20Z"
+  },
+  "output": {
+   "action": "watch",
+   "actions": [
+    {
+     "action": "watch",
+     "reason": "Soil pH 4.02 in 4.0–4.2 watch band — re-test before next round [KANANG2026]",
+     "rule_id": "PH_LOW_WATCH",
+     "severity": "low"
+    }
+   ],
+   "confidence": 0.51,
+   "counterfactual": "Would be OK if pH ≥ 4.2",
+   "led": "amber",
+   "method": "rules+ml",
+   "ml": {
+    "agrees_with_rules": false,
+    "attributions": [
+     {
+      "contribution": 0.226,
+      "feature": "pH"
+     },
+     {
+      "contribution": 0.121,
+      "feature": "TDS vs baseline"
+     },
+     {
+      "contribution": 0.019,
+      "feature": "moisture"
+     }
+    ],
+    "model_version": "m6-tree-0.1",
+    "path": [
+     {
+      "feature": "moisture",
+      "threshold": 29.825,
+      "value": 51.9,
+      "went": ">"
+     },
+     {
+      "feature": "moisture",
+      "threshold": 80.311,
+      "value": 51.9,
+      "went": "<="
+     },
+     {
+      "feature": "TDS vs baseline",
+      "threshold": 1.302,
+      "value": 1.042,
+      "went": "<="
+     },
+     {
+      "feature": "pH",
+      "threshold": 4.095,
+      "value": 4.02,
+      "went": "<="
+     },
+     {
+      "feature": "pH",
+      "threshold": 3.952,
+      "value": 4.02,
+      "went": ">"
+     },
+     {
+      "feature": "TDS vs baseline",
+      "threshold": 0.698,
+      "value": 1.042,
+      "went": ">"
+     },
+     {
+      "feature": "pH",
+      "threshold": 4.026,
+      "value": 4.02,
+      "went": "<="
+     }
+    ],
+    "probs": {
+     "drain": 0.009,
+     "fertilise": 0.009,
+     "irrigate": 0.009,
+     "lime": 0.546,
+     "ok": 0.028,
+     "skip_fertiliser": 0.0,
+     "watch": 0.398
+    },
+    "simulated_training_data": true
+   },
+   "needs_review": true,
+   "notes": [],
+   "oled": [
+    "WATCH",
+    "pH 4.02 watch"
+   ],
+   "reason": "Soil pH 4.02 in 4.0–4.2 watch band — re-test before next round [KANANG2026]",
+   "simulated": false
+  },
+  "received_at": "2026-12-16T10:11:20Z",
+  "rules_version": "INTERFACES-v0.2.6"
+ },
+ "mspo": [
+  "TRACEABILITY",
+  "SOIL_FERTILITY"
+ ],
+ "prev_hash": "249d0e0fb764726267c8f5c442f2328f5bf22c7c4966ba108157311fa8afc5de",
+ "hash": "9ef3eed8aebd39f5ed02ff78767fe6907babc991652090f9ad13052610372252",
+ "reviews": []
+}

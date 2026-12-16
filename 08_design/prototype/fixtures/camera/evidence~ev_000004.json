@@ -1,0 +1,24 @@
+{
+ "evidence_id": "ev_000004",
+ "created_at": "2026-12-16T10:10:43Z",
+ "kind": "calibration",
+ "device_id": "sim-01",
+ "block_id": "DEMO-A1",
+ "record": {
+  "block_id": "DEMO-A1",
+  "cal_id": "2026-12-16",
+  "output": {
+   "action": "calibrate",
+   "reason": "TDS baseline 600 ppm ±30%"
+  },
+  "tds_baseline_ppm": 600.0,
+  "tds_margin": 0.3
+ },
+ "mspo": [
+  "TRACEABILITY",
+  "SOIL_FERTILITY"
+ ],
+ "prev_hash": "495edcce155214c91b430d9d5afd496e15776189dea2faff0f8f3e2209070cf2",
+ "hash": "c76b0edc3627df6c4638e19efe6c31ff53e35b1db959370e955808941675d9de",
+ "reviews": []
+}

@@ -1,0 +1,10 @@
+{
+ "scope": "record",
+ "evidence_id": "ev_000021",
+ "text": "Drone tile for block DEMO-A1: 5 palms counted, 1 Ganoderma suspect: send it for a ground check. This is screening, not diagnosis. The tile is a survey image shown for illustration.",
+ "source": "template",
+ "template": "Drone tile for block DEMO-A1: 5 palms counted, 1 Ganoderma suspect: send it for a ground check. This is screening, not diagnosis. The tile is a survey image shown for illustration.",
+ "status": "disabled",
+ "cached": false,
+ "summary_sha256": "a4196d8f1252bf236e7f8b2fe629ab106a10dfde0e8cf7b64f397a2afb0bab16"
+}

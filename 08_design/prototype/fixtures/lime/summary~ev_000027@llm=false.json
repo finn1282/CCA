@@ -1,0 +1,10 @@
+{
+ "scope": "record",
+ "evidence_id": "ev_000027",
+ "text": "Block DEMO-A1: no action needed. The fertiliser model disagrees, so a person should check it.",
+ "source": "template",
+ "template": "Block DEMO-A1: no action needed. The fertiliser model disagrees, so a person should check it.",
+ "status": "disabled",
+ "cached": false,
+ "summary_sha256": "2e42059d99f58dc9b0ad43b5cc44421f0dd77d710fad0e3dcea336dab1c7dc5f"
+}

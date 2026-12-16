@@ -1,0 +1,9 @@
+{
+ "scope": "estate",
+ "text": "No soil action needed on the monitored blocks. Crew of 30 is short on B1 (49 bunches at risk) and B2 (375 bunches at risk). Satellite screening flags B1, DEMO-A1 and C3 for a closer look. Evidence chain intact. Estate figures are simulated.",
+ "source": "template",
+ "template": "No soil action needed on the monitored blocks. Crew of 30 is short on B1 (49 bunches at risk) and B2 (375 bunches at risk). Satellite screening flags B1, DEMO-A1 and C3 for a closer look. Evidence chain intact. Estate figures are simulated.",
+ "status": "disabled",
+ "cached": false,
+ "summary_sha256": "e615ed37c6b68230fb3bbbbecce5bcb019804c0201db93b2c2196d9ff1ce6933"
+}

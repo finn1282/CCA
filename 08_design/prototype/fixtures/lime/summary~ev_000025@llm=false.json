@@ -1,0 +1,10 @@
+{
+ "scope": "record",
+ "evidence_id": "ev_000025",
+ "text": "Block DEMO-A1: no action needed.",
+ "source": "template",
+ "template": "Block DEMO-A1: no action needed.",
+ "status": "disabled",
+ "cached": false,
+ "summary_sha256": "79166056a96538784dc945c667cb440f4b1a5b3ee43d18290c6f26c77d49b5a2"
+}

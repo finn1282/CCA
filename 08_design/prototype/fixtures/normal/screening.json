@@ -1,0 +1,46 @@
+{
+ "available": true,
+ "stage1_satellite": {
+  "source": "Sentinel-2 L2A (Copernicus), Cloud Score+ ≥ 0.6, oil-palm mask Descals et al. 2024 — Earth Engine",
+  "threshold_z": -1.5,
+  "blocks_total": 9,
+  "flagged": [
+   {
+    "block_id": "B1",
+    "ndvi_z": -3.74,
+    "ndvi": 0.5841
+   },
+   {
+    "block_id": "DEMO-A1",
+    "ndvi_z": -2.81,
+    "ndvi": 0.6837
+   },
+   {
+    "block_id": "C3",
+    "ndvi_z": -1.69,
+    "ndvi": 0.7619
+   }
+  ]
+ },
+ "stage2_drone": {
+  "source": "M3 YOLOv8n (D4 test tiles)",
+  "block": "DEMO-A1",
+  "palms_scored": 5,
+  "survey_cases": 2,
+  "image": "/static/precomputed/drone/d4-test-01.jpg",
+  "latest_live": {
+   "evidence_id": "ev_000021",
+   "created_at": "2026-12-16T10:10:49Z",
+   "palm_count": 5,
+   "ganoderma_suspects": 1,
+   "tile": "d4-test-01",
+   "model_version": "m34-yolov8n-0.1-colab"
+  }
+ },
+ "stage3_ground": {
+  "threshold_p": 0.3,
+  "ranked": [],
+  "note": "Screening, not diagnosis: ranked palms go for ground/GSM confirmation (SPEC §8).",
+  "basis": "pre-computed screening.json"
+ }
+}

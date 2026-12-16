@@ -1,0 +1,9 @@
+{
+ "scope": "estate",
+ "text": "Soil actions: DEMO-A1 apply lime. Crew of 30 is short on B1 (49 bunches at risk) and B2 (375 bunches at risk). Satellite screening flags B1, DEMO-A1 and C3 for a closer look. Evidence chain intact. Estate figures are simulated.",
+ "source": "template",
+ "template": "Soil actions: DEMO-A1 apply lime. Crew of 30 is short on B1 (49 bunches at risk) and B2 (375 bunches at risk). Satellite screening flags B1, DEMO-A1 and C3 for a closer look. Evidence chain intact. Estate figures are simulated.",
+ "status": "disabled",
+ "cached": false,
+ "summary_sha256": "69fa3b61543ae0b789acc9a55b7d4bea89d31df68bb1902096fffbfdfa990933"
+}

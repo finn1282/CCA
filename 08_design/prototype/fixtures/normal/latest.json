@@ -1,0 +1,150 @@
+{
+ "server_time": "2026-12-16T10:11:12Z",
+ "mode": "local",
+ "soil": [
+  {
+   "device_id": "sim-01",
+   "block_id": "DEMO-A1",
+   "received_at": "2026-12-16T10:10:50Z",
+   "captured_at": "2026-12-16T10:10:50Z",
+   "buffered": false,
+   "seq": 2,
+   "reading": {
+    "age_s": 0,
+    "air_rh_pct": 75.4,
+    "air_temp_c": 30.2,
+    "block_id": "DEMO-A1",
+    "buffered": false,
+    "cal_id": "2026-12-16",
+    "captured_at": "2026-12-16T10:10:50Z",
+    "device_id": "sim-01",
+    "ec_derived": true,
+    "ec_us_cm": 1194.0,
+    "fw_version": "sim-0.2.6",
+    "rssi_dbm": -64,
+    "seq": 2,
+    "soil_moisture_pct": 55.5,
+    "soil_ph": 5.02,
+    "soil_temp_c": 27.5,
+    "tds_ppm": 597.0,
+    "ts": "2026-12-16T10:10:50Z"
+   },
+   "recommendation": {
+    "action": "ok",
+    "actions": [
+     {
+      "action": "ok",
+      "reason": "All readings within thresholds",
+      "rule_id": "ALL_OK",
+      "severity": "info"
+     }
+    ],
+    "confidence": 0.92,
+    "counterfactual": "Would change to FERTILISE if TDS < 420 ppm",
+    "led": "green",
+    "method": "rules+ml",
+    "ml": {
+     "agrees_with_rules": true,
+     "attributions": [
+      {
+       "contribution": 0.264,
+       "feature": "TDS vs baseline"
+      },
+      {
+       "contribution": 0.177,
+       "feature": "moisture"
+      },
+      {
+       "contribution": 0.167,
+       "feature": "pH"
+      }
+     ],
+     "model_version": "m6-tree-0.1",
+     "path": [
+      {
+       "feature": "moisture",
+       "threshold": 29.825,
+       "value": 55.5,
+       "went": ">"
+      },
+      {
+       "feature": "moisture",
+       "threshold": 80.311,
+       "value": 55.5,
+       "went": "<="
+      },
+      {
+       "feature": "TDS vs baseline",
+       "threshold": 1.302,
+       "value": 0.995,
+       "went": "<="
+      },
+      {
+       "feature": "pH",
+       "threshold": 4.095,
+       "value": 5.02,
+       "went": ">"
+      },
+      {
+       "feature": "TDS vs baseline",
+       "threshold": 0.699,
+       "value": 0.995,
+       "went": ">"
+      },
+      {
+       "feature": "pH",
+       "threshold": 6.519,
+       "value": 5.02,
+       "went": "<="
+      },
+      {
+       "feature": "pH",
+       "threshold": 4.28,
+       "value": 5.02,
+       "went": ">"
+      }
+     ],
+     "probs": {
+      "drain": 0.027,
+      "fertilise": 0.024,
+      "irrigate": 0.024,
+      "lime": 0.0,
+      "ok": 0.897,
+      "skip_fertiliser": 0.021,
+      "watch": 0.007
+     },
+     "simulated_training_data": true
+    },
+    "needs_review": false,
+    "notes": [],
+    "oled": [
+     "OK",
+     "all in range"
+    ],
+    "reason": "All readings within thresholds",
+    "simulated": false
+   },
+   "evidence_id": "ev_000023",
+   "reviews": [],
+   "calibration": {
+    "device_cal_id": "2026-12-16",
+    "tds_baseline_ppm": 600.0,
+    "tds_cal_id": "2026-12-16",
+    "tds_margin": 0.3
+   }
+  }
+ ],
+ "ripeness": null,
+ "devices": [
+  {
+   "device_id": "sim-01",
+   "last_seen": "2026-12-16T10:10:50Z",
+   "last_rssi": -64,
+   "fw_version": "sim-0.2.6",
+   "tds_baseline": 600.0,
+   "tds_margin": 0.3,
+   "cal_id": "2026-12-16"
+  }
+ ],
+ "evidence_count": 23
+}

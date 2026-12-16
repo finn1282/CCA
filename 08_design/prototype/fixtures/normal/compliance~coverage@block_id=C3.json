@@ -1,0 +1,85 @@
+{
+ "block_id": "C3",
+ "records": 0,
+ "criteria": [
+  {
+   "criterion": "SOIL_FERTILITY",
+   "title": "SOP records: soil-fertility management",
+   "evidence": "Dated soil readings (pH, moisture, nutrient proxy) per block with calibration ID",
+   "ref": "MS 2530-3-2:2022 4.1.3.1 (MPOCC-P32)",
+   "records": 0,
+   "last": null,
+   "status": "gap"
+  },
+  {
+   "criterion": "FERTILISER_RECORDS",
+   "title": "SOP records: fertilising",
+   "evidence": "Fertilise / skip / lime decisions with the reason, approver and block",
+   "ref": "MS 2530-3-2:2022 4.1.3.1 (MPOCC-P32)",
+   "records": 0,
+   "last": null,
+   "status": "gap"
+  },
+  {
+   "criterion": "GHG_N2O",
+   "title": "GHG emissions — N₂O from fertiliser",
+   "evidence": "Avoided or reduced fertiliser rounds (skip_fertiliser) logged per block",
+   "ref": "MS 2530-3-2:2022 4.5.4; MS 2530-4-1:2022 4.5.4 (mills) (MPOCC-P32; MPOCC-P41)",
+   "records": 0,
+   "last": null,
+   "status": "gap"
+  },
+  {
+   "criterion": "PEST_DISEASE",
+   "title": "Integrated Pest Management (Ganoderma)",
+   "evidence": "Screening results (satellite/drone/ground) and follow-up actions",
+   "ref": "MS 2530-3-2:2022 4.1.3.5 (MPOCC-P32)",
+   "records": 0,
+   "last": null,
+   "status": "gap"
+  },
+  {
+   "criterion": "HARVEST_QUALITY",
+   "title": "SOP records: FFB harvesting",
+   "evidence": "Ripeness grades at harvest with model version",
+   "ref": "MS 2530-3-2:2022 4.1.3.1 (MPOCC-P32)",
+   "records": 0,
+   "last": null,
+   "status": "gap"
+  },
+  {
+   "criterion": "TRACEABILITY",
+   "title": "Traceability + block reference system",
+   "evidence": "Every record tied to an estate block ID (geolocated) — EUDR-ready",
+   "ref": "MS 2530-3-2:2022 4.2.2, 4.1.3.4; MS 2530-4-1:2022 4.2.2 (mill traceability) (MPOCC-P32; MPOCC-P41)",
+   "records": 0,
+   "last": null,
+   "status": "gap"
+  },
+  {
+   "criterion": "WATER_MGMT",
+   "title": "Water resources management",
+   "evidence": "Irrigation / drainage advice logged per block",
+   "ref": "MS 2530-3-2:2022 4.5.5 (MPOCC-P32)",
+   "records": 0,
+   "last": null,
+   "status": "gap"
+  },
+  {
+   "criterion": "HUMAN_OVERSIGHT",
+   "title": "Management review of AI decisions",
+   "evidence": "Human approve/override records on AI recommendations",
+   "ref": "MS 2530-3-2:2022 4.1.3 — records of implementation (MPOCC-P32)",
+   "records": 0,
+   "last": null,
+   "status": "gap"
+  }
+ ],
+ "chain": {
+  "ok": true,
+  "checked": 23,
+  "head": "bdcd9d9c8d57a4e403b23dbe6c9cba8d68712fc80f4e37fe534b0925f425e0f3",
+  "message": "All 23 records intact (SHA-256 chain)",
+  "cached": true
+ }
+}

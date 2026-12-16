@@ -1,0 +1,141 @@
+{
+ "evidence_id": "ev_000027",
+ "created_at": "2026-12-16T10:11:20Z",
+ "kind": "soil_recommendation",
+ "device_id": "sim-01",
+ "block_id": "DEMO-A1",
+ "record": {
+  "block_id": "DEMO-A1",
+  "calibration": {
+   "device_cal_id": "2026-12-16",
+   "tds_baseline_ppm": 600.0,
+   "tds_cal_id": "2026-12-16",
+   "tds_margin": 0.3
+  },
+  "captured_at": "2026-12-16T10:11:20Z",
+  "input": {
+   "age_s": 0,
+   "air_rh_pct": 79.7,
+   "air_temp_c": 29.9,
+   "block_id": "DEMO-A1",
+   "buffered": false,
+   "cal_id": "2026-12-16",
+   "captured_at": "2026-12-16T10:11:20Z",
+   "device_id": "sim-01",
+   "ec_derived": true,
+   "ec_us_cm": 1266.0,
+   "fw_version": "sim-0.2.6",
+   "rssi_dbm": -58,
+   "seq": 2,
+   "soil_moisture_pct": 52.5,
+   "soil_ph": 4.21,
+   "soil_temp_c": 27.3,
+   "tds_ppm": 633.0,
+   "ts": "2026-12-16T10:11:20Z"
+  },
+  "output": {
+   "action": "ok",
+   "actions": [
+    {
+     "action": "ok",
+     "reason": "All readings within thresholds",
+     "rule_id": "ALL_OK",
+     "severity": "info"
+    }
+   ],
+   "confidence": 0.68,
+   "counterfactual": "Would change to WATCH if pH < 4.2",
+   "led": "green",
+   "method": "rules+ml",
+   "ml": {
+    "agrees_with_rules": false,
+    "attributions": [
+     {
+      "contribution": -0.312,
+      "feature": "pH"
+     },
+     {
+      "contribution": 0.264,
+      "feature": "TDS vs baseline"
+     },
+     {
+      "contribution": 0.177,
+      "feature": "moisture"
+     }
+    ],
+    "model_version": "m6-tree-0.1",
+    "path": [
+     {
+      "feature": "moisture",
+      "threshold": 29.825,
+      "value": 52.5,
+      "went": ">"
+     },
+     {
+      "feature": "moisture",
+      "threshold": 80.311,
+      "value": 52.5,
+      "went": "<="
+     },
+     {
+      "feature": "TDS vs baseline",
+      "threshold": 1.302,
+      "value": 1.055,
+      "went": "<="
+     },
+     {
+      "feature": "pH",
+      "threshold": 4.095,
+      "value": 4.21,
+      "went": ">"
+     },
+     {
+      "feature": "TDS vs baseline",
+      "threshold": 0.699,
+      "value": 1.055,
+      "went": ">"
+     },
+     {
+      "feature": "pH",
+      "threshold": 6.519,
+      "value": 4.21,
+      "went": "<="
+     },
+     {
+      "feature": "pH",
+      "threshold": 4.28,
+      "value": 4.21,
+      "went": "<="
+     }
+    ],
+    "probs": {
+     "drain": 0.025,
+     "fertilise": 0.014,
+     "irrigate": 0.033,
+     "lime": 0.017,
+     "ok": 0.418,
+     "skip_fertiliser": 0.017,
+     "watch": 0.476
+    },
+    "simulated_training_data": true
+   },
+   "needs_review": true,
+   "notes": [],
+   "oled": [
+    "OK",
+    "all in range"
+   ],
+   "reason": "All readings within thresholds",
+   "simulated": false
+  },
+  "received_at": "2026-12-16T10:11:20Z",
+  "rules_version": "INTERFACES-v0.2.6"
+ },
+ "mspo": [
+  "TRACEABILITY",
+  "SOIL_FERTILITY"
+ ],
+ "prev_hash": "0debeefa565fdfbde46a4844b41ade9ce12d693c57497a6911be759f30ff4f7e",
+ "hash": "249d0e0fb764726267c8f5c442f2328f5bf22c7c4966ba108157311fa8afc5de",
+ "reviews": []
+}

@@ -1,0 +1,71 @@
+{
+ "app": "SawitSense",
+ "version": "0.2.6",
+ "mode": "local",
+ "thresholds": {
+  "moisture_low": 30.0,
+  "moisture_high": 80.0,
+  "ph_lime": 4.0,
+  "ph_watch_top": 4.2,
+  "ph_typical_top": 5.5,
+  "ph_high": 6.5,
+  "tds_default_margin": 0.3
+ },
+ "actions": [
+  "irrigate",
+  "drain",
+  "lime",
+  "fertilise",
+  "skip_fertiliser",
+  "watch",
+  "ok"
+ ],
+ "ripeness_model": {
+  "model_version": "m1-effb0-0.2-colab",
+  "provisional": true,
+  "classes": [
+   "unripe",
+   "underripe",
+   "ripe",
+   "overripe"
+  ],
+  "input_size": 224,
+  "resize": 256,
+  "mean": [
+   0.485,
+   0.456,
+   0.406
+  ],
+  "std": [
+   0.229,
+   0.224,
+   0.225
+  ],
+  "fc_bias": [
+   0.02196500077843666,
+   0.03991299867630005,
+   -0.05433199927210808,
+   -0.005973000079393387
+  ],
+  "architecture": "EfficientNet-B0 (ImageNet) transfer learning",
+  "explainability": "CAM from final linear layer (= Grad-CAM for GAP-linear head)",
+  "data": "Train D1 Kamal et al. 2024 (CC BY 4.0); test D2 Rosbi 2024 Malaysia (CC BY 4.0)",
+  "status": "PROVISIONAL"
+ },
+ "fertiliser_model": {
+  "model_version": "m6-tree-0.1",
+  "data": "SIMULATED (rules on true state + sensor noise), n=20000, seed=42",
+  "depth": 7,
+  "leaves": 68,
+  "label_distribution": {
+   "drain": 3507,
+   "fertilise": 1537,
+   "irrigate": 4728,
+   "lime": 1544,
+   "ok": 5760,
+   "skip_fertiliser": 2283,
+   "watch": 641
+  }
+ },
+ "summary_prompt_version": "p3-d99"
+}
