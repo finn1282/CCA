@@ -6,7 +6,7 @@
 window.SAWIT_CONFIG = {
   // PRIMARY = Azure App Service, e.g. "https://<app-name>.azurewebsites.net" (03_software/deploy/DEPLOY_AZURE.md).
   // SET THIS ON THE DAY. The localhost default is only for rehearsing without Azure (or use ?dash=<url>).
-  DASHBOARD_URL: "http://localhost:8000",
+  DASHBOARD_URL: "https://sawitsense-16696.azurewebsites.net",
   // OFFLINE BACKUP = the laptop backend (key F), used only if Azure or the venue internet fails.
   // Same code, models and SAWIT_DEVICE_KEYS as Azure (S-02); templates if no LLM key on the laptop.
   FALLBACK_URL: "http://localhost:8000",
