@@ -1,6 +1,9 @@
 # 07_verification/software: README
 
 ## Status
+**D70 pass 10c (D110 fix round) is complete (`PASS_D70_P10c.md`).** HEAD `eeb64a2`: pytest 1016 + 1 skip, smoke passed, p10_labelled 274/0 leaks, p10_effort 42/42; P10b-m-1/m-2/m-3 fixed; 0 external requests, D51/anchors/token unchanged. **Verdict: package + redeploy from HEAD: yes.** No open defects.
+
+Earlier status (D70 pass 10b):
 **D70 pass 10b (Phase B dashboard + P10a minors) is complete (16 Dec 2026, `PASS_D70_P10b.md`).** Code at `09b177c`.
 - pytest **1013 + 1 skip**, smoke passed. `p10_labelled.py` 274 must-reject, 0 leaks (P10a-m-1 fixed); `p10_effort.py` 42/42 (m-2, m-3 fixed; `nlp.reasoning_effort_sent` in `/models`).
 - Dashboard (11 headless runs, local + cloud, 1280/1920, offline, harvester 390): 0 external requests, 0 console errors, D51 clean, 7 anchors right, `?token=` kept on same origin, `?api=` ignored.
@@ -120,9 +123,11 @@ Results:
 - **Dashboard:** checked visually in the browser (D53, own tab, closed afterwards). Everything renders, Verify chain ✔, and "offline" shows when the backend stops.
 
 ## Latest pass
-`PASS_D70_P10b.md` (Phase B dashboard). Before it: `PASS_D70_P10a.md` (D104 Phase A), `PASS_D70_P9.md` (D99 minors), `PASS_D70_P8.md` (D98 recheck), `PASS_D70_P7.md` (D97 placeholder-lock recheck), `PASS_D70_P6.md` (P5 recheck + slot-binding attack + GEE v1_2), `PASS_D70_P5.md` (P4 recheck + D93 GEE static check), `PASS_D70_P4.md` (P3 recheck + pre-deploy gate), `PASS_D70_P3.md` (Phase 3 verification), `PASS_D70_P1.md` (Phase 1 code review, partial), `PASS_D70_PLAN.md` (plan review). Latest test pass: `PASS_3_REPORT.md`. Earlier passes: `PASS_2_REPORT.md`, `PASS_1_REPORT.md`.
+`PASS_D70_P10c.md` (D110 fix round). Before it: `PASS_D70_P10b.md` (Phase B dashboard), `PASS_D70_P10a.md` (D104 Phase A), `PASS_D70_P9.md` (D99 minors), `PASS_D70_P8.md` (D98 recheck), `PASS_D70_P7.md` (D97 placeholder-lock recheck), `PASS_D70_P6.md` (P5 recheck + slot-binding attack + GEE v1_2), `PASS_D70_P5.md` (P4 recheck + D93 GEE static check), `PASS_D70_P4.md` (P3 recheck + pre-deploy gate), `PASS_D70_P3.md` (Phase 3 verification), `PASS_D70_P1.md` (Phase 1 code review, partial), `PASS_D70_PLAN.md` (plan review). Latest test pass: `PASS_3_REPORT.md`. Earlier passes: `PASS_2_REPORT.md`, `PASS_1_REPORT.md`.
 
 ## Open defects
+**Pass 10c:** none open (P10b-m-1…m-3 fixed).
+
 **Pass 10b (PASS_D70_P10b):** P10b-m-1 (`static/app.js:575–576`, `:337`, `setConn`: LIVE layer pill / summaries / chain chips unchanged while OFFLINE), P10b-m-2 (Soil series y-tick over title at 1920, cosmetic), P10b-m-3 (`nlp.estate_facts` repeats a block with two soil devices). P10a-m-1…m-3 fixed. Rerun dashboard: `node tests/p10b_cdp.mjs <url> <w> <h> <outdir> <label> [server_pid]`.
 
 **Pass 10a (PASS_D70_P10a):** minors only. P10a-m-1 (`nlp.py` the gap after the last token takes the general connectives incl. "estate": "Block DEMO-A1: no action needed on the estate"), P10a-m-2 (`nlp.py:889–896` any HTTP 400 sets `effort_refused` for the process lifetime; not shown in `/models`), P10a-m-3 (`grafilab_check.py:242–253` cut-off reply still checked and reported "accepted"). P9-m-1 and P9-m-2 fixed. Rerun: `python tests/p10_labelled.py <src>`, `python tests/p10_effort.py <src> 8884`.

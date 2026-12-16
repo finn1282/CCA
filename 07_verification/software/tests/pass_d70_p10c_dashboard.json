@@ -1,0 +1,1186 @@
+{
+ "cloudnotok": {
+  "label": "cloudnotok",
+  "url": "http://127.0.0.1:8898/",
+  "viewport": "1280x720",
+  "rail": {
+   "mode": "—",
+   "conn": "OFFLINE",
+   "chain": "chain: not checked",
+   "nlp": "summaries: unknown (offline)",
+   "models": "",
+   "layer": "STALE no reading received yet · sensor on DEMO-A1 only",
+   "rec_age": "STALE",
+   "brief_chip": "",
+   "banner": "▲ Admin token missing or wrong: open the dashboard with ?token= (cloud mode protects reads) · no data received yet. Retrying every 2 s; actions are paused.",
+   "cam_lab": "",
+   "sat_lab": "",
+   "drone_lab": "",
+   "m1": 0,
+   "tileA1": "DEMO-A1\n–\n—\nno  en or",
+   "chain_cls": "pill stale",
+   "nlp_cls": "pill stale",
+   "live_words": [],
+   "node_title": "Live soil node",
+   "buttons_disabled": []
+  },
+  "views": {
+   "overview": {
+    "on": true,
+    "view_h": 635,
+    "view_bottom": 720,
+    "scroll_h": 635,
+    "client_h": 635,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 646,
+    "empty_bottom_px": 74
+   },
+   "decisions": {
+    "on": true,
+    "view_h": 635,
+    "view_bottom": 720,
+    "scroll_h": 635,
+    "client_h": 635,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 689,
+    "empty_bottom_px": 32
+   },
+   "field": {
+    "on": true,
+    "view_h": 635,
+    "view_bottom": 720,
+    "scroll_h": 635,
+    "client_h": 635,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 547,
+    "empty_bottom_px": 173
+   },
+   "screening": {
+    "on": true,
+    "view_h": 635,
+    "view_bottom": 720,
+    "scroll_h": 635,
+    "client_h": 635,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 546,
+    "empty_bottom_px": 174
+   },
+   "evidence": {
+    "on": true,
+    "view_h": 635,
+    "view_bottom": 720,
+    "scroll_h": 635,
+    "client_h": 635,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 253,
+    "empty_bottom_px": 467
+   },
+   "models": {
+    "on": true,
+    "view_h": 635,
+    "view_bottom": 720,
+    "scroll_h": 635,
+    "client_h": 635,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 218,
+    "empty_bottom_px": 502
+   }
+  },
+  "anchors": {
+   "mode": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "flow-card": {
+    "view": "view-decisions",
+    "in_view": true,
+    "title": "Decisions"
+   },
+   "rec-card": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "cam-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "harvest-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "cascade-card": {
+    "view": "view-screening",
+    "in_view": true,
+    "title": "Screening"
+   },
+   "ev-card": {
+    "view": "view-evidence",
+    "in_view": true,
+    "title": "Evidence"
+   }
+  },
+  "layers": {
+   "Soil action": "STALE no reading received yet · sensor on DEMO-A1 only",
+   "NDVI": "SIMULATED until the EE export exists",
+   "Ripe / crew": "SIMULATED",
+   "Drone": "REAL DATA ILLUSTRATIVE",
+   "MSPO": "KNOWLEDGE-BASED"
+  },
+  "m6": {
+   "h": 0,
+   "sh": 0,
+   "lines_shown": 0,
+   "text": "",
+   "title": ""
+  },
+  "links": [
+   "http://127.0.0.1:8898/harvester",
+   "http://127.0.0.1:8898/api/v1/evidence/export"
+  ],
+  "metric_hits": [
+   "map  70%",
+   "map Descals et al. (2024), CC BY 4.0 ·",
+   "map, 3 by 3 "
+  ],
+  "models_text": "",
+  "requests_total": 39,
+  "external": [],
+  "token_header_to_other_origin": [],
+  "token_in_url_other_origin": [],
+  "errors": [
+   "LOG error Failed to load resource: the server responded with a status of 403 (Forbidden) http://127.0.0.1:8898/api/v1/meta",
+   "LOG error Failed to load resource: the server responded with a status of 403 (Forbidden) http://127.0.0.1:8898/api/v1/latest",
+   "LOG error Failed to load resource: the server responded with a status of 403 (Forbidden) http://127.0.0.1:8898/api/v1/compliance/coverage",
+   "LOG error Failed to load resource: the server responded with a status of 403 (Forbidden) http://127.0.0.1:8898/api/v1/harvest/plan?crew=30",
+   "LOG error Failed to load resource: the server responded with a status of 403 (Forbidden) http://127.0.0.1:8898/api/v1/summary/estate?llm=false",
+   "LOG error Failed to load resource: the server responded with a status of 403 (Forbidden) http://127.0.0.1:8898/api/v1/models",
+   "LOG error Failed to load resource: the server responded with a status of 403 (Forbidden) http://127.0.0.1:8898/api/v1/drone/tiles",
+   "LOG error Failed to load resource: the server responded with a status of 403 (Forbidden) http://127.0.0.1:8898/api/v1/screening"
+  ]
+ },
+ "cloudtok": {
+  "label": "cloudtok",
+  "url": "http://127.0.0.1:8898/?token=tok-p10c&api=http://127.0.0.1:8897",
+  "viewport": "1280x720",
+  "rail": {
+   "mode": "CLOUD",
+   "conn": "LIVE",
+   "chain": "chain: 3 intact",
+   "nlp": "summaries: TEMPLATE",
+   "models": "M1 PROVISIONAL M2 RULE-BASED M3 REAL DATA M4 REAL DATA M5 REAL DATA M6 SIMULATED M7 KNOWLEDGE-BASED F2 SIMULATED NLP TEMPLATE",
+   "layer": "LIVE sensor on DEMO-A1 only",
+   "rec_age": "LIVE",
+   "brief_chip": "TEMPLATE",
+   "banner": null,
+   "cam_lab": "PROVISIONAL",
+   "sat_lab": "REAL DATA",
+   "drone_lab": "REAL DATA ILLUSTRATIVE",
+   "m1": 1,
+   "tileA1": "DEMO-A1\n✓\nOk\nlive  en or",
+   "chain_cls": "pill ok",
+   "nlp_cls": "pill",
+   "live_words": [],
+   "node_title": "Live soil node",
+   "buttons_disabled": []
+  },
+  "views": {
+   "overview": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 702,
+    "empty_bottom_px": 18
+   },
+   "decisions": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 675,
+    "empty_bottom_px": 45
+   },
+   "field": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 534,
+    "empty_bottom_px": 186
+   },
+   "screening": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 624,
+    "empty_bottom_px": 96
+   },
+   "evidence": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 698,
+    "empty_bottom_px": 22
+   },
+   "models": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 1076,
+    "client_h": 648,
+    "v_scroll": true,
+    "h_overflow": false,
+    "cards_bottom": 1085,
+    "empty_bottom_px": -365
+   }
+  },
+  "anchors": {
+   "mode": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "flow-card": {
+    "view": "view-decisions",
+    "in_view": true,
+    "title": "Decisions"
+   },
+   "rec-card": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "cam-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "harvest-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "cascade-card": {
+    "view": "view-screening",
+    "in_view": true,
+    "title": "Screening"
+   },
+   "ev-card": {
+    "view": "view-evidence",
+    "in_view": true,
+    "title": "Evidence"
+   }
+  },
+  "layers": {
+   "Soil action": "LIVE sensor on DEMO-A1 only",
+   "NDVI": "REAL DATA Sentinel-2",
+   "Ripe / crew": "SIMULATED",
+   "Drone": "REAL DATA ILLUSTRATIVE",
+   "MSPO": "KNOWLEDGE-BASED"
+  },
+  "m6": {
+   "h": 37,
+   "sh": 55,
+   "lines_shown": 2,
+   "text": "SIMULATED M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: TDS vs baseline +0.264, moisture +0.177, pH +0.167",
+   "title": "M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: TDS vs baseline +0.264, moisture +0.177, pH +0.167"
+  },
+  "links": [
+   "http://127.0.0.1:8898/harvester?token=tok-p10c",
+   "http://127.0.0.1:8898/api/v1/evidence/export?token=tok-p10c"
+  ],
+  "metric_hits": [
+   "92%",
+   "92%Would change to IRRIGATE if mo",
+   "map  70%",
+   "mapData: Train D1 Kamal et al. 2024 (CC BY 4.0); test ",
+   "mapping + SHA-256 hash chainData: MS 2530 clauses",
+   "map-0.1 · last used: 2026-12-16 12:26:47",
+   "map Descals et al. (2024), CC BY 4.0 ·",
+   "map, 3 by 3 "
+  ],
+  "models_text": "M1 · Ripeness grading PROVISIONAL Grade a fresh fruit bunch from a camera image Input: Bunch photo (camera node) Method: EfficientNet-B0 (ImageNet) transfer learning; CAM heat-map Data: Train D1 Kamal et al. 2024 (CC BY 4.0); test D2 Rosbi 2024 Malaysia (CC BY 4.0) Version: m1-effb0-0.2-colab · last used: — Trained on Indonesian public-dataset photos, weaker on Malaysian bunches; a grader reviews low-confidence results M2 · Harvest timing RULE-BASED Turn the ripeness grade into harvest advice Input: M1 grade + harvest round Method: Rule-based schedule Data: Harvest round assumption Version: m2-rules-0.1 · last used: — Schedule is SIMULATED (round length is an assumption) M3 · Ganoderma crown screening (drone) REAL DATA Flag suspect palms on drone tiles Input: Drone RGB tile Method: YOLOv8n (ONNX, CPU) Data: Mimboro, P., Soeparno, H., Soewito, B. and Budiharto, W. (2026) UAV RGB Image Dataset for Object Detection of Ganoderma-Affected Oil Palm Trees. Mendeley Data, v2. doi:10.17632/s23jvbpnr3.2 (CC BY 4.0) Version: m34-yolov8n-0.1-colab · last used: — Survey tiles from another country shown against a demo block; screening, not diagnosis; YOLOv8n (Ultralytics, AGPL-3.0); fine-tuned weights distributed under AGPL-3.0; source: project repository M4 · Palm counting (drone) REAL DATA Count palms per tile Input: Drone RGB tile Method: Same detector as M3 (one box per crown) Data: Mimboro, P., Soeparno, H., Soewito, B. and Budiharto, W. (2026) UAV RGB Image Dataset for Object Detecti",
+  "requests_total": 51,
+  "external": [],
+  "token_header_to_other_origin": [],
+  "token_in_url_other_origin": [],
+  "errors": []
+ },
+ "live1280": {
+  "label": "live1280",
+  "url": "http://127.0.0.1:8897/",
+  "viewport": "1280x720",
+  "rail": {
+   "mode": "LAPTOP",
+   "conn": "LIVE",
+   "chain": "chain: 18 intact",
+   "nlp": "summaries: AI-PHRASED",
+   "models": "M1 PROVISIONAL M2 RULE-BASED M3 REAL DATA M4 REAL DATA M5 REAL DATA M6 SIMULATED M7 KNOWLEDGE-BASED F2 SIMULATED NLP AI-PHRASED",
+   "layer": "LIVE sensor on DEMO-A1 only",
+   "rec_age": "LIVE",
+   "brief_chip": "AI-PHRASED",
+   "banner": null,
+   "cam_lab": "PROVISIONAL",
+   "sat_lab": "REAL DATA",
+   "drone_lab": "REAL DATA ILLUSTRATIVE",
+   "m1": 1,
+   "tileA1": "DEMO-A1\n✓\nOk\nlive  en or",
+   "chain_cls": "pill ok",
+   "nlp_cls": "pill ai",
+   "live_words": [],
+   "node_title": "Live soil node",
+   "buttons_disabled": []
+  },
+  "views": {
+   "overview": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 702,
+    "empty_bottom_px": 18
+   },
+   "decisions": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 675,
+    "empty_bottom_px": 45
+   },
+   "field": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 664,
+    "empty_bottom_px": 56
+   },
+   "screening": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 624,
+    "empty_bottom_px": 96
+   },
+   "evidence": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 698,
+    "empty_bottom_px": 22
+   },
+   "models": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 1093,
+    "client_h": 648,
+    "v_scroll": true,
+    "h_overflow": false,
+    "cards_bottom": 1103,
+    "empty_bottom_px": -383
+   }
+  },
+  "anchors": {
+   "mode": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "flow-card": {
+    "view": "view-decisions",
+    "in_view": true,
+    "title": "Decisions"
+   },
+   "rec-card": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "cam-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "harvest-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "cascade-card": {
+    "view": "view-screening",
+    "in_view": true,
+    "title": "Screening"
+   },
+   "ev-card": {
+    "view": "view-evidence",
+    "in_view": true,
+    "title": "Evidence"
+   }
+  },
+  "layers": {
+   "Soil action": "LIVE sensor on DEMO-A1 only",
+   "NDVI": "REAL DATA Sentinel-2",
+   "Ripe / crew": "SIMULATED",
+   "Drone": "REAL DATA ILLUSTRATIVE",
+   "MSPO": "KNOWLEDGE-BASED"
+  },
+  "m6": {
+   "h": 37,
+   "sh": 55,
+   "lines_shown": 2,
+   "text": "SIMULATED M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: TDS vs baseline +0.264, moisture +0.177, pH +0.167",
+   "title": "M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: TDS vs baseline +0.264, moisture +0.177, pH +0.167"
+  },
+  "links": [
+   "http://127.0.0.1:8897/harvester",
+   "http://127.0.0.1:8897/api/v1/evidence/export",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000017",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000016",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000012",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000011",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000010",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000009",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000006",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000005",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000004",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000003"
+  ],
+  "metric_hits": [
+   "92%",
+   "92%Would change to WATCH if pH < ",
+   "map  70%",
+   "f171cc",
+   "mapData: Train D1 Kamal et al. 2024 (CC BY 4.0); test ",
+   "mapping + SHA-256 hash chainData: MS 2530 clauses",
+   "map-0.1 · last used: 2026-12-16 12:14:21",
+   "map Descals et al. (2024), CC BY 4.0 ·",
+   "map, 3 by 3 ",
+   "f1732d56725c89d7445bac5e5239c36aabf4ec663a010  ",
+   "f1f9a1e8025c76a80d83bfbc055f  ",
+   "f1e63bb88453dd973bf09dad73249d06986c701f4ad6ad0d7  ",
+   "f1b74b4d6b29a1b9e1df77ecd8f793fc8ce3f34c6447e82a8251f"
+  ],
+  "models_text": "M1 · Ripeness grading PROVISIONAL Grade a fresh fruit bunch from a camera image Input: Bunch photo (camera node) Method: EfficientNet-B0 (ImageNet) transfer learning; CAM heat-map Data: Train D1 Kamal et al. 2024 (CC BY 4.0); test D2 Rosbi 2024 Malaysia (CC BY 4.0) Version: m1-effb0-0.2-colab · last used: 2026-12-16 12:14:21 Trained on Indonesian public-dataset photos, weaker on Malaysian bunches; a grader reviews low-confidence results M2 · Harvest timing RULE-BASED Turn the ripeness grade into harvest advice Input: M1 grade + harvest round Method: Rule-based schedule Data: Harvest round assumption Version: m2-rules-0.1 · last used: 2026-12-16 12:14:21 Schedule is SIMULATED (round length is an assumption) M3 · Ganoderma crown screening (drone) REAL DATA Flag suspect palms on drone tiles Input: Drone RGB tile Method: YOLOv8n (ONNX, CPU) Data: Mimboro, P., Soeparno, H., Soewito, B. and Budiharto, W. (2026) UAV RGB Image Dataset for Object Detection of Ganoderma-Affected Oil Palm Trees. Mendeley Data, v2. doi:10.17632/s23jvbpnr3.2 (CC BY 4.0) Version: m34-yolov8n-0.1-colab · last used: — Survey tiles from another country shown against a demo block; screening, not diagnosis; YOLOv8n (Ultralytics, AGPL-3.0); fine-tuned weights distributed under AGPL-3.0; source: project repository M4 · Palm counting (drone) REAL DATA Count palms per tile Input: Drone RGB tile Method: Same detector as M3 (one box per crown) Data: Mimboro, P., Soeparno, H., Soewito, B. and Budiharto, W. (2026) UAV ",
+  "requests_total": 54,
+  "external": [],
+  "token_header_to_other_origin": [],
+  "token_in_url_other_origin": [],
+  "errors": []
+ },
+ "live1920": {
+  "label": "live1920",
+  "url": "http://127.0.0.1:8897/",
+  "viewport": "1920x1080",
+  "rail": {
+   "mode": "LAPTOP offline backup",
+   "conn": "LIVE · 2 s poll",
+   "chain": "chain: 18 intact",
+   "nlp": "summaries: AI-PHRASED",
+   "models": "Models M1 PROVISIONAL M2 RULE-BASED M3 REAL DATA M4 REAL DATA M5 REAL DATA M6 SIMULATED M7 KNOWLEDGE-BASED F2 SIMULATED NLP AI-PHRASED",
+   "layer": "LIVE sensor on DEMO-A1 only",
+   "rec_age": "LIVE",
+   "brief_chip": "AI-PHRASED",
+   "banner": null,
+   "cam_lab": "PROVISIONAL",
+   "sat_lab": "REAL DATA",
+   "drone_lab": "REAL DATA ILLUSTRATIVE",
+   "m1": 1,
+   "tileA1": "DEMO-A1\n✓\nOk\nlive  en or",
+   "chain_cls": "pill ok",
+   "nlp_cls": "pill ai",
+   "live_words": [],
+   "node_title": "Live soil node",
+   "buttons_disabled": []
+  },
+  "views": {
+   "overview": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 1062,
+    "empty_bottom_px": 18
+   },
+   "decisions": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 965,
+    "empty_bottom_px": 115
+   },
+   "field": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 1062,
+    "empty_bottom_px": 18
+   },
+   "screening": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 814,
+    "empty_bottom_px": 266
+   },
+   "evidence": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 826,
+    "empty_bottom_px": 254
+   },
+   "models": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 1120,
+    "client_h": 987,
+    "v_scroll": true,
+    "h_overflow": false,
+    "cards_bottom": 1133,
+    "empty_bottom_px": -53
+   }
+  },
+  "anchors": {
+   "mode": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "flow-card": {
+    "view": "view-decisions",
+    "in_view": true,
+    "title": "Decisions"
+   },
+   "rec-card": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "cam-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "harvest-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "cascade-card": {
+    "view": "view-screening",
+    "in_view": true,
+    "title": "Screening"
+   },
+   "ev-card": {
+    "view": "view-evidence",
+    "in_view": true,
+    "title": "Evidence"
+   }
+  },
+  "layers": {
+   "Soil action": "LIVE sensor on DEMO-A1 only",
+   "NDVI": "REAL DATA Sentinel-2",
+   "Ripe / crew": "SIMULATED",
+   "Drone": "REAL DATA ILLUSTRATIVE",
+   "MSPO": "KNOWLEDGE-BASED"
+  },
+  "m6": {
+   "h": 70,
+   "sh": 70,
+   "lines_shown": 3,
+   "text": "SIMULATED M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: TDS vs baseline +0.264, moisture +0.177, pH +0.167",
+   "title": "M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: TDS vs baseline +0.264, moisture +0.177, pH +0.167"
+  },
+  "links": [
+   "http://127.0.0.1:8897/harvester",
+   "http://127.0.0.1:8897/api/v1/evidence/export",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000017",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000016",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000012",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000011",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000010",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000009",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000006",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000005",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000004",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000003"
+  ],
+  "metric_hits": [
+   "92%",
+   "92%Would change to WATCH if pH < ",
+   "map  70%",
+   "f171cc",
+   "mapData: Train D1 Kamal et al. 2024 (CC BY 4.0); test ",
+   "mapping + SHA-256 hash chainData: MS 2530 clauses",
+   "map-0.1 · last used: 2026-12-16 12:14:21",
+   "map Descals et al. (2024), CC BY 4.0 ·",
+   "map, 3 by 3 ",
+   "f1732d56725c89d7445bac5e5239c36aabf4ec663a010  ",
+   "f1f9a1e8025c76a80d83bfbc055f  ",
+   "f1e63bb88453dd973bf09dad73249d06986c701f4ad6ad0d7  ",
+   "f1b74b4d6b29a1b9e1df77ecd8f793fc8ce3f34c6447e82a8251f"
+  ],
+  "models_text": "M1 · Ripeness grading PROVISIONAL Grade a fresh fruit bunch from a camera image Input: Bunch photo (camera node) Method: EfficientNet-B0 (ImageNet) transfer learning; CAM heat-map Data: Train D1 Kamal et al. 2024 (CC BY 4.0); test D2 Rosbi 2024 Malaysia (CC BY 4.0) Version: m1-effb0-0.2-colab · last used: 2026-12-16 12:14:21 Trained on Indonesian public-dataset photos, weaker on Malaysian bunches; a grader reviews low-confidence results M2 · Harvest timing RULE-BASED Turn the ripeness grade into harvest advice Input: M1 grade + harvest round Method: Rule-based schedule Data: Harvest round assumption Version: m2-rules-0.1 · last used: 2026-12-16 12:14:21 Schedule is SIMULATED (round length is an assumption) M3 · Ganoderma crown screening (drone) REAL DATA Flag suspect palms on drone tiles Input: Drone RGB tile Method: YOLOv8n (ONNX, CPU) Data: Mimboro, P., Soeparno, H., Soewito, B. and Budiharto, W. (2026) UAV RGB Image Dataset for Object Detection of Ganoderma-Affected Oil Palm Trees. Mendeley Data, v2. doi:10.17632/s23jvbpnr3.2 (CC BY 4.0) Version: m34-yolov8n-0.1-colab · last used: — Survey tiles from another country shown against a demo block; screening, not diagnosis; YOLOv8n (Ultralytics, AGPL-3.0); fine-tuned weights distributed under AGPL-3.0; source: project repository M4 · Palm counting (drone) REAL DATA Count palms per tile Input: Drone RGB tile Method: Same detector as M3 (one box per crown) Data: Mimboro, P., Soeparno, H., Soewito, B. and Budiharto, W. (2026) UAV ",
+  "requests_total": 55,
+  "external": [],
+  "token_header_to_other_origin": [],
+  "token_in_url_other_origin": [],
+  "errors": []
+ },
+ "off1280": {
+  "label": "off1280",
+  "url": "http://127.0.0.1:8897/",
+  "viewport": "1280x720",
+  "rail": {
+   "mode": "LAPTOP",
+   "conn": "LIVE",
+   "chain": "chain: 18 intact",
+   "nlp": "summaries: AI-PHRASED",
+   "models": "M1 PROVISIONAL M2 RULE-BASED M3 REAL DATA M4 REAL DATA M5 REAL DATA M6 SIMULATED M7 KNOWLEDGE-BASED F2 SIMULATED NLP AI-PHRASED",
+   "layer": "LIVE sensor on DEMO-A1 only",
+   "rec_age": "reading 10 min old",
+   "brief_chip": "AI-PHRASED",
+   "banner": null,
+   "cam_lab": "PROVISIONAL",
+   "sat_lab": "REAL DATA",
+   "drone_lab": "REAL DATA ILLUSTRATIVE",
+   "m1": 1,
+   "tileA1": "DEMO-A1\n✓\nOk\nlive  en or",
+   "chain_cls": "pill ok",
+   "nlp_cls": "pill ai",
+   "live_words": [],
+   "node_title": "Live soil node",
+   "buttons_disabled": []
+  },
+  "views": {
+   "overview": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 702,
+    "empty_bottom_px": 18
+   },
+   "decisions": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 675,
+    "empty_bottom_px": 45
+   },
+   "field": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 664,
+    "empty_bottom_px": 56
+   },
+   "screening": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 624,
+    "empty_bottom_px": 96
+   },
+   "evidence": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 698,
+    "empty_bottom_px": 22
+   },
+   "models": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 1093,
+    "client_h": 648,
+    "v_scroll": true,
+    "h_overflow": false,
+    "cards_bottom": 1103,
+    "empty_bottom_px": -383
+   }
+  },
+  "anchors": {
+   "mode": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "flow-card": {
+    "view": "view-decisions",
+    "in_view": true,
+    "title": "Decisions"
+   },
+   "rec-card": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "cam-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "harvest-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "cascade-card": {
+    "view": "view-screening",
+    "in_view": true,
+    "title": "Screening"
+   },
+   "ev-card": {
+    "view": "view-evidence",
+    "in_view": true,
+    "title": "Evidence"
+   }
+  },
+  "layers": {
+   "Soil action": "LIVE sensor on DEMO-A1 only",
+   "NDVI": "REAL DATA Sentinel-2",
+   "Ripe / crew": "SIMULATED",
+   "Drone": "REAL DATA ILLUSTRATIVE",
+   "MSPO": "KNOWLEDGE-BASED"
+  },
+  "m6": {
+   "h": 37,
+   "sh": 55,
+   "lines_shown": 2,
+   "text": "SIMULATED M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: TDS vs baseline +0.264, moisture +0.177, pH +0.167",
+   "title": "M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: TDS vs baseline +0.264, moisture +0.177, pH +0.167"
+  },
+  "links": [
+   "http://127.0.0.1:8897/harvester",
+   "http://127.0.0.1:8897/api/v1/evidence/export",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000017",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000016",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000012",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000011",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000010",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000009",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000006",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000005",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000004",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000003"
+  ],
+  "metric_hits": [
+   "92%",
+   "92%Would change to WATCH if pH < ",
+   "map  70%",
+   "f171cc",
+   "mapData: Train D1 Kamal et al. 2024 (CC BY 4.0); test ",
+   "mapping + SHA-256 hash chainData: MS 2530 clauses",
+   "map-0.1 · last used: 2026-12-16 12:14:21",
+   "map Descals et al. (2024), CC BY 4.0 ·",
+   "map, 3 by 3 ",
+   "f1732d56725c89d7445bac5e5239c36aabf4ec663a010  ",
+   "f1f9a1e8025c76a80d83bfbc055f  ",
+   "f1e63bb88453dd973bf09dad73249d06986c701f4ad6ad0d7  ",
+   "f1b74b4d6b29a1b9e1df77ecd8f793fc8ce3f34c6447e82a8251f"
+  ],
+  "models_text": "M1 · Ripeness grading PROVISIONAL Grade a fresh fruit bunch from a camera image Input: Bunch photo (camera node) Method: EfficientNet-B0 (ImageNet) transfer learning; CAM heat-map Data: Train D1 Kamal et al. 2024 (CC BY 4.0); test D2 Rosbi 2024 Malaysia (CC BY 4.0) Version: m1-effb0-0.2-colab · last used: 2026-12-16 12:14:21 Trained on Indonesian public-dataset photos, weaker on Malaysian bunches; a grader reviews low-confidence results M2 · Harvest timing RULE-BASED Turn the ripeness grade into harvest advice Input: M1 grade + harvest round Method: Rule-based schedule Data: Harvest round assumption Version: m2-rules-0.1 · last used: 2026-12-16 12:14:21 Schedule is SIMULATED (round length is an assumption) M3 · Ganoderma crown screening (drone) REAL DATA Flag suspect palms on drone tiles Input: Drone RGB tile Method: YOLOv8n (ONNX, CPU) Data: Mimboro, P., Soeparno, H., Soewito, B. and Budiharto, W. (2026) UAV RGB Image Dataset for Object Detection of Ganoderma-Affected Oil Palm Trees. Mendeley Data, v2. doi:10.17632/s23jvbpnr3.2 (CC BY 4.0) Version: m34-yolov8n-0.1-colab · last used: — Survey tiles from another country shown against a demo block; screening, not diagnosis; YOLOv8n (Ultralytics, AGPL-3.0); fine-tuned weights distributed under AGPL-3.0; source: project repository M4 · Palm counting (drone) REAL DATA Count palms per tile Input: Drone RGB tile Method: Same detector as M3 (one box per crown) Data: Mimboro, P., Soeparno, H., Soewito, B. and Budiharto, W. (2026) UAV ",
+  "offline_rail": {
+   "mode": "LAPTOP",
+   "conn": "OFFLINE",
+   "chain": "chain: last checked 12:25:10",
+   "nlp": "summaries: AI-PHRASED (offline)",
+   "models": "M1 PROVISIONAL M2 RULE-BASED M3 REAL DATA M4 REAL DATA M5 REAL DATA M6 SIMULATED M7 KNOWLEDGE-BASED F2 SIMULATED NLP AI-PHRASED",
+   "layer": "STALE last data 12:25:14 UTC · sensor on DEMO-A1 only",
+   "rec_age": "STALE",
+   "brief_chip": "AI-PHRASED",
+   "banner": "▲ Backend not reachable · showing the last data received at 12:25:14 UTC (10 s ago). Retrying every 2 s; actions are paused.",
+   "cam_lab": "PROVISIONAL",
+   "sat_lab": "REAL DATA",
+   "drone_lab": "REAL DATA ILLUSTRATIVE",
+   "m1": 1,
+   "tileA1": "DEMO-A1\n✓\nOk\n en or · la t data",
+   "chain_cls": "pill stale",
+   "nlp_cls": "pill stale",
+   "live_words": [],
+   "node_title": "Live soil node",
+   "buttons_disabled": []
+  },
+  "offline_rail_decisions": {
+   "mode": "LAPTOP",
+   "conn": "OFFLINE",
+   "chain": "chain: last checked 12:25:10",
+   "nlp": "summaries: AI-PHRASED (offline)",
+   "models": "M1 PROVISIONAL M2 RULE-BASED M3 REAL DATA M4 REAL DATA M5 REAL DATA M6 SIMULATED M7 KNOWLEDGE-BASED F2 SIMULATED NLP AI-PHRASED",
+   "layer": "STALE last data 12:25:14 UTC · sensor on DEMO-A1 only",
+   "rec_age": "STALE",
+   "brief_chip": "AI-PHRASED",
+   "banner": "▲ Backend not reachable · showing the last data received at 12:25:14 UTC (12 s ago). Retrying every 2 s; actions are paused.",
+   "cam_lab": "PROVISIONAL",
+   "sat_lab": "REAL DATA",
+   "drone_lab": "REAL DATA ILLUSTRATIVE",
+   "m1": 1,
+   "tileA1": "\n      DEMO-A1✓\n      Ok en or · la t data",
+   "chain_cls": "pill stale",
+   "nlp_cls": "pill stale",
+   "live_words": [],
+   "node_title": "Live soil node",
+   "buttons_disabled": []
+  },
+  "recovered_rail": {
+   "mode": "LAPTOP",
+   "conn": "LIVE",
+   "chain": "chain: 18 intact",
+   "nlp": "summaries: AI-PHRASED",
+   "models": "M1 PROVISIONAL M2 RULE-BASED M3 REAL DATA M4 REAL DATA M5 REAL DATA M6 SIMULATED M7 KNOWLEDGE-BASED F2 SIMULATED NLP AI-PHRASED",
+   "layer": "LIVE sensor on DEMO-A1 only",
+   "rec_age": "reading 11 min old",
+   "brief_chip": "AI-PHRASED",
+   "banner": null,
+   "cam_lab": "PROVISIONAL",
+   "sat_lab": "REAL DATA",
+   "drone_lab": "REAL DATA ILLUSTRATIVE",
+   "m1": 1,
+   "tileA1": "DEMO-A1\n✓\nOk\nlive  en or",
+   "chain_cls": "pill ok",
+   "nlp_cls": "pill ai",
+   "live_words": [],
+   "node_title": "Live soil node",
+   "buttons_disabled": []
+  },
+  "requests_total": 74,
+  "external": [],
+  "token_header_to_other_origin": [],
+  "token_in_url_other_origin": [],
+  "errors": [
+   "LOG error Failed to load resource: net::ERR_CONNECTION_REFUSED http://127.0.0.1:8897/api/v1/latest"
+  ]
+ },
+ "off1920": {
+  "label": "off1920",
+  "url": "http://127.0.0.1:8897/",
+  "viewport": "1920x1080",
+  "rail": {
+   "mode": "LAPTOP offline backup",
+   "conn": "LIVE · 2 s poll",
+   "chain": "chain: 18 intact",
+   "nlp": "summaries: AI-PHRASED",
+   "models": "Models M1 PROVISIONAL M2 RULE-BASED M3 REAL DATA M4 REAL DATA M5 REAL DATA M6 SIMULATED M7 KNOWLEDGE-BASED F2 SIMULATED NLP AI-PHRASED",
+   "layer": "LIVE sensor on DEMO-A1 only",
+   "rec_age": "reading 9 min old",
+   "brief_chip": "AI-PHRASED",
+   "banner": null,
+   "cam_lab": "PROVISIONAL",
+   "sat_lab": "REAL DATA",
+   "drone_lab": "REAL DATA ILLUSTRATIVE",
+   "m1": 1,
+   "tileA1": "DEMO-A1\n✓\nOk\nlive  en or",
+   "chain_cls": "pill ok",
+   "nlp_cls": "pill ai",
+   "live_words": [],
+   "node_title": "Live soil node",
+   "buttons_disabled": []
+  },
+  "views": {
+   "overview": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 1062,
+    "empty_bottom_px": 18
+   },
+   "decisions": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 965,
+    "empty_bottom_px": 115
+   },
+   "field": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 1062,
+    "empty_bottom_px": 18
+   },
+   "screening": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 814,
+    "empty_bottom_px": 266
+   },
+   "evidence": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 826,
+    "empty_bottom_px": 254
+   },
+   "models": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 1120,
+    "client_h": 987,
+    "v_scroll": true,
+    "h_overflow": false,
+    "cards_bottom": 1133,
+    "empty_bottom_px": -53
+   }
+  },
+  "anchors": {
+   "mode": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "flow-card": {
+    "view": "view-decisions",
+    "in_view": true,
+    "title": "Decisions"
+   },
+   "rec-card": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "cam-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "harvest-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "cascade-card": {
+    "view": "view-screening",
+    "in_view": true,
+    "title": "Screening"
+   },
+   "ev-card": {
+    "view": "view-evidence",
+    "in_view": true,
+    "title": "Evidence"
+   }
+  },
+  "layers": {
+   "Soil action": "LIVE sensor on DEMO-A1 only",
+   "NDVI": "REAL DATA Sentinel-2",
+   "Ripe / crew": "SIMULATED",
+   "Drone": "REAL DATA ILLUSTRATIVE",
+   "MSPO": "KNOWLEDGE-BASED"
+  },
+  "m6": {
+   "h": 70,
+   "sh": 70,
+   "lines_shown": 3,
+   "text": "SIMULATED M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: TDS vs baseline +0.264, moisture +0.177, pH +0.167",
+   "title": "M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: TDS vs baseline +0.264, moisture +0.177, pH +0.167"
+  },
+  "links": [
+   "http://127.0.0.1:8897/harvester",
+   "http://127.0.0.1:8897/api/v1/evidence/export",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000017",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000016",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000012",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000011",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000010",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000009",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000006",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000005",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000004",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000003"
+  ],
+  "metric_hits": [
+   "92%",
+   "92%Would change to WATCH if pH < ",
+   "map  70%",
+   "f171cc",
+   "mapData: Train D1 Kamal et al. 2024 (CC BY 4.0); test ",
+   "mapping + SHA-256 hash chainData: MS 2530 clauses",
+   "map-0.1 · last used: 2026-12-16 12:14:21",
+   "map Descals et al. (2024), CC BY 4.0 ·",
+   "map, 3 by 3 ",
+   "f1732d56725c89d7445bac5e5239c36aabf4ec663a010  ",
+   "f1f9a1e8025c76a80d83bfbc055f  ",
+   "f1e63bb88453dd973bf09dad73249d06986c701f4ad6ad0d7  ",
+   "f1b74b4d6b29a1b9e1df77ecd8f793fc8ce3f34c6447e82a8251f"
+  ],
+  "models_text": "M1 · Ripeness grading PROVISIONAL Grade a fresh fruit bunch from a camera image Input: Bunch photo (camera node) Method: EfficientNet-B0 (ImageNet) transfer learning; CAM heat-map Data: Train D1 Kamal et al. 2024 (CC BY 4.0); test D2 Rosbi 2024 Malaysia (CC BY 4.0) Version: m1-effb0-0.2-colab · last used: 2026-12-16 12:14:21 Trained on Indonesian public-dataset photos, weaker on Malaysian bunches; a grader reviews low-confidence results M2 · Harvest timing RULE-BASED Turn the ripeness grade into harvest advice Input: M1 grade + harvest round Method: Rule-based schedule Data: Harvest round assumption Version: m2-rules-0.1 · last used: 2026-12-16 12:14:21 Schedule is SIMULATED (round length is an assumption) M3 · Ganoderma crown screening (drone) REAL DATA Flag suspect palms on drone tiles Input: Drone RGB tile Method: YOLOv8n (ONNX, CPU) Data: Mimboro, P., Soeparno, H., Soewito, B. and Budiharto, W. (2026) UAV RGB Image Dataset for Object Detection of Ganoderma-Affected Oil Palm Trees. Mendeley Data, v2. doi:10.17632/s23jvbpnr3.2 (CC BY 4.0) Version: m34-yolov8n-0.1-colab · last used: — Survey tiles from another country shown against a demo block; screening, not diagnosis; YOLOv8n (Ultralytics, AGPL-3.0); fine-tuned weights distributed under AGPL-3.0; source: project repository M4 · Palm counting (drone) REAL DATA Count palms per tile Input: Drone RGB tile Method: Same detector as M3 (one box per crown) Data: Mimboro, P., Soeparno, H., Soewito, B. and Budiharto, W. (2026) UAV ",
+  "offline_rail": {
+   "mode": "LAPTOP offline backup",
+   "conn": "OFFLINE",
+   "chain": "chain: last checked 12:23:56",
+   "nlp": "summaries: AI-PHRASED (offline)",
+   "models": "Models M1 PROVISIONAL M2 RULE-BASED M3 REAL DATA M4 REAL DATA M5 REAL DATA M6 SIMULATED M7 KNOWLEDGE-BASED F2 SIMULATED NLP AI-PHRASED",
+   "layer": "STALE last data 12:24:02 UTC · sensor on DEMO-A1 only",
+   "rec_age": "STALE",
+   "brief_chip": "AI-PHRASED",
+   "banner": "▲ Backend not reachable · showing the last data received at 12:24:02 UTC (8 s ago). Retrying every 2 s; actions are paused.",
+   "cam_lab": "PROVISIONAL",
+   "sat_lab": "REAL DATA",
+   "drone_lab": "REAL DATA ILLUSTRATIVE",
+   "m1": 1,
+   "tileA1": "DEMO-A1\n✓\nOk\n en or · la t data",
+   "chain_cls": "pill stale",
+   "nlp_cls": "pill stale",
+   "live_words": [],
+   "node_title": "Live soil node",
+   "buttons_disabled": []
+  },
+  "offline_rail_decisions": {
+   "mode": "LAPTOP offline backup",
+   "conn": "OFFLINE",
+   "chain": "chain: last checked 12:23:56",
+   "nlp": "summaries: AI-PHRASED (offline)",
+   "models": "Models M1 PROVISIONAL M2 RULE-BASED M3 REAL DATA M4 REAL DATA M5 REAL DATA M6 SIMULATED M7 KNOWLEDGE-BASED F2 SIMULATED NLP AI-PHRASED",
+   "layer": "STALE last data 12:24:02 UTC · sensor on DEMO-A1 only",
+   "rec_age": "STALE",
+   "brief_chip": "AI-PHRASED",
+   "banner": "▲ Backend not reachable · showing the last data received at 12:24:02 UTC (10 s ago). Retrying every 2 s; actions are paused.",
+   "cam_lab": "PROVISIONAL",
+   "sat_lab": "REAL DATA",
+   "drone_lab": "REAL DATA ILLUSTRATIVE",
+   "m1": 1,
+   "tileA1": "\n      DEMO-A1✓\n      Ok en or · la t data",
+   "chain_cls": "pill stale",
+   "nlp_cls": "pill stale",
+   "live_words": [],
+   "node_title": "Live soil node",
+   "buttons_disabled": []
+  },
+  "recovered_rail": {
+   "mode": "LAPTOP offline backup",
+   "conn": "LIVE · 2 s poll",
+   "chain": "chain: 18 intact",
+   "nlp": "summaries: AI-PHRASED",
+   "models": "Models M1 PROVISIONAL M2 RULE-BASED M3 REAL DATA M4 REAL DATA M5 REAL DATA M6 SIMULATED M7 KNOWLEDGE-BASED F2 SIMULATED NLP AI-PHRASED",
+   "layer": "LIVE sensor on DEMO-A1 only",
+   "rec_age": "reading 10 min old",
+   "brief_chip": "AI-PHRASED",
+   "banner": null,
+   "cam_lab": "PROVISIONAL",
+   "sat_lab": "REAL DATA",
+   "drone_lab": "REAL DATA ILLUSTRATIVE",
+   "m1": 1,
+   "tileA1": "DEMO-A1\n✓\nOk\nlive  en or",
+   "chain_cls": "pill ok",
+   "nlp_cls": "pill ai",
+   "live_words": [],
+   "node_title": "Live soil node",
+   "buttons_disabled": []
+  },
+  "requests_total": 74,
+  "external": [],
+  "token_header_to_other_origin": [],
+  "token_in_url_other_origin": [],
+  "errors": [
+   "LOG error Failed to load resource: net::ERR_CONNECTION_REFUSED http://127.0.0.1:8897/api/v1/latest"
+  ]
+ }
+}

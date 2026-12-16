@@ -8,11 +8,12 @@ import { writeFileSync, mkdirSync } from "node:fs";
 const [url, w, h, outdir, label, killPid] = process.argv.slice(2);
 mkdirSync(outdir, { recursive: true });
 const H = process.env.HOME + "/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell";
-const port = 9700 + Math.floor(Math.random() * 200);
+const port = 20000 + Math.floor(Math.random() * 20000);
 const ch = spawn(H, ["--no-sandbox", "--hide-scrollbars", `--remote-debugging-port=${port}`, `--window-size=${w},${h}`, "about:blank"], { stdio: "ignore" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let tgt;
 for (let i = 0; i < 60 && !tgt; i++) { await sleep(200); try { tgt = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === "page"); } catch {} }
+if (!tgt) { ch.kill(); console.error("no devtools target"); process.exit(3); }
 const ws = new WebSocket(tgt.webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r));
 let id = 0; const pend = {}; const reqs = []; const errs = [];
 ws.onmessage = (m) => {
@@ -31,6 +32,10 @@ const RAIL = `(() => { const t = (i) => { const e = document.getElementById(i); 
   return {mode: t('mode'), conn: t('conn'), chain: t('chain-chip'), nlp: t('nlp-chip'), models: t('model-chips'), layer: t('layer-lab'),
     rec_age: t('rec-age'), brief_chip: t('brief-chip'), banner: b && !b.classList.contains('hidden') ? t('offline-banner') : null,
     cam_lab: t('cam-lab'), sat_lab: t('sat-lab'), drone_lab: t('drone-lab'), m1: (document.body.innerText.match(/M1[^\\n]{0,40}PROVISIONAL|PROVISIONAL/g) || []).length,
+    tileA1: (document.querySelector('#map [data-b="DEMO-A1"]') || {}).innerText?.replace(/\s+/g, ' '),
+    chain_cls: document.getElementById('chain-chip').className, nlp_cls: document.getElementById('nlp-chip').className,
+    live_words: [...document.querySelectorAll('.view.on *, header *, .rail *')].filter((e) => e.children.length === 0 && /\blive\b/i.test(e.textContent) && e.offsetParent).map((e) => e.textContent.trim().slice(0, 40) + ' [' + (e.className || e.parentElement.className) + ']').slice(0, 12),
+    node_title: (document.querySelector('#live-card h2') || {}).textContent,
     buttons_disabled: [...document.querySelectorAll('button.btn')].filter((x) => x.disabled).map((x) => x.id)}; })()`;
 const out = { label, url, viewport: `${w}x${h}` };
 try {
@@ -96,6 +101,8 @@ try {
     await ev(`location.hash = 'view-decisions'`); await sleep(1500);
     await shot("offline_decisions");
     out.offline_rail_decisions = await ev(RAIL);
+    await ev(`location.hash = 'view-overview'`);
+    if (process.env.WAIT_RECOVER) { await sleep(+process.env.WAIT_RECOVER); out.recovered_rail = await ev(RAIL); await shot("recovered_overview"); }
   }
 } catch (e) { out.error = String(e); }
 const origin = new URL(url).origin;
