@@ -41,9 +41,9 @@ SAWIT.SCENES = [
   { id: "demo", title: "Live demo: one dashboard, every model", speaker: "[Member 3] -> [Member 4] at 1:45 · [Member 2] operates", dur: 165,
     cues: ["[M3] 0:00 ESTATE view. Mode pill (CLOUD Azure; LAPTOP offline backup only after F). Model chips with honest labels: M1 PROVISIONAL, M2 RULE-BASED, M3/M4/M5 REAL DATA, M6/F2 SIMULATED, M7 KNOWLEDGE-BASED, NLP TEMPLATE or AI-PHRASED. [M2] clicks the NDVI map tab (real Sentinel-2 flags three blocks), then Soil action.",
            "[M3] 0:25 DECISIONS view. Dry pot, press send. Numbered flow: 1 reading -> 2 rules fired -> 3 M6 tree -> 4 recommendation IRRIGATE + 'would be OK if' -> 5 summary (chip) -> 6 human review -> 7 evidence hash. Fits the frame, no scrolling.",
-           "[M3] 0:50 DECISIONS view. Pour ~100 mL, press send. New dot on the timeline, flow turns OK, new hash. If the clock is past 8:35, skip the PLAIN cup beat.",
+           "[M3] 0:50 DECISIONS view. Pour ~100 mL, press send. New dot on the timeline, flow turns WATCH (amber: tap water pH > 6.5, D117), new hash. If the clock is past 8:35, skip the PLAIN cup beat.",
            "[M3] 1:05 ESTATE view, Recommendation card. Probes to the PLAIN cup ([Member 1] holds it), press send: FERTILISE, SIMULATED agronomy label. Say 'after fertilising, the same rule says skip'.",
-           "[M3] 1:20 HARVEST view. [Member 1] lays the D1 test-split FFB print under the camera; [M2] clicks Capture. Grade, confidence, heat-map (slide opacity), M1 PROVISIONAL, M2 advice RULE-BASED. No accuracy figure. HANDOVER to [Member 4].",
+           "[M3] 1:20 HARVEST view. [M2] runs ./upload.sh 1_ripe_FullyRipe1032.jpg (uploaded D1 held-out test photo, say so; D118). Grade, confidence, heat-map (slide opacity), M1 PROVISIONAL, M2 advice RULE-BASED. No accuracy figure. HANDOVER to [Member 4].",
            "[M4] 1:45 HARVEST view, Crew allocation (SIMULATED estate): [M2] drags crew 30 -> 20, bunches at risk rise. SKIP if the master clock is past 9:15 (M4 starts at the cascade).",
            "[M4] 2:00 SCREENING view: 1 satellite (REAL DATA, three blocks below z -1.5) -> 2 drone tile: [M2] keeps the D4 tile, clicks Run detector: palm boxes (M4), red suspect (M3), ILLUSTRATIVE -> 3 ground-check list. All three columns fit. 'Screening, not diagnosis.'",
            "[M4] 2:30 EVIDENCE view. [M2] clicks Verify chain: links green; MSPO coverage on the right; opens the MSPO audit pack. 'And that evidence log is our main idea.'"] },
@@ -88,9 +88,9 @@ SAWIT.BLOCKS = [
 SAWIT.DEMO_BEATS = [
   { t: "0:00", who: "M3", view: "Estate", label: "Mode pill, model chips, block map", panel: "mode", still: "img/still-estate.jpg" },
   { t: "0:25", who: "M3", view: "Decisions", label: "Dry pot: flow to the hash", panel: "flow-card", still: "img/still-decisions.jpg" },
-  { t: "0:50", who: "M3", view: "Decisions", label: "Water: OK + new hash", panel: "flow-card", still: "img/still-decisions.jpg" },
+  { t: "0:50", who: "M3", view: "Decisions", label: "Water: WATCH + new hash", panel: "flow-card", still: "img/still-decisions.jpg" },
   { t: "1:05", who: "M3", view: "Estate", label: "PLAIN cup: FERTILISE (simulated)", panel: "rec-card", still: "img/still-estate.jpg" },
-  { t: "1:20", who: "M3", view: "Harvest", label: "Camera: grade + heat-map", panel: "cam-card", still: "img/still-harvest.jpg" },
+  { t: "1:20", who: "M3", view: "Harvest", label: "Photo upload: grade + heat-map", panel: "cam-card", still: "img/still-harvest.jpg" },
   { t: "1:45", who: "M4", view: "Harvest", label: "Crew allocation (skippable)", panel: "harvest-card", still: "img/still-harvest.jpg" },
   { t: "2:00", who: "M4", view: "Screening", label: "Satellite, drone, ground check", panel: "cascade-card", still: "img/still-screening.jpg" },
   { t: "2:30", who: "M4", view: "Evidence", label: "Verify chain + MSPO audit pack", panel: "ev-card", still: "img/still-evidence.jpg" }

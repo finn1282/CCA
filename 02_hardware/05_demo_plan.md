@@ -7,8 +7,8 @@
 | Role | Who | Does |
 |---|---|---|
 | Presenter | [Member 3] (demo 0:00–1:45), then [Member 4] (1:45–2:45) | [Member 3] speaks the soil beats, presses the node's send button, pours the water, dips the probes; [Member 4] takes over after the camera beat (crew → Screening → Evidence) (D109) |
-| Operator | [Member 2] | Laptop: advances beats, does every dashboard click (Capture, heat-map slider, Tamper/Undo), calls fallbacks (F/O/S/U, `REHEARSAL.md` §4) |
-| Cups + FFB print | [Member 1] | Stands by the cups: rinses the probes, holds the PLAIN cup ready and puts the FFB print under the camera, so [Member 3] only dips and presses |
+| Operator | [Member 2] | Laptop: advances beats, does every dashboard click and runs the photo upload (`~/sawitsense_demo_photos/upload.sh`, D118), heat-map slider, Tamper/Undo), calls fallbacks (F/O/S/U, `REHEARSAL.md` §4) |
+| Cups | [Member 1] | Stands by the cups: rinses the probes and holds the PLAIN cup ready, so [Member 3] only dips and presses |
 
 ## 2. Script (demo-relative time; master clock = 7:30 + t)
 Hardware beats in **bold**; lines are in `SCRIPT.md` scene 8 (the presenter says those, not this table).
@@ -19,7 +19,7 @@ Hardware beats in **bold**; lines are in `SCRIPT.md` scene 8 (the presenter says
 | **0:25** | **2 Dry pot** | Press the node's send button | Red LED, OLED **IRRIGATE** "moist 24%<30%" (only rule firing: pH OK, TDS ≈ baseline); dashboard decision flow: reading → rule → tree → IRRIGATE + counterfactual → summary → hash |
 | **0:50** | **3 Water** | Pour ~100 mL water, press send | Moisture rises → **OK, green** (D117 two-cup set-up with REFERENCE pH > 6.5: **WATCH, amber** — say "watch: pH above 6.5"); new dot on the timeline, new hash link |
 | **1:05** | **4 PLAIN cup** | [Member 1] hands over the PLAIN cup (tap water, D117); probes + DS18B20 in, press send | TDS < 0.7 × baseline → amber **FERTILISE**, labelled **SIMULATED agronomy**. "Skip the next round after fertilising" is **said only** (no NUTRIENT cup) |
-| **1:20** | **5 Camera** | Hold the A5 print of a **D1 held-out test photo** under the ESP32-CAM; operator clicks **Capture**, slides heat-map opacity | Grade + confidence + heat-map; **no accuracy figure** (D51); spoken: public Indonesian dataset, provisional for Malaysian bunches (D85) |
+| **1:20** | **5 Camera** | Operator runs `cd ~/sawitsense_demo_photos && ./upload.sh 1_ripe_FullyRipe1032.jpg` (a **D1 held-out test photo**, posted as cam-01; the ESP32-CAM is not used, D118); speaker says it is an uploaded photo; operator slides heat-map opacity | Grade + confidence + heat-map; **no accuracy figure** (D51); spoken: public Indonesian dataset, provisional for Malaysian bunches (D85) |
 | 1:45 | 6 Crew | — | Crew allocation (simulated) |
 | 2:00 | 7 Cascade | — | NDVI → drone tile → ground-check list |
 | 2:30 | 8 Verify | — | Chain links green, MSPO audit pack |
@@ -38,7 +38,7 @@ Hardware beats in **bold**; lines are in `SCRIPT.md` scene 8 (the presenter says
 |---|---|
 | Day before | Full rehearsal on the **same phone hotspot**, power and projector, against the Azure URL (`REHEARSAL.md` §3); calibrate moisture; charge power bank + phone. Pick and pre-check the **D1 test photos** (§4a) |
 | Morning | pH two-point calibration (`04_calibration.md` §2), set `cal_id`; prepare cups (fresh buffers; REFERENCE = tap water + fertiliser, PLAIN = tap water from a bottle brought from the same tap, D117) |
-| 30 min | Azure `GET /api/v1/health` green; start the laptop backup with the same `SAWIT_DEVICE_KEYS`; laptop and both devices on the hotspot; 3 warm-up readings + one Capture against Azure (first calls load the models) |
+| 30 min | Azure `GET /api/v1/health` green; start the laptop backup with the same `SAWIT_DEVICE_KEYS`; laptop and both devices on the hotspot; 3 warm-up readings + one photo upload against Azure (first calls load the models) |
 | 15 min | Table layout (`02_system_design.md` §7); power bank → soil node; laptop USB → CAM |
 | 10 min | Both nodes joined (OLED network page shows IP and **CLOUD**; CAM Serial shows IP) |
 | 8 min | **TDS baseline (pre-demo calibration, still needed):** probes in **REFERENCE** → set the TDS baseline in the dashboard calibration panel (`04_calibration.md` §3). FERTILISE fires only against this baseline (< 0.7 ×), so without it the PLAIN beat shows nothing. Dip-check PLAIN (FERTILISE at 15 s), rinse, probes back to REFERENCE. CAM framing with `/preview` |
@@ -47,7 +47,7 @@ Hardware beats in **bold**; lines are in `SCRIPT.md` scene 8 (the presenter says
 ### 4a. Camera photo (D85)
 - Use only **D1 (Indonesian) photos from the model's held-out test split**, never training/validation and **not D2 FFBtest** photos (the shipped M1 grades D2 poorly). Pick them with `03_software/training/ripeness/d1_test_photos.py` (must print `OK: counts match the shipped model's test split`; steps in `03_software/06_implementation_guide_beginner.md` §9).
 - Print 1–2 per class in colour, about A5, bunch filling most of the page; attribution (CC BY 4.0) on the back.
-- **Pre-check through `/infer`:** before demo day, hold each print under the ESP32-CAM, click Capture, and keep only prints graded correctly on the dashboard. The stage print is one of these.
+- **Pre-check (D118):** the four photos in `~/sawitsense_demo_photos/` were scored with the shipped M1 (ripe 99.8 %, backup ripe 99.6 %, underripe ≈ 100 %, unripe 99.9 %; internal check, not shown on screen, D51). Upload one once before the presentation to confirm the camera key works.
 - Keep the **original file** of the stage print on the laptop as the camera-offline fallback (`REHEARSAL.md` §4, `CAMERA_CMD`), not a phone photo of the print.
 
 ## 5. Fallbacks (operator calls it; presenter keeps talking)
@@ -57,7 +57,7 @@ Hardware beats in **bold**; lines are in `SCRIPT.md` scene 8 (the presenter says
 | TLS certificate error (HTTP −1 on cloud only) | LAN tag, laptop base works | Continue on the laptop (F); do **not** reflash on stage | 0 s |
 | Hotspot lost completely | OLED **LOCAL** + "NO NET", buffer count rising | Decisions continue on OLED/LEDs (LOCAL); operator presses F, then **S** (simulator against localhost) to keep the beats; buffered readings replay with `buffered:true` and `age_s` when the link returns | 10 s |
 | Node readings don't arrive, backend up | No new dot after send | Operator presses **S** and runs the simulator command | 10 s |
-| Dashboard Capture does nothing | No new result after 5 s | Open `http://<cam-ip>/capture` on the laptop; else press RST on the CAM (capture on boot) | 10 s |
+| Photo upload fails | `upload.sh` prints an error / no new result | Check Azure health and the camera key in `~/secrets.txt`; laptop backup: `./upload.sh <photo> http://localhost:8000` | 10 s |
 | Camera offline / CAM brownout loop | CAM unreachable; Serial "Brownout detector was triggered" | Operator presses **S** and runs the camera command (posts the checked D1 original file as cam-01). Later: move the CAM to the 2-port power bank / shorter cable | 10 s |
 | Sensor reads `--` | OLED `--`, payload `null`; all soil sensors null → amber **NO DATA** | "Failed sensors are sent as null, never faked" — reseat the wire, continue | 0 s |
 | Running long | Presenter clock amber/red | Cut rules in §2 (skip PLAIN beat first) | — |

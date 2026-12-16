@@ -496,7 +496,7 @@ const inDemo = (s) => s === LAST_STEP;
     const cup = new THREE.Mesh(new THREE.CylinderGeometry(r, r * .8, h, 32, 1, true), mat(0xffffff, { transparent: true, opacity: .25, side: THREE.DoubleSide })); cup.position.y = h / 2; g.add(cup);
     const water = cyl(r * .95 - 1, r * .8, h * .85, c.label === 'NUTRIENT' ? 0x9bbf6a : c.label === 'REFERENCE' ? 0xb39b6a : 0x9fd3ff, { transparent: true, opacity: .55 }, 32); water.position.y = h * .85 / 2; g.add(water);
     g.position.set(...c.pos);
-    pickable(cup, `${c.label} cup` + ({ REFERENCE: ' — pot leachate; sets the TDS baseline (D-15)', PLAIN: ' — distilled water → FERTILISE (simulated)', NUTRIENT: ' — rehearsal only (not on the stage table, D89)', RINSE: ' — rinse probes between cups' }[c.label] || ''));
+    pickable(cup, `${c.label} cup` + ({ REFERENCE: ' — tap water + fertiliser; sets the TDS baseline (D117)', PLAIN: ' — tap water → FERTILISE (simulated)', NUTRIENT: ' — rehearsal only (not on the stage table, D89)', RINSE: ' — rinse probes between cups' }[c.label] || ''));
     return g;
   };
   for (const c of SC.cups) { addItem(cupObj(c), inDemo); addItem(addLabel(textSprite(c.label, 14), 0, 'demo'), inDemo).position.set(c.pos[0], 135, c.pos[2]); }
