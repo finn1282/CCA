@@ -114,3 +114,18 @@ SAWIT.RISKS = [
   { n: 5, cat: "vendor", L: 2, I: 2, risk: "Enterprise spend growth (GPU training, endpoints, messages)", mit: "Budgets and alerts; edge aggregation; scheduled autoscale; drift-triggered retraining; quarterly FinOps review", owner: "Finance and IT" },
   { n: 6, cat: "vendor", L: 2, I: 2, risk: "Key services not offered in Malaysia West; PDPA cross-border transfer; vendor withdrawal of managed features", mit: "Residency split, only non-personal or hashed data offshore; template text if the LLM is unavailable; DPO approval before phase 2; open-source fallbacks for explanation components", owner: "DPO (data protection officer)" }
 ];
+
+// Member names (D119): kept out of the public repo. Put them in the git-ignored config.local.js:
+// window.SAWIT_LOCAL = { token: "…", names: ["Full 1", "Full 2", "Full 3", "Full 4"], short: ["Short 1", …] };
+(function () {
+  const L = window.SAWIT_LOCAL || {}, N = L.names, S = L.short || [];
+  if (!Array.isArray(N)) return;
+  const rep = (s) => s.replace(/\[Member ([1-4])\]/g, (m, i) => N[i - 1] || m)
+                      .replace(/\[M([1-4])\]/g, (m, i) => (S[i - 1] ? "[" + S[i - 1] + "]" : m));
+  const walk = (o) => { for (const k in o) { if (typeof o[k] === "string") o[k] = rep(o[k]); else if (o[k] && typeof o[k] === "object") walk(o[k]); } };
+  walk(window.SAWIT);
+  const dom = () => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) if (/\[M(ember )?[1-4]\]/.test(n.nodeValue)) n.nodeValue = rep(n.nodeValue); };
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", dom) : dom();
+  let q = 0; new MutationObserver(() => { if (!q && document.body) q = requestAnimationFrame(() => { q = 0; dom(); }); }).observe(document.documentElement, { childList: true, subtree: true, characterData: false });
+})();
