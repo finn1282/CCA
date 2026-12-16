@@ -1,6 +1,6 @@
 # Handoff Plan — read this to take over the project
 
-**Last updated:** 2026-11-23 (Phase 0 complete, Phase 1 started)
+**Last updated:** 2026-12-16 (coaching phase; Azure live in Japan East, parked on F1)
 
 ## 1. What this project is
 ITS69404 Cognitive Computing group assignment (30%), Case #4 Smart Palm Oil Plantation Management.
@@ -45,6 +45,12 @@ Decisions through **D71**; **2026-12-13:** D67/D68 report wording applied + chec
 | Hardware | ✅ fw 0.2.6 compiled + running on real boards (D64); bench B-01/02/05/07/10 pass; D-13…D-18 retest + remaining B-tests after WiFi/backend | `02_hardware/` |
 | Research | ✅ 119 sources | `01_research/` |
 
+
+### 2026-12-16 — COACHING: AZURE + EE + LLM KEY DONE — RESUME HERE
+Decisions through **D103**. Software coach (`00_lead/software_log.md`): S0 pytest 915/1 skip + smoke ✅; Earth Engine real Sentinel-2 (flags DEMO-A1, B1, C3; `3c65f16`) ✅; package `p3-d99` ✅; **Azure `sawitsense-16696` in Japan East** (D101, student subscription only allows 5 regions) ✅; Grafilab key live, AI-PHRASED, `max_tokens` 1500 / timeout 12 s in App Settings (D102) ✅. **Azure is parked on F1**: scale back to B1 + Always On before any device / S7 / rehearsal session (software_log "Next session"). Hardware unchanged since 12 Dec (`build_log.md`): WiFi/backend, TDS AO fix (HW R-03), B-tests, demo run all still open.
+- **Next (no hardware needed):** software coach S7 dashboard walk-through on Azure with the simulator; stakeholder adds design wishes as #5 in `00_lead/software_change_requests.md`, then brings the list to the Lead. #1–#4 pre-ruled in D103 (one batch after S7, #1 needs SW Verification, cut-off rule).
+- **Next (with hardware):** build coach + software coach together: R-03 TDS AO solder → S2–S4 devices → Azure → TDS baseline → S5 laptop failover (`.env` with the D102 values) → evidence reset §6a → S11 rehearsal. Delete the resource group after the presentation.
+- Still open from earlier: revoke the old Kaggle token; buy 220–330 Ω LEDs; record core/library versions.
 
 ### 2026-12-15 — CODE CLEARED, HANDOVER TO COACHES — RESUME HERE
 Decisions through **D100**. SW Verification passes 5–9 (D96–D100): LLM summaries now placeholder-locked (D97/D98: facts as ⟦Fn⟧ tokens in template order, 30 audited connectives, any failure → template); **Azure yes, Earth Engine yes, `SAWIT_LLM_API_KEY` yes only after rebuild (`make_package.sh`) + redeploy from HEAD and `/meta` shows `p3-d99`** (the local `deploy/sawitsense.zip` is stale). pytest **915 pass, 1 skip**. EE fixes: `system:time_start` kept, oil-palm map `v1_2` (Descals et al. 2024). Known minors accepted (D100): P9-m-1 ellipsis, P9-m-2 "Note:" lead-in; ~27 % of good LLM rewordings fall back to the template (safe). **Code freeze** except demo blockers. Tidy-ups all done (07 doc, README, round_days, presentation issues 1–4, tech-summary keys, H60-15 → viewer republished). HW: `07_verification/hardware/HW_REMAINING.md` 24 open items (buy 220–330 Ω resistors, borrow multimeter + USB meter, solder TDS AO). Artifacts (private): 3D viewer https://claude.ai/artifact/VSnWrvNkehvfUjRVjXFggf, presentation https://claude.ai/artifact/F181txgoetkXvfDgUBKyX4, dashboard snapshot https://claude.ai/artifact/BPkee9evAZj6tufoZDfs6j (pre-D97 snapshot).
@@ -96,6 +102,7 @@ Decisions through **D75**. SW-P9…P13 accepted (D72). Build started (D73); no f
 ## 5. Phase log
 | Date | Event |
 |---|---|
+| 2026-12-16 | Software coach: EE real data, Azure (Japan East, D101), LLM key live (D102); Lead review D103 |
 | 2026-11-23 | SW verif pass 1 (D39), report outline approved (D40); wrap-up requested by stakeholder |
 | 2026-11-23 | HW verification pass 1 (D33), report Part 1 gate (D34), research wave 3 (101 sources) |
 | 2026-11-23 | Research wave 2 (D32), SW smoke test, verification + report started; all paused at usage limit |
