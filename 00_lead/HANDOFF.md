@@ -1,6 +1,6 @@
 # Handoff Plan — read this to take over the project
 
-**Last updated:** 2026-12-16 (coaching phase; Azure live in Japan East, parked on F1)
+**Last updated:** 2026-12-17 (D104 round verified; redeploy + end-to-end test tonight)
 
 ## 1. What this project is
 ITS69404 Cognitive Computing group assignment (30%), Case #4 Smart Palm Oil Plantation Management.
@@ -45,6 +45,10 @@ Decisions through **D71**; **2026-12-13:** D67/D68 report wording applied + chec
 | Hardware | ✅ fw 0.2.6 compiled + running on real boards (D64); bench B-01/02/05/07/10 pass; D-13…D-18 retest + remaining B-tests after WiFi/backend | `02_hardware/` |
 | Research | ✅ 119 sources | `01_research/` |
 
+
+### 2026-12-17 — D104 ROUND CLOSED, READY TO REDEPLOY — RESUME HERE
+Decisions through **D112**. Fix + redesign round done and verified (passes 10a/10b/10c, 0 open defects): NLP wording `p4-d104` (change list #1–#4, reasoning_effort minimal), new dashboard from `08_design/` integrated into `03_software/src/static/`, pytest **1016 / 1 skip**. Presentation re-split for **4 speakers** (D109/D111, lecturer confirmed) + animation; `DASHBOARD_URL` = Azure. **No rehearsal**: stakeholder tests end to end tonight (D111).
+- **Tonight (stakeholder):** Azure B1 + Always On (DEPLOY_AZURE §10) → `bash deploy/make_package.sh` (must say `p4-d104`) → `az webapp deploy` → `/meta` p4-d104 → dashboard `?token=` → §6a evidence reset → devices (HW R-03 TDS AO first) → TDS baseline → full deck run with `config.local.js` token; laptop backup `.env` already has key + D102 values. Fill `[Member 1]…[Member 4]`, `[GroupNo]` in 06_presentation. Delete the resource group after the presentation.
 
 ### 2026-12-16 — COACHING: AZURE + EE + LLM KEY DONE — RESUME HERE
 Decisions through **D103**. Software coach (`00_lead/software_log.md`): S0 pytest 915/1 skip + smoke ✅; Earth Engine real Sentinel-2 (flags DEMO-A1, B1, C3; `3c65f16`) ✅; package `p3-d99` ✅; **Azure `sawitsense-16696` in Japan East** (D101, student subscription only allows 5 regions) ✅; Grafilab key live, AI-PHRASED, `max_tokens` 1500 / timeout 12 s in App Settings (D102) ✅. **Azure is parked on F1**: scale back to B1 + Always On before any device / S7 / rehearsal session (software_log "Next session"). Hardware unchanged since 12 Dec (`build_log.md`): WiFi/backend, TDS AO fix (HW R-03), B-tests, demo run all still open.
@@ -102,6 +106,7 @@ Decisions through **D75**. SW-P9…P13 accepted (D72). Build started (D73); no f
 ## 5. Phase log
 | Date | Event |
 |---|---|
+| 2026-12-17 | D104 round verified (10a/b/c), new dashboard, 4-speaker deck; ready to redeploy (D112) |
 | 2026-12-16 | Software coach: EE real data, Azure (Japan East, D101), LLM key live (D102); Lead review D103 |
 | 2026-11-23 | SW verif pass 1 (D39), report outline approved (D40); wrap-up requested by stakeholder |
 | 2026-11-23 | HW verification pass 1 (D33), report Part 1 gate (D34), research wave 3 (101 sources) |
