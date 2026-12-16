@@ -46,6 +46,15 @@ HINTS = {401: "invalid key, or the key has an IP allowlist that blocks this netw
          500: "Grafilab gateway error: try again later"}
 
 
+def _max_tokens() -> int:
+    """Change list #3 (D102): the same reply budget as the app (SAWIT_LLM_MAX_TOKENS, default 1500). A hard-coded 400
+    made step 3 report REJECTED only because the reasoning model was cut off (finish_reason "length")."""
+    try:
+        return int((os.getenv("SAWIT_LLM_MAX_TOKENS") or "").strip() or 1500)
+    except ValueError:
+        return 1500
+
+
 def _env_file(path: str) -> None:
     for line in open(path, encoding="utf-8"):
         line = line.strip()
@@ -161,7 +170,7 @@ def main() -> int:
     if model not in ids:
         print(f"   NOTE: {model} is not in this list; set SAWIT_LLM_MODEL to one of the IDs above.")
 
-    body = {"model": model, "stream": False, "temperature": 0.2, "top_p": 0.95, "max_tokens": 400,
+    body = {"model": model, "stream": False, "temperature": 0.2, "top_p": 0.95, "max_tokens": _max_tokens(),
             "messages": [{"role": "system", "content": "Reply with one short sentence."},
                          {"role": "user", "content": "Say that block DEMO-A1 needs irrigation."}]}
     try:
@@ -184,10 +193,10 @@ def main() -> int:
     print(f"   reply: {content!r}")
     if not (isinstance(content, str) and content.strip()):
         print("   EMPTY content (a reasoning model may have used the whole budget): the app would show the template. "
-              "Try SAWIT_LLM_MAX_TOKENS=800 or another model.")
+              f"max_tokens was {_max_tokens()}; try a larger SAWIT_LLM_MAX_TOKENS or another model.")
         return 1
     print("\nOK: the key, the model and the endpoint work. The app's own timeout is SAWIT_LLM_TIMEOUT_S "
-          f"(default 6 s); this call took {dt:.2f} s.")
+          f"(default 12 s, D102); this call took {dt:.2f} s.")
     _token_round_trip(base, key, model)
     return 0
 
@@ -212,7 +221,7 @@ def _token_round_trip_inner(base: str, key: str, model: str) -> None:
     facts = {"kind": "soil_recommendation", "block": "DEMO-A1", "action": "irrigate", "rules": ["MOIST_LOW"],
              "reasons": ["Soil moisture 24.0% < 30% threshold"], "counterfactual": "Would be OK if moisture ≥ 30%",
              "simulated": False, "model_agrees": None}
-    body = {"model": model, "stream": False, "temperature": 0.2, "top_p": 0.95, "max_tokens": 400,
+    body = {"model": model, "stream": False, "temperature": 0.2, "top_p": 0.95, "max_tokens": _max_tokens(),
             "messages": nlp.prompt_messages(facts)}
     try:
         st, rid, dt, j = _call(f"{base}/chat/completions", key, body, timeout=30)
@@ -223,9 +232,14 @@ def _token_round_trip_inner(base: str, key: str, model: str) -> None:
     except (urllib.error.URLError, OSError) as e:
         print(f"\n3) app prompt: network error ({e.__class__.__name__})")
         return
-    msg = _first_choice(j).get("message") if st == 200 else None
+    ch = _first_choice(j) if st == 200 else {}
+    msg = ch.get("message")
     content = msg.get("content") if isinstance(msg, dict) else None
-    print(f"\n3) app prompt (placeholders) -> HTTP {st}, X-Request-Id {rid}, {dt:.2f} s")
+    print(f"\n3) app prompt (placeholders) -> HTTP {st}, X-Request-Id {rid}, {dt:.2f} s, max_tokens {_max_tokens()}")
+    print(f"   finish_reason {ch.get('finish_reason')}, usage {j.get('usage') if isinstance(j, dict) else None}")
+    if ch.get("finish_reason") == "length":
+        print("   NOTE: the reply was cut off at max_tokens (the app treats it as cut off and shows the template); "
+              "raise SAWIT_LLM_MAX_TOKENS.")
     print(f"   sent:  {nlp.tokenise(facts).text!r}")
     print(f"   reply: {content!r}")
     norm, why = nlp.check(content if isinstance(content, str) else "", facts)

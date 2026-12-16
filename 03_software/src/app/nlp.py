@@ -88,13 +88,15 @@ def _env(name: str, default: str) -> str:
 def settings() -> dict:
     # temperature: low on purpose (D88). The console sample uses 1.0, but our model only re-phrases facts the
     # rules/models already decided and the guard rejects any drift, so a creative temperature only raises the
-    # rejection rate. max_tokens 400 (was 160): Gemini "flash" models may spend part of the budget on reasoning
-    # before the 1–3 sentence answer; a reply is still capped at ~60 words by the prompt and 90 by the guard.
+    # rejection rate. max_tokens 1500 / timeout 12 s (D102, change list #2; was 400 / 6 s): Gemini "flash" models
+    # spend the output budget on hidden reasoning up to ≈ max_tokens − 30, so at 400 the reply was cut off
+    # (finish_reason "length") and every summary fell back to the template; at 1200–2500 replies came back whole in
+    # 6–11 s. A reply is still capped at ~60 words by the prompt and by the guard's word bound.
     return {"base": _env("SAWIT_LLM_BASE_URL", DEFAULT_BASE_URL).rstrip("/"),
             "model": _env("SAWIT_LLM_MODEL", DEFAULT_MODEL),
             "key": (os.getenv("SAWIT_LLM_API_KEY") or "").strip(),
-            "timeout": float(_env("SAWIT_LLM_TIMEOUT_S", "6")),
-            "max_tokens": int(_env("SAWIT_LLM_MAX_TOKENS", "400")),
+            "timeout": float(_env("SAWIT_LLM_TIMEOUT_S", "12")),
+            "max_tokens": int(_env("SAWIT_LLM_MAX_TOKENS", "1500")),
             "temperature": float(_env("SAWIT_LLM_TEMPERATURE", "0.2")),
             "top_p": float(_env("SAWIT_LLM_TOP_P", "0.95"))}
 
@@ -683,6 +685,8 @@ def _http_call(s: dict, facts: dict, box: dict, deadline: float | None = None) -
             text = content.strip() if isinstance(content, str) else ""
             if not text:                    # reasoning models: reasoning_content only / finish_reason "length"
                 box["empty"] = ch.get("finish_reason") or "empty"
+            elif ch.get("finish_reason") == "length":   # D102: cut off at max_tokens → a partial reply, never checked
+                box["empty"] = "length"
             else:
                 box["text"] = text
             return

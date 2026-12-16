@@ -536,7 +536,7 @@ GOOD = REWORD
 def test_defaults_are_grafilab_and_enabled_only_with_key(monkeypatch):
     s = nlp.settings()
     assert s["base"] == "https://llm.grafilab.ai/v1" and s["model"] == "gemini/gemini-3.6-flash"
-    assert s["temperature"] == 0.2 and s["top_p"] == 0.95 and s["max_tokens"] == 400
+    assert s["temperature"] == 0.2 and s["top_p"] == 0.95 and s["max_tokens"] == 1500 and s["timeout"] == 12.0
     assert not nlp.enabled() and nlp.status()["model"] is None and nlp.status()["label"] == "TEMPLATE"
     monkeypatch.setenv("SAWIT_LLM_BASE_URL", "")                  # empty setting = default, not "disabled"
     monkeypatch.setenv("SAWIT_LLM_API_KEY", "sk-grafilab-test")
@@ -558,7 +558,7 @@ def test_request_body_shape(llm_on, monkeypatch):
     assert FAKE["path"] == "/v1/chat/completions"
     assert set(b) == {"model", "messages", "temperature", "top_p", "max_tokens", "stream"}
     assert b["model"] == "fake-model" and b["stream"] is False and b["temperature"] == 0.3 and b["top_p"] == 0.95
-    assert b["max_tokens"] == 400 and [m["role"] for m in b["messages"]] == ["system", "user"]
+    assert b["max_tokens"] == 1500 and [m["role"] for m in b["messages"]] == ["system", "user"]
 
 
 @pytest.mark.parametrize("status,code", [(401, "invalid_api_key"), (403, "billing_currency_unset"),
@@ -616,6 +616,9 @@ def test_500_not_retried_when_x_should_retry_false(llm_on):
                   "finish_reason": "length"}]},
     {"choices": [{"message": {"role": "assistant", "reasoning_content": "Irrigate DEMO-A1."}}]},
     {"choices": []},
+    # D102: a reply cut off at max_tokens (partial content) is never checked or shown, whatever it contains
+    {"choices": [{"message": {"role": "assistant", "content": "Block \u27e6F1\u27e7: \u27e6F2\u27e7."},
+                  "finish_reason": "length"}]},
 ])
 def test_empty_or_reasoning_only_content_falls_back(llm_on, raw):
     c = TestClient(app)
@@ -843,6 +846,20 @@ def test_grafilab_check_ok_with_user_agent(server, monkeypatch, capsys):
     rc, out = _check(monkeypatch, capsys, server)
     assert rc == 0 and "OK:" in out and FAKE["ua"].startswith("SawitSense/")
     assert "3) app prompt (placeholders)" in out and "REJECTED" in out          # plain reply: template (safe)
+
+
+def test_grafilab_check_uses_app_max_tokens_and_prints_finish_reason(server, monkeypatch, capsys):
+    """Change list #3 (D102): steps 2 and 3 send SAWIT_LLM_MAX_TOKENS (default 1500), step 3 prints finish_reason."""
+    seen = []
+    FAKE["reply"] = lambda b: (seen.append(b["max_tokens"]) or "Irrigate DEMO-A1.")
+    monkeypatch.delenv("SAWIT_LLM_MAX_TOKENS", raising=False)
+    rc, out = _check(monkeypatch, capsys, server)
+    assert rc == 0 and seen == [1500, 1500] and "max_tokens 1500" in out
+    assert out.count("finish_reason") >= 2, out
+    seen.clear()
+    monkeypatch.setenv("SAWIT_LLM_MAX_TOKENS", "900")
+    rc, out = _check(monkeypatch, capsys, server)
+    assert rc == 0 and seen == [900, 900]
 
 
 def test_grafilab_check_reports_placeholder_round_trip(server, monkeypatch, capsys):

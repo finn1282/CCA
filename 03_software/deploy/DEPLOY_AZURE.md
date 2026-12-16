@@ -81,8 +81,8 @@ Full list:
 | `SAWIT_LLM_BASE_URL` | `https://llm.grafilab.ai/v1` (default) | Confirmed from docs.grafilab.ai (D87); the app calls `<base>/chat/completions`, non-streaming |
 | `SAWIT_LLM_MODEL` | `gemini/gemini-3.6-flash` (default) | Stakeholder's console sample (D88). Override only with an ID that `grafilab_check.py` lists (`GET /v1/models`; the catalogue depends on the account currency) |
 | `SAWIT_LLM_TEMPERATURE` / `SAWIT_LLM_TOP_P` | `0.2` / `0.95` (defaults) | Lower than the console sample's 1.0 on purpose: the model only rewords the connecting words between locked fact placeholders, and any changed placeholder falls back to the template, so a creative temperature would only raise the template fallback rate |
-| `SAWIT_LLM_MAX_TOKENS` | `400` (default) | Room for a Gemini flash model's reasoning before the 1–3 sentence answer; an empty reply falls back to the template |
-| `SAWIT_LLM_TIMEOUT_S` | `6` (default) | Overall deadline per summary call; on timeout the template is shown |
+| `SAWIT_LLM_MAX_TOKENS` | `1500` (default, D102) | Room for a Gemini flash model's hidden reasoning before the 1–3 sentence answer (it reasons up to ≈ max_tokens − 30; at 400 every reply was cut off, `finish_reason` `length`); an empty or cut-off reply falls back to the template |
+| `SAWIT_LLM_TIMEOUT_S` | `12` (default, D102) | Overall deadline per summary call (3.6-flash took 6–11 s at 1200–2500 tokens); on timeout the template is shown. The dashboard shows the template first and swaps in the reply, off the DB lock |
 | `SAWIT_HARVEST_ROUND_DAYS` | `10` (optional) | Harvest round assumption |
 | `SAWIT_M1_LABEL` | unset = `PROVISIONAL` (default) | D89: the M1 card and camera chip say PROVISIONAL (Indonesian training photos, domain shift on Malaysian bunches). Do not set it for the demo |
 
@@ -100,7 +100,8 @@ az webapp config appsettings set -g $RG -n $APP --settings \
   SAWIT_DRONE_THREADS=1 \
   SAWIT_LLM_BASE_URL=https://llm.grafilab.ai/v1 \
   SAWIT_LLM_MODEL=gemini/gemini-3.6-flash \
-  SAWIT_LLM_TIMEOUT_S=6
+  SAWIT_LLM_TIMEOUT_S=12 \
+  SAWIT_LLM_MAX_TOKENS=1500
 # LLM key: do NOT set it here on a first deploy. Add it in §4b, after the HEAD build is deployed and its prompt
 # version is confirmed (D99). Only for a redeploy of an app already confirmed on p3-d99 may it be set here.
 [ -n "$LLM_KEY" ] && az webapp config appsettings set -g $RG -n $APP --settings SAWIT_LLM_API_KEY="$LLM_KEY"
