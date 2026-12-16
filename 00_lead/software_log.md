@@ -18,7 +18,7 @@
 | S2–S4 devices → Azure | ⏳ | | With build coach, `HW_REMAINING.md` (R-03 TDS AO fix first) |
 | S5 Laptop failover drill | ⏳ | | |
 | S7 Dashboard walk-through | ⏳ | | |
-| S11 Demo setup + rehearsal + cost control | ⏳ | | B1 bills ≈ US$0.018/h since 16 Dec; scale down / delete RG after the presentation (DEPLOY_AZURE §10) |
+| S11 Demo setup + rehearsal + cost control | ⏳ | | B1 billed 16 Dec ≈ 09:10–09:56 UTC; **parked on F1 (Always On off) 16 Dec 09:56 UTC**, health OK after scale-down. Back to B1 + Always On before any device/S7/rehearsal session (DEPLOY_AZURE §10); delete RG after the presentation |
 | S12 Hand to Lead | ⏳ | | |
 
 ## Open issues
@@ -33,4 +33,5 @@
 - Old Kaggle token was exposed earlier: revoke it if not done (Kaggle no longer used, D70).
 
 ## Next session
+- **First: scale back to B1** (`az appservice plan update -g sawitsense-rg -n sawitsense-plan --sku B1` + `az webapp config set -g sawitsense-rg -n sawitsense-16696 --always-on true`), check `/api/v1/health`.
 - Without hardware: S7 dashboard walk-through on Azure with the simulator (collect design wishes into the change list); optional laptop-backup `.env`. With hardware: S2–S4 devices → Azure with the build coach (`HW_REMAINING.md`, R-03 TDS AO fix first); `secrets.h` keys = the ones in `~/secrets.txt`.
