@@ -28,6 +28,15 @@
   IDs or Unicode format characters (Cf), within length bounds. Only then does fill() put the real values into the
   normalised text, which is what is shown. Any failure → the template (source "template"). The LLM cannot write,
   move or re-link a fact: it can only choose neutral words between whole facts that stay in the template's order.
+- D104 (change list #1, within the D103 limits): a few label words leave the tokens only as FIXED TEMPLATE TEXT
+  ("Reason: ⟦F3⟧", "Would be OK if ⟦F4⟧", "Soil actions: ⟦F1⟧", "Satellite screening flags ⟦F3⟧"): shown to the
+  model so it sees the grammar, required verbatim right before their token (first letter's case only), and the shown
+  label is the template's. Per fact, only listed words may stand right before it (Fact.before: an instruction only
+  after "needs to", an advice / review flag / next step / chain status after punctuation only, P9-m-2), "note" once
+  and "also" twice per reply, no repeated 3-word filler, no facts run together, no ellipsis as a full stop (P9-m-1).
+  "here" / "there" / "note" are no longer general connectives. The first letter of a value follows its place in the
+  sentence (case only, never an ID / acronym / status word). Cut-off replies (finish_reason "length") are never
+  checked; reasoning_effort "minimal" by default (the estate "⟦F3⟧ missing" on Azure was a reasoning cut-off).
 - Never on the device path and never under db._lock (S-28): the call runs in a worker thread with
   an overall deadline (not urllib's per-socket timeout); one call at a time; ~30 calls/min cap.
 - Results are cached in SQLite by SHA-256(model, prompt version, facts).
@@ -53,19 +62,33 @@ from . import db
 from .config import APP_VERSION
 
 log = logging.getLogger("sawitsense.nlp")
-PROMPT_VERSION = "p3-d99"              # D99 (P8-m-2): bump on every prompt/check change → new cache keys and a
+PROMPT_VERSION = "p4-d104"             # D104 labels / per-fact words / effort; D99 (P8-m-2): bump on every prompt/check change → new cache keys and a
                                        # checkable version (/api/v1/models → nlp.prompt_version, /api/v1/meta).
-                                       # p1 = D70 free text, p2-tokens = D97, p3-d99 = D98 order + D99 full stops
+                                       # p1 = D70 free text, p2-tokens = D97, p3-d99 = D98 order + D99 full stops,
+                                       # p4-d104 = D104 fixed labels outside the tokens, words allowed per fact
 SYSTEM_PROMPT = (
-    "You polish a short status message for an oil palm estate supervisor. The message contains placeholders "
-    "written like \u27e6F1\u27e7. Each placeholder stands for a fixed fact that is filled in later; the JSON field "
-    "'placeholders' says what each one is. Rules: keep EVERY placeholder exactly once, written exactly as given; do "
-    "not change, split, translate or invent placeholders. You may only reword the plain words between "
-    "them so the message reads naturally, using only these connecting words: {words} (and, before the first "
-    "placeholder only: {lead}). Never write numbers, names, "
-    "IDs, actions, conditions, negations, judgements or any other word of your own. Keep the placeholders in the "
-    "order given. Wherever the message has a full stop between two placeholders, keep a full stop there: never "
-    "join those sentences with a comma, semicolon, colon, dash, bracket or connecting word. Reply with the message only, at most 60 words.")
+    "You polish a short status message for an oil palm estate supervisor so it reads like a short note from a "
+    "colleague. The message contains placeholders written like \u27e6F1\u27e7. Each placeholder stands for a fixed "
+    "fact that is filled in later; the JSON field 'placeholders' says what each one is ('is'), what kind of phrase it "
+    "is ('form'), its fixed words if any ('fixed_words') and which plain words may stand before it ('words_before', "
+    "placed before its fixed words if it has any; an empty list means only punctuation). Rules: keep EVERY placeholder exactly once, written exactly as given, in the order given; do not "
+    "change, split, translate or invent placeholders. Some placeholders have fixed words right before them in the "
+    "message (such as 'Reason:', 'Would be OK if', 'Soil actions:', 'Satellite screening flags'): keep those words "
+    "exactly and directly before their placeholder, with nothing between them; you may only change the case of their "
+    "first letter. You may "
+    "only reword the plain words between placeholders, using only these connecting words: {words} (and, before the "
+    "first placeholder only: {lead}), and before each placeholder only its 'words_before'. Never write numbers, "
+    "names, IDs, actions, conditions, negations, judgements or any other word of your own, and do not start "
+    "sentences with filler such as 'Here is' or 'This is'. Most sentences need no added words; never repeat the "
+    "same connecting words in two sentences; use 'note' at most once and 'also' at most twice. Wherever the message has a full stop between two "
+    "placeholders, keep a full stop there: never join those sentences with a comma, semicolon, colon, dash, bracket, "
+    "ellipsis or connecting word. If a sentence already reads well, leave it as it is. Reply with the message only, "
+    "at most 60 words.")
+# D104: reasoning budget. Gemini flash models spent ~1,400 hidden reasoning tokens on one summary (live test 16 Dec:
+# cut off at 1500 → template; the estate brief's "⟦F3⟧ missing" on Azure was such a cut-off). With
+# reasoning_effort "minimal" the same prompt took ~30 tokens and 1.6-2 s. Set SAWIT_LLM_REASONING_EFFORT=off to not
+# send the field; a provider that refuses it (HTTP 400) is retried once without it, and then never sent again.
+DEFAULT_REASONING_EFFORT = "minimal"
 
 _call_lock = threading.Lock()          # one LLM call at a time (NOT db._lock)
 _recent: deque[float] = deque()        # timestamps of recent calls (rate cap), changed under _call_lock
@@ -74,7 +97,7 @@ RATE_PER_MIN = 30
 CREDITS_BACKOFF_S = 600                # after a 429 (Grafilab: insufficient balance) do not call again for 10 min
 DEFAULT_BASE_URL = "https://llm.grafilab.ai/v1"       # D87 (confirmed from docs.grafilab.ai)
 DEFAULT_MODEL = "gemini/gemini-3.6-flash"             # D88 (stakeholder's console sample)
-_state = {"credits_until": 0.0, "last_error": None, "last_request_id": None}
+_state = {"credits_until": 0.0, "last_error": None, "last_request_id": None, "effort_refused": False}
 _rejected: dict[str, bool] = {}        # keys whose LLM reply the guard rejected (P3-m-2: do not re-ask)
 STATS = {"llm_calls": 0, "llm_ok": 0, "guard_rejected": 0, "timeouts": 0, "errors": 0, "cache_hits": 0,
          "empty": 0, "retries": 0, "out_of_credits": 0}
@@ -98,7 +121,8 @@ def settings() -> dict:
             "timeout": float(_env("SAWIT_LLM_TIMEOUT_S", "12")),
             "max_tokens": int(_env("SAWIT_LLM_MAX_TOKENS", "1500")),
             "temperature": float(_env("SAWIT_LLM_TEMPERATURE", "0.2")),
-            "top_p": float(_env("SAWIT_LLM_TOP_P", "0.95"))}
+            "top_p": float(_env("SAWIT_LLM_TOP_P", "0.95")),
+            "reasoning_effort": _env("SAWIT_LLM_REASONING_EFFORT", DEFAULT_REASONING_EFFORT).lower()}
 
 
 def enabled() -> bool:
@@ -178,10 +202,36 @@ class Fact:
     """One fact inside a template (D97). In the template it is its text; in the LLM prompt it is an opaque token
     ⟦Fn⟧ that the model must copy unchanged. Each fact is a self-contained phrase (a count WITH its noun, a block
     WITH its role, a reading WITH its threshold), so moving it around cannot change what it says.
-    D98: the reply must keep every token in template order, so no fact can be moved next to another one."""
+    D98: the reply must keep every token in template order, so no fact can be moved next to another one.
+    D104 (change list #1, D103 limits): `label` = fixed template words that belong to the fact but are shown to the
+    model OUTSIDE the token ("Reason: ⟦F3⟧", "Would be OK if ⟦F4⟧", "Soil actions: ⟦F1⟧"), so it can see the grammar;
+    the reply must carry the label exactly, directly before the token (only its first letter may change case, to fit
+    the sentence), so a label is always template text, never model text. `before` = if set, the ONLY words allowed
+    in the gap right before this fact (plus `lead`), instead of the general connectives: an instruction can follow
+    only "needs to", an advice / next step nothing at all, a remark "also / note / that / the" (P9-m-2: no "Note:" /
+    "Also," before an action). `form` tells the model what kind of phrase the token is (never its value)."""
     text: str
     hint: str                 # what the token stands for, shown to the LLM instead of the value
     lead: frozenset = frozenset()   # extra words allowed ONLY in the gap right before this token (D98 (4): "needs")
+    label: str = ""                 # D104: fixed template words right before the token (shown, must be kept)
+    before: frozenset | None = None  # D104: if set, the only words allowed right before the token (+ lead)
+    form: str = ""                  # D104: grammatical form of the token, for the prompt
+
+
+# D104: what may stand right before a fact (on top of punctuation). Fewer words = safer; every set is a subset of the
+# audited CONNECTIVES (+ the fact's own lead word), so nothing new is allowed, only taken away per position.
+ACTION_BEFORE = frozenset({"to"})                       # "Block ⟦F1⟧ needs to ⟦irrigate⟧" (needs = lead)
+STEP_BEFORE = frozenset()                               # advice / review flag / next step / review: punctuation only
+REMARK_BEFORE = frozenset({"also", "the"})                  # "Also, the ⟦estate figures are simulated⟧"
+CHECK_BEFORE = frozenset({"also", "note", "that", "the"})    # "Note that the ⟦fertiliser model disagrees …⟧"
+WORD_MAX = {"note": 1, "also": 2}                            # D104: per reply ("Also note that the …" ×3 live)
+CHAIN_BEFORE = frozenset()                              # "Evidence chain intact." ("Plus evidence chain …" = filler)
+CAVEAT_BEFORE = frozenset({"also", "note"})             # "Note: ⟦This is screening, not diagnosis⟧"
+GRADE_BEFORE = frozenset({"the", "a", "this", "its", "bunch", "is"})   # "the bunch is graded ⟦unripe⟧"
+REASON_BEFORE = frozenset()                             # "⟦F2⟧. Reason: ⟦F3⟧" (the label only)
+COND_BEFORE = frozenset({"it"})                         # "It would be OK if ⟦pH ≥ 4.2⟧"
+FLAGS_BEFORE = frozenset({"also", "the"})               # "Also, the satellite screening flags ⟦…⟧"
+_CF_LABEL = "Would be OK if "                           # rules.py builds every non-OK counterfactual with it
 
 
 def _join(items: list[str]) -> str:
@@ -206,31 +256,47 @@ def _review_note(f: dict, kind: str) -> str:
 
 def _parts_record(f: dict) -> list:
     kind = f.get("kind")
-    blk = Fact(f.get("block") or "unknown block", "block ID")
+    blk = Fact(f.get("block") or "unknown block", "block ID", form="a block name")
     rv = _review_note(f, kind)
     p: list = []
     if kind == "soil_recommendation":
         act = f.get("action") or "ok"
+        task = act in _NEEDS_OK and not rv
         p += ["Block ", blk, ": ", Fact(ACTION_TEXT.get(act, act) + rv, "recommended action (with any human review)",
-                                        lead=NEEDS_LEAD if act in _NEEDS_OK and not rv else frozenset()), "."]
+                                        lead=NEEDS_LEAD if task else frozenset(),
+                                        before=ACTION_BEFORE if task else STEP_BEFORE,
+                                        form="an instruction (verb phrase); reads well after 'needs to'" if task
+                                        else "a short result phrase; put it after a colon or a dash"), "."]
         rs = [r for r in (f.get("reasons") or []) if r]
-        if rs and act != "ok":                    # D98 (2): the reason label lives inside the fact, never outside
-            p += [" ", Fact(("Reasons: " if len(rs) > 1 else "Reason: ") + "; ".join(rs),
-                            "reason(s): reading against its threshold"), "."]
-        if f.get("counterfactual") and act != "ok":
-            p += [" ", Fact(f["counterfactual"], "what would change the result"), "."]
+        if rs and act != "ok":                    # D98 (2) / D104: the label is fixed template text before the token
+            p += [" ", Fact("; ".join(rs), "reason(s): reading against its threshold",
+                            label="Reasons: " if len(rs) > 1 else "Reason: ", before=REASON_BEFORE,
+                            form="the reading(s) against threshold(s); keep the fixed label right before it"), "."]
+        cf = f.get("counterfactual")
+        if cf and act != "ok":
+            if cf.startswith(_CF_LABEL) and len(cf) > len(_CF_LABEL):
+                p += [" ", Fact(cf[len(_CF_LABEL):], "what would change the result", label=_CF_LABEL,
+                                before=COND_BEFORE, form="a condition (reading and threshold) completing the fixed "
+                                "words 'Would be OK if'; 'It would be OK if' is fine"), "."]
+            else:
+                p += [" ", Fact(cf, "what would change the result", before=STEP_BEFORE, form="a full sentence"), "."]
         if f.get("model_agrees") is False:
-            p += [" The ", Fact("fertiliser model disagrees, so a person should check it", "model cross-check"), "."]
+            p += [" The ", Fact("fertiliser model disagrees, so a person should check it", "model cross-check",
+                                before=CHECK_BEFORE, form="a clause that reads as a sentence after 'The'"), "."]
         if f.get("simulated"):
-            p += [" ", Fact("Fertiliser thresholds are simulated", "data status"), "."]
+            p += [" ", Fact("Fertiliser thresholds are simulated", "data status", before=REMARK_BEFORE,
+                            form="a full sentence"), "."]
     elif kind == "ripeness":
         p += ["Block ", blk, ": bunch graded ", Fact(f"{f.get('label')}{rv}", "ripeness grade (with any human review)",
-                                                     lead=GRADED_LEAD), "."]
+                                                     lead=GRADED_LEAD, before=GRADE_BEFORE,
+                                                     form="a ripeness grade (adjective); reads after 'graded'"), "."]
         if f.get("advice"):
-            p += [" ", Fact(f["advice"], "harvest advice"), "."]
+            p += [" ", Fact(f["advice"], "harvest advice", before=STEP_BEFORE, form="a full sentence"), "."]
         if f.get("needs_review"):
-            p += [" ", Fact("Low confidence, send to a grader", "review flag"), "."]
-        p += [" The ", Fact("harvest schedule is simulated", "data status"), "."]
+            p += [" ", Fact("Low confidence, send to a grader", "review flag", before=STEP_BEFORE,
+                            form="a full sentence"), "."]
+        p += [" The ", Fact("harvest schedule is simulated", "data status", before=REMARK_BEFORE,
+                            form="a clause that reads as a sentence after 'The'"), "."]
     elif kind == "ganoderma_screening":
         n = f.get("suspects") or 0
         # D98 (3): count, suspects and the next step are ONE fact, so the next step cannot be tied to another count
@@ -238,28 +304,34 @@ def _parts_record(f: dict) -> list:
                else "so no palm needs a ground check from this tile")
         p += ["Drone tile for block ", blk, ": ",
               Fact(f"{f.get('palm_count')} palms counted, {n} Ganoderma suspect{'s' if n != 1 else ''}"
-                   f"{': ' if n else ', '}{nxt}{rv}", "palm count, suspect count and next step"), "."]
+                   f"{': ' if n else ', '}{nxt}{rv}", "palm count, suspect count and next step", before=STEP_BEFORE,
+                   form="counts and the next step; put it after a colon or a dash"), "."]
         if n:
-            p += [" ", Fact("This is screening, not diagnosis", "caveat"), "."]
-        p += [" The ", Fact("tile is a survey image shown for illustration", "data status"), "."]
+            p += [" ", Fact("This is screening, not diagnosis", "caveat", before=CAVEAT_BEFORE,
+                            form="a full sentence"), "."]
+        p += [" The ", Fact("tile is a survey image shown for illustration", "data status", before=REMARK_BEFORE,
+                            form="a clause that reads as a sentence after 'The'"), "."]
     elif kind == "review":
         did = _PAST.get(f.get("decision"), "reviewed")                  # P3-m-5: "a person overrode …"
         chg = f", changing it to {f['override_action']}" if f.get("override_action") else ""
         p += ["Block ", blk, ": ", Fact(f"a person {did} the {f.get('original') or 'earlier'} result{chg}{rv}",
-                                        "review decision and change"), "."]
+                                        "review decision and change", before=STEP_BEFORE,
+                                        form="a clause starting 'a person …'; put it after a colon or a dash"), "."]
     else:
-        p += ["Block ", blk, ": ", Fact(str(f.get("action") or kind) + rv, "result"), "."]
+        p += ["Block ", blk, ": ", Fact(str(f.get("action") or kind) + rv, "result", before=STEP_BEFORE,
+                                        form="a short result phrase; put it after a colon or a dash"), "."]
     return p
 
 
 def _parts_estate(f: dict) -> list:
     p: list = []
     if f["soil_actions"]:
-        # D98 (3) / P7-M-1: heading + every block with its action = ONE fact
+        # D98 (3) / P7-M-1: every block with its action = ONE fact; D104: the heading is its fixed label
         items = [f"{a['block']} {ACTION_TEXT.get(a['action'], a['action'])}" for a in f["soil_actions"]]
-        p += [Fact("Soil actions: " + _join(items), "soil actions, each block with its action"), "."]
+        p += [Fact(_join(items), "soil actions, each block with its action", label="Soil actions: ",
+                   form="a list of blocks, each with its action; keep the fixed label 'Soil actions:' before it"), "."]
     else:
-        p += [Fact("No soil action needed on the monitored blocks", "soil status"), "."]
+        p += [Fact("No soil action needed on the monitored blocks", "soil status", form="a full sentence"), "."]
     if f["blocks_short_of_crew"]:
         # D98 (3) / P7-M-1: crew size + every short block + its bunches at risk = ONE fact
         per = f.get("crew_short") or []
@@ -269,15 +341,19 @@ def _parts_estate(f: dict) -> list:
         else:
             txt = (f"Crew of {f['crew']} is short on {_join(f['blocks_short_of_crew'])}, "
                    f"with {f['bunches_at_risk']} bunches at risk on those blocks")
-        p += [" ", Fact(txt, "crew shortage: each short block with its bunches at risk"), "."]
+        p += [" ", Fact(txt, "crew shortage: each short block with its bunches at risk", before=REMARK_BEFORE,
+                        form="a full sentence starting with the crew (reads well after 'The')"), "."]
     elif f.get("crew"):
-        p += [" ", Fact(f"Crew of {f['crew']} covers all ripe bunches", "crew status"), "."]
+        p += [" ", Fact(f"Crew of {f['crew']} covers all ripe bunches", "crew status", before=REMARK_BEFORE,
+                        form="a full sentence starting with the crew (reads well after 'The')"), "."]
     if f["ndvi_flagged_blocks"]:
-        p += [" ", Fact("Satellite screening flags " + _join(f["ndvi_flagged_blocks"]) + " for a closer look",
-                        "satellite flags, each flagged block"), "."]
+        p += [" ", Fact(_join(f["ndvi_flagged_blocks"]) + " for a closer look", "satellite flags, each flagged block",
+                        label="Satellite screening flags ", before=FLAGS_BEFORE,
+                        form="the flagged blocks; completes the fixed words 'Satellite screening flags'"), "."]
     n = f" ({f['records']} records)" if f.get("records") is not None else ""
-    p += [" ", Fact(f"Evidence chain {'intact' if f['chain_ok'] else 'BROKEN'}{n}", "evidence chain status"), "."]
-    p += [" ", Fact("Estate figures are simulated", "data status"), "."]
+    p += [" ", Fact(f"Evidence chain {'intact' if f['chain_ok'] else 'BROKEN'}{n}", "evidence chain status",
+                    before=CHAIN_BEFORE, form="a short status sentence"), "."]
+    p += [" ", Fact("Estate figures are simulated", "data status", before=REMARK_BEFORE, form="a full sentence"), "."]
     return p
 
 
@@ -287,7 +363,7 @@ def _parts(f: dict) -> list:
 
 def template(f: dict) -> str:
     """The plain-English summary: always correct, always shown when the LLM is off or its reply is rejected."""
-    return "".join(x.text if isinstance(x, Fact) else x for x in _parts(f))
+    return "".join(x.label + x.text if isinstance(x, Fact) else x for x in _parts(f))
 
 
 def template_estate(f: dict) -> str:
@@ -322,25 +398,66 @@ class Tokenised:
     hints: dict                    # "F1" -> what it stands for ("block ID") (sent)
     after: dict                    # D98: always {} — strict template order (guard) replaces the old pairwise rule
     leads: dict = field(default_factory=dict)   # "F2" -> extra words allowed right before ⟦F2⟧ (D98 (4))
+    labels: dict = field(default_factory=dict)  # "F3" -> fixed label text right before ⟦F3⟧ (D104)
+    befores: dict = field(default_factory=dict)  # "F2" -> the only words allowed right before ⟦F2⟧ (D104)
+    forms: dict = field(default_factory=dict)   # "F2" -> grammatical form (prompt only, D104)
 
 
 def tokenise(f: dict) -> Tokenised:
-    out, values, hints, leads = [], {}, {}, {}
+    out, values, hints, leads, labels, befores, forms = [], {}, {}, {}, {}, {}, {}
     for x in _parts(f):
         if isinstance(x, Fact):
             name = f"F{len(values) + 1}"
             values[name], hints[name] = x.text, x.hint
             if x.lead:
                 leads[name] = x.lead
-            out.append(f"{TOKEN_OPEN}{name}{TOKEN_CLOSE}")
+            if x.label:
+                labels[name] = x.label
+            if x.before is not None:
+                befores[name] = x.before
+            if x.form:
+                forms[name] = x.form
+            out.append(f"{x.label}{TOKEN_OPEN}{name}{TOKEN_CLOSE}")
         else:
             out.append(x)
-    return Tokenised("".join(out), values, hints, {}, leads)
+    return Tokenised("".join(out), values, hints, {}, leads, labels, befores, forms)
+
+
+# D104: the first letter of a fact or label follows its place in the sentence ("Also, the crew of 30 …", "It would be
+# OK if …"). Only a plain capitalised word is lowered (never an ID, an acronym, "BROKEN" or a proper noun), and only
+# its first letter: the words and values stay the same.
+_PLAIN_CAP_RE = re.compile(r"[A-Z][a-z]+(?![A-Za-z0-9-])")
+_KEEP_CAP = frozenset({"Ganoderma", "Sentinel", "Grafilab"})
+
+
+def _sentence_start(prev: str) -> bool:
+    p = prev.rstrip()
+    return not p or p.endswith((".", "!", "?"))
+
+
+def _fit_case(prev: str, text: str) -> str:
+    if not text:
+        return text
+    p = prev.rstrip()
+    if _sentence_start(prev):
+        return text[0].upper() + text[1:] if text[0].islower() else text
+    if p and (p[-1].isalpha() or p[-1] == ","):
+        m = _PLAIN_CAP_RE.match(text)
+        if m and m.group() not in _KEEP_CAP:
+            return text[0].lower() + text[1:]
+    return text
 
 
 def fill(reply: str, values: dict) -> str:
-    """Put the real values back in place of the tokens (only after guard() accepted the reply)."""
-    return _TOKEN_RE.sub(lambda m: values[f"F{m.group(1)}"], reply).strip()
+    """Put the real values back in place of the tokens (only after guard() accepted the reply). D104: a value's first
+    letter follows its place in the sentence (case only, see _fit_case); the template itself is unchanged by this."""
+    out, pos = [], 0
+    for m in _TOKEN_RE.finditer(reply):
+        out.append(reply[pos:m.start()])
+        out.append(_fit_case("".join(out), values[f"F{m.group(1)}"]))
+        pos = m.end()
+    out.append(reply[pos:])
+    return "".join(out).strip()
 
 
 # The ONLY words allowed outside the tokens (D98 audit). Tokens keep template order and every fact is a whole,
@@ -358,7 +475,6 @@ CONNECTIVE_AUDIT = {
     "this": "demonstrative before a fact ('this ⟦F⟧')", "that": "'Note that ⟦F⟧'; relative use only joins two "
     "self-contained facts in template order", "it": "pronoun subject ('it is ⟦F⟧')",
     "its": "possessive before a fact that names its own subject", "it's": "= 'it is'",
-    "there": "'there is ⟦F⟧' (existential)", "here": "'Here, ⟦F⟧' / 'Here is …' (presentational)",
     # linking verbs (present tense only: no past tense that could read as 'already done')
     "is": "copula; between two whole facts it gives ungrammatical text, not a new claim",
     "are": "copula (plural)", "has": "'Block ⟦F1⟧ has ⟦F2⟧' (a count / a bunch)",
@@ -371,8 +487,11 @@ CONNECTIVE_AUDIT = {
     # neutral nouns the templates or common rewordings use
     "bunch": "ripeness summaries only (D99): 'Block ⟦F1⟧: bunch ⟦graded …⟧'; the grade itself is inside the token",
     "estate": "scope noun ('estate summary'); not a block, not a status",
-    "note": "'Note: ⟦F⟧' marks an aside; it does not relabel a fact as a reason or result",
 }
+# D104 (live test 16 Dec: "Here is ⟦Crew of 30 …⟧", "The ⟦F4⟧ is here.", "Note that ⟦Reason: …⟧"): "here", "there" and
+# "note" are no longer general connectives. "note" is allowed only right before a remark fact (REMARK_BEFORE /
+# CAVEAT_BEFORE: cross-check, data status, caveat, crew, chain), never before an action, advice or next step (P9-m-2).
+REMOVED_D104 = frozenset({"here", "there", "note"})
 CONNECTIVES = frozenset(CONNECTIVE_AUDIT)
 # Words allowed ONLY before the first token (the lead-in "For block ⟦F1⟧", "On the drone tile for block ⟦F1⟧",
 # "The bunch from block ⟦F1⟧"). Between two facts "for" / "from" can mean "because" / "results from", and "block"
@@ -395,6 +514,7 @@ _LEAD_ALL = frozenset({"for"})
 # "summary" / "update" only as an opening label: optional "estate", the noun, optional ":" / "." / "-" (then the
 # rest of the lead-in is checked as usual). Anywhere else they are rejected.
 _LABEL_RE = re.compile(r"^\s*(?:estate\s+)?(?:summary|update)(?:\s*[.:-])?(?:\s+|$)", re.I)
+_LABEL_DRONE_RE = re.compile(r"^\s*(?:drone\s+|estate\s+)?(?:summary|update)(?:\s*[.:-])?(?:\s+|$)", re.I)  # D104
 _LEAD_RECORD = frozenset({"block", "from"})
 _LEAD_KIND = {"ganoderma_screening": frozenset({"drone", "tile"})}
 _KIND_ONLY_WORDS = {"bunch": "ripeness"}             # connective -> the only kind it is allowed for
@@ -470,7 +590,7 @@ def deny_reason(word_or_text: str) -> str | None:
 
 
 def _outside_check(gap: str, prev_token: bool, next_token: bool, extra: frozenset = frozenset(),
-                   kind: str | None = None, possessive: bool = False) -> str | None:
+                   kind: str | None = None, possessive: bool = False, only: frozenset | None = None) -> str | None:
     """Text between (or around) the tokens: connecting words and plain punctuation only. Lead-in words of this kind
     only in the text before the first token; `extra` = the next token's own lead words (D98 (4)); `possessive` =
     the previous token is the block ID, so a leading "'s" is allowed ("Block ⟦F1⟧'s bunch", D99 P8-m-3)."""
@@ -479,14 +599,18 @@ def _outside_check(gap: str, prev_token: bool, next_token: bool, extra: frozense
     t = _fold(gap)
     if possessive and re.match(r"'s(?![A-Za-z])", t):
         t = t[2:]
-    if not prev_token:
-        t = _LABEL_RE.sub(" ", t, count=1)
+    if not prev_token:                                            # "Drone summary" only on a drone summary (D104)
+        t = (_LABEL_DRONE_RE if kind == "ganoderma_screening" else _LABEL_RE).sub(" ", t, count=1)
     if re.search(r"\d", t):
         return "digit outside the tokens"
     if any(ord(ch) > 127 for ch in t):
         return "non-ASCII text outside the tokens"
     if "?" in t:
         return "question"
+    if ".." in t:                                                 # P9-m-1: no ellipsis anywhere outside the tokens
+        return "ellipsis outside the tokens"
+    if re.search(r"[.,;:]\s*[.,;:]", t):                          # P9 S16 ".:" / ". ," garbling
+        return "punctuation run outside the tokens"
     if not _OUTSIDE_OK.fullmatch(t):
         return f"character {next(ch for ch in t if not _OUTSIDE_OK.fullmatch(ch))!r} outside the tokens"
     for m in re.finditer("-", t):                                 # a dash only as a spaced separator: never "-⟦F2⟧"
@@ -498,8 +622,12 @@ def _outside_check(gap: str, prev_token: bool, next_token: bool, extra: frozense
         return "ID pattern outside the tokens"
     words = connectives_for(kind)
     allowed = (words if prev_token else words | lead_in_for(kind)) | extra
+    if only is not None and prev_token:                           # D104: per-fact list right before this fact
+        allowed = (only & (words | {"note"})) | extra
     for w in _WORD_RE.findall(t.lower()):
         if w not in allowed:
+            if only is not None and prev_token and (w in words or w in LEAD_IN):
+                return f"word '{w}' not allowed right before this fact"
             if w in LEAD_IN and not prev_token:
                 return f"word '{w}' not a lead-in for a {kind or 'record'} summary"
             if w in LEAD_IN:
@@ -516,11 +644,13 @@ def _outside_check(gap: str, prev_token: bool, next_token: bool, extra: frozense
 # can continue an OPEN fact (the "Reason(s):" list, the counterfactual's "Would be OK if …" clause, the "Soil
 # actions:" list, the crew list) with the next fact, which would read as one more reason, an extra condition or a
 # sub-item. After the full stop the usual connectives are allowed ("⟦F4⟧. Also, the ⟦F5⟧").
-SENTENCE_TAIL = frozenset({"here", "there"})                      # "⟦F2⟧ here." (cannot join or relabel a fact)
+SENTENCE_TAIL = frozenset()                       # D104: "here"/"there" removed ("⟦F2⟧ here." is filler)
 
 
 def _sentence_break(gap: str) -> str | None:
     t = _fold(gap)
+    if ".." in t:                                                 # P9-m-1: an ellipsis ("...", "…") is not a break
+        return "ellipsis instead of a full stop"
     if "." not in t:
         return "sentence break missing (the template ends a sentence here)"
     head = t.split(".", 1)[0]
@@ -592,22 +722,61 @@ def check(text: str, f: dict) -> tuple[str | None, str | None]:
         return None, f"token {TOKEN_OPEN}{names[i]}{TOKEN_CLOSE} out of template order"
     gaps = _TOKEN_RE.split(t)[::2]                                 # text before, between and after the tokens
     tgaps = _TOKEN_RE.split(tk.text)[::2]                          # the template's own gaps (same positions)
+    free, rebuilt = [], []
     for i, gap in enumerate(gaps):
         if 0 < i < len(gaps) - 1 and not re.search(r"\s", gap):
             return None, "two tokens not separated by a space"
+        if 0 < i < len(gaps) - 1 and not gap.strip() and tgaps[i].strip():
+            return None, "two facts run together (the template separates them)"   # "Block DEMO-A2 no action needed"
+        label = tk.labels.get(names[i], "") if i < len(names) else ""
+        if label:                                                  # D104: the fixed label must end this gap
+            gap, why = _strip_label(gap, label)
+            if why:
+                return None, f"{why} before {TOKEN_OPEN}{names[i]}{TOKEN_CLOSE}"
         if 0 < i < len(gaps) - 1 and "." in tgaps[i]:
             why = _sentence_break(gap)                             # D99 / P8-m-1: keep the template's full stop
             if why:
                 return None, f"{why} after {TOKEN_OPEN}{names[i - 1]}{TOKEN_CLOSE}"
         extra = tk.leads.get(names[i], frozenset()) if i < len(names) else frozenset()
+        only = tk.befores.get(names[i]) if i < len(names) else None
         why = _outside_check(gap, prev_token=i > 0, next_token=i < len(gaps) - 1, extra=extra, kind=f.get("kind"),
-                             possessive=i > 0 and tk.hints.get(names[i - 1]) == "block ID")
+                             possessive=i > 0 and tk.hints.get(names[i - 1]) == "block ID", only=only)
         if why:
             return None, why
-    n_words = sum(len(_WORD_RE.findall(g.lower())) for g in gaps)
+        free.append(gap)
+        rebuilt.append(gap)
+        if label:                                                  # the template's label, case fitted to its place
+            rebuilt.append(_fit_case("".join(rebuilt), label))
+        if i < len(names):
+            rebuilt.append(f"{TOKEN_OPEN}{names[i]}{TOKEN_CLOSE}")
+    seen = set()                                                   # D104: no repeated multi-word filler
+    for g in free[1:]:                                             # ("Also note that the ⟦F2⟧ … Also note that the")
+        w = tuple(_WORD_RE.findall(_fold(g).lower()))
+        if len(w) >= 3 and w in seen:
+            return None, f"repeated filler '{' '.join(w)}'"
+        seen.add(w)
+    allw = [x for g in free for x in _WORD_RE.findall(_fold(g).lower())]
+    for w, mx in WORD_MAX.items():
+        if allw.count(w) > mx:
+            return None, f"word '{w}' used more than {mx} time{'s' if mx > 1 else ''}"
+    n_words = sum(len(_WORD_RE.findall(g.lower())) for g in free)  # labels are template text, not counted
     if n_words > 2 * len(names) + 10:
         return None, "too much free text"
-    return t, None
+    return "".join(rebuilt), None
+
+
+def _strip_label(gap: str, label: str) -> tuple[str, str | None]:
+    """D104: the gap before a labelled token must END with the template's label, exactly (after layout normalising;
+    only the first letter may differ in case), and the label must start a word. Returns the gap without it."""
+    want = label.rstrip()
+    g = gap.rstrip()
+    if len(g) < len(want) or g[len(g) - len(want):][1:] != want[1:] or \
+            g[len(g) - len(want)].lower() != want[0].lower():
+        return gap, f"fixed label '{want}' missing or changed"
+    head = g[:len(g) - len(want)]
+    if head and not (head[-1].isspace() or head[-1] in "(\""):     # "⟦F3⟧.Would be OK if" / "XReason:" refused
+        return gap, f"fixed label '{want}' joined to the text before it"
+    return head, None
 
 
 def guard(text: str, f: dict) -> str | None:
@@ -622,15 +791,34 @@ def prompt_messages(facts: dict) -> list[dict]:
     tk = tokenise(facts)
     kind = facts.get("kind")                      # D99: the prompt lists only the words this kind may use
     lead = sorted(lead_in_for(kind)) + ["summary / update as the first word"]
-    return [{"role": "system", "content": SYSTEM_PROMPT.format(words=", ".join(sorted(connectives_for(kind))),
+    words = connectives_for(kind)
+    ph = {}
+    for n, hint in tk.hints.items():              # D104: what it is, its form, the words allowed right before it
+        d = {"is": hint}
+        if n in tk.forms:
+            d["form"] = tk.forms[n]
+        if n in tk.labels:
+            d["fixed_words"] = tk.labels[n].strip()
+        if n in tk.befores:
+            d["words_before"] = sorted((tk.befores[n] & (words | {"note"})) | tk.leads.get(n, frozenset()))
+        elif n in tk.leads:
+            d["words_before"] = sorted(words | tk.leads[n])
+        ph[n] = d
+    return [{"role": "system", "content": SYSTEM_PROMPT.format(words=", ".join(sorted(words)),
                                                                     lead=", ".join(lead))},
-            {"role": "user", "content": json.dumps({"message": tk.text, "placeholders": tk.hints},
-                                                   ensure_ascii=False)}]
+            {"role": "user", "content": json.dumps({"message": tk.text, "placeholders": ph}, ensure_ascii=False)}]
+
+
+def _send_effort(s: dict) -> bool:
+    return s.get("reasoning_effort") not in ("", "off", "none-sent", "default") and not _state["effort_refused"]
 
 
 def request_body(s: dict, facts: dict) -> dict:
-    return {"model": s["model"], "stream": False, "temperature": s["temperature"], "top_p": s["top_p"],
-            "max_tokens": s["max_tokens"], "messages": prompt_messages(facts)}
+    b = {"model": s["model"], "stream": False, "temperature": s["temperature"], "top_p": s["top_p"],
+         "max_tokens": s["max_tokens"], "messages": prompt_messages(facts)}
+    if _send_effort(s):
+        b["reasoning_effort"] = s["reasoning_effort"]
+    return b
 
 
 def _error_code(raw: bytes, status: int) -> str:
@@ -698,6 +886,14 @@ def _http_call(s: dict, facts: dict, box: dict, deadline: float | None = None) -
             except Exception:  # noqa: BLE001
                 raw = b""
             box["error"] = _error_code(raw, e.code)
+            if e.code == 400 and attempt == 1 and b'"reasoning_effort"' in body and deadline - time.monotonic() > 0.5:
+                _state["effort_refused"] = True              # D104: provider refuses the field → never send it again
+                log.warning("LLM provider refused reasoning_effort (HTTP 400); retrying without it")
+                body = json.dumps(request_body(s, facts)).encode()
+                box["retried"] = True
+                box.pop("error", None)
+                box.pop("http", None)
+                continue
             retry_ok = (e.headers.get("x-should-retry") or "").lower() != "false" if e.headers else True
             if e.code >= 500 and attempt == 1 and retry_ok and deadline - time.monotonic() > 0.5:
                 box["retried"] = True

@@ -87,6 +87,7 @@ Full list:
 | `SAWIT_LLM_TEMPERATURE` / `SAWIT_LLM_TOP_P` | `0.2` / `0.95` (defaults) | Lower than the console sample's 1.0 on purpose: the model only rewords the connecting words between locked fact placeholders, and any changed placeholder falls back to the template, so a creative temperature would only raise the template fallback rate |
 | `SAWIT_LLM_MAX_TOKENS` | `1500` (default, D102) | Room for a Gemini flash model's hidden reasoning before the 1–3 sentence answer (it reasons up to ≈ max_tokens − 30; at 400 every reply was cut off, `finish_reason` `length`); an empty or cut-off reply falls back to the template |
 | `SAWIT_LLM_TIMEOUT_S` | `12` (default, D102) | Overall deadline per summary call (3.6-flash took 6–11 s at 1200–2500 tokens); on timeout the template is shown. The dashboard shows the template first and swaps in the reply, off the DB lock |
+| `SAWIT_LLM_REASONING_EFFORT` | `minimal` (default, D104) | Hidden reasoning budget. Live test 16 Dec: with the field unset gemini-3.6-flash used ~1,400 reasoning tokens per summary (one cut off at 1500 → template, the cause of the estate brief's "⟦F3⟧ missing"); with `minimal` ~30 tokens and 1–3 s. `off` = not sent. If Grafilab ever answers HTTP 400 to it, the app retries once without it and stops sending it |
 | `SAWIT_HARVEST_ROUND_DAYS` | `10` (optional) | Harvest round assumption |
 | `SAWIT_M1_LABEL` | unset = `PROVISIONAL` (default) | D89: the M1 card and camera chip say PROVISIONAL (Indonesian training photos, domain shift on Malaysian bunches). Do not set it for the demo |
 
@@ -107,7 +108,7 @@ az webapp config appsettings set -g $RG -n $APP --settings \
   SAWIT_LLM_TIMEOUT_S=12 \
   SAWIT_LLM_MAX_TOKENS=1500
 # LLM key: do NOT set it here on a first deploy. Add it in §4b, after the HEAD build is deployed and its prompt
-# version is confirmed (D99). Only for a redeploy of an app already confirmed on p3-d99 may it be set here.
+# version is confirmed (D99). Only for a redeploy of an app already confirmed on p4-d104 may it be set here.
 [ -n "$LLM_KEY" ] && az webapp config appsettings set -g $RG -n $APP --settings SAWIT_LLM_API_KEY="$LLM_KEY"
 az webapp config set -g $RG -n $APP --always-on true --http20-enabled true \
   --startup-file "python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1 --proxy-headers"
@@ -130,16 +131,16 @@ It lists the text/chat model IDs (`*` marks the configured one), then sends one 
 ### 4b. Add the key (the only stakeholder step for the LLM)
 Cleared by SW Verification pass 8 (D99) **only for an app built from current HEAD**. An app (or a `deploy/sawitsense.zip`) built before D98/D99 still has the older, weaker summary check, so do these steps **in this order** (D99, P8-m-2):
 
-1. **Rebuild and redeploy from HEAD first, without the key.** `git pull` (or check that `git log -1` is the commit you were told to deploy), then run §5: `bash deploy/make_package.sh` (it deletes and rebuilds `deploy/sawitsense.zip`; never reuse an older zip) and `az webapp deploy … --src-path deploy/sawitsense.zip`. `make_package.sh` prints `summary prompt version in this zip: p3-d99 (git <commit>)`; anything else (`p1`, `p2-tokens`) means the zip is stale: stop.
+1. **Rebuild and redeploy from HEAD first, without the key.** `git pull` (or check that `git log -1` is the commit you were told to deploy), then run §5: `bash deploy/make_package.sh` (it deletes and rebuilds `deploy/sawitsense.zip`; never reuse an older zip) and `az webapp deploy … --src-path deploy/sawitsense.zip`. `make_package.sh` prints `summary prompt version in this zip: p4-d104 (git <commit>)`; anything else (`p1`, `p2-tokens`, `p3-d99`) means the zip is stale: stop.
 2. **Confirm the running app has the current prompt version** (needs no LLM key; the admin token stays in the shell variable and is not printed):
    ```bash
    URL=https://$APP.azurewebsites.net
    curl -s -H "X-Admin-Token: $ADMIN_TOKEN" "$URL/api/v1/models" | python3 -c "import sys,json; n=json.load(sys.stdin)['nlp']; print(n['prompt_version'], n['label'])"
-   # expect: p3-d99 TEMPLATE        (also in /api/v1/meta → "summary_prompt_version")
+   # expect: p4-d104 TEMPLATE        (also in /api/v1/meta → "summary_prompt_version")
    ```
    If it prints another version, the old code is still running: redeploy (step 1) and restart the app; do **not** add the key.
 3. Run the key check (§4a) on a phone hotspot. Step 3 of `grafilab_check.py` shows whether the configured model keeps the placeholders; a rejection there is safe (the app shows the template).
-4. **Only then add the key:** Azure portal → **App Service** `<app-name>` → **Settings → Environment variables** → **App settings** → **+ Add**: name `SAWIT_LLM_API_KEY`, value the key → **Apply** → **Confirm** (the app restarts; if not, **Overview → Restart**). CLI equivalent: `az webapp config appsettings set -g $RG -n $APP --settings SAWIT_LLM_API_KEY="$LLM_KEY"` (never echo the variable). The key takes effect only once the **new container is up**, about 1–2 minutes after the restart (16 Dec: the first checks still showed `TEMPLATE`); wait, then run the step-2 command again (expect `p3-d99 AI-PHRASED`) and the §6 LLM check. A slot setting is not needed (one slot).
+4. **Only then add the key:** Azure portal → **App Service** `<app-name>` → **Settings → Environment variables** → **App settings** → **+ Add**: name `SAWIT_LLM_API_KEY`, value the key → **Apply** → **Confirm** (the app restarts; if not, **Overview → Restart**). CLI equivalent: `az webapp config appsettings set -g $RG -n $APP --settings SAWIT_LLM_API_KEY="$LLM_KEY"` (never echo the variable). The key takes effect only once the **new container is up**, about 1–2 minutes after the restart (16 Dec: the first checks still showed `TEMPLATE`); wait, then run the step-2 command again (expect `p4-d104 AI-PHRASED`) and the §6 LLM check. A slot setting is not needed (one slot).
 
 If you deploy again later (e.g. after Earth Engine), always rebuild the zip with `make_package.sh` from HEAD and repeat step 2; the key in App Settings stays set across deploys, so an old zip would run the old check with the key.
 

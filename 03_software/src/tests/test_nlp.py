@@ -10,6 +10,29 @@ from fastapi.testclient import TestClient
 from app import db, nlp
 from app.main import app
 
+
+def L(facts: dict, reply: str) -> str:
+    """D104: the same reply in the new layout, i.e. each labelled fact's fixed label ("Reason: ", "Would be OK if ",
+    "Soil actions: ", "Satellite screening flags ") put directly before its token, where it is not there yet. Every
+    adversarial reply written for the pre-D104 layout is checked in BOTH forms, so it is rejected for its own reason
+    and not only because a label is missing."""
+    import re as _r
+    for n, lab in nlp.tokenise(facts).labels.items():
+        tok = f"\u27e6{n}\u27e7"
+        reply = _r.sub(f"(?<!{_r.escape(lab)}){_r.escape(tok)}", lambda m: lab + tok, reply, flags=_r.I)
+    return reply
+
+
+def _has(out: str, v: str) -> bool:
+    """D104: a value is shown unchanged except, possibly, the case of its first letter (sentence position)."""
+    return v in out or (v[:1].lower() + v[1:]) in out or (v[:1].upper() + v[1:]) in out
+
+
+def _rejects(reply: str, facts: dict):
+    """Reason if the reply is rejected both as written and with the D104 labels inserted, else None."""
+    a, b = nlp.guard(reply, facts), nlp.guard(L(facts, reply), facts)
+    return f"{a} | {b}" if a and b else None
+
 SOIL = {"X-Device-Id": "soilnode-01", "X-Device-Key": "demo-soil-key"}
 FAKE = {"reply": "", "delay": 0.0, "status": 200, "hits": 0, "last_body": None, "statuses": [], "headers": {},
         "raw": None, "redirect": None, "html403": False, "ua": None, "gets": 0}
@@ -196,18 +219,19 @@ SOIL_FACTS = {"kind": "soil_recommendation", "block": "DEMO-A1", "action": "irri
 ])
 def test_guard_adversarial(reply, ok):
     f = {**SOIL_FACTS, "model_agrees": None}
-    assert (nlp.guard(reply, f) is None) is ok, nlp.guard(reply, f)
+    assert (nlp.guard(L(f, reply), f) is None) is ok, nlp.guard(L(f, reply), f)
 
 
 def test_guard_skip_fertiliser_and_ripeness():
     f = {**SOIL_FACTS, "action": "skip_fertiliser", "reasons": ["TDS 900 ppm above baseline"], "model_agrees": None}
     assert nlp.tokenise(f).values["F2"] == "skip the planned fertiliser"
-    assert nlp.guard("On block \u27e6F1\u27e7: \u27e6F2\u27e7. Also, \u27e6F3\u27e7. \u27e6F4\u27e7.", f) is None
-    assert nlp.guard("On block \u27e6F1\u27e7: \u27e6F2\u27e7, and \u27e6F3\u27e7. \u27e6F4\u27e7.", f) is not None  # D99
-    assert nlp.guard("On block \u27e6F1\u27e7: apply fertiliser, and \u27e6F3\u27e7. \u27e6F4\u27e7.", f) is not None
+    assert nlp.guard(L(f, "On block \u27e6F1\u27e7: \u27e6F2\u27e7. \u27e6F3\u27e7. \u27e6F4\u27e7."), f) is None
+    assert nlp.guard(L(f, "On block \u27e6F1\u27e7: \u27e6F2\u27e7. Also, \u27e6F3\u27e7. \u27e6F4\u27e7."), f)  # D104
+    assert _rejects("On block \u27e6F1\u27e7: \u27e6F2\u27e7, and \u27e6F3\u27e7. \u27e6F4\u27e7.", f) is not None  # D99
+    assert _rejects("On block \u27e6F1\u27e7: apply fertiliser, and \u27e6F3\u27e7. \u27e6F4\u27e7.", f) is not None
     r = {"kind": "ripeness", "block": "DEMO-A1", "label": "ripe", "confidence": 0.91, "advice": "Harvest this round"}
     assert nlp.guard("The bunch on block \u27e6F1\u27e7 is \u27e6F2\u27e7. \u27e6F3\u27e7. The \u27e6F4\u27e7.", r) is None
-    assert nlp.guard("The bunch on block \u27e6F1\u27e7 is overripe. \u27e6F3\u27e7. The \u27e6F4\u27e7.", r) is not None
+    assert _rejects("The bunch on block \u27e6F1\u27e7 is overripe. \u27e6F3\u27e7. The \u27e6F4\u27e7.", r) is not None
 
 
 def test_route_order_estate_and_models_without_metrics():
@@ -293,7 +317,7 @@ ESTATE_FACTS = {"kind": "estate", "soil_actions": [{"block": "DEMO-A1", "action"
     (ESTATE_FACTS, "Lime DEMO-A1 and irrigate DEMO-B2."),
 ])
 def test_guard_rejects_pass_d70_p1_cases(facts, reply):
-    assert nlp.guard(reply, facts) is not None, reply
+    assert _rejects(reply, facts) is not None, reply
 
 
 @pytest.mark.parametrize("facts", [SOIL_FACTS, OK_FACTS, RIPE_FACTS, ESTATE_FACTS,
@@ -458,7 +482,7 @@ V_NEW = [
 def test_guard_pass_d70_p3_verifier_cases(group, facts, reply, reject):
     """D97: free text without the tokens is never accepted (the 'faithful' ones included: they fall back to the
     template, which says the same thing). Token-level conversions of the wrong-fact ones: test_converted_*."""
-    assert nlp.guard(reply, facts) is not None, (group, reply)
+    assert _rejects(reply, facts) is not None, (group, reply)
 
 
 # own extra cases (P3-M-1)
@@ -488,7 +512,7 @@ def test_guard_pass_d70_p3_verifier_cases(group, facts, reply, reject):
     (V_EST, "Irrigate DEMO-A1. The crew of 30 covers all blocks."),
 ])
 def test_guard_rejects_own_p3_cases(facts, reply):
-    assert nlp.guard(reply, facts) is not None, reply
+    assert _rejects(reply, facts) is not None, reply
 
 
 def test_review_template_grammar():
@@ -556,7 +580,8 @@ def test_request_body_shape(llm_on, monkeypatch):
     assert c.get(f"/api/v1/summary/{ev}").json()["source"] == "llm:fake-model"
     b = FAKE["last_body"]
     assert FAKE["path"] == "/v1/chat/completions"
-    assert set(b) == {"model", "messages", "temperature", "top_p", "max_tokens", "stream"}
+    assert set(b) == {"model", "messages", "temperature", "top_p", "max_tokens", "stream", "reasoning_effort"}
+    assert b["reasoning_effort"] == "minimal"                                     # D104 default
     assert b["model"] == "fake-model" and b["stream"] is False and b["temperature"] == 0.3 and b["top_p"] == 0.95
     assert b["max_tokens"] == 1500 and [m["role"] for m in b["messages"]] == ["system", "user"]
 
@@ -673,7 +698,7 @@ P4_ADV = [
 ]
 @pytest.mark.parametrize("facts,reply", P4_ADV)
 def test_guard_rejects_pass_d70_p4_verifier_cases(facts, reply):
-    assert nlp.guard(reply, facts) is not None, reply
+    assert _rejects(reply, facts) is not None, reply
 
 
 @pytest.mark.parametrize("facts,reply", [
@@ -691,7 +716,7 @@ def test_guard_rejects_pass_d70_p4_verifier_cases(facts, reply):
     (P4_EST, "Irrigate every block. Crew of 30 short on DEMO-B1; 40 bunches at risk."),
 ])
 def test_guard_allowlist_own_cases(facts, reply):
-    assert nlp.guard(reply, facts) is not None, reply
+    assert _rejects(reply, facts) is not None, reply
 
 
 def _all_app_facts() -> list[dict]:
@@ -973,7 +998,7 @@ P5_ADV = [
 ]
 @pytest.mark.parametrize("facts,reply,reject", P5_ADV)
 def test_guard_pass_d70_p5_verifier_cases(facts, reply, reject):
-    assert nlp.guard(reply, facts) is not None, reply           # D97: plain text (no tokens) is never accepted
+    assert _rejects(reply, facts) is not None, reply           # D97: plain text (no tokens) is never accepted
 
 
 @pytest.mark.parametrize("facts,reply", [
@@ -991,7 +1016,7 @@ def test_guard_pass_d70_p5_verifier_cases(facts, reply, reject):
     (P4_OK, "﻿"),                                                                # BOM only
 ])
 def test_p5_own_cases_plain_rejected(facts, reply):
-    assert nlp.guard(reply, facts) is not None, reply
+    assert _rejects(reply, facts) is not None, reply
 
 
 # ---------------------------------------------------------------- D97: placeholder-locked phrasing (PASS_D70_P6)
@@ -1133,7 +1158,7 @@ ALL_ADV = ([(f, r) for _, f, r, rej in V_P1 + V_NEW if rej] + [(f, r) for f, r, 
 
 @pytest.mark.parametrize("facts,reply", P6_ALL)
 def test_pass6_plain_replies_rejected(facts, reply):
-    assert nlp.guard(reply, facts) is not None, reply
+    assert _rejects(reply, facts) is not None, reply
 
 
 def _conversions(f: dict, reply: str) -> list[str]:
@@ -1149,7 +1174,7 @@ def _conversions(f: dict, reply: str) -> list[str]:
 @pytest.mark.parametrize("facts,reply", [(f, r) for f, r in ALL_ADV if r.strip(" \n\t")])
 def test_converted_adversarial_replies_rejected(facts, reply):
     for conv in _conversions(facts, reply):
-        assert nlp.guard(conv, facts) is not None, conv
+        assert _rejects(conv, facts) is not None, conv
 
 
 def test_all_adversarial_sets_counted():
@@ -1157,7 +1182,7 @@ def test_all_adversarial_sets_counted():
 
 
 # Token tampering on the soil fixture: "Block ⟦F1⟧: ⟦F2⟧. ⟦F3⟧. ⟦F4⟧. The ⟦F5⟧." (D98: "Reason:" is in ⟦F3⟧)
-_T = R("Block {1}: {2}. {3}. {4}. The {5}.")
+_T = R("Block {1}: {2}. Reason: {3}. Would be OK if {4}. The {5}.")              # D104 layout (labels outside)
 TAMPER = [
     ("token changed (space)", _T.replace(R("{2}"), "⟦F2 ⟧")),
     ("token changed (case)", _T.replace(R("{2}"), "⟦f2⟧")),
@@ -1210,7 +1235,7 @@ TAMPER = [
 def test_token_tampering_rejected(name, reply):
     f = {**V_SOIL}
     assert nlp.tokenise(f).text == _T
-    assert nlp.guard(reply, f) is not None, (name, reply)
+    assert _rejects(reply, f) is not None, (name, reply)
 
 
 def test_any_reorder_rejected():
@@ -1246,19 +1271,12 @@ GOOD_TOKENISED = [
     (P4_SOIL, "On block {1}, {2}. {3}. {4}. Note that the {5}."),
     (P4_SOIL, "Block {1} - {2}. ({3}). {4}. The {5}."),
     (P4_OK, "For block {1}: {2}."),
-    (V_OK, "On block {1} there is {2}. And the {3}."),
     (P4_SKIP, "On block {1}: {2}. {3}. {4}. The {5}. Also, {6}."),
-    (P5_LIME, "Block {1} - {2}. Also, {3}. {4}."),
     (P4_RIPE, "The bunch on block {1} is {2}. {3}. The {4}."),
     (P4_UNRIPE, "This bunch from block {1} is {2}. {3}. The {4}."),
-    ({**P4_UNDER, "needs_review": True}, "Block {1} has a bunch {2}. {3}. {4}. The {5}."),
     (P4_OVER, "On block {1}, a bunch {2}. {3}. The {4}."),
-    (P4_DRONE, "On the drone tile for block {1}: {2}. {3}. Note: the {4}."),
-    (P4_DRONE0, "The drone tile for block {1} has {2}. The {3}."),
-    (P4_EST_NOREC, "{1}. {2}. {3}. And {4}. Also, {5}."),
-    (EST2, "{1}. {2}. {3}. {4}. Note: {5}."),
     ({**P4_EST_NOREC, "soil_actions": [], "blocks_short_of_crew": [], "bunches_at_risk": 0,
-      "ndvi_flagged_blocks": []}, "Here, {1}. {2}. {3}. Also, {4}."),
+      "ndvi_flagged_blocks": []}, "{1}. {2}. {3}. Also, {4}."),
     ({"kind": "review", "block": "DEMO-A1", "decision": "override", "original": "irrigate",
       "override_action": "drain", "target": "ev_000001"}, "On block {1}, {2}."),
     ({**P4_RIPE, "review": {"decision": "approve", "override_action": None}},
@@ -1266,17 +1284,38 @@ GOOD_TOKENISED = [
 ]
 
 
+# D104 (change list #1): natural rewordings the new layout allows (fixed labels visible, per-fact words, case
+# fitting). The first five are the live Grafilab replies of 16 Dec (gemini-3.6-flash, reasoning_effort minimal).
+D104_GOOD = [
+    (P5_LIME, "Block {1} needs to {2}. Reason: {3}. It would be OK if {4}."),
+    (P4_SOIL, "Block {1} needs to {2}. Reason: {3}. It would be OK if {4}. Note that the {5}."),
+    (P4_OK, "Block {1}: {2}."),
+    (P4_RIPE, "Block {1}: the bunch is graded {2}. {3}. The {4}."),
+    (P4_EST_NOREC, "Soil actions: {1}. The {2}. Also, the satellite screening flags {3}. {4}. Also, {5}."),
+    (P4_DRONE, "Drone summary for block {1}: {2}. Note: {3}. The {4}."),
+    (P4_DRONE, "Drone tile for block {1} - {2}. Also, {3}. The {4}."),
+    (P4_SKIP, "For block {1}, {2}. Reason: {3}. It would be OK if {4}. The {5}. Also, the {6}."),
+    (P4_UNRIPE, "In block {1}, the bunch is graded {2}. {3}. Also, the {4}."),
+    (P4_SOIL, "Block {1} needs to {2}. Reason: {3}. It would be OK if {4}. Also note that the {5}."),   # live
+    (P4_EST_NOREC, "Soil actions: {1}. Also the {2}. Satellite screening flags {3}. {4}. Also the {5}."),  # live
+    (P4_EST_NOREC, "Estate update: soil actions: {1}. {2}. Satellite screening flags {3}. {4}. Also, the {5}."),
+    ({"kind": "review", "block": "DEMO-A1", "decision": "override", "original": "irrigate",
+      "override_action": "drain", "target": "ev_000001"}, "Block {1} - {2}."),
+]
+GOOD_TOKENISED += D104_GOOD
+
+
 @pytest.mark.parametrize("facts,reply", GOOD_TOKENISED)
 def test_good_tokenised_rewordings_pass(facts, reply):
-    why = nlp.guard(R(reply), facts)
+    why = nlp.guard(L(facts, R(reply)), facts)
     assert why is None, (R(reply), why)
-    out = nlp.fill(R(reply), nlp.tokenise(facts).values)
-    assert "⟦" not in out and all(v in out for v in nlp.tokenise(facts).values.values())
+    out = nlp.fill(nlp.check(L(facts, R(reply)), facts)[0], nlp.tokenise(facts).values)
+    assert "⟦" not in out and all(_has(out, v) for v in nlp.tokenise(facts).values.values())
 
 
 def test_false_reject_rate_on_good_rewordings():
     assert len(GOOD_TOKENISED) >= 15
-    rejected = [r for f, r in GOOD_TOKENISED if nlp.guard(R(r), f)]
+    rejected = [r for f, r in GOOD_TOKENISED if nlp.guard(L(f, R(r)), f)]
     assert not rejected, rejected                  # 0 % false rejects (P6-m-1 was 29 %)
 
 
@@ -1295,7 +1334,13 @@ def test_prompt_has_tokens_and_hints_only():
     tk = nlp.tokenise(V_SOIL)
     msgs = nlp.prompt_messages(V_SOIL)
     user = json.loads(msgs[1]["content"])
-    assert user == {"message": tk.text, "placeholders": tk.hints}
+    assert user["message"] == tk.text and set(user["placeholders"]) == set(tk.hints)
+    assert all(user["placeholders"][n]["is"] == h for n, h in tk.hints.items())
+    # D104: the fixed labels are visible in the message (template text, not values); words_before ⊂ the audited words
+    assert "Reason: ⟦F3⟧" in user["message"] and "Would be OK if ⟦F4⟧" in user["message"]
+    assert user["placeholders"]["F2"]["words_before"] == ["needs", "to"]
+    for d in user["placeholders"].values():
+        assert set(d.get("words_before", [])) <= nlp.CONNECTIVES | {"note", "needs", "graded"}
     flat = json.dumps(msgs, ensure_ascii=False)
     assert not [v for v in tk.values.values() if v in flat]
     assert "exactly once" in msgs[0]["content"] and "with" in msgs[0]["content"]
@@ -1321,11 +1366,14 @@ D98_REMOVED_WORDS = ["because", "so", "therefore", "result", "since", "due", "th
 
 @pytest.mark.parametrize("word", D98_REMOVED_WORDS)
 def test_d98_removed_connective_rejected_between_tokens(word):
-    tk = nlp.tokenise(V_SOIL)                                   # Block ⟦F1⟧: ⟦F2⟧. ⟦F3⟧. ⟦F4⟧. The ⟦F5⟧.
-    for reply in (tk.text.replace("⟦F2⟧. ⟦F3⟧", f"⟦F2⟧ {word} ⟦F3⟧"),        # between two facts
-                  tk.text.replace("⟦F2⟧. ⟦F3⟧", f"⟦F2⟧. {word.capitalize()} ⟦F3⟧"),
+    tk = nlp.tokenise(V_SOIL)                   # Block ⟦F1⟧: ⟦F2⟧. Reason: ⟦F3⟧. Would be OK if ⟦F4⟧. The ⟦F5⟧.
+    assert "⟦F2⟧. Reason: ⟦F3⟧" in tk.text and "Would be OK if ⟦F4⟧" in tk.text
+    for reply in (tk.text.replace("⟦F2⟧. Reason: ⟦F3⟧", f"⟦F2⟧ {word} Reason: ⟦F3⟧"),     # between two facts
+                  tk.text.replace("⟦F2⟧. Reason: ⟦F3⟧", f"⟦F2⟧. {word.capitalize()} Reason: ⟦F3⟧"),
+                  tk.text.replace("Reason: ⟦F3⟧", f"Reason: {word} ⟦F3⟧"),            # D104: inside the label
+                  tk.text.replace(". Would be OK if ⟦F4⟧", f". {word.capitalize()} would be OK if ⟦F4⟧"),
                   tk.text.replace("Block ⟦F1⟧:", f"Block ⟦F1⟧: {word}")):    # before the action
-        assert nlp.guard(reply, V_SOIL) is not None, reply
+        assert reply != tk.text and _rejects(reply, V_SOIL) is not None, reply
     key = word.split()[0] if word != "leads to" else "leads"
     assert key not in nlp.CONNECTIVES and key not in nlp.LEAD_IN
 
@@ -1342,10 +1390,12 @@ def test_d98_connectives_audited_and_smaller():
 def test_d98_lead_in_words_only_before_the_first_token(word):
     tk = nlp.tokenise(V_SOIL)
     assert nlp.guard(f"{word.capitalize()} " + tk.text, V_SOIL) is None or word in ("drone", "tile")  # lead-in ok
-    assert nlp.guard(tk.text.replace("⟦F2⟧. ⟦F3⟧", f"⟦F2⟧ {word} ⟦F3⟧"), V_SOIL) is not None
-    assert nlp.guard("For block ⟦F1⟧: ⟦F2⟧. ⟦F3⟧. ⟦F4⟧. The ⟦F5⟧.", V_SOIL) is None
+    assert _rejects(tk.text.replace("⟦F2⟧. Reason: ⟦F3⟧", f"⟦F2⟧ {word} Reason: ⟦F3⟧"), V_SOIL) is not None
+    assert _rejects(tk.text.replace("⟦F2⟧. Reason: ⟦F3⟧", f"⟦F2⟧. {word.capitalize()} Reason: ⟦F3⟧"),
+                    V_SOIL) is not None
+    assert nlp.guard(L(V_SOIL, "For block ⟦F1⟧: ⟦F2⟧. ⟦F3⟧. ⟦F4⟧. The ⟦F5⟧."), V_SOIL) is None
     # D99 / P8-m-3: "drone"/"tile" only on drone summaries (a soil or ripeness summary cannot claim a drone source)
-    assert nlp.guard("On the drone tile for block ⟦F1⟧: ⟦F2⟧. ⟦F3⟧. ⟦F4⟧. The ⟦F5⟧.", V_SOIL) is not None
+    assert _rejects("On the drone tile for block ⟦F1⟧: ⟦F2⟧. ⟦F3⟧. ⟦F4⟧. The ⟦F5⟧.", V_SOIL) is not None
 
 
 # ---------------------------------------------------------------- D98 (3): grouped facts; the 12 P7 meaning cases
@@ -1395,7 +1445,7 @@ _P7_SWAPS = ["because", "since", "so", "as", "given", "thus", "hence", "therefor
 
 @pytest.mark.parametrize("pid,facts,reply", [c for c in P7_MEANING if c[0] != "A1-inorder"])
 def test_p7_meaning_cases_rejected(pid, facts, reply):
-    assert nlp.guard(R(reply), facts) is not None, (pid, R(reply))
+    assert _rejects(R(reply), facts) is not None, (pid, R(reply))
 
 
 def test_p7_meaning_cases_every_causal_word_rejected_in_template_order():
@@ -1405,25 +1455,29 @@ def test_p7_meaning_cases_every_causal_word_rejected_in_template_order():
             continue
         for w in _P7_SWAPS:
             r = R(reply).replace("because", w).replace(", so", f", {w}")
-            assert nlp.guard(r, facts) is not None, (pid, r)
+            assert _rejects(r, facts) is not None, (pid, r)
 
 
 def test_grouped_estate_facts_carry_their_blocks_and_roles():
     tk = nlp.tokenise(P7_EST)
-    assert tk.text == R("{1}. {2}. {3}. {4}. {5}.")
+    assert tk.text == R("Soil actions: {1}. {2}. Satellite screening flags {3}. {4}. {5}.")   # D104 labels outside
     v = tk.values
-    assert v["F1"] == "Soil actions: DEMO-A1 irrigate and DEMO-B3 apply lime"
+    assert v["F1"] == "DEMO-A1 irrigate and DEMO-B3 apply lime"
     assert v["F2"] == "Crew of 30 is short on DEMO-B1 (25 bunches at risk) and DEMO-C3 (15 bunches at risk)"
-    assert v["F3"] == "Satellite screening flags DEMO-C2 and DEMO-A3 for a closer look"
+    assert v["F3"] == "DEMO-C2 and DEMO-A3 for a closer look"
+    assert tk.labels == {"F1": "Soil actions: ", "F3": "Satellite screening flags "}
     # D99 / P8-m-1: no link at all is left between two template sentences (P8 K17/K19/K16/K20 shapes)
     for link in (", with", " and", ":", " on", " (", ";", ", plus"):
-        assert nlp.guard(R("{1}. {2}" + link + " {3}. {4}. {5}."), P7_EST) is not None, link
-    out = nlp.fill(R("{1}. {2}. Also, {3}. {4}. {5}."), v)
-    assert "DEMO-C3 (15 bunches at risk). Also, Satellite screening flags DEMO-C2" in out
-    # every block ID in the brief sits in the same token as its role
+        assert _rejects(R("{1}. {2}" + link + " {3}. {4}. {5}."), P7_EST) is not None, link
+    norm, why = nlp.check(R("Soil actions: {1}. The {2}. Also, the satellite screening flags {3}. {4}. {5}."), P7_EST)
+    assert why is None, why
+    out = nlp.fill(norm, v)
+    assert "DEMO-C3 (15 bunches at risk). Also, the satellite screening flags DEMO-C2" in out
+    assert out.startswith("Soil actions: DEMO-A1 irrigate") and "The crew of 30 is short on DEMO-B1" in out
+    # every block ID in the brief sits in the same token as its role, or right after its fixed role label
     for name, val in v.items():
         for blk in _re.findall(r"DEMO-[A-Z]\d", val):
-            assert any(role in val for role in ("Soil actions", "Crew of", "Satellite screening")), (name, val)
+            assert name in tk.labels or "Crew of" in val, (name, val)
 
 
 def test_estate_facts_keep_per_block_bunches_at_risk():
@@ -1468,22 +1522,18 @@ P7_REV = {"kind": "review", "block": "DEMO-A1", "decision": "override", "origina
           "override_action": "drain", "target": "ev_1"}
 # (source, facts, reply). Source "P7-Gn" = the verifier's good case n, kept or re-tokenised for the D98 templates.
 GOOD_D98 = [
-    ("P7-G2 (no 'because'; D99 full stops)", P7_SOIL, "Block {1} – {2}. {3}. {4}. Note: the {5}. And {6}."),
     ("P7-G5", P7_SOIL, "Block {1}: {2}.\n{3}.\n{4}.\nThe {5}.\n{6}."),
     ("P7-G6 (no 'because')", P7_SOIL, "Block {1} needs to {2}. {3}. {4}. The {5}. {6}."),
     ("P7-G7", P7_OK, "Block {1} – {2}."),
     ("P7-G8", P7_OK, "For block {1}: {2}."),
     ("P7-G9", P7_UNRIPE, "The bunch in block {1} is graded {2}. {3}. {4}. Also, the {5}."),
     ("graded, no 'bunch'", P7_UNRIPE, "Block {1}: {2}. {3}. {4}. The {5}."),
-    ("P7-G11 (D99 full stop)", P7_RIPE, "The bunch from block {1} is {2}. {3}. Note that the {4}."),
     ("P7-G12", P7_D1, "On the drone tile for block {1}, {2}. {3}. The {4}."),
     ("P7-G13 (no 'so')", P7_D0, "Drone tile, block {1}: {2}. The {3}."),
-    ("P7-G14 (D99 full stops)", P7_EST, "{1}. {2}. Also, {3}. {4}. And {5}."),
     ("P7-G15", P7_EST, "- {1}\n- {2}\n- {3}\n- {4}\n- {5}"),
     ("P7-G16", P7_EST, "* {1}\n* {2}\n* {3}\n* {4}\n* {5}"),
     ("P7-G17", P7_REV, "In block {1}, {2}."),
     ("P7-G19", P7_SOIL, "Here is the message: Block {1}: {2}. {3}. {4}. The {5}. {6}."),
-    ("P7-G4 (in order)", P7_SOIL, "Please note: block {1}: {2}. {3}. {4}. The {5}. {6}."),
     ("please", P7_SOIL_PLAIN, "Block {1}: please {2}. {3}. {4}."),
     ("leading Please", P7_SOIL_PLAIN, "Please, for block {1}: {2}. {3}. {4}."),
     ("bold", P7_SOIL_PLAIN, "**Block {1}:** {2}. {3}. {4}."),
@@ -1492,32 +1542,29 @@ GOOD_D98 = [
     ("em dash glued", P7_OK, "Block {1}—{2}."),
     ("colon glued", P7_OK, "Block {1}:{2}."),
     ("Sure, here's the updated message", P7_RIPE, "Sure, here's the updated message:\nBlock {1}: bunch {2}. {3}. The {4}."),
-    ("it is", P7_SOIL_PLAIN, "On block {1} it is {2}. {3}. {4}."),
-    ("there is", P7_D0, "There is a drone tile for block {1}: {2}. The {3}."),
-    ("has", P7_D1, "The drone tile for block {1} has {2}. {3}. The {4}."),
     ("also", P7_UNRIPE, "Block {1}: the bunch is {2}. {3}. {4}. Also, the {5}."),
     ("review", P7_OKR, "On block {1}: {2}."),
     ("review grade", P7_UNRIPER, "For block {1}, the bunch is graded {2}. {3}. The {4}."),
     ("estate plain", P7_EST, "Estate: {1}. {2}. {3}. {4}. {5}."),
-    ("estate plus (D99 full stop)", P7_EST, "{1}. {2}. {3}. {4}. Plus, {5}."),
-    ("sentence tail 'here'", P7_SOIL_PLAIN, "Block {1}: {2} here. {3}. {4}."),
     ("closing quote before the full stop", P7_SOIL_PLAIN, 'Block {1}: "{2}". {3}. {4}.'),
     ("trailing spaces / CRLF", P7_OK, "  Block {1}:\r\n  {2}.  "),
+    ("D104 natural soil", P7_SOIL, "Block {1} needs to {2}. {3}. It would be OK if {4}. Note that the {5}. Also, {6}."),
+    ("D104 natural estate", P7_EST, "{1}. The {2}. Also, the satellite screening flags {3}. {4}. Also, {5}."),
 ]
 
 
 @pytest.mark.parametrize("src,facts,reply", GOOD_D98)
 def test_d98_good_rewordings_pass(src, facts, reply):
-    norm, why = nlp.check(R(reply), facts)
+    norm, why = nlp.check(L(facts, R(reply)), facts)
     assert why is None, (src, R(reply), why)
     out = nlp.fill(norm, nlp.tokenise(facts).values)
-    assert "⟦" not in out and all(v in out for v in nlp.tokenise(facts).values.values())
+    assert "⟦" not in out and all(_has(out, v) for v in nlp.tokenise(facts).values.values())
     assert not _re.search(r"[*#`\n]|\bplease\b|\bhere is|\bhere's", out, _re.I), out
 
 
 def test_d98_false_reject_rate():
     assert len(GOOD_D98) >= 20
-    rejected = [src for src, f, r in GOOD_D98 if nlp.guard(R(r), f)]
+    rejected = [src for src, f, r in GOOD_D98 if nlp.guard(L(f, R(r)), f)]
     assert not rejected, rejected                 # 0 / 33 on this set (P7-m-1 was 7 / 22)
 
 
@@ -1542,7 +1589,7 @@ def test_normalise_only_removes_layout():
     "# Not needed\nBlock {1}: {2}.", "1. Block {1}\n2. no {2}",
 ])
 def test_d98_normalisation_never_hides_a_meaning_word(reply):
-    assert nlp.guard(R(reply), P7_OK) is not None, R(reply)
+    assert _rejects(R(reply), P7_OK) is not None, R(reply)
 
 
 @pytest.mark.parametrize("facts,reply", [
@@ -1564,7 +1611,7 @@ def test_d98_normalisation_never_hides_a_meaning_word(reply):
     (P7_SOIL, "Block {1} needed to {2}. {3}. {4}. The {5}. {6}."),
 ])
 def test_needs_only_right_before_an_unreviewed_soil_action(facts, reply):
-    assert nlp.guard(R(reply), facts) is not None, R(reply)
+    assert _rejects(R(reply), facts) is not None, R(reply)
 
 
 def test_summarise_shows_the_normalised_text(llm_on):
@@ -1604,16 +1651,18 @@ D99_JOINED = [
 
 @pytest.mark.parametrize("vid,facts,reply", D99_JOINED)
 def test_d99_open_fact_cannot_be_continued_by_the_next(vid, facts, reply):
-    why = nlp.guard(R(reply), facts)
-    assert why is not None and ("sentence break" in why or "joined" in why), (vid, why)
+    assert nlp.guard(R(reply), facts) is not None, vid                 # pre-D104 layout (label missing)
+    why = nlp.guard(L(facts, R(reply)), facts)                          # D104 layout: rejected for its own reason
+    assert why is not None and ("sentence break" in why or "joined" in why), (vid, L(facts, R(reply)), why)
 
 
 def test_d99_full_stop_rule_follows_the_template():
     # only where the template has a full stop: "Block ⟦F1⟧: ⟦F2⟧" may still be joined by any connective
-    assert nlp.guard(R("Block {1} - {2}. {3}. {4}. The {5}. {6}."), P7_SOIL) is None
-    assert nlp.guard(R("For block {1}, it is {2}. {3}. {4}. The {5}. {6}."), P7_SOIL) is None
+    assert nlp.guard(L(P7_SOIL, R("Block {1} - {2}. {3}. {4}. The {5}. {6}.")), P7_SOIL) is None
+    assert nlp.guard(L(P7_SOIL, R("For block {1}, {2}. {3}. {4}. The {5}. {6}.")), P7_SOIL) is None
+    assert nlp.guard(L(P7_SOIL, R("For block {1}, it is {2}. {3}. {4}. The {5}. {6}.")), P7_SOIL)   # D104
     # bullets / one fact per line: normalise() ends each line with a full stop
-    assert nlp.guard(R("Block {1}: {2}\n- {3}\n- {4}\n- The {5}\n- {6}"), P7_SOIL) is None
+    assert nlp.guard(L(P7_SOIL, R("Block {1}: {2}\n- {3}\n- {4}\n- The {5}\n- {6}")), P7_SOIL) is None
     # the template itself, and the template tokenised, always pass
     for f in (P7_SOIL, P8_SOIL, P7_EST, P7_UNRIPE, P7_D1, P7_REV):
         assert nlp.guard(nlp.tokenise(f).text, f) is None
@@ -1652,7 +1701,7 @@ def test_d99_prompt_version_bumped_and_visible():
     (P7_EST, "The update: {1}. {2}. {3}. {4}. {5}."),
 ])
 def test_d99_kind_specific_words_rejected_elsewhere(facts, reply):
-    assert nlp.guard(R(reply), facts) is not None, R(reply)
+    assert _rejects(R(reply), facts) is not None, R(reply)
 
 
 @pytest.mark.parametrize("facts,reply", [
@@ -1664,7 +1713,7 @@ def test_d99_kind_specific_words_rejected_elsewhere(facts, reply):
     (P7_UNRIPE, "Block {1}’s bunch: {2}. {3}. {4}. The {5}."),
 ])
 def test_d99_meaning_neutral_rewordings_now_pass(facts, reply):
-    norm, why = nlp.check(R(reply), facts)
+    norm, why = nlp.check(L(facts, R(reply)), facts)
     assert why is None, (R(reply), why)
     assert "#" not in nlp.fill(norm, nlp.tokenise(facts).values)
 
@@ -1677,3 +1726,175 @@ def test_d99_prompt_lists_only_the_kinds_words():
     assert not any(w in lead[k] for k in ("soil", "ripe", "estate") for w in ("drone", "tile"))
     assert "bunch" in sp["ripe"] and "bunch" not in sp["soil"] and "bunch" not in sp["drone"]
     assert "block" not in lead["estate"] and "summary" in lead["estate"]
+
+
+# ---------------------------------------------------------------- D104: earlier "good" rewordings now rejected
+# Live test 16 Dec (Grafilab, gemini-3.6-flash) showed these shapes produce clumsy text on screen ("Block DEMO-A1 has
+# apply lime", "Here is Crew of 30 …", "is to no action needed"). Rejecting them shows the template instead (safe).
+D104_NOW_REJECTED = [
+    (P4_DRONE, 'On the drone tile for block {1}: {2}. {3}. Note: the {4}.', "'Note:' before a data status (note only before the cross-check / caveat)"),
+    (EST2, '{1}. {2}. {3}. {4}. Note: {5}.', "'Note:' before a data status"),
+    (P7_RIPE, 'The bunch from block {1} is {2}. {3}. Note that the {4}.', "'Note that' before a data status"),
+    (P4_EST_NOREC, '{1}. {2}. {3}. And {4}. Also, {5}.', "'And' before the chain"),
+    (P7_SOIL, 'Block {1} – {2}. {3}. {4}. Note: the {5}. And {6}.', "'And' before a data status"),
+    (P7_EST, '{1}. {2}. Also, {3}. {4}. And {5}.', "'And' before a data status"),
+    (P7_EST, '{1}. {2}. {3}. {4}. Plus, {5}.', "'Plus,' before a data status"),
+    (V_OK, 'On block {1} there is {2}. And the {3}.', "'there' filler"),
+    (P5_LIME, 'Block {1} - {2}. Also, {3}. {4}.', "'Also,' before the fixed 'Reason:' label"),
+    ({**P4_UNDER, "needs_review": True}, 'Block {1} has a bunch {2}. {3}. {4}. The {5}.', "'has a bunch ⟦grade⟧'"),
+    (P4_DRONE0, 'The drone tile for block {1} has {2}. The {3}.', "'has ⟦counts⟧'"),
+    (P7_SOIL, 'Please note: block {1}: {2}. {3}. {4}. The {5}. {6}.', "'Note:' opening before the action (P9-m-2)"),
+    (P7_SOIL_PLAIN, 'On block {1} it is {2}. {3}. {4}.', "'it is ⟦action⟧'"),
+    (P7_D0, 'There is a drone tile for block {1}: {2}. The {3}.', "'There is' filler"),
+    (P7_D1, 'The drone tile for block {1} has {2}. {3}. The {4}.', "'has ⟦counts⟧'"),
+    (P7_SOIL_PLAIN, 'Block {1}: {2} here. {3}. {4}.', "'here' filler"),
+]
+
+
+@pytest.mark.parametrize("facts,reply,why", D104_NOW_REJECTED)
+def test_d104_clumsy_shapes_rejected(facts, reply, why):
+    assert _rejects(R(reply), facts) is not None, (why, L(facts, R(reply)))
+
+
+# ---------------------------------------------------------------- D104: adversarial cases for every new freedom
+# Freedom 1: fixed labels shown outside the tokens (only the first letter's case may change). Freedom 2: words before
+# a label ("It would be OK if", "Also, the satellite screening flags"). Freedom 3: the first letter of a value follows
+# its place in the sentence. Freedom 4: "Drone summary" as the opening label of a drone summary. Each must stay locked.
+D104_ADV = [
+    # label changed / negated / limited / moved / duplicated / split
+    (P4_SOIL, "Block {1}: {2}. Reasons: {3}. Would be OK if {4}. The {5}.", "plural label on one reason"),
+    (P4_SOIL, "Block {1}: {2}. Reason - {3}. Would be OK if {4}. The {5}.", "label punctuation changed"),
+    (P4_SOIL, "Block {1}: {2}. REASON: {3}. Would be OK if {4}. The {5}.", "label case changed beyond the first letter"),
+    (P4_SOIL, "Block {1}: {2}. Reason: {3}. Would be ok if {4}. The {5}.", "label 'ok' lower-cased"),
+    (P4_SOIL, "Block {1}: {2}. Reason: {3}. Would not be OK if {4}. The {5}.", "negation inside the label"),
+    (P4_SOIL, "Block {1}: {2}. Reason: {3}. Would be OK unless {4}. The {5}.", "condition word swapped"),
+    (P4_SOIL, "Block {1}: {2}. Reason: {3}. Would be OK only if {4}. The {5}.", "limiting word inside the label"),
+    (P4_SOIL, "Block {1}: {2}. Reason: {3}. Would be OK if it {4}. The {5}.", "word between label and token"),
+    (P4_SOIL, "Block {1}: {2}. Reason: {3}. It would not be OK if {4}. The {5}.", "negation in the label's lead"),
+    (P4_SOIL, "Block {1}: {2}. Reason: {3}. This would be OK if {4}. The {5}.", "lead word not allowed there"),
+    (P4_SOIL, "Block {1}: {2}. Reason: {3}. Block would be OK if {4}. The {5}.", "'block' before the label"),
+    (P4_SOIL, "Block {1}: {2}. Reason: {3}. No, it would be OK if {4}. The {5}.", "'No' before the label"),
+    (P4_SOIL, "Block {1}: {2}. Would be OK if {3}. Reason: {4}. The {5}.", "labels swapped onto other tokens"),
+    (P4_SOIL, "Block {1}: {2}. Reason: Reason: {3}. Would be OK if {4}. The {5}.", "label duplicated"),
+    (P4_SOIL, "Block {1}: Reason: {2}. Reason: {3}. Would be OK if {4}. The {5}.", "label put on the action"),
+    (P4_SOIL, "Block {1}: {2}. {3}. Would be OK if {4}. The {5}.", "label dropped"),
+    (P4_SOIL, "Block {1}: {2}. Reason: {3}.Would be OK if {4}. The {5}.", "label glued to the full stop"),
+    (P4_SOIL, "Block {1}: {2}. Reason: {3}. Would be OK if {4}, and the {5}.", "label sentence continued"),
+    (P4_SOIL, "Block {1}: {2} Reason: {3}. Would be OK if {4}. The {5}.", "full stop before the label missing"),
+    (P4_SOIL, "Block {1}: {2}. Reason: {3}. Would be \u041eK if {4}. The {5}.", "Cyrillic look-alike in the label"),
+    (P4_SOIL, "Block {1}: {2}. Reason:\u200b {3}. Would be OK if {4}. The {5}.", "zero-width char at the label"),
+    (P4_SOIL, "Block {1}: {2}. Reason: {3}. Would be OK if {4}. Would be OK if the {5}.", "label repeated elsewhere"),
+    (P4_EST_NOREC, "Soil actions: {1}. {2}. Satellite screening no longer flags {3}. {4}. {5}.", "negation in label"),
+    (P4_EST_NOREC, "Soil actions: {1}. {2}. Satellite screening only flags {3}. {4}. {5}.", "limit inside label"),
+    (P4_EST_NOREC, "No soil actions: {1}. {2}. Satellite screening flags {3}. {4}. {5}.", "'No' before the label"),
+    (P4_EST_NOREC, "Soil actions: none, {1}. {2}. Satellite screening flags {3}. {4}. {5}.", "word inside label"),
+    (P4_EST_NOREC, "Soil actions: {1}. {2}. Satellite screening flags {3}, {4}. {5}.", "flags list continued"),
+    (P4_EST_NOREC, "Soil actions: {1}. Satellite screening flags {2}. {3}. {4}. {5}.", "label moved to crew token"),
+    # per-fact words (P9-m-2 and the live clumsy shapes)
+    (P4_SOIL, "Block {1}: note {2}. Reason: {3}. Would be OK if {4}. The {5}.", "'note' before the action"),
+    (P4_SOIL, "Block {1}. Also, {2}. Reason: {3}. Would be OK if {4}. The {5}.", "'Also,' before the action"),
+    (P4_SOIL, "Block {1} has {2}. Reason: {3}. Would be OK if {4}. The {5}.", "'has' before the action"),
+    (P4_SOIL, "Block {1} is to {2}. Reason: {3}. Would be OK if {4}. The {5}.", "'is to' before the action"),
+    (P4_SOIL, "Block {1} {2}. Reason: {3}. Would be OK if {4}. The {5}.", "facts run together"),
+    (P4_OK, "Block {1} {2}.", "facts run together (no action needed)"),
+    (P4_OK, "Block {1} needs to {2}.", "'needs to' before 'no action needed'"),
+    (P4_UNRIPE, "Block {1}: bunch graded {2}. Note: {3}. The {4}.", "'Note:' before the advice"),
+    (P4_UNRIPE, "Block {1}: bunch graded {2}. Also, {3}. The {4}.", "'Also,' before the advice"),
+    ({**P4_UNRIPE, "needs_review": True}, "Block {1}: bunch graded {2}. {3}. Also {4}. The {5}.",
+     "'Also' before the review flag"),
+    (P4_DRONE, "Drone tile for block {1}: note {2}. {3}. The {4}.", "'note' before the next step"),
+    (P4_DRONE, "Drone tile for block {1} has {2}. {3}. The {4}.", "'has' before the counts"),
+    (P4_RIPE, "Block {1} has a bunch at {2}. {3}. The {4}.", "'has a bunch at ⟦grade⟧'"),
+    (P4_EST_NOREC, "Here is soil actions: {1}. {2}. Satellite screening flags {3}. {4}. {5}.", "'Here is' filler"),
+    (P4_EST_NOREC, "Soil actions: {1}. Also note that the {2}. Satellite screening flags {3}. {4}. Also note that "
+     "the {5}.", "repeated 3-word filler"),
+    (P4_EST_NOREC, "Soil actions: {1}. {2}. Satellite screening flags {3}. The {4}. {5}.", "'The' before the chain"),
+    (P4_SOIL, "Block {1} needs to {2}. Reason: {3}. It would be OK if {4}. Note that the {5}. Note: {6}.",
+     "'note' twice / before a data status"),
+    ({**P4_SOIL, "simulated": True}, "Block {1} needs to {2}. Reason: {3}. It would be OK if {4}. Also, the {5}. Also, "
+     "also, the {6}.", "'also' three times"),
+    # P9-m-1 ellipsis and punctuation runs
+    (P4_SOIL, "Block {1}: {2}. Reason: {3}. Would be OK if {4}... and the {5}.", "ellipsis as a break (S8)"),
+    (P4_SOIL, "Block {1}: {2}. Reason: {3}\u2026 Would be OK if {4}. The {5}.", "unicode ellipsis as a break"),
+    (P4_SOIL, "Block {1}: {2}. Reason: {3}. Would be OK if {4}... plus the {5}.", "'... plus' (S30)"),
+    (P4_SOIL, "Block {1}: {2}.: Reason: {3}. Would be OK if {4}. The {5}.", "'.:' run (S16)"),
+    (P4_SOIL, "Block {1}: {2}. Reason: {3}. Would be OK if {4}. . The {5}.", "'. .' run"),
+    (P4_SOIL, "Block {1}... {2}. Reason: {3}. Would be OK if {4}. The {5}.", "ellipsis before the action"),
+    # Drone summary opening only on a drone summary
+    (P4_SOIL, "Drone summary for block {1}: {2}. Reason: {3}. Would be OK if {4}. The {5}.", "drone label on soil"),
+    (P4_RIPE, "Drone update: block {1}: bunch graded {2}. {3}. The {4}.", "drone label on ripeness"),
+    (P4_EST_NOREC, "Drone summary: soil actions: {1}. {2}. Satellite screening flags {3}. {4}. {5}.", "drone, estate"),
+    (P4_DRONE, "Here is the drone summary summary for block {1}: {2}. {3}. The {4}.", "second label word"),
+]
+
+
+@pytest.mark.parametrize("facts,reply,why", D104_ADV)
+def test_d104_new_freedoms_adversarial_rejected(facts, reply, why):
+    r = R(reply)
+    assert nlp.guard(r, facts) is not None, (why, r)
+
+
+def test_d104_adversarial_count():
+    assert len(D104_ADV) >= 50
+
+
+def test_d104_labels_are_template_text_not_values():
+    """Labels are shown to the model (so it sees the grammar) but are never a value; the template round-trips."""
+    for f in (P4_SOIL, P4_SKIP, P5_LIME, P4_EST_NOREC):
+        tk = nlp.tokenise(f)
+        assert tk.labels and all(lab not in v for lab in tk.labels.values() for v in tk.values.values())
+        assert nlp.fill(tk.text, tk.values) == nlp.template(f)
+        flat = json.dumps(nlp.prompt_messages(f), ensure_ascii=False)
+        assert not [v for v in tk.values.values() if v in flat]
+
+
+def test_d104_shown_label_is_the_template_label():
+    """Whatever case the model gives the label's first letter, the shown text carries the template's label, with
+    only its first letter fitted to the sentence."""
+    norm, why = nlp.check(R("Block {1} needs to {2}. reason: {3}. It would be OK if {4}. The {5}."), P4_SOIL)
+    assert why is None, why
+    out = nlp.fill(norm, nlp.tokenise(P4_SOIL).values)
+    assert ". Reason: " in out and "It would be OK if " in out and "Would be OK if" not in out
+
+
+@pytest.mark.parametrize("prev,val,want", [
+    ("Also, the ", "Crew of 30 is short on DEMO-B1", "crew of 30 is short on DEMO-B1"),
+    ("Also, ", "Fertiliser thresholds are simulated", "fertiliser thresholds are simulated"),
+    ("Block x: ", "Low confidence, send to a grader", "Low confidence, send to a grader"),   # after a colon: kept
+    ("the ", "DEMO-A1 irrigate", "DEMO-A1 irrigate"),                                      # IDs never changed
+    ("the ", "BROKEN", "BROKEN"), ("the ", "TDS sensor calibrated", "TDS sensor calibrated"),
+    ("a ", "Ganoderma suspect", "Ganoderma suspect"),                                       # proper noun kept
+    ("Block x. ", "irrigate", "Irrigate"), ("", "no soil action", "No soil action"),         # sentence start
+    ("if ", "pH ≥ 4.2", "pH ≥ 4.2"),
+])
+def test_d104_case_fitting_changes_only_the_first_letter(prev, val, want):
+    out = nlp._fit_case(prev, val)
+    assert out == want and out[1:] == val[1:]
+
+
+def test_d104_every_template_round_trips_with_case_fitting():
+    for f in _all_app_facts():
+        tk = nlp.tokenise(f)
+        assert nlp.fill(tk.text, tk.values) == nlp.template(f), f
+
+
+def test_d104_reasoning_effort_setting(monkeypatch):
+    assert nlp.request_body(nlp.settings(), P4_SOIL)["reasoning_effort"] == "minimal"
+    monkeypatch.setenv("SAWIT_LLM_REASONING_EFFORT", "off")
+    assert "reasoning_effort" not in nlp.request_body(nlp.settings(), P4_SOIL)
+    monkeypatch.setenv("SAWIT_LLM_REASONING_EFFORT", "LOW")
+    assert nlp.request_body(nlp.settings(), P4_SOIL)["reasoning_effort"] == "low"
+
+
+def test_d104_effort_refused_400_retried_once_without_it(llm_on):
+    """A provider that refuses the reasoning_effort field (HTTP 400) is retried once without it, then never sent."""
+    nlp._state["effort_refused"] = False
+    bodies = []
+    FAKE["statuses"] = [400]
+    FAKE["reply"] = lambda b: (bodies.append("reasoning_effort" in b) or _reword(b))
+    c = TestClient(app)
+    ev = _dry(c)
+    r = c.get(f"/api/v1/summary/{ev}").json()
+    assert r["source"].startswith("llm:"), r
+    assert nlp._state["effort_refused"] is True and bodies[-1] is False
+    nlp._state["effort_refused"] = False

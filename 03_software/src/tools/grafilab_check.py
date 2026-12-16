@@ -10,7 +10,8 @@ the key to Azure, and again afterwards if something looks wrong:
 Steps: (1) GET <base>/models and print the text/chat model IDs; (2) one tiny chat completion with
 SAWIT_LLM_MODEL (default gemini/gemini-3.6-flash) and print HTTP status, X-Request-Id, latency and the reply.
 Exit code 0 only if both steps succeed with a non-empty reply. (3) Informational (D97): one real app prompt (a
-soil summary with its facts as placeholders ⟦F1⟧ …) and whether the app's placeholder check would accept the reply;
+soil summary with its facts as placeholders ⟦F1⟧ …, the app's own request body incl. SAWIT_LLM_MAX_TOKENS and
+SAWIT_LLM_REASONING_EFFORT) with its finish_reason, and whether the app's placeholder check would accept the reply;
 a rejection is safe (the app shows the template) and does not change the exit code. A non-JSON or unexpected
 200 (gateway / captive-portal page) prints one line, never a traceback or the key: steps 1-2 then exit 1, step 3
 stays informational (P7-m-2).
@@ -221,8 +222,7 @@ def _token_round_trip_inner(base: str, key: str, model: str) -> None:
     facts = {"kind": "soil_recommendation", "block": "DEMO-A1", "action": "irrigate", "rules": ["MOIST_LOW"],
              "reasons": ["Soil moisture 24.0% < 30% threshold"], "counterfactual": "Would be OK if moisture ≥ 30%",
              "simulated": False, "model_agrees": None}
-    body = {"model": model, "stream": False, "temperature": 0.2, "top_p": 0.95, "max_tokens": _max_tokens(),
-            "messages": nlp.prompt_messages(facts)}
+    body = nlp.request_body({**nlp.settings(), "model": model, "max_tokens": _max_tokens()}, facts)  # = the app's
     try:
         st, rid, dt, j = _call(f"{base}/chat/completions", key, body, timeout=30)
     except BadBody as e:
@@ -235,7 +235,11 @@ def _token_round_trip_inner(base: str, key: str, model: str) -> None:
     ch = _first_choice(j) if st == 200 else {}
     msg = ch.get("message")
     content = msg.get("content") if isinstance(msg, dict) else None
-    print(f"\n3) app prompt (placeholders) -> HTTP {st}, X-Request-Id {rid}, {dt:.2f} s, max_tokens {_max_tokens()}")
+    print(f"\n3) app prompt (placeholders) -> HTTP {st}, X-Request-Id {rid}, {dt:.2f} s, max_tokens {_max_tokens()}, "
+          f"reasoning_effort {body.get('reasoning_effort', 'not sent')}")
+    if st == 400 and "reasoning_effort" in body:
+        print("   NOTE: HTTP 400 with reasoning_effort: the app retries once without it; or set "
+              "SAWIT_LLM_REASONING_EFFORT=off")
     print(f"   finish_reason {ch.get('finish_reason')}, usage {j.get('usage') if isinstance(j, dict) else None}")
     if ch.get("finish_reason") == "length":
         print("   NOTE: the reply was cut off at max_tokens (the app treats it as cut off and shows the template); "
