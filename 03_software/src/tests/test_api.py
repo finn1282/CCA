@@ -1,6 +1,7 @@
 """Backend tests: rule table (INTERFACES v0.2.1 §4), ingestion, calibration, evidence chain, commands.
 Run from 03_software/src:  python -m pytest -q
 """
+import re
 import json
 import os
 import sqlite3
@@ -345,7 +346,8 @@ def test_no_metric_numbers_in_default_read_endpoints(client, monkeypatch):
         assert r.status_code == 200, (p, r.text)
         assert _metric_numbers(r.json()) == [], (p, _metric_numbers(r.json()))
         for v in ("0.9221", "0.9165", "0.9111", "0.852", "0.8636", "0.932", "0.8838"):
-            assert v not in r.text, (p, v)
+            # whole numbers only: the real Sentinel-2 NDVI series (3c65f16) holds e.g. 0.8521, which is not a metric
+            assert not re.search(rf"(?<![\d.]){re.escape(v)}(?!\d)", r.text), (p, v)
     # the never-exported head-finetune number and the M6 simulated accuracy are gone from /meta
     m = client.get("/api/v1/meta").json()
     assert "metrics_summary" not in m["ripeness_model"] and m["ripeness_model"]["model_version"] == "m1-test"
