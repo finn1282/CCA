@@ -8,222 +8,240 @@
 <script>/* theme before first paint: ?theme= wins, then the saved choice */
   (function () { var q = new URLSearchParams(location.search).get("theme"), s = null; try { s = localStorage.getItem("sawit-theme"); } catch (e) {}
     document.documentElement.dataset.theme = q === "light" || q === "dark" ? q : s || "dark"; })();</script>
+<link rel="preload" href="/static/assets/fonts/InterVariable.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/static/style.css">
 <script src="/static/vendor/chart.umd.min.js"></script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-overview" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></symbol>
-  <symbol id="i-flow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7.2 6h9.6M6.2 8l4.6 8M17.8 8l-4.6 8"/></symbol>
-  <symbol id="i-field" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.4"/></symbol>
-  <symbol id="i-sat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 7l4 4-6 6-4-4z"/><path d="M15 5l4 4M5 15l4 4M8 20a4 4 0 0 1-4-4M4 21a7 7 0 0 1-1-1"/></symbol>
-  <symbol id="i-chain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
-  <symbol id="i-models" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
-  <symbol id="i-theme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
-</svg>
-
 <div class="app" id="app">
-  <!-- navigation rail: one view per demo stage; #<card-id> in the URL opens the view holding that card -->
-  <nav class="rail" aria-label="Views">
-    <div class="logo" title="SawitSense"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="var(--brand)"/><path d="M16 25V13M16 13c-3-4-7-4-9-3 3 0 6 1 9 3zm0 0c3-4 7-4 9-3-3 0-6 1-9 3zm0 0c-1-4-4-6-6-6 2 1 4 3 6 6zm0 0c1-4 4-6 6-6-2 1-4 3-6 6z" stroke="var(--brand-ink)" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></div>
-    <button class="nav" data-view="overview" aria-current="page"><svg><use href="#i-overview"/></svg><span>Estate</span></button>
-    <button class="nav" data-view="decisions"><svg><use href="#i-flow"/></svg><span>Decisions</span></button>
-    <button class="nav" data-view="field"><svg><use href="#i-field"/></svg><span>Harvest</span></button>
-    <button class="nav" data-view="screening"><svg><use href="#i-sat"/></svg><span>Screening</span></button>
-    <button class="nav" data-view="evidence"><svg><use href="#i-chain"/></svg><span>Evidence</span><i class="dot hidden" id="nav-chain-dot"></i></button>
-    <div class="spacer"></div>
-    <button class="nav" data-view="models"><svg><use href="#i-models"/></svg><span>Models</span></button>
-  </nav>
 
-  <!-- D0 status rail -->
+  <!-- ============ sidebar navigation ============ -->
+  <aside class="side" aria-label="Navigation">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--accent)"/><path d="M16 25V14M16 14c-2.6-3.6-6.3-4.2-9-3 3 .1 6 1.2 9 3zm0 0c2.6-3.6 6.3-4.2 9-3-3 .1-6 1.2-9 3zm0 0c-.8-3.6-3.3-5.8-5.6-6 1.8 1.2 3.7 3.2 5.6 6zm0 0c.8-3.6 3.3-5.8 5.6-6-1.8 1.2-3.7 3.2-5.6 6z" stroke="var(--accent-ink)" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+      <div class="brand-t"><b>SawitSense</b><span>Estate console</span></div>
+    </div>
+    <nav class="navs">
+      <div class="nav-h">Monitor</div>
+      <button class="nav" data-view="overview" aria-current="page" title="Estate overview"><svg class="i"><use href="#i-grid"/></svg><span>Estate</span></button>
+      <button class="nav" data-view="decisions" title="Decision flow"><svg class="i"><use href="#i-flow"/></svg><span>Decisions</span></button>
+      <div class="nav-h">Field</div>
+      <button class="nav" data-view="field" title="Ripeness and crew"><svg class="i"><use href="#i-camera"/></svg><span>Harvest</span></button>
+      <button class="nav" data-view="screening" title="Ganoderma screening"><svg class="i"><use href="#i-satellite"/></svg><span>Screening</span></button>
+      <div class="nav-h">Records</div>
+      <button class="nav" data-view="evidence" title="Evidence chain and MSPO"><svg class="i"><use href="#i-link"/></svg><span>Evidence</span><i class="navdot hidden" id="nav-chain-dot" title="Chain broken"></i></button>
+      <button class="nav" data-view="models" title="Model cards and setup"><svg class="i"><use href="#i-cube"/></svg><span>Models</span></button>
+    </nav>
+    <div class="side-foot">
+      <button class="cmd-btn" id="cmd-open" title="Jump to a view, block or record (Ctrl+K)"><svg class="i"><use href="#i-search"/></svg><span>Jump to…</span><kbd>Ctrl K</kbd></button>
+      <div class="side-note">Estate layout, areas and crew are <b>simulated</b>; the soil node, camera, satellite and drone data are real inputs.</div>
+    </div>
+  </aside>
+
+  <!-- ============ top bar: view title + system status ============ -->
   <header class="top">
-    <div class="brand"><b>SawitSense</b><span class="view-title" id="view-title">Estate</span></div>
+    <div class="crumb"><span class="crumb-a">SawitSense</span><svg class="i sm"><use href="#i-chev"/></svg><h1 id="view-title">Estate</h1><span class="crumb-sub" id="view-sub">Live overview</span></div>
     <div class="status" role="status" aria-live="polite">
       <span id="mode" class="pill mode" title="Where this dashboard runs">—</span>
       <span id="conn" class="pill">connecting…</span>
       <span id="chain-chip" class="pill" title="Evidence hash chain (re-checked at most every 30 s; Verify re-checks now)">chain …</span>
       <span id="nlp-chip" class="pill" title="Plain-language summaries">summaries …</span>
       <span id="clock" class="clock"></span>
-      <button class="iconbtn" id="theme" title="Switch light / dark" aria-label="Switch light or dark theme"><svg><use href="#i-theme"/></svg></button>
+      <button class="iconbtn" id="theme" title="Switch light / dark" aria-label="Switch light or dark theme"><svg class="i"><use href="#i-theme"/></svg></button>
     </div>
-    <div id="model-chips" class="model-chips" aria-label="Model status labels"></div>
   </header>
   <div id="offline-banner" class="banner hidden" role="alert"></div>
 
   <main class="views">
-    <!-- ===== VIEW 1: Estate overview (demo beat 1 #mode, beat 4 #rec-card) ===== -->
-    <section class="view on" id="view-overview" data-title="Estate" aria-label="Estate overview">
-      <!-- D1 estate map: centrepiece -->
-      <section class="card" id="map-card">
-        <div class="ch"><h2>Estate blocks</h2><span class="lab SIMULATED" title="Block layout, areas and crew are a simulated estate">SIMULATED estate</span></div>
-        <div class="maptools">
-          <div class="seg" id="layers" role="tablist" aria-label="Map layer">
-            <button role="tab" data-layer="soil" class="on" aria-selected="true">Soil action</button>
-            <button role="tab" data-layer="ndvi">NDVI</button>
-            <button role="tab" data-layer="ripe">Ripe / crew</button>
-            <button role="tab" data-layer="drone">Drone</button>
-            <button role="tab" data-layer="mspo">MSPO</button>
+    <!-- ================= VIEW: Estate (beat 0:00 #mode, beat 1:05 #rec-card) ================= -->
+    <section class="view on" id="view-overview" data-title="Estate" data-sub="Live overview" aria-label="Estate overview">
+      <!-- KPI strip: live soil node (#live-card keeps #soil-dev + #tiles) and estate roll-up -->
+      <section class="strip card" id="live-card" aria-label="Live soil node and estate KPIs">
+        <div class="strip-h"><span class="kicker"><svg class="i sm"><use href="#i-pin"/></svg> Live soil node</span><span id="soil-dev" class="mono sub"></span>
+          <span class="end"><span id="rec-age" class="lab LIVE">LIVE</span></span></div>
+        <div class="kpi-row">
+          <div id="tiles" class="kpi-tiles"><div class="kpi skel"></div><div class="kpi skel"></div><div class="kpi skel"></div><div class="kpi skel"></div><div class="kpi skel"></div></div>
+          <div class="kpi kpi-estate" id="kpi-estate">
+            <div class="kpi-l"><svg class="i sm"><use href="#i-sprout"/></svg> Estate today <span class="lab SIMULATED">SIMULATED</span></div>
+            <div class="ke">
+              <div><b id="kpi-risk">—</b><span>bunches at risk</span></div>
+              <div><b id="kpi-flag">—</b><span>NDVI-flagged blocks</span></div>
+              <div><b id="kpi-chain">—</b><span>records chained</span></div>
+            </div>
           </div>
-          <span class="layer-lab" id="layer-lab" title="Where the active layer's data comes from"></span>
         </div>
-        <div id="map" class="blockmap" role="grid" aria-label="Estate block map, 3 by 3"></div>
-        <div id="map-tip" class="maptip" role="tooltip"></div>
-        <p id="map-legend" class="legend"></p>
-        <p class="filterbar" id="map-filter">Click a block to filter evidence, crew and ground-check panels.</p>
       </section>
 
-      <!-- Recommendation + live node -->
-      <div class="col">
-        <section class="card" id="rec-card">
-          <div class="ch"><h2>Recommendation</h2><span id="rec-sim" class="lab SIMULATED hidden">SIMULATED agronomy</span>
-            <span class="end"><span id="rec-age" class="lab LIVE">LIVE</span></span></div>
-          <div id="rec-main" class="rec-main"><span class="led" aria-hidden="true"></span><div><div class="kicker" id="rec-block">—</div><span class="act">—</span></div></div>
+      <!-- D1 estate map (centrepiece) -->
+      <section class="card" id="map-card">
+        <div class="ch"><svg class="i"><use href="#i-map"/></svg><h2>Estate blocks</h2><span class="lab SIMULATED" title="Block layout, areas and crew are a simulated estate">SIMULATED estate</span>
+          <span class="end"><span class="layer-lab" id="layer-lab" title="Where the active layer's data comes from"></span></span></div>
+        <div class="seg" id="layers" role="tablist" aria-label="Map layer">
+          <button role="tab" data-layer="soil" class="on" aria-selected="true"><svg class="i sm"><use href="#i-droplet"/></svg>Soil action</button>
+          <button role="tab" data-layer="ndvi"><svg class="i sm"><use href="#i-satellite"/></svg>NDVI</button>
+          <button role="tab" data-layer="ripe"><svg class="i sm"><use href="#i-users"/></svg>Ripe / crew</button>
+          <button role="tab" data-layer="drone"><svg class="i sm"><use href="#i-scan"/></svg>Drone</button>
+          <button role="tab" data-layer="mspo"><svg class="i sm"><use href="#i-shield"/></svg>MSPO</button>
+        </div>
+        <div class="mapbox">
+          <div id="map" class="estate-map" aria-label="Estate block map, 3 by 3 blocks"></div>
+          <div id="map-tip" class="maptip" role="tooltip"></div>
+        </div>
+        <p id="map-legend" class="legend map-legend"></p>
+        <p class="inspector" id="map-filter">Hover a block for details · click to filter evidence, crew, MSPO and ground checks.</p>
+      </section>
+
+      <div class="col" id="overview-mid">
+      <!-- Recommendation -->
+      <section class="card" id="rec-card">
+        <div class="ch"><svg class="i"><use href="#i-activity"/></svg><h2>Recommendation</h2><span id="rec-sim" class="lab SIMULATED hidden">SIMULATED agronomy</span></div>
+        <div class="rec-hero">
+          <div id="rec-main" class="rec-main"><span class="led" aria-hidden="true"></span><div class="rec-t"><div class="kicker" id="rec-block">—</div><span class="act">—</span></div></div>
           <div id="rec-conf" class="conf"></div>
-          <p id="rec-reason" class="reason"></p>
-          <ul id="rec-actions" class="rules"></ul>
-          <p id="rec-cf" class="cf hidden"></p>
-          <div id="rec-ml" class="ml"></div>
-          <div class="review live-only">
-            <span id="rec-ev" class="mono muted"></span><span class="spacer"></span>
-            <button class="btn" data-review="approve">Approve</button>
-            <select id="ovr-act" aria-label="Override action"><option>ok</option><option>irrigate</option><option>drain</option><option>lime</option><option>fertilise</option><option>skip_fertiliser</option><option>watch</option></select>
-            <button class="btn ghost" data-review="override">Override</button>
-          </div>
-          <p id="rec-review" class="note" aria-live="polite"></p>
+        </div>
+        <p id="rec-reason" class="reason"></p>
+        <ul id="rec-actions" class="rules"></ul>
+        <p id="rec-cf" class="cf hidden"></p>
+        <div id="rec-ml" class="ml"></div>
+        <div class="review live-only">
+          <span id="rec-ev" class="mono muted"></span><span class="spacer"></span>
+          <button class="btn" data-review="approve"><svg class="i sm"><use href="#i-check"/></svg>Approve</button>
+          <select id="ovr-act" aria-label="Override action"><option>ok</option><option>irrigate</option><option>drain</option><option>lime</option><option>fertilise</option><option>skip_fertiliser</option><option>watch</option></select>
+          <button class="btn ghost" data-review="override">Override</button>
+        </div>
+        <p id="rec-review" class="note" aria-live="polite"></p>
+      </section>
+
+      </div>
+      <!-- activity -->
+      <div class="col" id="overview-side">
+      <!-- D9 estate brief -->
+        <section class="card" id="brief-card">
+          <div class="ch"><svg class="i"><use href="#i-text"/></svg><h2 title="Rules and models decide; the summary only rephrases them. AI-PHRASED text passes a fact check, otherwise the template is shown.">Today on the estate</h2><span class="end" id="brief-chip"></span></div>
+          <p id="brief" class="brief"><span class="skel" style="display:block;height:4.5rem"></span></p>
+          <p class="note sr-hint" hidden>Rules and models decide; the summary only rephrases them. AI-PHRASED text passes a fact check, otherwise the template is shown.</p>
         </section>
-        <section class="card" id="live-card">
-          <div class="ch"><h2>Live soil node</h2><span id="soil-dev" class="sub"></span></div>
-          <div class="tiles" id="tiles"><div class="skel" style="height:3.2rem"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+        <section class="card" id="feed-card">
+          <div class="ch"><svg class="i"><use href="#i-clock"/></svg><h2>Latest decisions</h2><span class="end sub">click to open</span></div>
+          <ul class="feed" id="feed"></ul>
         </section>
       </div>
-
-      <!-- D9 plain-language brief -->
-      <section class="card" id="brief-card">
-        <div class="ch"><h2>Today on the estate</h2><span class="end" id="brief-chip"></span></div>
-        <p id="brief" class="brief"><span class="skel" style="display:block;height:4.5rem"></span></p>
-        <p class="note">The rules and models decide; the summary only rephrases their output. AI-PHRASED text passes a fact check, otherwise the template is shown.</p>
-        <div class="ch" style="margin-top:.9rem"><h2 style="font-size:var(--fs-md)">Latest decisions</h2><span class="sub">click to open the flow</span></div>
-        <ul class="feed" id="feed"></ul>
-      </section>
     </section>
 
-    <!-- ===== VIEW 2: Decision flow (demo beats 2-3 #flow-card) ===== -->
-    <section class="view" id="view-decisions" data-title="Decisions" aria-label="Decision flow">
-      <!-- D3 decision flow + timeline -->
+    <!-- ================= VIEW: Decisions (beats 0:25 / 0:50 #flow-card) ================= -->
+    <section class="view" id="view-decisions" data-title="Decisions" data-sub="From reading to signed-off record" aria-label="Decision flow">
       <section class="card" id="flow-card">
-        <div class="ch"><h2>Decision flow</h2><span class="sub">reading → rules → M6 tree → recommendation → summary → human review → evidence hash</span>
-          <span class="end"><label class="follow"><input type="checkbox" id="flow-follow" checked> follow newest</label></span></div>
+        <div class="ch"><svg class="i"><use href="#i-flow"/></svg><h2>Decision flow</h2><span class="sub">reading → rules → M6 tree → recommendation → summary → human review → evidence hash</span>
+          <span class="end"><label class="switch"><input type="checkbox" id="flow-follow" checked><span></span> follow newest</label></span></div>
         <div id="timeline" class="timeline" aria-label="Evidence timeline"></div>
-        <div class="selsum"><div><div class="kicker">Selected decision <span id="sel-chip"></span></div>
-          <p id="sel-brief" class="brief muted">Click a dot on the timeline.</p></div></div>
+        <div class="selsum"><span class="kicker">Selected decision <span id="sel-chip"></span></span><p id="sel-brief" class="muted">Click a dot on the timeline.</p></div>
         <div id="flow" class="flow"><p class="muted">Waiting for the first decision…</p></div>
       </section>
-      <!-- D2 soil series -->
-      <section class="card" id="soil-card" title="Bands = INTERFACES §4 thresholds (green ok, amber watch, red act now; hatched pH 5.5-6.5 = above the typical range, still ok). TDS band = calibrated baseline ± margin. Dashed lines = action changed. Hollow points = buffered replays.">
-        <div class="ch"><h2>Soil series</h2><span class="sub" id="soil-series-dev">last 60 readings</span></div>
+      <section class="card" id="soil-card" title="Bands = INTERFACES §4 thresholds (green ok, amber watch, red act now; hatched pH 5.5–6.5 = above the typical range, still ok). TDS band = calibrated baseline ± margin. Dashed lines = action changed. Hollow points = buffered replays.">
+        <div class="ch"><svg class="i"><use href="#i-activity"/></svg><h2>Soil series</h2><span class="sub" id="soil-series-dev">last 60 readings</span>
+          <span class="end sub legend-inline"><i class="sw ok"></i>ok <i class="sw watch"></i>watch <i class="sw act"></i>act now <i class="sw dash"></i>action changed</span></div>
         <div class="charts4">
           <div class="chart-box"><div class="chart-wrap"><canvas id="ch-moist" aria-label="Soil moisture chart"></canvas></div></div>
           <div class="chart-box"><div class="chart-wrap"><canvas id="ch-ph" aria-label="Soil pH chart"></canvas></div></div>
           <div class="chart-box"><div class="chart-wrap"><canvas id="ch-tds" aria-label="TDS chart"></canvas></div></div>
           <div class="chart-box"><div class="chart-wrap"><canvas id="ch-temp" aria-label="Soil temperature chart"></canvas></div></div>
         </div>
-        <p class="note">Bands = INTERFACES §4 thresholds (green ok · amber watch · red act now; hatched pH 5.5–6.5 = above the typical range, still ok). TDS band = calibrated baseline ± margin. Dashed lines = action changed. Hollow points = buffered replays.</p>
       </section>
     </section>
 
-    <!-- ===== VIEW 3: Harvest (demo beat 5 #cam-card, beat 6 #harvest-card) ===== -->
-    <section class="view" id="view-field" data-title="Harvest" aria-label="Ripeness and crew">
-      <!-- D4 ripeness -->
+    <!-- ================= VIEW: Harvest (beat 1:20 #cam-card, 1:45 #harvest-card) ================= -->
+    <section class="view" id="view-field" data-title="Harvest" data-sub="Bunch ripeness and crew allocation" aria-label="Ripeness and crew">
       <section class="card" id="cam-card">
-        <div class="ch"><h2>FFB ripeness · camera</h2><span id="cam-lab"></span><span class="end"><span id="cam-model" class="sub"></span></span></div>
+        <div class="ch"><svg class="i"><use href="#i-camera"/></svg><h2>FFB ripeness · camera</h2><span id="cam-lab"></span><span class="end"><span id="cam-model" class="sub mono"></span></span></div>
         <div class="cam-grid">
-          <div>
+          <div class="cam-img">
             <div class="canvas-wrap"><canvas id="cam-canvas" width="640" height="640" aria-label="Bunch photo with heat-map"></canvas>
               <p id="cam-empty" class="empty">No camera result yet. Press Capture (camera node) or run the simulator with --image.</p></div>
             <label class="slider">Heat-map <input type="range" id="cam-opacity" min="0" max="100" value="70"> <span id="cam-op-v">70%</span></label>
           </div>
-          <div>
-            <div class="row live-only"><button class="btn" id="capture">Capture</button><span id="cam-msg" class="note" aria-live="polite"></span></div>
+          <div class="cam-out">
+            <div class="row live-only"><button class="btn" id="capture"><svg class="i sm"><use href="#i-camera"/></svg>Capture</button><span id="cam-msg" class="note" aria-live="polite"></span></div>
             <div id="cam-res" class="cam-res">—</div>
             <div id="cam-probs" class="bars"></div>
             <p id="cam-exp" class="note"></p>
             <p id="cam-adv" class="advice hidden"></p>
-            <div class="kicker" style="margin:.6rem 0 .3rem">Last captures</div>
-            <div id="cam-strip" class="strip"></div>
+            <div class="kicker" style="margin:.7rem 0 .35rem">Last captures</div>
+            <div id="cam-strip" class="strip-imgs"></div>
           </div>
         </div>
         <p class="note">Red/yellow = image regions that drove the grade (class-activation map). Low-confidence grades are flagged for a human grader.</p>
       </section>
-      <!-- D6 crew -->
       <section class="card" id="harvest-card">
-        <div class="ch"><h2>Crew allocation</h2><span class="lab SIMULATED">SIMULATED estate</span></div>
+        <div class="ch"><svg class="i"><use href="#i-users"/></svg><h2>Crew allocation</h2><span class="lab SIMULATED">SIMULATED estate</span></div>
         <div class="kpis"><div><b id="hv-risk">—</b><span>bunches at risk</span></div><div><b id="hv-spare">—</b><span>harvesters spare</span></div></div>
         <label class="slider">Crew <input type="range" id="crew" min="5" max="60" step="1" value="30" aria-label="Crew size"> <span id="crew-v">30</span></label>
         <div class="chart-wrap tall"><canvas id="ch-crew" aria-label="Harvester-days per block"></canvas></div>
-        <p class="note">Bars = harvester-days per block: assigned and still needed. ⚠ = bunches at risk of over-ripening. A ripe/overripe camera grade raises its block's urgency. <a href="/harvester" target="_blank" id="harvester-link">Harvester view ↗</a></p>
+        <p class="note">Harvester-days per block, assigned and still needed. ⚠ = bunches at risk of over-ripening. A ripe/overripe camera grade raises its block's urgency. <a href="/harvester" target="_blank" id="harvester-link">Harvester view <svg class="i sm"><use href="#i-external"/></svg></a></p>
       </section>
     </section>
 
-    <!-- ===== VIEW 4: Ganoderma cascade (demo beat 7 #cascade-card) ===== -->
-    <section class="view" id="view-screening" data-title="Screening" aria-label="Ganoderma screening cascade">
-      <!-- D5 cascade -->
+    <!-- ================= VIEW: Screening (beat 2:00 #cascade-card) ================= -->
+    <section class="view" id="view-screening" data-title="Screening" data-sub="Ganoderma cascade · screening, not diagnosis" aria-label="Ganoderma screening cascade">
       <section class="card" id="cascade-card">
-        <div class="ch"><h2>Ganoderma screening cascade</h2><span class="sub">satellite → drone → ground check · screening, not diagnosis</span></div>
+        <div class="ch"><svg class="i"><use href="#i-satellite"/></svg><h2>Ganoderma screening cascade</h2><span class="sub">satellite → drone → ground check · screening, not diagnosis</span></div>
         <div class="cascade">
           <div class="stage">
-            <h3><span class="num">1</span> Satellite NDVI anomaly (M5) <span id="sat-lab"></span></h3>
-            <div id="sat-src" class="note" style="margin-top:0"></div>
-            <img id="sat-img" class="map hidden" alt="NDVI anomaly map">
+            <h3><span class="num">1</span> Satellite NDVI anomaly · M5 <span id="sat-lab"></span></h3>
+            <div id="sat-src" class="note src"></div>
+            <img id="sat-img" class="satimg hidden" alt="NDVI anomaly map">
             <div class="chart-wrap mid"><canvas id="ch-z" aria-label="Block NDVI z-scores"></canvas></div>
             <div class="chart-wrap short"><canvas id="ndvi-chart" aria-label="Estate median NDVI"></canvas></div>
             <p id="ndvi-none" class="note hidden">NDVI time series not yet available (Earth Engine export pending).</p>
           </div>
           <div class="stage">
-            <h3><span class="num">2</span> Drone tile (M3 suspects · M4 palm count) <span id="drone-lab"></span></h3>
-            <div class="row live-only"><label>Tile <select id="tile-pick"></select></label><button class="btn" id="tile-run">Run detector</button><span id="drone-msg" class="note" style="margin:0" aria-live="polite"></span></div>
-            <div class="canvas-wrap"><canvas id="drone-canvas" width="640" height="400" aria-label="Drone tile with detections"></canvas><p id="drone-empty" class="empty">Loading drone tiles…</p></div>
-            <div class="kpis" style="margin-top:.5rem"><div><b id="palm-n">—</b><span>palms (M4)</span></div><div><b id="gano-n" class="act-txt">—</b><span>Ganoderma suspects (M3)</span></div></div>
-            <label class="slider">Palm conf ≥ <input type="range" id="palm-th" min="5" max="95" value="25"> <span id="palm-th-v">0.25</span></label>
-            <label class="slider">Suspect ≥ <input type="range" id="gano-th" min="5" max="95" value="50"> <span id="gano-th-v">0.50</span></label>
-            <p class="note" id="drone-note">D4 survey tiles (Indonesia) shown against demo block DEMO-A1: illustrative only.</p>
+            <h3><span class="num">2</span> Drone tile · M3 suspects · M4 palm count <span id="drone-lab"></span></h3>
+            <div class="row live-only"><select id="tile-pick" aria-label="Drone tile"></select><button class="btn" id="tile-run"><svg class="i sm"><use href="#i-scan"/></svg>Run detector</button><span id="drone-msg" class="note" style="margin:0" aria-live="polite"></span></div>
+            <div class="drone-grid">
+              <div class="canvas-wrap"><canvas id="drone-canvas" width="640" height="400" aria-label="Drone tile with detections"></canvas><p id="drone-empty" class="empty">Loading drone tiles…</p></div>
+              <div class="drone-side">
+                <div class="kpis col1"><div><b id="palm-n">—</b><span>palms (M4)</span></div><div><b id="gano-n" class="act-txt">—</b><span>Ganoderma suspects (M3)</span></div></div>
+                <label class="slider v">Palm confidence ≥ <input type="range" id="palm-th" min="5" max="95" value="25"> <span id="palm-th-v">0.25</span></label>
+                <label class="slider v">Suspect ≥ <input type="range" id="gano-th" min="5" max="95" value="50"> <span id="gano-th-v">0.50</span></label>
+                <p class="legend small"><i class="sw act"></i>suspect crown <i class="sw okdash"></i>palm crown</p>
+              </div>
+            </div>
+            <p class="note src" id="drone-note">D4 survey tiles (Indonesia) shown against demo block DEMO-A1: illustrative only.</p>
           </div>
           <div class="stage">
             <h3><span class="num">3</span> Ground-check list</h3>
-            <p id="ground-basis" class="note" style="margin-top:0"></p>
+            <p id="ground-basis" class="note src"></p>
             <ol id="ground-list" class="ranked"></ol>
           </div>
         </div>
       </section>
     </section>
 
-    <!-- ===== VIEW 5: Evidence (demo beat 8 #ev-card) ===== -->
-    <section class="view" id="view-evidence" data-title="Evidence" aria-label="Evidence chain and MSPO coverage">
-      <!-- D7 evidence chain -->
+    <!-- ================= VIEW: Evidence (beat 2:30 #ev-card) ================= -->
+    <section class="view" id="view-evidence" data-title="Evidence" data-sub="Hash-chained records and MSPO coverage" aria-label="Evidence chain and MSPO coverage">
       <section class="card" id="ev-card">
-        <div class="ch"><h2>Evidence chain</h2><span class="sub">each record carries the hash of the one before it</span>
-          <span class="end"><button class="btn" id="verify">Verify chain</button><a id="export" class="btn ghost" href="/api/v1/evidence/export" target="_blank">MSPO audit pack ↗</a></span></div>
+        <div class="ch"><svg class="i"><use href="#i-link"/></svg><h2>Evidence chain</h2><span class="sub">each record carries the hash of the one before it</span>
+          <span class="end"><button class="btn" id="verify"><svg class="i sm"><use href="#i-shield"/></svg>Verify chain</button><a id="export" class="btn ghost" href="/api/v1/evidence/export" target="_blank"><svg class="i sm"><use href="#i-download"/></svg>MSPO audit pack</a></span></div>
         <div id="chain" class="chain"></div>
         <div class="row"><span id="verify-msg" aria-live="polite"></span><span class="spacer"></span>
           <label>Kind <select id="ev-kind"><option value="">all</option><option>soil_recommendation</option><option>ripeness</option><option>ganoderma_screening</option><option>review</option><option>calibration</option></select></label>
-          <label><input type="checkbox" id="ev-nonok" checked> decisions only</label></div>
+          <label class="switch"><input type="checkbox" id="ev-nonok" checked><span></span> decisions only</label></div>
         <div class="tbl-wrap"><table class="tbl" id="ev-tbl"><thead><tr><th>Evidence</th><th>Time (UTC)</th><th>Kind</th><th>Block</th><th>Decision</th><th>MSPO</th><th>Hash</th></tr></thead><tbody></tbody></table></div>
       </section>
       <section class="card" id="mspo-card">
-        <div class="ch"><h2>MSPO coverage</h2><span id="mspo-scope" class="sub">whole estate</span><span class="end"><span class="lab KNOWLEDGE-BASED">KNOWLEDGE-BASED</span></span></div>
+        <div class="ch"><svg class="i"><use href="#i-shield"/></svg><h2>MSPO coverage</h2><span id="mspo-scope" class="sub">whole estate</span><span class="end"><span class="lab KNOWLEDGE-BASED">KNOWLEDGE-BASED</span></span></div>
         <div id="mspo" class="mspo"></div>
         <p class="note">MS 2530 criteria with at least one evidence record. Shows evidence coverage, not certification.</p>
       </section>
     </section>
 
-    <!-- ===== VIEW 6: Models + setup ===== -->
-    <section class="view" id="view-models" data-title="Models & setup" aria-label="Model cards and setup">
-      <!-- D8 model cards -->
+    <!-- ================= VIEW: Models + setup ================= -->
+    <section class="view" id="view-models" data-title="Models & setup" data-sub="What each model runs on" aria-label="Model cards and setup">
       <section class="card" id="models-card">
-        <div class="ch"><h2>Models</h2><span class="sub">REAL DATA · PROVISIONAL · SIMULATED · RULE-BASED · KNOWLEDGE-BASED · NOT AVAILABLE</span></div>
+        <div class="ch"><svg class="i"><use href="#i-cube"/></svg><h2>Models</h2><span class="sub">REAL DATA · PROVISIONAL · SIMULATED · RULE-BASED · KNOWLEDGE-BASED · NOT AVAILABLE</span></div>
         <div id="models" class="models"></div>
       </section>
       <details class="card" id="cal-card">
-        <summary><h2>Setup: TDS calibration and devices</h2></summary>
+        <summary><svg class="i"><use href="#i-settings"/></svg><h2>Setup: TDS calibration and devices</h2></summary>
         <p class="note">Nutrient rules compare TDS with a per-device baseline set on the day (SIMULATED agronomy).</p>
         <div class="row">
           <label>Device <select id="cal-dev"></select></label>
@@ -237,10 +255,25 @@
       <footer class="foot">
         Data sources: FFB ripeness model trained on Kamal et al. (2024) and tested on Rosbi (2024), both CC BY 4.0 ·
         Contains modified Copernicus Sentinel data (2024–2026), processed in Google Earth Engine · Global oil palm map Descals et al. (2024), CC BY 4.0 ·
-        UAV Ganoderma data Mimboro et al. (2026), CC BY 4.0; drone detector YOLOv8n (Ultralytics, AGPL-3.0) · Fertiliser/estate panels use SIMULATED data, clearly labelled.
+        UAV Ganoderma data Mimboro et al. (2026), CC BY 4.0; drone detector YOLOv8n (Ultralytics, AGPL-3.0) · Fertiliser/estate panels use SIMULATED data, clearly labelled ·
+        Interface font Inter (SIL OFL 1.1), charts Chart.js (MIT).
       </footer>
     </section>
   </main>
+
+  <!-- ============ status bar: model honesty labels on every view ============ -->
+  <footer class="statusbar">
+    <div id="model-chips" class="model-chips" aria-label="Model status labels"></div>
+    <span class="sb-end mono" id="sb-poll">poll 2 s</span>
+  </footer>
+</div>
+
+<!-- command palette (Ctrl/⌘ K): navigation and read-only actions only -->
+<div class="cmdk hidden" id="cmdk" role="dialog" aria-modal="true" aria-label="Jump to">
+  <div class="cmdk-box">
+    <div class="cmdk-in"><svg class="i"><use href="#i-search"/></svg><input id="cmdk-q" placeholder="Jump to a view, block, layer or record…" autocomplete="off" aria-label="Search"><kbd>Esc</kbd></div>
+    <ul id="cmdk-list" class="cmdk-list" role="listbox"></ul>
+  </div>
 </div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <script>window.SAWIT_CONFIG = { live: true };</script>

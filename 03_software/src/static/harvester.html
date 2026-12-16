@@ -9,16 +9,16 @@
 <link rel="stylesheet" href="/static/style.css">
 <style>
   /* mobile harvest-round view: light by default (outdoor sunlight), one column, big touch targets */
-  html { font-size: 17px; } body { min-height: 100vh; }
-  .hv-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: .6rem; padding: .8rem 1rem; background: var(--rail); border-bottom: 1px solid var(--line); }
-  .hv-top b { font-size: 1.25rem; } .hv-top .sub { color: var(--muted); font-size: .9rem; }
+  html { font-size: 17px; } body { min-height: 100vh; overflow: auto; }
+  .hv-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: .6rem; padding: .8rem 1rem; background: var(--n2); border-bottom: 1px solid var(--n6); }
+  .hv-top b { font-size: 1.25rem; } .hv-top .sub { color: var(--n11); font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   main { max-width: 34rem; margin: 0 auto; padding: .8rem 1rem 2rem; display: grid; gap: .7rem; }
   .job { display: grid; grid-template-columns: 2.6rem 1fr; gap: .2rem .7rem; align-items: center; padding: .8rem .9rem; border-radius: var(--r-lg);
-         background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--ok); box-shadow: var(--shadow); }
+         background: var(--n3); border: 1px solid var(--n6); border-left: 6px solid var(--ok); box-shadow: var(--shadow); }
   .job.partial { border-left-color: var(--watch); } .job.deferred { border-left-color: var(--act); }
-  .job .n { grid-row: span 2; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--ink); color: var(--surface); font-weight: 900; font-size: 1.1rem; }
-  .job .t { font-size: 1.25rem; font-weight: 850; display: flex; justify-content: space-between; gap: .5rem; align-items: center; }
-  .job .d { color: var(--ink-2); font-size: .95rem; }
+  .job .n { grid-row: span 2; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--n12); color: var(--n3); font-weight: 800; font-size: 1.1rem; }
+  .job .t { font-size: 1.25rem; font-weight: 750; display: flex; justify-content: space-between; gap: .5rem; align-items: center; }
+  .job .d { color: var(--n10); font-size: .95rem; }
   .job .s { grid-column: 2; font-size: .9rem; font-weight: 700; }
   .job.covered .s { color: var(--ok); } .job.partial .s { color: var(--watch); } .job.deferred .s { color: var(--act); }
 </style>
