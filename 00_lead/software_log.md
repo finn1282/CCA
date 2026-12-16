@@ -22,15 +22,15 @@
 | S12 Hand to Lead | ⏳ | | |
 
 ## Open issues
-- **AI-PHRASED wording is clumsy** (locked fact phrases glued together, e.g. "Block DEMO-A1 has apply lime. This is with Reason: …"); facts always correct. Stakeholder to choose: keep the key (chip AI-PHRASED) or remove it (template only); a better phrasing needs a code change → batch with the S7 design list for the Lead (D100).
+- AI-PHRASED wording is clumsy ("Block DEMO-A1 has apply lime. This is with Reason: …"); facts always correct. **Stakeholder decision 16 Dec: keep the key.** Wording fix queued in `00_lead/software_change_requests.md` #1, to go to the Lead together with the S7 design wishes (D100).
 - Dashboard redesign: stakeholder collects wishes during S7, one batch to the Lead after S7 (D100 freeze); Software edits once, then pytest + smoke + rebuild + redeploy.
 - Browser tools: Playwright MCP timed out at session start, Chrome extension not connected; headless shell in `~/.cache/ms-playwright` works for screenshots.
 - Simulated test readings (ev_000001–ev_000009 + whatever follows) are in the Azure evidence log: reset per DEPLOY_AZURE §6a before rehearsal/demo, then redo the TDS baseline.
-- Doc nit: DEPLOY_AZURE §6 `--scenario acidic --count 3` expects `lime red`, but the simulator drifts 35 %/step from pH 5.0, so lime appears at reading 4–5 → `--count 6`.
+- Doc nit (queued, change requests #4): DEPLOY_AZURE §6 `--scenario acidic --count 3` expects `lime red`, but the simulator drifts 35 %/step from pH 5.0, so lime appears at reading 4–5 → `--count 6`.
 - `07_actual_build_vs_target.md` line 17 still says "Malaysia West if allowed, else Southeast Asia … not yet deployed" (stakeholder chose not to edit it on 16 Dec; D101 records the real region).
 - `REHEARSAL.md` §5.6 slide pins (Malaysia West / Southeast Asia) describe the report target and stay; Q&A answer: the demo runs in Japan East because Azure for Students only allows five regions; the target design keeps Malaysia West.
 - TDS AO contact (≈0.9 V floating) must be fixed before S3 (HW R-03).
 - Old Kaggle token was exposed earlier: revoke it if not done (Kaggle no longer used, D70).
 
 ## Next session
-- Decide keep/remove LLM key (open issue above). Then S2–S4 devices → Azure with the build coach (`HW_REMAINING.md`, R-03 TDS AO fix first); `secrets.h` keys = the ones in `~/secrets.txt`.
+- Without hardware: S7 dashboard walk-through on Azure with the simulator (collect design wishes into the change list); optional laptop-backup `.env`. With hardware: S2–S4 devices → Azure with the build coach (`HW_REMAINING.md`, R-03 TDS AO fix first); `secrets.h` keys = the ones in `~/secrets.txt`.
