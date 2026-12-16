@@ -17,7 +17,7 @@ Hardware beats in **bold**; lines are in `SCRIPT.md` scene 8 (the presenter says
 |---|---|---|---|
 | 0:00 | 1 Header + map | — (pot dry, probes + DS18B20 in **REFERENCE**, start state D-10) | Model chips, estate map, NDVI layer |
 | **0:25** | **2 Dry pot** | Press the node's send button | Red LED, OLED **IRRIGATE** "moist 24%<30%" (only rule firing: pH OK, TDS ≈ baseline); dashboard decision flow: reading → rule → tree → IRRIGATE + counterfactual → summary → hash |
-| **0:50** | **3 Water** | Pour ~100 mL water, press send | Moisture rises → **OK, green**; new dot on the timeline, new hash link |
+| **0:50** | **3 Water** | Pour ~100 mL water, press send | Moisture rises → **OK, green** (D117 two-cup set-up with REFERENCE pH > 6.5: **WATCH, amber** — say "watch: pH above 6.5"); new dot on the timeline, new hash link |
 | **1:05** | **4 PLAIN cup** | [Member 1] hands over the PLAIN cup (tap water, D117); probes + DS18B20 in, press send | TDS < 0.7 × baseline → amber **FERTILISE**, labelled **SIMULATED agronomy**. "Skip the next round after fertilising" is **said only** (no NUTRIENT cup) |
 | **1:20** | **5 Camera** | Hold the A5 print of a **D1 held-out test photo** under the ESP32-CAM; operator clicks **Capture**, slides heat-map opacity | Grade + confidence + heat-map; **no accuracy figure** (D51); spoken: public Indonesian dataset, provisional for Malaysian bunches (D85) |
 | 1:45 | 6 Crew | — | Crew allocation (simulated) |

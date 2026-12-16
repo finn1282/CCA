@@ -29,9 +29,14 @@
 | 7 pH | ✅ B-01 ✅ B-02 ✅ (D63 method) | 2026-12-12 | After jumper removed, 4.01: pin 2028 mV (ratio 1.33 ✅), `pH=4.00 (PO 3.044V)` uncalibrated. Board PH-4502C type (offset pot = one next to BNC). 6.86: pin 1265–1272 mV → PO ≈ 2.53–2.54 V (pot at end of travel, cannot go lower; within ±0.05). 4.01: pin 1523–1527 mV → PO ≈ 3.05 V (≤ 4.6 V ✅), ≈ +0.5 V vs 6.86 |
 | C Calibration | ✅ moisture + pH (6.86 re-check OK per stakeholder, `cal id` set); TDS baseline pending (needs backend) | 2026-12-12 | dry 2308 / wet 1071 mV; V6.86 2.534 / V4.01 3.044 V; slope 0.179 V/pH @29.1 °C; tdsK 1.000 (logged in 04_calibration §6) |
 | K Camera | ⏳ `[cam] ok`, WiFi joined, `/preview` works ✅; `[infer]` pending backend | 2026-12-12 | First upload was soil_node.ino to the CAM by mistake (LoadProhibited boot loop); fixed by uploading cam_node.ino from its own IDE window |
-| WiFi/backend · Demo · B-tests | ⏳ | | |
+| W WiFi + backend (R-06/R-07, soil) | ✅ soil node → Azure over pinned TLS | 2026-12-17 | Azure `p4-d104` live (deploy finished 00:41; D113/D116 v2 dashboard later), Always On, both device keys 200 / wrong key 401. Evidence log reset 01:03 (old DB in `/home/data/old-20261216-170122/`). Soil `secrets.h` filled (hotspot, keys, `API_BASE` Azure, `API_BASE_LOCAL` laptop hotspot IP); readings every 10 s, `buffered:false`, RSSI −24…−33 dBm, chain intact. Cam `secrets.h` filled, **not yet re-uploaded** |
+| R-12 TDS baseline (D117 two cups) | ✅ | 2026-12-17 | REFERENCE = tap water + fertiliser: TDS 510–520 ppm, pH 8.1–8.2, moisture 56–58 % → **WATCH** (pH > 6.5). Baseline **514.6 ppm**, margin 0.30, saved 01:39 |
+| R-13 PLAIN check (tap water) | ✅ | 2026-12-17 | First reading after dip (~10 s): 123 ppm → **FERTILISE**; then 54–70 ppm, pH 6.3–8.3 (never < 4.0), FERTILISE held 4 min. Tap water alone ≈ pH 7.5–8 → REFERENCE pH 8.1 is the water, not the probe |
+| B-16 button | ⏳ | 2026-12-17 | Short press during R-13 gave no extra off-cycle reading on Azure (10 s rhythm unchanged); check `[read]` in Serial Monitor |
+| Demo run · other B-tests | ⏳ | | |
 
 ## Open issues
+- **D117 option A (stakeholder, 17 Dec):** REFERENCE pH 8.1 accepted. On stage the water beat goes IRRIGATE → **WATCH (amber, pH > 6.5)**, not OK/green as `05_demo_plan.md` §2 says; the speaker says "watch: pH above 6.5". Presentation (SCRIPT.md / water beat) to align.
 - After step 7 TDS read 302 ppm (0.904 V) vs 53–66 ppm (0.14–0.18 V) before: check AO contact (≈0.9 V = floating) and that TDS probe is in its own cup.
 - TDS `AO` connection: confirm soldered header vs temporary jumper pushed into hole; must be soldered before the demo.
 - ~~Guide step 6 `A` vs `AO`~~: note added to guide §4 step 6 (D64).
