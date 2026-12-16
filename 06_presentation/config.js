@@ -20,6 +20,10 @@ window.SAWIT_CONFIG = {
   // Camera offline: post the prepared D1 test-split photo once (cam-01; the original file of the A5 print, checked through /infer, D85/D86),
   // so the camera panel still shows a grade + heat-map. Against Azure, add --cam-key <cam-01 key from SAWIT_DEVICE_KEYS>.
   CAMERA_CMD: "cd 03_software/src && ../.venv/bin/python simulator.py --image <D1 test photo .jpg> --count 1 --base {BASE}",
+  // Dashboard zoom inside the demo frame. 1 = 100 % (D109 check, 16 Dec: every D106 view fits the ~1,520 x 960 CSS px frame
+  // without scrolling: Estate, Decisions, Harvest, Screening with all three cascade columns, Evidence). If the back row
+  // cannot read it on the real projector, try 1.15 (Estate brief and Screening ground-check list then need scrolling).
+  FRAME_ZOOM: 1,
   // How often the demo scene checks GET /api/v1/health (ms).
   HEALTH_INTERVAL_MS: 5000
 };

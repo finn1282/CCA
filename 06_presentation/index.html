@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SawitSense Presentation</title>
-<link rel="stylesheet" href="css/style.css?v=8">
-<script src="config.js?v=8"></script>
+<link rel="stylesheet" href="css/style.css?v=9">
+<script src="config.js?v=9"></script>
 <script src="config.local.js" onerror="void 0"></script>
-<script src="js/data.js?v=8"></script>
+<script src="js/data.js?v=9"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -41,7 +41,7 @@
     <div class="title-card" data-b="1">
       <div class="name"><span class="s1">Sawit</span><span class="s2">Sense</span></div>
       <div class="tag">Explained, auditable decisions for Malaysian oil palm</div>
-      <div class="team">Group [GroupNo] · [Member 1] · [Member 2] · [Member 3] · [Member 4] · [Member 5] · ITS69404 Case #4</div>
+      <div class="team">Group [GroupNo] · [Member 1] · [Member 2] · [Member 3] · [Member 4] · ITS69404 Case #4</div>
     </div>
     <div class="src">MPOB (2026); Ramendran (2026); The Edge Malaysia (2026a)</div>
   </section>
@@ -85,7 +85,7 @@
       <div class="grow prob-panel">
         <div class="prob" data-only="0">
           <h3><span class="rank">1</span>Labour shortage &amp; harvest losses</h3>
-          <div class="big hl">RM2.2 bn</div>
+          <div class="big hl" data-count="2.2" data-dec="1" data-prefix="RM" data-suffix=" bn">RM2.2 bn</div>
           <div>per 0.5-point oil extraction rate lost <span class="badge calc">authors' calculation</span></div>
           <ul><li>Short of harvesters, ripe bunches go <span class="hl-red">over-ripe</span> or are cut under-ripe</li>
               <li>Rounds stretch from the normal 10–12 to ~20 days</li><li>30,000 workers short; RM7.5–20 bn/yr (employer estimate)</li></ul>
@@ -93,8 +93,8 @@
         <div class="prob" data-only="1">
           <h3><span class="rank">2</span><i>Ganoderma</i> basal stem rot</h3>
           <div class="big hl-red">Invisible</div>
-          <div>until the palm is <b>60–70 %</b> infected</div>
-          <ul><li>−43 % economic return within 6 months (Olaniyi and Szulczyk, 2020, cited in Khoo and Chong, 2023)</li><li>Spreads by root contact, ~4 rows</li><li>Ageing stands too, but that constraint is replanting capital</li></ul>
+          <div>until the palm is <b><span data-count="60">60</span>–<span data-count="70" data-delay="250">70</span> %</b> infected</div>
+          <ul><li><b class="hl-red"><span data-prefix="−" data-count="43" data-delay="500">−43</span> %</b> economic return within 6 months (Olaniyi and Szulczyk, 2020, cited in Khoo and Chong, 2023)</li><li>Spreads by root contact, ~4 rows</li><li>Ageing stands too, but that constraint is replanting capital</li></ul>
         </div>
         <div class="prob" data-only="2">
           <h3><span class="rank">3</span>MSPO compliance &amp; fertiliser efficiency</h3>
@@ -171,7 +171,9 @@
         <div class="layer l3" data-b="3"><span class="n">3</span><span class="lt">Cognitive services</span><div><div class="items">Vision models (ripeness, crown detection) · NDVI anomaly detection · fertiliser recommender · MSPO knowledge base &amp; reasoning · NLP explanations (Azure OpenAI)</div><div class="why">CNNs read images; anomaly detection catches a disease that is invisible early; rules + knowledge base suit a regulated decision. The language model only rewrites explanations; it never decides.</div></div></div>
         <div class="layer l4" data-b="4"><span class="n">4</span><span class="lt">Cloud &amp; deployment</span><div><div class="items">Azure ML training, registry, endpoints, monitoring · Functions/App Service API · IoT Operations at the estate edge</div><div class="why">Versioned, monitored models; the edge keeps working offline (validated after up to 45 days).</div></div></div>
         <div class="layer l5" data-b="5"><span class="n">5</span><span class="lt">Application</span><div><div class="items">Manager dashboard &amp; Power BI · <i>mandore</i> mobile app · agronomist review queue · MSPO audit pack · SAP work orders</div><div class="why">Each user gets the decision they own, with its reason.</div></div></div>
-        <div class="particle" style="animation-delay:0s"></div><div class="particle" style="left:700px; animation-delay:1.1s"></div><div class="particle" style="left:1000px; animation-delay:2.2s"></div>
+        <div class="spine" aria-hidden="true"></div>
+        <div class="particle" style="animation-delay:0s"></div><div class="particle" style="left:560px; animation-delay:.8s"></div><div class="particle" style="left:700px; animation-delay:1.6s"></div>
+        <div class="particle" style="left:850px; animation-delay:2.4s"></div><div class="particle" style="left:1000px; animation-delay:1.2s"></div>
       </div>
       <div class="xcut" data-b="6"><h4>Cross-cutting</h4><ul>
         <li>PDPA residency split</li><li>Entra ID &amp; Key Vault</li><li>Grad-CAM + Responsible AI (tabular)</li><li>Confidential-ledger evidence log</li><li>Human review of every action</li></ul></div>
@@ -219,7 +221,7 @@
   <section class="scene" id="s-demo" data-steps="8">
     <div class="demo">
       <div class="rail">
-        <div class="kicker" style="font-size:22px">Live demo · one dashboard, every model</div>
+        <div class="kicker" style="font-size:19px">Live demo · one dashboard, every model</div>
         <div id="beats"></div>
         <div class="status"><span class="light" id="hlight"></span><span id="hstatus">checking backend…</span><div class="small" style="font-size:18px; word-break:break-all" id="hurl"></div></div>
         <div class="keys"><kbd>F</kbd> laptop backup · <kbd>O</kbd> new tab · <kbd>S</kbd> simulator · <kbd>U</kbd> reload frame</div>
@@ -227,7 +229,8 @@
       <div class="framebox" id="framebox">
         <span class="badge simbadge">Simulated device feed</span>
         <iframe id="dash" title="SawitSense dashboard" referrerpolicy="no-referrer"></iframe>
-        <div class="msg"><div>Dashboard not reachable at<br><b id="downurl"></b><br><br><span class="small"><kbd>F</kbd> switch to the laptop backup · <kbd>O</kbd> open in a new tab · <kbd>S</kbd> simulator mode</span></div></div>
+        <div class="msg"><div class="msgtext">Dashboard not reachable at<br><b id="downurl"></b><br><span class="small"><kbd>F</kbd> laptop backup · <kbd>O</kbd> new tab · <kbd>S</kbd> simulator · <kbd>U</kbd> reload</span></div>
+          <figure class="still"><img id="still" alt="Rehearsal screenshot of the current dashboard view"><figcaption><span class="badge">STILL</span> Rehearsal screenshot, not live: talk the beat over it</figcaption></figure></div>
         <div class="focushint">Dashboard has focus: click the beat list to resume slide keys</div>
       </div>
     </div>
@@ -246,6 +249,11 @@
     <div class="kicker">Part 3 · Novelty</div>
     <h2 style="margin-bottom:22px">Explain-to-audit: every decision becomes evidence</h2>
     <div class="small muted" style="margin:-12px 0 16px">Off-the-shelf tools stop at the prediction; even MPOB's SawitSCAN addresses grading alone.</div>
+    <div class="dflow" aria-label="How one decision becomes a record">
+      <span class="dn">reading</span><i></i><span class="dn">rules fired</span><i></i><span class="dn">recommendation</span><i></i>
+      <span class="dn">plain summary</span><i></i><span class="dn">human approval</span><i></i><span class="dn hash">evidence hash</span>
+      <span class="dot" aria-hidden="true"></span>
+    </div>
     <div class="chain" id="chain"></div>
     <div class="row" style="margin-top:26px; align-items:center" data-b="1">
       <button class="btn" id="tamper">Tamper with record 3</button>
@@ -301,7 +309,7 @@
   <div id="black"></div>
 </div></div>
 
-<script src="js/sha256.js?v=8"></script>
-<script src="js/main.js?v=8"></script>
+<script src="js/sha256.js?v=9"></script>
+<script src="js/main.js?v=9"></script>
 </body>
 </html>

@@ -25,6 +25,11 @@
   .next { color: var(--muted); } .grow { flex: 1; }
   .run { font-size: 16px; color: var(--muted); columns: 2; margin-top: 12px; }
   .run div.cur { color: var(--ffb); font-weight: 700; }
+  .hand { margin-top: 10px; font-size: 22px; } .hand b { color: var(--ffb); }
+  .hand.soon { color: var(--gold); font-weight: 700; } .hand.now { color: var(--ink); background: #5a2a14; padding: 6px 12px; border-radius: 10px; display: inline-block; }
+  .spk { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .spk span { font-size: 16px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .spk span.on { border-color: var(--ffb); color: var(--ink); background: var(--surface); }
 </style>
 </head>
 <body>
@@ -40,6 +45,8 @@
   <div class="lbl" id="pos">Scene —</div>
   <h1 id="title">Waiting for the main window… (open it with P from the presentation)</h1>
   <div class="who" id="who"></div>
+  <div class="hand" id="hand"></div>
+  <div class="spk" id="spk"></div>
   <ul class="cues" id="cues"></ul>
   <div class="next" id="next-up"></div>
   <div class="run" id="run"></div>
@@ -57,6 +64,9 @@
   window.addEventListener("message", (e) => onState(e.data));
   function onState(d) { if (!d || d.type !== "state") return; st = d; skew = Date.now() - d.now; render(); }
   $("run").innerHTML = S.map((s, i) => `<div id="r${i}">${i + 1}. ${SAWIT.fmt(s.start)} ${s.title} · ${s.speaker} (${SAWIT.fmt(s.dur)})</div>`).join("");
+  // first / last "[Member N]" named in a speaker label (the demo label names two presenters)
+  const first = (t) => (t.match(/\[Member \d\]/) || [t])[0];
+  const last = (t) => { const m = t.match(/\[Member \d\]/g); return m ? (t.includes("->") ? m[1] : m[0]) : t; };
   function render() {
     if (!st) return;
     const s = S[st.cur];
@@ -64,7 +74,7 @@
     $("title").textContent = s.title; $("who").textContent = s.speaker;
     $("cues").innerHTML = s.cues.map((c, i) => `<li class="${i === Math.min(st.step, s.cues.length - 1) ? "cur" : ""}">${c}</li>`).join("");
     const n = S[st.cur + 1];
-    $("next-up").textContent = n ? `Next: ${n.title} · ${n.speaker}` : "Next: Q&A until 15:00";
+    $("next-up").textContent = n ? `Next: ${n.title} · ${n.speaker}${first(n.speaker) !== last(s.speaker) ? " (HANDOVER)" : ""}` : "Next: Q&A until 15:00";
     S.forEach((x, i) => $("r" + i).className = i === st.cur ? "cur" : "");
     tick();
   }
@@ -81,6 +91,14 @@
     $("sdur").textContent = "of " + SAWIT.fmt(s.dur);
     $("sbar").style.width = Math.min(100, se / s.dur * 100) + "%";
     $("slot").textContent = SAWIT.fmt(SAWIT.SLOT_S - el);
+    // 4 speakers (D109): who is on by plan, and the next planned handover (demo: [Member 3] -> [Member 4] at 9:15)
+    const planT = s.start + Math.min(se, s.dur), SP = SAWIT.SPEAKERS || [];
+    const onIdx = Math.max(0, SP.findIndex((p) => planT >= p.from && planT < p.to));
+    $("spk").innerHTML = SP.map((p, i) => `<span class="${i === onIdx ? "on" : ""}">${p.who} ${SAWIT.fmt(p.from)}–${SAWIT.fmt(p.to)} · ${p.part}</span>`).join("");
+    const nx = SP[onIdx + 1], h = $("hand");
+    if (nx) { const left = nx.from - planT; h.className = "hand" + (left <= 10 ? " now" : left <= 30 ? " soon" : "");
+      h.innerHTML = `Handover to <b>${nx.who}</b> at ${SAWIT.fmt(nx.from)} (in ${SAWIT.fmt(left)} by plan)`; }
+    else { h.className = "hand"; h.textContent = "Last speaker: close, then Q&A (each member takes their own part)"; }
   }
   setInterval(tick, 250);
   $("next").onclick = () => send("next"); $("prev").onclick = () => send("prev"); $("start").onclick = () => send("start");

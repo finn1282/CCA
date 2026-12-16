@@ -10,54 +10,61 @@ SAWIT.SCENES = [
   { id: "case", title: "The case: FELDA, SD Guthrie, IOI", speaker: "[Member 1]", dur: 60,
     cues: ["Three operating models: settler scheme, multinational, digitising group.",
            "Who uses it and who is affected.",
-           "Same weak point everywhere: manual decisions, records kept apart. Hand over to [Member 2]."] },
-  { id: "problems", title: "Three problems, ranked", speaker: "[Member 2]", dur: 95,
-    cues: ["P1: ripe bunches go over-ripe because harvesters are missing; rounds stretch from 10-12 to ~20 days. RM2.2 bn per 0.5 OER point (our calculation).",
+           "Same weak point everywhere: manual decisions, records kept apart. 'Here is what that costs.'"] },
+  { id: "problems", title: "Three problems, ranked", speaker: "[Member 1]", dur: 95,
+    cues: ["P1: ripe bunches go over-ripe because harvesters are missing; rounds stretch from 10-12 to ~20 days. RM2.2 bn per 0.5 OER point (our calculation) counts up.",
            "P2: press for the X-ray. Ganoderma is invisible until 60-70 % infected; -43 % in 6 months.",
-           "P3: MSPO records (fertilising, traceability, GHG reporting) + EUDR from 30 Dec 2026; fertiliser is ~30 % of cost.",
-           "Ranking: four criteria, P1 > P2 > P3. They share the same scarce labour."] },
+           "P3: MSPO records (fertilising, traceability, GHG reporting) + EUDR from 30 Dec 2026 (days count down); fertiliser is ~30 % of cost.",
+           "Ranking: four criteria, P1 > P2 > P3. They share the same scarce labour. HANDOVER to [Member 2]: 'why it has to be cognitive'."] },
   { id: "cognitive", title: "Why cognitive, not conventional", speaker: "[Member 2]", dur: 55,
     cues: ["Conventional methods on the left: all need scarce people.",
            "P1 flips: computer vision + harvest window + crew optimisation.",
            "P2 flips: satellite -> drone -> ground screening. Screening, not diagnosis (best Malaysian model: 74 % of early infections).",
-           "P3 flips: reasoning + explanation. Read the counterfactual aloud. Hand over to [Member 3]."] },
-  { id: "sawitsense", title: "Meet SawitSense", speaker: "[Member 3]", dur: 40,
+           "P3 flips: reasoning + explanation. Read the counterfactual aloud. Go straight on to SawitSense."] },
+  { id: "sawitsense", title: "Meet SawitSense", speaker: "[Member 2]", dur: 40,
     cues: ["Sawit = oil palm; sense = sensing and sense-making. Five functions, one per decision.",
            "The users: each gets the view they need."] },
-  { id: "architecture", title: "Architecture", speaker: "[Member 3]", dur: 75,
-    cues: ["The layers build from the bottom up. Press once per layer.",
+  { id: "architecture", title: "Architecture", speaker: "[Member 2]", dur: 75,
+    cues: ["The layers build from the bottom up. Press once per layer; a pulse runs up to each new layer.",
            "1 Data sources: satellite, drone, soil sensors, bunch photos, ERP, MSPO standard.",
            "2 Ingestion and big data.",
            "3 Cognitive services: the brain.",
            "4 Cloud and deployment, including the edge for offline blocks.",
            "5 Applications: what each user touches.",
            "Cross-cutting: residency, security, explainability, evidence log, human review.",
-           "Built on Microsoft Azure, our chosen platform. Personal data stays in Malaysia West; Azure ML, ledger and OpenAI in Southeast Asia get non-personal or hashed data only. Hand over to [Member 4]."] },
-  { id: "roadmap", title: "Integration, roadmap and risks", speaker: "[Member 4]", dur: 90,
+           "Built on Microsoft Azure, our chosen platform. Personal data stays in Malaysia West; Azure ML, ledger and OpenAI in Southeast Asia get non-personal or hashed data only. HANDOVER to [Member 3]."] },
+  { id: "roadmap", title: "Integration, roadmap and risks", speaker: "[Member 3]", dur: 90,
     cues: ["Integration: SAP ERP, mill grading, MSPO reporting, Microsoft 365, field data via LoRaWAN -> Event Grid MQTT.",
            "Roadmap: pilot -> scale and integrate -> optimise and extend. Measure a baseline first.",
            "Risks on likelihood x impact. Click a chip to show its mitigation.",
-           "Top two risks are data and people, so a human approves every decision in the pilot. Hand over to [Member 5]: 'let's show you one'."] },
-  { id: "demo", title: "Live demo: one dashboard, every model", speaker: "[Member 5] + [Member 3]", dur: 165,
-    cues: ["[M5] 0:00 Header: one chip per model, each with an honest label (REAL DATA / PROVISIONAL (M1) / RULE-BASED / SIMULATED / KNOWLEDGE-BASED); summaries chip TEMPLATE or AI-PHRASED. [M3] clicks map layer NDVI (B2, C1 flagged), then back to Soil action.",
-           "[M5] 0:25 Dry pot, press send. Decision flow: reading -> rules fired -> tree path -> IRRIGATE + counterfactual -> plain summary (chip) -> hash linked to the previous record. Strip wraps to a second row: [M3] scrolls down a little if summary, review and hash are below the frame.",
-           "[M5] 0:50 Pour ~100 mL, press send. New dot on the timeline, flow turns OK, new hash. If the clock is past 8:35, skip the PLAIN cup beat.",
-           "[M5] 1:05 Probes to PLAIN cup ([Member 4] holds it ready), press send: FERTILISE, SIMULATED agronomy label. Say 'after fertilising, the same rule says skip'. No NUTRIENT cup.",
-           "[M5] 1:20 D1 test-split FFB print under the camera; [M3] clicks Capture. Grade, confidence, heat-map overlay (slide opacity), M1 chip PROVISIONAL, M2 harvest advice RULE-BASED. No accuracy figure.",
-           "[M3] 1:45 Crew allocation (SIMULATED estate): crew 30 -> 20, bunches at risk rise. SKIP if the master clock is past 9:15.",
-           "[M3] 2:00 Cascade: satellite z-scores flag B2, C1 (SIMULATED). Pick D4 tile, Run detector, scroll down: palm boxes (M4), red suspect (M3), ILLUSTRATIVE; then the ground-check list. 'Screening, not diagnosis.'",
-           "[M5] 2:30 [M3] clicks Verify chain: green links; MSPO coverage bars; open the audit pack. 'And that evidence log is our main idea.'"] },
-  { id: "novelty", title: "Novelty: explain-to-audit", speaker: "[Member 5]", dur: 65,
-    cues: ["Every decision is a record: data, model, explanation, counterfactual, approval, block, MSPO clause. Each record is hashed and chained.",
-           "Click 'Tamper' (pH 3.8 -> 5.0). The chain breaks from record 3. Then Undo: VERIFIED.",
-           "Five things off-the-shelf tools (even SawitSCAN) don't do. Keep it short. Hand over to [Member 4]."] },
+           "Top two risks are data and people, so a human approves every decision in the pilot. 'Let us show you one of those decisions, live.' Walk to the table."] },
+  { id: "demo", title: "Live demo: one dashboard, every model", speaker: "[Member 3] -> [Member 4] at 1:45 · [Member 2] operates", dur: 165,
+    cues: ["[M3] 0:00 ESTATE view. Mode pill (CLOUD Azure; LAPTOP offline backup only after F). Model chips with honest labels: M1 PROVISIONAL, M2 RULE-BASED, M3/M4/M5 REAL DATA, M6/F2 SIMULATED, M7 KNOWLEDGE-BASED, NLP TEMPLATE or AI-PHRASED. [M2] clicks the NDVI map tab (real Sentinel-2 flags three blocks), then Soil action.",
+           "[M3] 0:25 DECISIONS view. Dry pot, press send. Numbered flow: 1 reading -> 2 rules fired -> 3 M6 tree -> 4 recommendation IRRIGATE + 'would be OK if' -> 5 summary (chip) -> 6 human review -> 7 evidence hash. Fits the frame, no scrolling.",
+           "[M3] 0:50 DECISIONS view. Pour ~100 mL, press send. New dot on the timeline, flow turns OK, new hash. If the clock is past 8:35, skip the PLAIN cup beat.",
+           "[M3] 1:05 ESTATE view, Recommendation card. Probes to the PLAIN cup ([Member 1] holds it), press send: FERTILISE, SIMULATED agronomy label. Say 'after fertilising, the same rule says skip'.",
+           "[M3] 1:20 HARVEST view. [Member 1] lays the D1 test-split FFB print under the camera; [M2] clicks Capture. Grade, confidence, heat-map (slide opacity), M1 PROVISIONAL, M2 advice RULE-BASED. No accuracy figure. HANDOVER to [Member 4].",
+           "[M4] 1:45 HARVEST view, Crew allocation (SIMULATED estate): [M2] drags crew 30 -> 20, bunches at risk rise. SKIP if the master clock is past 9:15 (M4 starts at the cascade).",
+           "[M4] 2:00 SCREENING view: 1 satellite (REAL DATA, three blocks below z -1.5) -> 2 drone tile: [M2] keeps the D4 tile, clicks Run detector: palm boxes (M4), red suspect (M3), ILLUSTRATIVE -> 3 ground-check list. All three columns fit. 'Screening, not diagnosis.'",
+           "[M4] 2:30 EVIDENCE view. [M2] clicks Verify chain: links green; MSPO coverage on the right; opens the MSPO audit pack. 'And that evidence log is our main idea.'"] },
+  { id: "novelty", title: "Novelty: explain-to-audit", speaker: "[Member 4]", dur: 65,
+    cues: ["The flow strip runs reading -> rules -> recommendation -> summary -> hash, and the five records drop into the chain. Every decision is a record: data, model, explanation, counterfactual, approval, block, MSPO clause.",
+           "[M2] clicks 'Tamper' (pH 3.8 -> 5.0). The break runs from record 3 to the end. Then Undo: re-verifies left to right, VERIFIED.",
+           "Five things off-the-shelf tools (even SawitSCAN) don't do. Keep it short and go straight on."] },
   { id: "extension", title: "Extension", speaker: "[Member 4]", dur: 45,
     cues: ["Medium term: yield forecasting, GHG inputs, mills join. Long term: FELDA settlers + sector-wide benchmark.",
            "Other sectors: EUDR's seven commodities; rubber is next.",
-           "Evolution: estate tool -> shared traceability layer -> reusable pattern. Hand over to [Member 1]."] },
-  { id: "close", title: "Close", speaker: "[Member 1]", dur: 25,
+           "Evolution: estate tool -> shared traceability layer -> reusable pattern. Go straight on to the close."] },
+  { id: "close", title: "Close", speaker: "[Member 4]", dur: 25,
     cues: ["The hook numbers return with the SawitSense answers.",
-           "Closing line, then 'Questions?' Q&A runs to 15:00."] }
+           "Closing line, then 'Questions?' Q&A runs to 15:00; each member takes their own part first (SCRIPT.md Q&A bank)."] }
+];
+// 4 speakers (D109): who talks when, on the master clock (seconds). Used by the presenter view for handover warnings.
+SAWIT.SPEAKERS = [
+  { who: "[Member 1]", part: "Opening, case, problems", from: 0, to: 190 },
+  { who: "[Member 2]", part: "Why cognitive, SawitSense, architecture (then demo operator)", from: 190, to: 360 },
+  { who: "[Member 3]", part: "Integration, roadmap, risks; demo 0:00-1:45", from: 360, to: 555 },
+  { who: "[Member 4]", part: "Demo 1:45-2:45, novelty, extension, close", from: 555, to: 750 }
 ];
 (function () { let t = 0; for (const s of SAWIT.SCENES) { s.start = t; t += s.dur; } SAWIT.TALK_S = t; })();
 SAWIT.SLOT_S = 15 * 60;
@@ -67,25 +74,26 @@ SAWIT.fmt = function (s) {
   return (neg ? "-" : "") + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 };
 
-// Demo estate (SIMULATED), mirrors 03_software/src/static/precomputed/estate_blocks.json
+// Demo estate motif (SIMULATED, illustrative): the same 3 x 3 block grid as the dashboard's Estate view
+// (03_software/src/static: DEMO-A1 ... C3). "over" only sets how many ripe bunches turn over-ripe in the P1 animation.
 SAWIT.BLOCKS = [
-  { id: "A1", over: 0.07, ripe: 690, z: -0.61 }, { id: "A2", over: 0.21, ripe: 292, z: -0.64 },
-  { id: "A3", over: 0.08, ripe: 376, z: -1.04 }, { id: "B1", over: 0.25, ripe: 529, z: -0.61 },
-  { id: "B2", over: 0.06, ripe: 375, z: -2.10 }, { id: "B3", over: 0.03, ripe: 277, z: -0.37 },
-  { id: "C1", over: 0.14, ripe: 556, z: -1.58 }, { id: "C2", over: 0.06, ripe: 208, z: -0.93 }
+  { id: "A1", over: 0.07 }, { id: "A2", over: 0.21 }, { id: "A3", over: 0.08 },
+  { id: "B1", over: 0.25 }, { id: "B2", over: 0.06 }, { id: "B3", over: 0.03 },
+  { id: "C1", over: 0.14 }, { id: "C2", over: 0.06 }, { id: "C3", over: 0.10 }
 ];
 
-// Demo beats (D70 dashboard, panels D0-D9): which dashboard element each beat scrolls to (ids from 03_software/src/static/index.html;
-// "mode" is the header pill, so beat 1 shows the top of the page: model chips, brief and estate map)
+// Demo beats (D106/D108 dashboard: nav rail views Estate / Decisions / Harvest / Screening / Evidence / Models).
+// panel = the dashboard anchor; its hash router opens the view that holds the card. view = the view name shown on screen.
+// still = rehearsal screenshot shown only if the dashboard is unreachable (labelled "not live").
 SAWIT.DEMO_BEATS = [
-  { t: "0:00", who: "M5", label: "Model chips + estate map", panel: "mode" },
-  { t: "0:25", who: "M5", label: "Dry pot: decision flow to hash", panel: "flow-card" },
-  { t: "0:50", who: "M5", label: "Water: OK + new hash", panel: "flow-card" },
-  { t: "1:05", who: "M5", label: "PLAIN cup: FERTILISE (simulated)", panel: "rec-card" },
-  { t: "1:20", who: "M5", label: "Camera: grade + heat-map", panel: "cam-card" },
-  { t: "1:45", who: "M3", label: "Crew allocation (skippable)", panel: "harvest-card" },
-  { t: "2:00", who: "M3", label: "Drone tile + ground-check list", panel: "cascade-card" },
-  { t: "2:30", who: "M5", label: "Verify chain + MSPO audit pack", panel: "ev-card" }
+  { t: "0:00", who: "M3", view: "Estate", label: "Mode pill, model chips, block map", panel: "mode", still: "img/still-estate.jpg" },
+  { t: "0:25", who: "M3", view: "Decisions", label: "Dry pot: flow to the hash", panel: "flow-card", still: "img/still-decisions.jpg" },
+  { t: "0:50", who: "M3", view: "Decisions", label: "Water: OK + new hash", panel: "flow-card", still: "img/still-decisions.jpg" },
+  { t: "1:05", who: "M3", view: "Estate", label: "PLAIN cup: FERTILISE (simulated)", panel: "rec-card", still: "img/still-estate.jpg" },
+  { t: "1:20", who: "M3", view: "Harvest", label: "Camera: grade + heat-map", panel: "cam-card", still: "img/still-harvest.jpg" },
+  { t: "1:45", who: "M4", view: "Harvest", label: "Crew allocation (skippable)", panel: "harvest-card", still: "img/still-harvest.jpg" },
+  { t: "2:00", who: "M4", view: "Screening", label: "Satellite, drone, ground check", panel: "cascade-card", still: "img/still-screening.jpg" },
+  { t: "2:30", who: "M4", view: "Evidence", label: "Verify chain + MSPO audit pack", panel: "ev-card", still: "img/still-evidence.jpg" }
 ];
 
 // Evidence chain for the tamper moment (illustrative records; same scheme as evidence.py: sha256(prev + body))

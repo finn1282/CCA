@@ -7,6 +7,9 @@
   // ?dash=<url> overrides the primary dashboard URL (rehearsal convenience)
   try { const q = new URLSearchParams(location.search).get("dash"); if (q) CFG.DASHBOARD_URL = q; } catch (e) { /* ignore */ }
   const LOCAL = window.SAWIT_LOCAL || {};
+  const REDUCED = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  // Dashboard zoom inside the demo frame (config FRAME_ZOOM; 1 = 100 %, fits every D106 view without scrolling)
+  document.documentElement.style.setProperty("--zoom", String(+CFG.FRAME_ZOOM > 0 ? +CFG.FRAME_ZOOM : 1));
   const META = SAWIT.SCENES;
   const scenes = $$(".scene");
   const store = {
@@ -46,20 +49,20 @@
   }
   const CROWN = star(15);
   // Hidden Ganoderma cluster: block B2, spreading from one corner (root contact ~4 rows)
-  const INFECT = { B2: [0, 1, 6, 7, 2, 12, 13, 8], B1: [] };
+  const INFECT = { B2: [0, 1, 8, 9, 2, 16, 17, 10], B1: [] };
   function estateSVG() {
     seed = 7;
-    const W = 960, H = 480, bw = 220, bh = 205;
+    const W = 960, H = 600, bw = 300, bh = 180;   // 3 x 3 blocks, same grid as the dashboard's Estate view
     let s = `<svg class="estate" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-label="Demo estate map (simulated)">`;
     s += `<rect class="road" x="0" y="0" width="${W}" height="${H}" rx="18"/>`;
     SAWIT.BLOCKS.forEach((b, bi) => {
-      const col = bi % 4, row = Math.floor(bi / 4);
-      const x = 12 + col * 236, y = 25 + row * 225;
+      const col = bi % 3, row = Math.floor(bi / 3);
+      const x = 15 + col * 315, y = 15 + row * 195;
       s += `<g data-block="${b.id}"><rect class="blk" x="${x}" y="${y}" width="${bw}" height="${bh}" rx="10"/>`;
       s += `<text class="bl" x="${x + 10}" y="${y + 24}">${b.id}</text>`;
       let n = 0;
-      for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) {
-        const px = x + 22 + c * 35 + (r % 2 ? 17 : 0), py = y + 52 + r * 44;
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) {
+        const px = x + 24 + c * 36 + (r % 2 ? 18 : 0), py = y + 52 + r * 44;
         if (px > x + bw - 12) { n++; continue; }
         const ripe = rnd() < 0.45, over = ripe && rnd() < b.over * 3.2;
         const inf = (INFECT[b.id] || []).indexOf(n);
@@ -75,8 +78,8 @@
     s += `<rect class="soilveil" x="0" y="0" width="${W}" height="${H}" rx="18"/>`;
     s += `<g class="rootlayer"></g>`;
     // two harvesters, only reaching two blocks
-    s += `<g class="harv" fill="var(--gold)"><circle cx="70" cy="215" r="10"/><rect x="62" y="226" width="16" height="22" rx="5"/>` +
-         `<circle cx="540" cy="215" r="10"/><rect x="532" y="226" width="16" height="22" rx="5"/></g>`;
+    s += `<g class="harv" fill="var(--gold)"><circle cx="160" cy="203" r="10"/><rect x="152" y="214" width="16" height="22" rx="5"/>` +
+         `<circle cx="475" cy="398" r="10"/><rect x="467" y="409" width="16" height="22" rx="5"/></g>`;
     s += `</svg>`;
     return s;
   }
@@ -108,13 +111,15 @@
       const to = +el.dataset.count, dec = +(el.dataset.dec || 0), delay = +(el.dataset.delay || 0);
       const fmt = (v) => (el.dataset.prefix || "") +
         (el.dataset.sep ? Math.round(v).toLocaleString("en-US") : v.toFixed(dec)) + (el.dataset.suffix || "");
-      el.textContent = fmt(0);
+      const from = el.dataset.from != null ? +el.dataset.from : 0;
       clearTimeout(el._t); cancelAnimationFrame(el._r);
+      if (REDUCED) { el.textContent = fmt(to); return; }
+      el.textContent = fmt(from);
       el._t = setTimeout(() => {
         const t0 = performance.now(), D = 1300;
         const tick = (t) => {
           const p = Math.max(0, Math.min(1, (t - t0) / D)), e = 1 - Math.pow(1 - p, 3);
-          el.textContent = fmt(to * e);
+          el.textContent = fmt(from + (to - from) * e);
           if (p < 1) el._r = requestAnimationFrame(tick);
         };
         el._r = requestAnimationFrame(tick);
@@ -129,12 +134,30 @@
     step(el, k) {
       const host = $("#map-problems");
       mapMode(host, k === 0 ? "m-p1" : k === 1 ? "m-xray" : "m-dim");
-      const days = Math.ceil((Date.UTC(2026, 11, 30) - Date.now()) / 86400000);
-      $("#eudr-clock").textContent = days > 0 ? days + " days" : "now in force";
+      const days = Math.ceil((Date.UTC(2026, 11, 30) - Date.now()) / 86400000), clk = $("#eudr-clock");
+      if (days > 0) {                                  // EUDR countdown ticks down to today's value
+        clk.dataset.count = days; clk.dataset.from = days + 120; clk.dataset.suffix = " days"; clk.textContent = days + " days";
+      } else { delete clk.dataset.count; clk.textContent = "now in force"; }
+      const box = $(`.prob[data-only="${k}"]`, el);
+      if (box) runCounters(box);                       // RM2.2 bn, 60-70 %, -43 %, EUDR days animate when their problem appears
     }
   };
+  let archStep = 0;
   hooks.architecture = {
-    step(el, k) { $("#layers").classList.toggle("flowing", k >= 6); }
+    enter() { archStep = 0; },
+    step(el, k) {
+      const L = $("#layers");
+      L.classList.toggle("flowing", k >= 6);
+      // a data pulse climbs the spine to each layer as it is built (forward steps only)
+      if (k >= 1 && k <= 5 && k > archStep && !REDUCED) {
+        const layer = $(".layer.l" + k, L);
+        const to = L.clientHeight - layer.offsetTop - layer.offsetHeight / 2;
+        const p = document.createElement("div");
+        p.className = "pulse"; p.style.setProperty("--to", to + "px");
+        L.appendChild(p); setTimeout(() => p.remove(), 1400);
+      }
+      archStep = k;
+    }
   };
   $$(".layer").forEach((l) => l.addEventListener("click", () => l.classList.toggle("open")));
 
@@ -215,7 +238,7 @@
   function currentPanel() { return cur === sceneIndex("demo") ? (SAWIT.DEMO_BEATS[step] || {}).panel : ""; }
   (function buildBeats() {
     $("#beats").innerHTML = SAWIT.DEMO_BEATS.map((b, i) =>
-      `<div class="beat" data-i="${i}"><span class="t">${b.t}</span><span>${b.label}</span><span class="w">${b.who}</span></div>`).join("");
+      `<div class="beat" data-i="${i}"><div class="bt"><span class="t">${b.t}</span><span class="vw">${b.view}</span><span class="w">${b.who}</span></div><div class="bl">${b.label}</div></div>`).join("");
     $$("#beats .beat").forEach((b) => b.addEventListener("click", () => go(cur, +b.dataset.i)));
   })();
   hooks.demo = {
@@ -225,6 +248,7 @@
     },
     step(el, k) {
       $$("#beats .beat").forEach((b, i) => { b.classList.toggle("cur", i === k); b.classList.toggle("done", i < k); });
+      const st = SAWIT.DEMO_BEATS[k].still; if (st && $("#still").getAttribute("src") !== st) $("#still").setAttribute("src", st);
       if (demo.up !== false) frameTo(SAWIT.DEMO_BEATS[k].panel);
     },
     leave() { clearInterval(demo.timer); }
@@ -270,7 +294,7 @@
   (function renderChain() {
     $("#chain").innerHTML = chain.map((r, i) => {
       const reason = r.editable ? r.reason.replace(PH_ORIG, `<input id="ph" value="${PH_ORIG}" aria-label="pH value">`) : r.reason;
-      return `<div class="rec" id="rec${i}"><div class="id">${r.id} · block ${r.block}</div><div class="dec">${r.decision}</div>` +
+      return `<div class="rec" id="rec${i}" style="--i:${i}"><div class="id">${r.id} · block ${r.block}</div><div class="dec">${r.decision}</div>` +
         `<div class="f">reason: <b>${reason}</b></div><div class="f">counterfactual: <b>${r.cf}</b></div>` +
         `<div class="f">${r.approval}</div><div class="f">${r.clause}</div><div class="h" id="h${i}"></div></div>`;
     }).join("");
@@ -283,7 +307,11 @@
       const now = sha256hex(prev + body(r, ph));
       const bad = broken >= 0 || now !== r.hash;
       if (bad && broken < 0) broken = i;
-      $("#rec" + i).classList.toggle("bad", bad);
+      const rec = $("#rec" + i), was = rec.classList.contains("bad");
+      // the break runs down the chain record by record; a repair re-verifies left to right
+      rec.style.setProperty("--k", bad && !was ? i - broken : !bad && was ? i : 0);
+      if (bad && !was && i === broken && !REDUCED) { rec.classList.remove("shake"); void rec.offsetWidth; rec.classList.add("shake"); }
+      rec.classList.toggle("bad", bad);
       $("#h" + i).innerHTML = !bad ? `<span class="lab">hash</span> ${r.hash.slice(0, 16)}…` :
         i === broken ? `<span class="lab">stored</span> ${r.hash.slice(0, 12)}…<br><span class="lab">now</span> ${now.slice(0, 12)}… ≠` :
         `<span class="lab">prev link broken</span><br>${r.hash.slice(0, 12)}…`;
@@ -305,6 +333,8 @@
   $("#undo").addEventListener("click", undo);
   verifyChain();
   hooks.novelty = { enter() { undo(); } };
+  // scenes with entry animations (decision-flow strip, chain records) replay them each time they are entered
+  function replay(el) { el.classList.remove("play"); void el.offsetWidth; el.classList.add("play"); }
 
   // ---------- engine ----------
   let cur = 0, step = 0, t0 = null, sceneT0 = Date.now();
@@ -321,7 +351,8 @@
     if (changed) {
       const old = scenes[cur], oh = hooks[META[cur].id];
       if (old.classList.contains("active") && oh && oh.leave) oh.leave(old);
-      scenes.forEach((s, j) => s.classList.toggle("active", j === i));
+      scenes.forEach((s, j) => { s.classList.toggle("active", j === i); s.classList.toggle("past", j < i); });
+      replay(scenes[i]);
       cur = i; sceneT0 = Date.now();
     }
     step = k;
@@ -385,6 +416,12 @@
     else if (k === "Escape") { $("#simmodal").classList.remove("show"); $("#black").classList.remove("show"); }
   });
   // clickers / mouse: click on empty stage area does nothing (avoid accidental advance)
+
+  // URL #<scene>.<step> also navigates (bookmarks, rehearsal jumps)
+  window.addEventListener("hashchange", () => {
+    const h = /^#(\d+)\.(\d+)$/.exec(location.hash);
+    if (h && (+h[1] - 1 !== cur || +h[2] !== step)) go(+h[1] - 1, +h[2]);
+  });
 
   // ---------- start ----------
   const m = /^#(\d+)\.(\d+)$/.exec(location.hash);
