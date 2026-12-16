@@ -5,8 +5,10 @@
 (() => {
   const qs = new URLSearchParams(location.search);
   const CFG = window.SAWIT_CONFIG || {};
+  // dev check against a LOCAL app from the static server: ?live=1&api=http://127.0.0.1:8765 (CORS is open; local hosts only)
+  const ORIGIN = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(qs.get("api") || "") ? qs.get("api") : "";
   const LIVE = CFG.live ?? qs.get("live") === "1";
-  const BASE = CFG.base || "/api/v1";
+  const BASE = CFG.base || ORIGIN + "/api/v1";
   const TOKEN = qs.get("token") || "";
   const STATES = ["normal", "lime", "camera", "offline"];
   let state = STATES.includes(qs.get("state")) ? qs.get("state") : "normal";
@@ -91,9 +93,9 @@
     get: LIVE ? liveGet : fixtureGet,
     post: LIVE ? livePost : fixturePost,
     // image/heat-map/tile URLs returned by the API ("/static/...", "/media/...")
-    asset: (u) => (!u ? "" : LIVE ? u : "fixtures/assets" + u.split("?")[0]),
+    asset: (u) => (!u ? "" : LIVE ? ORIGIN + u : "fixtures/assets" + u.split("?")[0]),
     // links opened in a new tab (audit pack, raw record, harvester view)
-    link: (u) => (LIVE ? withTok(u) : u === "/harvester" ? "harvester.html" + location.search : u.startsWith(BASE + "/evidence/export") ? "#export-not-in-prototype" : u.startsWith(BASE) ? `fixtures/${dataState()}/${fname(u.slice(BASE.length))}` : u),
+    link: (u) => (LIVE ? withTok(u.startsWith("/api/") ? ORIGIN + u : u) : u === "/harvester" ? "harvester.html" + location.search : u.startsWith(BASE + "/evidence/export") ? "#export-not-in-prototype" : u.startsWith(BASE) ? `fixtures/${dataState()}/${fname(u.slice(BASE.length))}` : u),
     states: STATES, get state() { return state; }, setState, onState: (f) => listeners.push(f),
   };
 })();
