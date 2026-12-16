@@ -238,7 +238,8 @@ def _token_round_trip_inner(base: str, key: str, model: str) -> None:
     print(f"\n3) app prompt (placeholders) -> HTTP {st}, X-Request-Id {rid}, {dt:.2f} s, max_tokens {_max_tokens()}, "
           f"reasoning_effort {body.get('reasoning_effort', 'not sent')}")
     if st == 400 and "reasoning_effort" in body:
-        print("   NOTE: HTTP 400 with reasoning_effort: the app retries once without it; or set "
+        print("   NOTE: HTTP 400 with reasoning_effort: the app retries once without it and stops sending it only "
+              "if that retry succeeds or the 400 names the field (see /models nlp.reasoning_effort_sent); or set "
               "SAWIT_LLM_REASONING_EFFORT=off")
     print(f"   finish_reason {ch.get('finish_reason')}, usage {j.get('usage') if isinstance(j, dict) else None}")
     if ch.get("finish_reason") == "length":
@@ -246,6 +247,9 @@ def _token_round_trip_inner(base: str, key: str, model: str) -> None:
               "raise SAWIT_LLM_MAX_TOKENS.")
     print(f"   sent:  {nlp.tokenise(facts).text!r}")
     print(f"   reply: {content!r}")
+    if ch.get("finish_reason") == "length":       # P10a-m-3: the app never checks a cut-off reply
+        print("   cut off: the app shows the template (the placeholder check is not run on a partial reply).")
+        return
     norm, why = nlp.check(content if isinstance(content, str) else "", facts)
     if why:
         print(f"   placeholder check: REJECTED ({why}); the app would show the template (safe).")

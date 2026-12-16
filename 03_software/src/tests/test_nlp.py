@@ -35,7 +35,7 @@ def _rejects(reply: str, facts: dict):
 
 SOIL = {"X-Device-Id": "soilnode-01", "X-Device-Key": "demo-soil-key"}
 FAKE = {"reply": "", "delay": 0.0, "status": 200, "hits": 0, "last_body": None, "statuses": [], "headers": {},
-        "raw": None, "redirect": None, "html403": False, "ua": None, "gets": 0}
+        "raw": None, "redirect": None, "html403": False, "ua": None, "gets": 0, "err_body": None}
 
 
 class _H(BaseHTTPRequestHandler):
@@ -88,6 +88,8 @@ class _H(BaseHTTPRequestHandler):
         elif status == 200:
             reply = FAKE["reply"](FAKE["last_body"]) if callable(FAKE["reply"]) else FAKE["reply"]
             body = json.dumps({"choices": [{"message": {"role": "assistant", "content": reply}}]}).encode()
+        elif FAKE["err_body"] is not None:
+            body = json.dumps(FAKE["err_body"]).encode()
         else:
             body = json.dumps({"error": {"code": {401: "invalid_api_key", 403: "billing_currency_unset",
                                                   404: "model_not_found", 429: "insufficient_quota"}
@@ -121,11 +123,11 @@ def fresh(tmp_path, monkeypatch):
     nlp._recent.clear()
     nlp._inflight.clear()
     nlp._rejected.clear()
-    nlp._state.update(credits_until=0.0, last_error=None, last_request_id=None)
+    nlp._state.update(credits_until=0.0, last_error=None, last_request_id=None, effort_refused=False)
     for k in ("SAWIT_LLM_TEMPERATURE", "SAWIT_LLM_TOP_P", "SAWIT_LLM_MAX_TOKENS", "SAWIT_LLM_TIMEOUT_S"):
         monkeypatch.delenv(k, raising=False)
     FAKE.update(reply="", delay=0.0, status=200, hits=0, last_body=None, statuses=[], headers={}, raw=None,
-                redirect=None, html403=False, ua=None, gets=0, get_auth=None)
+                redirect=None, html403=False, ua=None, gets=0, get_auth=None, err_body=None)
     yield
 
 
@@ -1898,3 +1900,94 @@ def test_d104_effort_refused_400_retried_once_without_it(llm_on):
     assert r["source"].startswith("llm:"), r
     assert nlp._state["effort_refused"] is True and bodies[-1] is False
     nlp._state["effort_refused"] = False
+
+
+# ---------------------------------------------------------------- P10a minors (SW Verification pass 10a)
+P10A_TAILS = [" on the estate", " in this estate", " today", " with it", " for now", " and the estate is fine",
+              " as well", " also", " on block", " here"]
+
+
+def test_p10a_m1_only_punctuation_after_the_last_fact():
+    """P10a-m-1: no words after the last token (F11/F11b/F11c: 'Block ⟦F1⟧: ⟦F2⟧ on the estate.')."""
+    n = 0
+    for f in _all_app_facts():
+        t = nlp.tokenise(f).text
+        assert t.endswith("."), t
+        for tail in P10A_TAILS:
+            bad = t[:-1] + tail + "."
+            why = _rejects(bad, f)
+            assert why, (f.get("kind"), bad)
+            n += 1
+    assert n >= 10 * len(P10A_TAILS)
+
+
+def test_p10a_m1_reason_names_the_tail():
+    f = _all_app_facts()[0]
+    t = nlp.tokenise(f).text
+    assert "after the last fact" in (nlp.guard(t[:-1] + " on the estate.", f) or "")
+
+
+def test_p10a_m1_punctuation_and_spaces_still_allowed_at_the_end():
+    for f in _all_app_facts():
+        t = nlp.tokenise(f).text
+        for end in (".", ". ", ".\n", ""):
+            assert nlp.guard(t[:-1] + end, f) is None, (f.get("kind"), repr(end))
+
+
+def test_p10a_m2_other_400_does_not_switch_reasoning_effort_off(llm_on):
+    """P10a-m-2: a 400 with another cause (retry without the field ALSO fails) keeps reasoning_effort on."""
+    bodies = []
+    FAKE["statuses"] = [400, 400]
+    FAKE["err_body"] = {"error": {"code": "bad_request", "message": "messages too long"}}
+    FAKE["reply"] = lambda b: (bodies.append("reasoning_effort" in b) or _reword(b))
+    c = TestClient(app)
+    ev = _dry(c)
+    r = c.get(f"/api/v1/summary/{ev}").json()
+    assert r["source"] == "template", r
+    assert FAKE["hits"] == 2
+    assert nlp._state["effort_refused"] is False
+    assert c.get("/api/v1/models").json()["nlp"]["reasoning_effort_sent"] is True
+    assert "reasoning_effort" in nlp.request_body(nlp.settings(), P4_SOIL)
+
+
+def test_p10a_m2_400_naming_the_field_switches_it_off_even_if_retry_fails(llm_on):
+    FAKE["statuses"] = [400, 500]
+    FAKE["err_body"] = {"error": {"code": "invalid_request", "message": "Unrecognized request argument: reasoning_effort"}}
+    c = TestClient(app)
+    ev = _dry(c)
+    assert c.get(f"/api/v1/summary/{ev}").json()["source"] == "template"
+    assert nlp._state["effort_refused"] is True
+    assert c.get("/api/v1/models").json()["nlp"]["reasoning_effort_sent"] is False
+
+
+def test_p10a_m2_retry_success_switches_it_off_and_status_shows_it(llm_on):
+    FAKE["statuses"] = [400]
+    FAKE["err_body"] = {"error": {"code": "bad_request", "message": "x"}}
+    FAKE["reply"] = _reword
+    c = TestClient(app)
+    assert c.get("/api/v1/models").json()["nlp"]["reasoning_effort_sent"] is True
+    ev = _dry(c)
+    assert c.get(f"/api/v1/summary/{ev}").json()["source"].startswith("llm:")
+    assert nlp._state["effort_refused"] is True
+    st = c.get("/api/v1/models").json()["nlp"]
+    assert st["reasoning_effort_sent"] is False
+    assert "reasoning_effort" not in nlp.request_body(nlp.settings(), P4_SOIL)
+
+
+def test_p10a_m2_status_field_without_a_key():
+    assert nlp.status()["reasoning_effort_sent"] is False      # no key: nothing is sent at all
+
+
+def test_p10a_m2_effort_off_setting_shows_false(llm_on, monkeypatch):
+    monkeypatch.setenv("SAWIT_LLM_REASONING_EFFORT", "off")
+    assert nlp.status()["reasoning_effort_sent"] is False
+
+
+def test_p10a_m3_grafilab_check_cut_off_reply_is_not_checked(server, monkeypatch, capsys):
+    """P10a-m-3: on finish_reason "length" step 3 says the template is shown and runs no placeholder check."""
+    FAKE["raw"] = lambda b: ({"choices": [{"message": {"content": _reword(b)}, "finish_reason": "length"}]}
+                             if b["messages"][1]["content"].startswith("{") else
+                             {"choices": [{"message": {"content": "Irrigate DEMO-A1."}, "finish_reason": "stop"}]})
+    rc, out = _check(monkeypatch, capsys, server)
+    assert rc == 0 and "cut off: the app shows the template" in out, out
+    assert "placeholder check:" not in out and "shown as:" not in out, out

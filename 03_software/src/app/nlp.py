@@ -138,6 +138,7 @@ def status() -> dict:
     return {"enabled": on, "model": s["model"] if on else None, "prompt_version": PROMPT_VERSION,
             "label": "AI-PHRASED" if on else "TEMPLATE", "state": "credits" if credits else ("on" if on else "off"),
             "last_error": _state["last_error"], **STATS,
+            "reasoning_effort_sent": on and _send_effort(s),   # P10a-m-2: false once the provider refused the field
             "guard_rejection_rate": round(STATS["guard_rejected"] / calls, 3) if STATS["llm_calls"] else None}
 
 
@@ -492,6 +493,9 @@ CONNECTIVE_AUDIT = {
 # "note" are no longer general connectives. "note" is allowed only right before a remark fact (REMARK_BEFORE /
 # CAVEAT_BEFORE: cross-check, data status, caveat, crew, chain), never before an action, advice or next step (P9-m-2).
 REMOVED_D104 = frozenset({"here", "there", "note"})
+# P10a-m-1: after the LAST fact only punctuation may follow. A trailing "on the estate" / "in this estate" / "today"
+# would widen or shift the scope of a block summary, and every template ends with its last fact plus a full stop.
+TAIL_BEFORE = frozenset()
 CONNECTIVES = frozenset(CONNECTIVE_AUDIT)
 # Words allowed ONLY before the first token (the lead-in "For block ⟦F1⟧", "On the drone tile for block ⟦F1⟧",
 # "The bunch from block ⟦F1⟧"). Between two facts "for" / "from" can mean "because" / "results from", and "block"
@@ -626,6 +630,8 @@ def _outside_check(gap: str, prev_token: bool, next_token: bool, extra: frozense
         allowed = (only & (words | {"note"})) | extra
     for w in _WORD_RE.findall(t.lower()):
         if w not in allowed:
+            if only is not None and prev_token and not next_token:
+                return f"word '{w}' after the last fact (only punctuation may follow it)"
             if only is not None and prev_token and (w in words or w in LEAD_IN):
                 return f"word '{w}' not allowed right before this fact"
             if w in LEAD_IN and not prev_token:
@@ -738,7 +744,7 @@ def check(text: str, f: dict) -> tuple[str | None, str | None]:
             if why:
                 return None, f"{why} after {TOKEN_OPEN}{names[i - 1]}{TOKEN_CLOSE}"
         extra = tk.leads.get(names[i], frozenset()) if i < len(names) else frozenset()
-        only = tk.befores.get(names[i]) if i < len(names) else None
+        only = tk.befores.get(names[i]) if i < len(names) else TAIL_BEFORE   # P10a-m-1: punctuation only at the end
         why = _outside_check(gap, prev_token=i > 0, next_token=i < len(gaps) - 1, extra=extra, kind=f.get("kind"),
                              possessive=i > 0 and tk.hints.get(names[i - 1]) == "block ID", only=only)
         if why:
@@ -813,10 +819,10 @@ def _send_effort(s: dict) -> bool:
     return s.get("reasoning_effort") not in ("", "off", "none-sent", "default") and not _state["effort_refused"]
 
 
-def request_body(s: dict, facts: dict) -> dict:
+def request_body(s: dict, facts: dict, effort: bool = True) -> dict:
     b = {"model": s["model"], "stream": False, "temperature": s["temperature"], "top_p": s["top_p"],
          "max_tokens": s["max_tokens"], "messages": prompt_messages(facts)}
-    if _send_effort(s):
+    if effort and _send_effort(s):
         b["reasoning_effort"] = s["reasoning_effort"]
     return b
 
@@ -871,6 +877,9 @@ def _http_call(s: dict, facts: dict, box: dict, deadline: float | None = None) -
             ch = (data.get("choices") or [{}])[0]
             content = (ch.get("message") or {}).get("content")
             text = content.strip() if isinstance(content, str) else ""
+            if box.pop("effort_probe", False):  # P10a-m-2: the retry WITHOUT reasoning_effort was accepted (HTTP 200)
+                _state["effort_refused"] = True
+                log.warning("LLM provider accepted the request without reasoning_effort; no longer sent")
             if not text:                    # reasoning models: reasoning_content only / finish_reason "length"
                 box["empty"] = ch.get("finish_reason") or "empty"
             elif ch.get("finish_reason") == "length":   # D102: cut off at max_tokens → a partial reply, never checked
@@ -887,9 +896,15 @@ def _http_call(s: dict, facts: dict, box: dict, deadline: float | None = None) -
                 raw = b""
             box["error"] = _error_code(raw, e.code)
             if e.code == 400 and attempt == 1 and b'"reasoning_effort"' in body and deadline - time.monotonic() > 0.5:
-                _state["effort_refused"] = True              # D104: provider refuses the field → never send it again
-                log.warning("LLM provider refused reasoning_effort (HTTP 400); retrying without it")
-                body = json.dumps(request_body(s, facts)).encode()
+                # D104 / P10a-m-2: retry once without the field. It is switched off for the process only if the 400
+                # body names it, or if the retry without it then succeeds; a 400 with another cause changes nothing.
+                if b"reasoning_effort" in raw:
+                    _state["effort_refused"] = True
+                    log.warning("LLM provider refused reasoning_effort (HTTP 400 names it); no longer sent")
+                else:
+                    box["effort_probe"] = True
+                    log.warning("LLM HTTP 400 with reasoning_effort sent; retrying once without it")
+                body = json.dumps(request_body(s, facts, effort=False)).encode()
                 box["retried"] = True
                 box.pop("error", None)
                 box.pop("http", None)
