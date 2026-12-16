@@ -46,5 +46,13 @@
 - Record core/library versions + `Sketch uses …` lines in `04_calibration.md` §6 (K-01/K-02 evidence).
 - Viewer not visually re-checked since commit 1a96a39. Ask the stakeholder whether the holes in `sim3d/` match their boards.
 
+## Handoff to the Lead (17 Dec, 01:5x, build coach)
+Status: steps 1–3 of tonight's test pass (soil node on Azure, TDS baseline, PLAIN cup). The full demo run (step 5) is **not yet done**; the run sheet given to the stakeholder follows `05_demo_plan.md` §2 + `SCRIPT.md` scene 8. Changes for the Lead to make or dispatch:
+1. **Camera beat = photo upload, not the ESP32-CAM** (stakeholder decision tonight; D113 fallback made the plan). Command: `cd ~/sawitsense_demo_photos && ./upload.sh 1_ripe_FullyRipe1032.jpg` (posts a D1 held-out photo to `/api/v1/infer/ripeness` as `cam-01`; key read from `~/secrets.txt`, not printed; folder is outside the repo). Needs a DECISIONS row, and updates to `05_demo_plan.md` §2 beat 5 / roles (M1 no longer lays a print under the camera; M2 runs the command instead of clicking Capture), `SCRIPT.md` 1:20 (say it is an uploaded test photo, per D113), `HW_REMAINING.md` R-16/R-17 (camera hardware tests not run). Cam `secrets.h` is filled but the board was not re-uploaded.
+2. **D117 two cups + option A:** `SCRIPT.md:58` (0:50 water beat) says "The advice clears" — with REFERENCE pH 8.1 the screen shows **WATCH (amber)** after watering; M3 adds "only a pH watch is left: the water is above pH 6.5" (or the stakeholder acidifies REFERENCE later and re-sets the baseline).
+3. **HW Verification alignment to D117:** `HW_REMAINING.md` R-12/R-13/R-14 and `TEST_PLAN.md` B-09/B-19 still say pot leachate / distilled water / NUTRIENT cup; `sim3d/app.js` mentions distilled water.
+4. **Evidence log** was reset at 01:03; it now holds tonight's test records. Re-set the TDS baseline after any later reset (it lives in the same DB).
+5. **Open hardware items** unchanged from `07_verification/hardware/HW_REMAINING.md` (LED resistors R-02, TDS `AO` solder R-03, B-tests); B-16 button: a short press showed no extra off-cycle reading on Azure, check in Serial Monitor.
+
 ## Next session
 - W: WiFi + backend (guide §5, `secrets.h`), then TDS baseline + 3 cups (B-09), camera (K), demo run-through (D), remaining B-tests (V).
