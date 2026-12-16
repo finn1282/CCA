@@ -32,7 +32,7 @@
 ```bash
 cd CCA/03_software
 export RG=sawitsense-rg
-export LOC=malaysiawest          # if step 2 says "not allowed / not available", use: southeastasia
+export LOC=malaysiawest          # Azure for Students may refuse it: check the allowed regions first (§2, D101)
 export APP=sawitsense-$RANDOM    # must be globally unique; note the final name
 export PLAN=sawitsense-plan
 export SOIL_KEY='paste-soil-node-key'
@@ -49,7 +49,11 @@ az group create -n $RG -l $LOC
 az appservice plan create -g $RG -n $PLAN --is-linux --sku B1 -l $LOC
 az webapp create -g $RG -p $PLAN -n $APP --runtime "PYTHON:3.12"
 ```
-If `malaysiawest` is refused (student subscriptions restrict regions), run `az group delete -n $RG -y`, set `LOC=southeastasia` and repeat. This affects the demo only; the report keeps Malaysia West.
+**Allowed regions (D101).** An Azure for Students subscription carries the policy "Allowed resource deployment regions"; on 16 Dec 2026 it allowed only `japaneast`, `uaenorth`, `koreacentral`, `indiasouthcentral`, `australiaeast`, and refused both `malaysiawest` and `southeastasia` (`RequestDisallowedByAzure`). Check before step 2:
+```bash
+az policy assignment list --query "[?contains(displayName, 'region') || contains(displayName, 'location')].{name:displayName, params:parameters}" -o json
+```
+If `malaysiawest` is not in the list (or step 2 is refused), run `az group delete -n $RG -y`, set `LOC=japaneast` (the demo app runs there, D101) or another listed region, and repeat. This affects the demo only; the report's target design keeps Malaysia West (D57). Q&A: the subscription only allows these regions and the demo data is simulated or public.
 
 **Never scale out to 2 instances.** SQLite and the in-process lock assume one process on one instance.
 
@@ -130,12 +134,12 @@ Cleared by SW Verification pass 8 (D99) **only for an app built from current HEA
 2. **Confirm the running app has the current prompt version** (needs no LLM key; the admin token stays in the shell variable and is not printed):
    ```bash
    URL=https://$APP.azurewebsites.net
-   curl -s "$URL/api/v1/models?token=$ADMIN_TOKEN" | python3 -c "import sys,json; n=json.load(sys.stdin)['nlp']; print(n['prompt_version'], n['label'])"
+   curl -s -H "X-Admin-Token: $ADMIN_TOKEN" "$URL/api/v1/models" | python3 -c "import sys,json; n=json.load(sys.stdin)['nlp']; print(n['prompt_version'], n['label'])"
    # expect: p3-d99 TEMPLATE        (also in /api/v1/meta → "summary_prompt_version")
    ```
    If it prints another version, the old code is still running: redeploy (step 1) and restart the app; do **not** add the key.
 3. Run the key check (§4a) on a phone hotspot. Step 3 of `grafilab_check.py` shows whether the configured model keeps the placeholders; a rejection there is safe (the app shows the template).
-4. **Only then add the key:** Azure portal → **App Service** `<app-name>` → **Settings → Environment variables** → **App settings** → **+ Add**: name `SAWIT_LLM_API_KEY`, value the key → **Apply** → **Confirm** (the app restarts; if not, **Overview → Restart**). CLI equivalent: `az webapp config appsettings set -g $RG -n $APP --settings SAWIT_LLM_API_KEY="$LLM_KEY"` (never echo the variable). Then run the step-2 command again (expect `p3-d99 AI-PHRASED`) and the §6 LLM check.
+4. **Only then add the key:** Azure portal → **App Service** `<app-name>` → **Settings → Environment variables** → **App settings** → **+ Add**: name `SAWIT_LLM_API_KEY`, value the key → **Apply** → **Confirm** (the app restarts; if not, **Overview → Restart**). CLI equivalent: `az webapp config appsettings set -g $RG -n $APP --settings SAWIT_LLM_API_KEY="$LLM_KEY"` (never echo the variable). The key takes effect only once the **new container is up**, about 1–2 minutes after the restart (16 Dec: the first checks still showed `TEMPLATE`); wait, then run the step-2 command again (expect `p3-d99 AI-PHRASED`) and the §6 LLM check. A slot setting is not needed (one slot).
 
 If you deploy again later (e.g. after Earth Engine), always rebuild the zip with `make_package.sh` from HEAD and repeat step 2; the key in App Settings stays set across deploys, so an old zip would run the old check with the key.
 
@@ -161,11 +165,11 @@ Expect `{"status":"ok","version":"0.2.6","mode":"cloud","ripeness_model":"m1-…
 One simulated reading with the **real** key:
 ```bash
 cd src
-python simulator.py --base $URL --device soilnode-01 --key "$SOIL_KEY" --scenario acidic --count 3 --interval 1
+python simulator.py --base $URL --device soilnode-01 --key "$SOIL_KEY" --scenario acidic --count 6 --interval 1
 ```
-Expect `-> lime red ...` on the last lines. Then open the dashboard **with the token**: `https://<app-name>.azurewebsites.net/?token=<ADMIN_TOKEN>`. Without it the panels show "offline" (403), which is intended.
+Expect `-> lime red ...` on the last lines. The simulator drifts from pH 5.0 towards the scenario value step by step, so the first readings are `ok`/`watch` and lime appears from reading 4–5 (that is why `--count 6`, not 3). Then open the dashboard **with the token**: `https://<app-name>.azurewebsites.net/?token=<ADMIN_TOKEN>`. Without it the panels show "offline" (403), which is intended.
 
-LLM check (only once the key is set, §4b): the header chip should read `summaries: AI-PHRASED` (hover: the model ID), the NLP model card names `gemini/gemini-3.6-flash`, and `curl -s "$URL/api/v1/summary/estate?token=$ADMIN_TOKEN"` should show `"source": "llm:gemini/gemini-3.6-flash"`. If it shows `"status": "error:…"` or `"credits"`, see §4 and `curl -s "$URL/api/v1/models?token=$ADMIN_TOKEN"` → `nlp.last_error`. Check this **on the Azure URL**: a laptop on a network with TLS inspection may fall back to `template`, which is acceptable by design.
+LLM check (only once the key is set, §4b): the header chip should read `summaries: AI-PHRASED` (hover: the model ID), the NLP model card names `gemini/gemini-3.6-flash`, and `curl -s -H "X-Admin-Token: $ADMIN_TOKEN" "$URL/api/v1/summary/estate"` should show `"source": "llm:gemini/gemini-3.6-flash"`. If it shows `"status": "error:…"` or `"credits"`, see §4 and `curl -s -H "X-Admin-Token: $ADMIN_TOKEN" "$URL/api/v1/models"` → `nlp.last_error`. Check this **on the Azure URL**: a laptop on a network with TLS inspection may fall back to `template`, which is acceptable by design.
 
 ### 6a. Clean evidence log for the day (reset; D89)
 The evidence chain lives in one SQLite file, `/home/data/sawitsense.db` (plus `images/` and `heatmaps/` beside it). There is deliberately **no reset endpoint**: a reset is a manual, logged-in step. Do it once, before the rehearsal or the presentation, with the devices and the simulator **switched off**:
@@ -182,7 +186,7 @@ exit
 Then restart at once so the app opens a new, empty file (until the restart it may still hold the moved one):
 ```bash
 az webapp restart -g $RG -n $APP
-curl -s "$URL/api/v1/evidence/verify?token=$ADMIN_TOKEN"     # expect "checked":0 (or a small number once devices post)
+curl -s -H "X-Admin-Token: $ADMIN_TOKEN" "$URL/api/v1/evidence/verify"     # expect "checked":0 (or a small number once devices post)
 ```
 Alternative without the CLI: `https://<app-name>.scm.azurewebsites.net` (Kudu, same Azure login) → **Bash** or **File manager** → `/home/data`, rename the same files, then portal → **Overview → Restart**. The old log stays in `old-<time>/` for the after-demo backup (§3); delete it afterwards if not needed. Re-run the TDS calibration (06 §5) after a reset, because the baseline lives in the same database.
 
