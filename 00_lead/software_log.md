@@ -26,7 +26,7 @@
 - Browser tools: Playwright MCP timed out at session start, Chrome extension not connected; headless shell in `~/.cache/ms-playwright` works for screenshots.
 - Simulated test readings (ev_000001–ev_000009 + whatever follows) are in the Azure evidence log: reset per DEPLOY_AZURE §6a before rehearsal/demo, then redo the TDS baseline.
 - Doc nit: DEPLOY_AZURE §6 `--scenario acidic --count 3` expects `lime red`, but the simulator drifts 35 %/step from pH 5.0, so lime appears at reading 4–5 → `--count 6`.
-- `07_actual_build_vs_target.md` line 17 still says "Malaysia West if allowed, else Southeast Asia … not yet deployed" (pending stakeholder OK to edit).
+- `07_actual_build_vs_target.md` line 17 still says "Malaysia West if allowed, else Southeast Asia … not yet deployed" (stakeholder chose not to edit it on 16 Dec; D101 records the real region).
 - `REHEARSAL.md` §5.6 slide pins (Malaysia West / Southeast Asia) describe the report target and stay; Q&A answer: the demo runs in Japan East because Azure for Students only allows five regions; the target design keeps Malaysia West.
 - TDS AO contact (≈0.9 V floating) must be fixed before S3 (HW R-03).
 - Old Kaggle token was exposed earlier: revoke it if not done (Kaggle no longer used, D70).
