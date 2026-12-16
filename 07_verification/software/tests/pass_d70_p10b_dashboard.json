@@ -1,0 +1,2096 @@
+{
+ "cam1280": {
+  "label": "cam1280",
+  "url": "http://127.0.0.1:8897/",
+  "viewport": "1280x720",
+  "rail": {
+   "mode": "LAPTOP",
+   "conn": "LIVE",
+   "chain": "chain: 2014 intact",
+   "nlp": "summaries: AI-PHRASED",
+   "models": "M1 PROVISIONAL M2 RULE-BASED M3 REAL DATA M4 REAL DATA M5 REAL DATA M6 SIMULATED M7 KNOWLEDGE-BASED F2 SIMULATED NLP AI-PHRASED",
+   "layer": "LIVE sensor on DEMO-A1 only",
+   "rec_age": "LIVE",
+   "brief_chip": "AI-PHRASED",
+   "banner": null,
+   "cam_lab": "PROVISIONAL",
+   "sat_lab": "REAL DATA",
+   "drone_lab": "REAL DATA ILLUSTRATIVE",
+   "m1": 1,
+   "buttons_disabled": []
+  },
+  "views": {
+   "overview": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 705,
+    "empty_bottom_px": 15
+   },
+   "decisions": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 675,
+    "empty_bottom_px": 45
+   },
+   "field": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 664,
+    "empty_bottom_px": 56
+   },
+   "screening": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 624,
+    "empty_bottom_px": 96
+   },
+   "evidence": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 680,
+    "empty_bottom_px": 40
+   },
+   "models": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 1093,
+    "client_h": 648,
+    "v_scroll": true,
+    "h_overflow": false,
+    "cards_bottom": 1103,
+    "empty_bottom_px": -383
+   }
+  },
+  "anchors": {
+   "mode": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "flow-card": {
+    "view": "view-decisions",
+    "in_view": true,
+    "title": "Decisions"
+   },
+   "rec-card": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "cam-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "harvest-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "cascade-card": {
+    "view": "view-screening",
+    "in_view": true,
+    "title": "Screening"
+   },
+   "ev-card": {
+    "view": "view-evidence",
+    "in_view": true,
+    "title": "Evidence"
+   }
+  },
+  "layers": {
+   "Soil action": "LIVE sensor on DEMO-A1 only",
+   "NDVI": "REAL DATA Sentinel-2",
+   "Ripe / crew": "SIMULATED",
+   "Drone": "REAL DATA ILLUSTRATIVE",
+   "MSPO": "KNOWLEDGE-BASED"
+  },
+  "m6": {
+   "h": 37,
+   "sh": 55,
+   "lines_shown": 2,
+   "text": "SIMULATED M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: pH +0.783, moisture +0.094",
+   "title": "M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: pH +0.783, moisture +0.094"
+  },
+  "links": [
+   "http://127.0.0.1:8897/harvester",
+   "http://127.0.0.1:8897/api/v1/evidence/export",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002014",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002013",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002012",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002011",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002010",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002009",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002008",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002007",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002006",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002005",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002004",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002003",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002002",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002001",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002000",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001999",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001998",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001997",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001996",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001995",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001994",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001993",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001992",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001991",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001990",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001989",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001988",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001987",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001986",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001985",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001984",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001983",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001982",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001981",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001980",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001979",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001978",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001977"
+  ],
+  "metric_hits": [
+   "91%",
+   "map  70%",
+   "f187ace1bev_00199712-16 11:54:45",
+   "f15d3aev_00199112-16 11:54:45",
+   "mapData: Train D1 Kamal et al. 2024 (CC BY 4.0); test ",
+   "mapping + SHA-256 hash chainData: MS 2530 clauses",
+   "map-0.1 · last used: 2026-12-16 11:54:45",
+   "map Descals et al. (2024), CC BY 4.0 ·",
+   "map, 3 by 3 ",
+   "f137fb2d5a9c8734fdc6b985e70ecd3a61a666446c99a789  ",
+   "f14e978c36b2716a6ef0c21d8d7132ae0  ",
+   "f199b6420abb41efbdb9a2e9555a515b9  "
+  ],
+  "models_text": "M1 · Ripeness grading PROVISIONAL Grade a fresh fruit bunch from a camera image Input: Bunch photo (camera node) Method: EfficientNet-B0 (ImageNet) transfer learning; CAM heat-map Data: Train D1 Kamal et al. 2024 (CC BY 4.0); test D2 Rosbi 2024 Malaysia (CC BY 4.0) Version: m1-effb0-0.2-colab · last used: 2026-12-16 11:54:38 Trained on Indonesian public-dataset photos, weaker on Malaysian bunches;",
+  "requests_total": 55,
+  "external": [],
+  "token_header_to_other_origin": [],
+  "token_in_url_other_origin": [],
+  "errors": []
+ },
+ "cam1920": {
+  "label": "cam1920",
+  "url": "http://127.0.0.1:8897/",
+  "viewport": "1920x1080",
+  "rail": {
+   "mode": "LAPTOP offline backup",
+   "conn": "LIVE · 2 s poll",
+   "chain": "chain: 2014 intact",
+   "nlp": "summaries: AI-PHRASED",
+   "models": "Models M1 PROVISIONAL M2 RULE-BASED M3 REAL DATA M4 REAL DATA M5 REAL DATA M6 SIMULATED M7 KNOWLEDGE-BASED F2 SIMULATED NLP AI-PHRASED",
+   "layer": "LIVE sensor on DEMO-A1 only",
+   "rec_age": "reading 2 min old",
+   "brief_chip": "AI-PHRASED",
+   "banner": null,
+   "cam_lab": "PROVISIONAL",
+   "sat_lab": "REAL DATA",
+   "drone_lab": "REAL DATA ILLUSTRATIVE",
+   "m1": 1,
+   "buttons_disabled": []
+  },
+  "views": {
+   "overview": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 1062,
+    "empty_bottom_px": 18
+   },
+   "decisions": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 965,
+    "empty_bottom_px": 115
+   },
+   "field": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 828,
+    "empty_bottom_px": 252
+   },
+   "screening": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 814,
+    "empty_bottom_px": 266
+   },
+   "evidence": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 826,
+    "empty_bottom_px": 254
+   },
+   "models": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 1120,
+    "client_h": 987,
+    "v_scroll": true,
+    "h_overflow": false,
+    "cards_bottom": 1133,
+    "empty_bottom_px": -53
+   }
+  },
+  "anchors": {
+   "mode": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "flow-card": {
+    "view": "view-decisions",
+    "in_view": true,
+    "title": "Decisions"
+   },
+   "rec-card": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "cam-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "harvest-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "cascade-card": {
+    "view": "view-screening",
+    "in_view": true,
+    "title": "Screening"
+   },
+   "ev-card": {
+    "view": "view-evidence",
+    "in_view": true,
+    "title": "Evidence"
+   }
+  },
+  "layers": {
+   "Soil action": "LIVE sensor on DEMO-A1 only",
+   "NDVI": "REAL DATA Sentinel-2",
+   "Ripe / crew": "SIMULATED",
+   "Drone": "REAL DATA ILLUSTRATIVE",
+   "MSPO": "KNOWLEDGE-BASED"
+  },
+  "m6": {
+   "h": 47,
+   "sh": 47,
+   "lines_shown": 2,
+   "text": "SIMULATED M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: pH +0.783, moisture +0.094",
+   "title": "M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: pH +0.783, moisture +0.094"
+  },
+  "links": [
+   "http://127.0.0.1:8897/harvester",
+   "http://127.0.0.1:8897/api/v1/evidence/export",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002014",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002013",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002012",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002011",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002010",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002009",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002008",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002007",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002006",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002005",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002004",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002003",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002002",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002001",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002000",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001999",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001998",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001997",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001996",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001995",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001994",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001993",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001992",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001991",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001990",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001989",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001988",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001987",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001986",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001985",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001984",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001983",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001982",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001981",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001980",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001979",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001978",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001977"
+  ],
+  "metric_hits": [
+   "91%",
+   "map  70%",
+   "f187ace1bev_00199712-16 11:54:45",
+   "f15d3aev_00199112-16 11:54:45",
+   "mapData: Train D1 Kamal et al. 2024 (CC BY 4.0); test ",
+   "mapping + SHA-256 hash chainData: MS 2530 clauses",
+   "map-0.1 · last used: 2026-12-16 11:54:45",
+   "map Descals et al. (2024), CC BY 4.0 ·",
+   "map, 3 by 3 ",
+   "f137fb2d5a9c8734fdc6b985e70ecd3a61a666446c99a789  ",
+   "f14e978c36b2716a6ef0c21d8d7132ae0  ",
+   "f199b6420abb41efbdb9a2e9555a515b9  "
+  ],
+  "models_text": "M1 · Ripeness grading PROVISIONAL Grade a fresh fruit bunch from a camera image Input: Bunch photo (camera node) Method: EfficientNet-B0 (ImageNet) transfer learning; CAM heat-map Data: Train D1 Kamal et al. 2024 (CC BY 4.0); test D2 Rosbi 2024 Malaysia (CC BY 4.0) Version: m1-effb0-0.2-colab · last used: 2026-12-16 11:54:38 Trained on Indonesian public-dataset photos, weaker on Malaysian bunches;",
+  "requests_total": 55,
+  "external": [],
+  "token_header_to_other_origin": [],
+  "token_in_url_other_origin": [],
+  "errors": []
+ },
+ "cloudapi": {
+  "label": "cloudapi",
+  "url": "http://127.0.0.1:8898/?token=tok-p10b-xyz&api=http://127.0.0.1:8897",
+  "viewport": "1280x720",
+  "rail": {
+   "mode": "CLOUD",
+   "conn": "LIVE",
+   "chain": "chain: 6 intact",
+   "nlp": "summaries: TEMPLATE",
+   "models": "M1 PROVISIONAL M2 RULE-BASED M3 REAL DATA M4 REAL DATA M5 REAL DATA M6 SIMULATED M7 KNOWLEDGE-BASED F2 SIMULATED NLP TEMPLATE",
+   "layer": "LIVE sensor on DEMO-A1 only",
+   "rec_age": "LIVE",
+   "brief_chip": "TEMPLATE",
+   "banner": null,
+   "cam_lab": "PROVISIONAL",
+   "sat_lab": "REAL DATA",
+   "drone_lab": "REAL DATA ILLUSTRATIVE",
+   "m1": 1,
+   "buttons_disabled": []
+  },
+  "views": {
+   "overview": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 705,
+    "empty_bottom_px": 15
+   },
+   "decisions": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 675,
+    "empty_bottom_px": 45
+   },
+   "field": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 534,
+    "empty_bottom_px": 186
+   },
+   "screening": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 624,
+    "empty_bottom_px": 96
+   },
+   "evidence": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 698,
+    "empty_bottom_px": 22
+   },
+   "models": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 1076,
+    "client_h": 648,
+    "v_scroll": true,
+    "h_overflow": false,
+    "cards_bottom": 1085,
+    "empty_bottom_px": -365
+   }
+  },
+  "anchors": {
+   "mode": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "flow-card": {
+    "view": "view-decisions",
+    "in_view": true,
+    "title": "Decisions"
+   },
+   "rec-card": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "cam-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "harvest-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "cascade-card": {
+    "view": "view-screening",
+    "in_view": true,
+    "title": "Screening"
+   },
+   "ev-card": {
+    "view": "view-evidence",
+    "in_view": true,
+    "title": "Evidence"
+   }
+  },
+  "layers": {
+   "Soil action": "LIVE sensor on DEMO-A1 only",
+   "NDVI": "REAL DATA Sentinel-2",
+   "Ripe / crew": "SIMULATED",
+   "Drone": "REAL DATA ILLUSTRATIVE",
+   "MSPO": "KNOWLEDGE-BASED"
+  },
+  "m6": {
+   "h": 37,
+   "sh": 55,
+   "lines_shown": 2,
+   "text": "SIMULATED M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: pH +0.783, moisture +0.094",
+   "title": "M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: pH +0.783, moisture +0.094"
+  },
+  "links": [
+   "http://127.0.0.1:8898/harvester?token=tok-p10b-xyz",
+   "http://127.0.0.1:8898/api/v1/evidence/export?token=tok-p10b-xyz",
+   "http://127.0.0.1:8898/api/v1/evidence/ev_000006?token=tok-p10b-xyz",
+   "http://127.0.0.1:8898/api/v1/evidence/ev_000005?token=tok-p10b-xyz",
+   "http://127.0.0.1:8898/api/v1/evidence/ev_000004?token=tok-p10b-xyz",
+   "http://127.0.0.1:8898/api/v1/evidence/ev_000003?token=tok-p10b-xyz"
+  ],
+  "metric_hits": [
+   "87%",
+   "87%Would be OK if pH ≥ 4.2Summary",
+   "map  70%",
+   "mapData: Train D1 Kamal et al. 2024 (CC BY 4.0); test ",
+   "mapping + SHA-256 hash chainData: MS 2530 clauses",
+   "map-0.1 · last used: 2026-12-16 11:58:40",
+   "map Descals et al. (2024), CC BY 4.0 ·",
+   "map, 3 by 3 "
+  ],
+  "models_text": "M1 · Ripeness grading PROVISIONAL Grade a fresh fruit bunch from a camera image Input: Bunch photo (camera node) Method: EfficientNet-B0 (ImageNet) transfer learning; CAM heat-map Data: Train D1 Kamal et al. 2024 (CC BY 4.0); test D2 Rosbi 2024 Malaysia (CC BY 4.0) Version: m1-effb0-0.2-colab · last used: — Trained on Indonesian public-dataset photos, weaker on Malaysian bunches; a grader reviews ",
+  "requests_total": 51,
+  "external": [],
+  "token_header_to_other_origin": [],
+  "token_in_url_other_origin": [],
+  "errors": []
+ },
+ "cloudnotok": {
+  "label": "cloudnotok",
+  "url": "http://127.0.0.1:8898/",
+  "viewport": "1280x720",
+  "rail": {
+   "mode": "—",
+   "conn": "OFFLINE",
+   "chain": "chain …",
+   "nlp": "summaries …",
+   "models": "",
+   "layer": "LIVE sensor on DEMO-A1 only",
+   "rec_age": "STALE",
+   "brief_chip": "",
+   "banner": "▲ Admin token missing or wrong: open the dashboard with ?token= (cloud mode protects reads) · no data received yet. Retrying every 2 s; actions are paused.",
+   "cam_lab": "",
+   "sat_lab": "",
+   "drone_lab": "",
+   "m1": 0,
+   "buttons_disabled": []
+  },
+  "views": {
+   "overview": {
+    "on": true,
+    "view_h": 635,
+    "view_bottom": 720,
+    "scroll_h": 635,
+    "client_h": 635,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 646,
+    "empty_bottom_px": 74
+   },
+   "decisions": {
+    "on": true,
+    "view_h": 635,
+    "view_bottom": 720,
+    "scroll_h": 635,
+    "client_h": 635,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 689,
+    "empty_bottom_px": 32
+   },
+   "field": {
+    "on": true,
+    "view_h": 635,
+    "view_bottom": 720,
+    "scroll_h": 635,
+    "client_h": 635,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 547,
+    "empty_bottom_px": 173
+   },
+   "screening": {
+    "on": true,
+    "view_h": 635,
+    "view_bottom": 720,
+    "scroll_h": 635,
+    "client_h": 635,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 546,
+    "empty_bottom_px": 174
+   },
+   "evidence": {
+    "on": true,
+    "view_h": 635,
+    "view_bottom": 720,
+    "scroll_h": 635,
+    "client_h": 635,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 253,
+    "empty_bottom_px": 467
+   },
+   "models": {
+    "on": true,
+    "view_h": 635,
+    "view_bottom": 720,
+    "scroll_h": 635,
+    "client_h": 635,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 218,
+    "empty_bottom_px": 502
+   }
+  },
+  "anchors": {
+   "mode": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "flow-card": {
+    "view": "view-decisions",
+    "in_view": true,
+    "title": "Decisions"
+   },
+   "rec-card": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "cam-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "harvest-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "cascade-card": {
+    "view": "view-screening",
+    "in_view": true,
+    "title": "Screening"
+   },
+   "ev-card": {
+    "view": "view-evidence",
+    "in_view": true,
+    "title": "Evidence"
+   }
+  },
+  "layers": {
+   "Soil action": "LIVE sensor on DEMO-A1 only",
+   "NDVI": "SIMULATED until the EE export exists",
+   "Ripe / crew": "SIMULATED",
+   "Drone": "REAL DATA ILLUSTRATIVE",
+   "MSPO": "KNOWLEDGE-BASED"
+  },
+  "m6": {
+   "h": 0,
+   "sh": 0,
+   "lines_shown": 0,
+   "text": "",
+   "title": ""
+  },
+  "links": [
+   "http://127.0.0.1:8898/harvester",
+   "http://127.0.0.1:8898/api/v1/evidence/export"
+  ],
+  "metric_hits": [
+   "map  70%",
+   "map Descals et al. (2024), CC BY 4.0 ·",
+   "map, 3 by 3 "
+  ],
+  "models_text": "",
+  "requests_total": 39,
+  "external": [],
+  "token_header_to_other_origin": [],
+  "token_in_url_other_origin": [],
+  "errors": [
+   "LOG error Failed to load resource: the server responded with a status of 403 (Forbidden) http://127.0.0.1:8898/api/v1/meta",
+   "LOG error Failed to load resource: the server responded with a status of 403 (Forbidden) http://127.0.0.1:8898/api/v1/latest",
+   "LOG error Failed to load resource: the server responded with a status of 403 (Forbidden) http://127.0.0.1:8898/api/v1/compliance/coverage",
+   "LOG error Failed to load resource: the server responded with a status of 403 (Forbidden) http://127.0.0.1:8898/api/v1/summary/estate?llm=false",
+   "LOG error Failed to load resource: the server responded with a status of 403 (Forbidden) http://127.0.0.1:8898/api/v1/harvest/plan?crew=30",
+   "LOG error Failed to load resource: the server responded with a status of 403 (Forbidden) http://127.0.0.1:8898/api/v1/models",
+   "LOG error Failed to load resource: the server responded with a status of 403 (Forbidden) http://127.0.0.1:8898/api/v1/drone/tiles",
+   "LOG error Failed to load resource: the server responded with a status of 403 (Forbidden) http://127.0.0.1:8898/api/v1/screening"
+  ]
+ },
+ "cloudtok": {
+  "label": "cloudtok",
+  "url": "http://127.0.0.1:8898/?token=tok-p10b-xyz",
+  "viewport": "1280x720",
+  "rail": {
+   "mode": "CLOUD",
+   "conn": "LIVE",
+   "chain": "chain: 6 intact",
+   "nlp": "summaries: TEMPLATE",
+   "models": "M1 PROVISIONAL M2 RULE-BASED M3 REAL DATA M4 REAL DATA M5 REAL DATA M6 SIMULATED M7 KNOWLEDGE-BASED F2 SIMULATED NLP TEMPLATE",
+   "layer": "LIVE sensor on DEMO-A1 only",
+   "rec_age": "LIVE",
+   "brief_chip": "TEMPLATE",
+   "banner": null,
+   "cam_lab": "PROVISIONAL",
+   "sat_lab": "REAL DATA",
+   "drone_lab": "REAL DATA ILLUSTRATIVE",
+   "m1": 1,
+   "buttons_disabled": []
+  },
+  "views": {
+   "overview": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 705,
+    "empty_bottom_px": 15
+   },
+   "decisions": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 675,
+    "empty_bottom_px": 45
+   },
+   "field": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 534,
+    "empty_bottom_px": 186
+   },
+   "screening": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 624,
+    "empty_bottom_px": 96
+   },
+   "evidence": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 698,
+    "empty_bottom_px": 22
+   },
+   "models": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 1076,
+    "client_h": 648,
+    "v_scroll": true,
+    "h_overflow": false,
+    "cards_bottom": 1085,
+    "empty_bottom_px": -365
+   }
+  },
+  "anchors": {
+   "mode": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "flow-card": {
+    "view": "view-decisions",
+    "in_view": true,
+    "title": "Decisions"
+   },
+   "rec-card": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "cam-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "harvest-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "cascade-card": {
+    "view": "view-screening",
+    "in_view": true,
+    "title": "Screening"
+   },
+   "ev-card": {
+    "view": "view-evidence",
+    "in_view": true,
+    "title": "Evidence"
+   }
+  },
+  "layers": {
+   "Soil action": "LIVE sensor on DEMO-A1 only",
+   "NDVI": "REAL DATA Sentinel-2",
+   "Ripe / crew": "SIMULATED",
+   "Drone": "REAL DATA ILLUSTRATIVE",
+   "MSPO": "KNOWLEDGE-BASED"
+  },
+  "m6": {
+   "h": 37,
+   "sh": 55,
+   "lines_shown": 2,
+   "text": "SIMULATED M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: pH +0.783, moisture +0.094",
+   "title": "M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: pH +0.783, moisture +0.094"
+  },
+  "links": [
+   "http://127.0.0.1:8898/harvester?token=tok-p10b-xyz",
+   "http://127.0.0.1:8898/api/v1/evidence/export?token=tok-p10b-xyz",
+   "http://127.0.0.1:8898/api/v1/evidence/ev_000006?token=tok-p10b-xyz",
+   "http://127.0.0.1:8898/api/v1/evidence/ev_000005?token=tok-p10b-xyz",
+   "http://127.0.0.1:8898/api/v1/evidence/ev_000004?token=tok-p10b-xyz",
+   "http://127.0.0.1:8898/api/v1/evidence/ev_000003?token=tok-p10b-xyz"
+  ],
+  "metric_hits": [
+   "87%",
+   "87%Would be OK if pH ≥ 4.2Summary",
+   "map  70%",
+   "mapData: Train D1 Kamal et al. 2024 (CC BY 4.0); test ",
+   "mapping + SHA-256 hash chainData: MS 2530 clauses",
+   "map-0.1 · last used: 2026-12-16 11:58:40",
+   "map Descals et al. (2024), CC BY 4.0 ·",
+   "map, 3 by 3 "
+  ],
+  "models_text": "M1 · Ripeness grading PROVISIONAL Grade a fresh fruit bunch from a camera image Input: Bunch photo (camera node) Method: EfficientNet-B0 (ImageNet) transfer learning; CAM heat-map Data: Train D1 Kamal et al. 2024 (CC BY 4.0); test D2 Rosbi 2024 Malaysia (CC BY 4.0) Version: m1-effb0-0.2-colab · last used: — Trained on Indonesian public-dataset photos, weaker on Malaysian bunches; a grader reviews ",
+  "requests_total": 51,
+  "external": [],
+  "token_header_to_other_origin": [],
+  "token_in_url_other_origin": [],
+  "errors": []
+ },
+ "harv390": {
+  "label": "harv390",
+  "url": "http://127.0.0.1:8897/harvester",
+  "viewport": "390x844",
+  "rail": {
+   "mode": null,
+   "conn": null,
+   "chain": null,
+   "nlp": null,
+   "models": null,
+   "layer": null,
+   "rec_age": null,
+   "brief_chip": null,
+   "banner": null,
+   "cam_lab": null,
+   "sat_lab": null,
+   "drone_lab": null,
+   "m1": 0,
+   "buttons_disabled": []
+  },
+  "harvester": {
+   "text": "SawitSense\nToday's harvest round\nSIMULATED estate\n\nMobile view for harvest mandores. Target design: native harvester app with BM / Bahasa Indonesia / Nepali text.\n\nLATEST BUNCH CHECK · DEMO-A1\nUNDERRIPE ⚑ grader check\nNearly ready — re-check next round (~10 days)\n1\nBlock A2\n2 crew\n2 harvester(s) · ~292 ripe bunches · 21% over-ripe risk\n✓ Fully covered\n2\nBlock C1\n3 crew\n3 harvester(s) · ~556 ripe bunches · 14% over-ripe risk\n✓ Fully covered\n3\nBlock A3\n2 crew\n2 harvester(s) · ~376 ripe bunches · 8% over-ripe risk\n✓ Fully covered\n4\nBlock C2\n1 crew\n1 harvester(s) · ~208 ripe bunches · 6% over-ripe risk\n✓ Fully covered\n5\nBlock B3\n2 crew\n2 harvester(s) · ~277 ripe bunches · 3% over-ripe risk\n✓ Fully covered\n6\nBlock C3\n2 crew\n2 harvester(s) · ~198 ripe bunches · 21% over-ripe risk\n✓ Fully covered\n7\nBlock DEMO-A1\n6 crew\n6 harvester(s) · ~690 ripe bunches · 7% over-ripe risk\n✓ Fully covered\n8\nBlo",
+   "hover": false,
+   "sw": 390,
+   "iw": 390,
+   "links": []
+  },
+  "requests_total": 5,
+  "external": [],
+  "token_header_to_other_origin": [],
+  "token_in_url_other_origin": [],
+  "errors": []
+ },
+ "harvcloud": {
+  "label": "harvcloud",
+  "url": "http://127.0.0.1:8898/harvester?token=tok-p10b-xyz",
+  "viewport": "390x844",
+  "rail": {
+   "mode": null,
+   "conn": null,
+   "chain": null,
+   "nlp": null,
+   "models": null,
+   "layer": null,
+   "rec_age": null,
+   "brief_chip": null,
+   "banner": null,
+   "cam_lab": null,
+   "sat_lab": null,
+   "drone_lab": null,
+   "m1": 0,
+   "buttons_disabled": []
+  },
+  "harvester": {
+   "text": "SawitSense\nToday's harvest round\nSIMULATED estate\n\nMobile view for harvest mandores. Target design: native harvester app with BM / Bahasa Indonesia / Nepali text.\n\nNo bunch photo graded yet today.\n1\nBlock A2\n2 crew\n2 harvester(s) · ~292 ripe bunches · 21% over-ripe risk\n✓ Fully covered\n2\nBlock C1\n3 crew\n3 harvester(s) · ~556 ripe bunches · 14% over-ripe risk\n✓ Fully covered\n3\nBlock A3\n2 crew\n2 harvester(s) · ~376 ripe bunches · 8% over-ripe risk\n✓ Fully covered\n4\nBlock C2\n1 crew\n1 harvester(s) · ~208 ripe bunches · 6% over-ripe risk\n✓ Fully covered\n5\nBlock B3\n2 crew\n2 harvester(s) · ~277 ripe bunches · 3% over-ripe risk\n✓ Fully covered\n6\nBlock C3\n2 crew\n2 harvester(s) · ~198 ripe bunches · 21% over-ripe risk\n✓ Fully covered\n7\nBlock DEMO-A1\n6 crew\n6 harvester(s) · ~690 ripe bunches · 7% over-ripe risk\n✓ Fully covered\n8\nBlock B1\n12 crew\n12 harvester(s) · ~529 ripe bunches · 25% over-ripe r",
+   "hover": false,
+   "sw": 390,
+   "iw": 390,
+   "links": []
+  },
+  "requests_total": 5,
+  "external": [],
+  "token_header_to_other_origin": [],
+  "token_in_url_other_origin": [],
+  "errors": []
+ },
+ "lime1280": {
+  "label": "lime1280",
+  "url": "http://127.0.0.1:8897/",
+  "viewport": "1280x720",
+  "rail": {
+   "mode": "LAPTOP",
+   "conn": "LIVE",
+   "chain": "chain: 11 intact",
+   "nlp": "summaries: AI-PHRASED",
+   "models": "M1 PROVISIONAL M2 RULE-BASED M3 REAL DATA M4 REAL DATA M5 REAL DATA M6 SIMULATED M7 KNOWLEDGE-BASED F2 SIMULATED NLP AI-PHRASED",
+   "layer": "LIVE sensor on DEMO-A1 only",
+   "rec_age": "LIVE",
+   "brief_chip": "AI-PHRASED",
+   "banner": null,
+   "cam_lab": "PROVISIONAL",
+   "sat_lab": "REAL DATA",
+   "drone_lab": "REAL DATA ILLUSTRATIVE",
+   "m1": 1,
+   "buttons_disabled": []
+  },
+  "views": {
+   "overview": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 705,
+    "empty_bottom_px": 15
+   },
+   "decisions": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 675,
+    "empty_bottom_px": 45
+   },
+   "field": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 534,
+    "empty_bottom_px": 186
+   },
+   "screening": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 624,
+    "empty_bottom_px": 96
+   },
+   "evidence": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 698,
+    "empty_bottom_px": 22
+   },
+   "models": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 1093,
+    "client_h": 648,
+    "v_scroll": true,
+    "h_overflow": false,
+    "cards_bottom": 1103,
+    "empty_bottom_px": -383
+   }
+  },
+  "anchors": {
+   "mode": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "flow-card": {
+    "view": "view-decisions",
+    "in_view": true,
+    "title": "Decisions"
+   },
+   "rec-card": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "cam-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "harvest-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "cascade-card": {
+    "view": "view-screening",
+    "in_view": true,
+    "title": "Screening"
+   },
+   "ev-card": {
+    "view": "view-evidence",
+    "in_view": true,
+    "title": "Evidence"
+   }
+  },
+  "layers": {
+   "Soil action": "LIVE sensor on DEMO-A1 only",
+   "NDVI": "REAL DATA Sentinel-2",
+   "Ripe / crew": "SIMULATED",
+   "Drone": "REAL DATA ILLUSTRATIVE",
+   "MSPO": "KNOWLEDGE-BASED"
+  },
+  "m6": {
+   "h": 37,
+   "sh": 55,
+   "lines_shown": 2,
+   "text": "SIMULATED M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: pH +0.783, moisture +0.094",
+   "title": "M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: pH +0.783, moisture +0.094"
+  },
+  "links": [
+   "http://127.0.0.1:8897/harvester",
+   "http://127.0.0.1:8897/api/v1/evidence/export",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000011",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000010",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000009",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000008"
+  ],
+  "metric_hits": [
+   "91%",
+   "91%Would be OK if pH ≥ 4.2Summary",
+   "map  70%",
+   "mapData: Train D1 Kamal et al. 2024 (CC BY 4.0); test ",
+   "mapping + SHA-256 hash chainData: MS 2530 clauses",
+   "map-0.1 · last used: 2026-12-16 11:53:24",
+   "map Descals et al. (2024), CC BY 4.0 ·",
+   "map, 3 by 3 ",
+   "f100363f561a3d79e2e960a5f1  ",
+   "f103df757160d4d0c2a88  ",
+   "f17686e2cd79fb  ",
+   "f1a708bd64fa193bf20dfd2e6c02f7b7e939077657d4a0  "
+  ],
+  "models_text": "M1 · Ripeness grading PROVISIONAL Grade a fresh fruit bunch from a camera image Input: Bunch photo (camera node) Method: EfficientNet-B0 (ImageNet) transfer learning; CAM heat-map Data: Train D1 Kamal et al. 2024 (CC BY 4.0); test D2 Rosbi 2024 Malaysia (CC BY 4.0) Version: m1-effb0-0.2-colab · last used: — Trained on Indonesian public-dataset photos, weaker on Malaysian bunches; a grader reviews ",
+  "requests_total": 51,
+  "external": [],
+  "token_header_to_other_origin": [],
+  "token_in_url_other_origin": [],
+  "errors": []
+ },
+ "lime1920": {
+  "label": "lime1920",
+  "url": "http://127.0.0.1:8897/",
+  "viewport": "1920x1080",
+  "rail": {
+   "mode": "LAPTOP offline backup",
+   "conn": "LIVE · 2 s poll",
+   "chain": "chain: 11 intact",
+   "nlp": "summaries: AI-PHRASED",
+   "models": "Models M1 PROVISIONAL M2 RULE-BASED M3 REAL DATA M4 REAL DATA M5 REAL DATA M6 SIMULATED M7 KNOWLEDGE-BASED F2 SIMULATED NLP AI-PHRASED",
+   "layer": "LIVE sensor on DEMO-A1 only",
+   "rec_age": "LIVE",
+   "brief_chip": "AI-PHRASED",
+   "banner": null,
+   "cam_lab": "PROVISIONAL",
+   "sat_lab": "REAL DATA",
+   "drone_lab": "REAL DATA ILLUSTRATIVE",
+   "m1": 1,
+   "buttons_disabled": []
+  },
+  "views": {
+   "overview": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 1062,
+    "empty_bottom_px": 18
+   },
+   "decisions": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 965,
+    "empty_bottom_px": 115
+   },
+   "field": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 687,
+    "empty_bottom_px": 393
+   },
+   "screening": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 814,
+    "empty_bottom_px": 266
+   },
+   "evidence": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 826,
+    "empty_bottom_px": 254
+   },
+   "models": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 1120,
+    "client_h": 987,
+    "v_scroll": true,
+    "h_overflow": false,
+    "cards_bottom": 1133,
+    "empty_bottom_px": -53
+   }
+  },
+  "anchors": {
+   "mode": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "flow-card": {
+    "view": "view-decisions",
+    "in_view": true,
+    "title": "Decisions"
+   },
+   "rec-card": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "cam-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "harvest-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "cascade-card": {
+    "view": "view-screening",
+    "in_view": true,
+    "title": "Screening"
+   },
+   "ev-card": {
+    "view": "view-evidence",
+    "in_view": true,
+    "title": "Evidence"
+   }
+  },
+  "layers": {
+   "Soil action": "LIVE sensor on DEMO-A1 only",
+   "NDVI": "REAL DATA Sentinel-2",
+   "Ripe / crew": "SIMULATED",
+   "Drone": "REAL DATA ILLUSTRATIVE",
+   "MSPO": "KNOWLEDGE-BASED"
+  },
+  "m6": {
+   "h": 47,
+   "sh": 47,
+   "lines_shown": 2,
+   "text": "SIMULATED M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: pH +0.783, moisture +0.094",
+   "title": "M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: pH +0.783, moisture +0.094"
+  },
+  "links": [
+   "http://127.0.0.1:8897/harvester",
+   "http://127.0.0.1:8897/api/v1/evidence/export",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000011",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000010",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000009",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_000008"
+  ],
+  "metric_hits": [
+   "91%",
+   "91%Would be OK if pH ≥ 4.2Summary",
+   "map  70%",
+   "mapData: Train D1 Kamal et al. 2024 (CC BY 4.0); test ",
+   "mapping + SHA-256 hash chainData: MS 2530 clauses",
+   "map-0.1 · last used: 2026-12-16 11:53:24",
+   "map Descals et al. (2024), CC BY 4.0 ·",
+   "map, 3 by 3 ",
+   "f100363f561a3d79e2e960a5f1  ",
+   "f103df757160d4d0c2a88  ",
+   "f17686e2cd79fb  ",
+   "f1a708bd64fa193bf20dfd2e6c02f7b7e939077657d4a0  "
+  ],
+  "models_text": "M1 · Ripeness grading PROVISIONAL Grade a fresh fruit bunch from a camera image Input: Bunch photo (camera node) Method: EfficientNet-B0 (ImageNet) transfer learning; CAM heat-map Data: Train D1 Kamal et al. 2024 (CC BY 4.0); test D2 Rosbi 2024 Malaysia (CC BY 4.0) Version: m1-effb0-0.2-colab · last used: — Trained on Indonesian public-dataset photos, weaker on Malaysian bunches; a grader reviews ",
+  "requests_total": 52,
+  "external": [],
+  "token_header_to_other_origin": [],
+  "token_in_url_other_origin": [],
+  "errors": []
+ },
+ "normal1280": {
+  "label": "normal1280",
+  "url": "http://127.0.0.1:8897/",
+  "viewport": "1280x720",
+  "rail": {
+   "mode": "LAPTOP",
+   "conn": "LIVE",
+   "chain": "chain: 5 intact",
+   "nlp": "summaries: AI-PHRASED",
+   "models": "M1 PROVISIONAL M2 RULE-BASED M3 REAL DATA M4 REAL DATA M5 REAL DATA M6 SIMULATED M7 KNOWLEDGE-BASED F2 SIMULATED NLP AI-PHRASED",
+   "layer": "LIVE sensor on DEMO-A1 only",
+   "rec_age": "LIVE",
+   "brief_chip": "AI-PHRASED",
+   "banner": null,
+   "cam_lab": "PROVISIONAL",
+   "sat_lab": "REAL DATA",
+   "drone_lab": "REAL DATA ILLUSTRATIVE",
+   "m1": 1,
+   "buttons_disabled": []
+  },
+  "views": {
+   "overview": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 664,
+    "client_h": 648,
+    "v_scroll": true,
+    "h_overflow": false,
+    "cards_bottom": 723,
+    "empty_bottom_px": -3
+   },
+   "decisions": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 675,
+    "empty_bottom_px": 45
+   },
+   "field": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 534,
+    "empty_bottom_px": 186
+   },
+   "screening": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 624,
+    "empty_bottom_px": 96
+   },
+   "evidence": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 698,
+    "empty_bottom_px": 22
+   },
+   "models": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 1093,
+    "client_h": 648,
+    "v_scroll": true,
+    "h_overflow": false,
+    "cards_bottom": 1103,
+    "empty_bottom_px": -383
+   }
+  },
+  "anchors": {
+   "mode": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "flow-card": {
+    "view": "view-decisions",
+    "in_view": true,
+    "title": "Decisions"
+   },
+   "rec-card": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "cam-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "harvest-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "cascade-card": {
+    "view": "view-screening",
+    "in_view": true,
+    "title": "Screening"
+   },
+   "ev-card": {
+    "view": "view-evidence",
+    "in_view": true,
+    "title": "Evidence"
+   }
+  },
+  "layers": {
+   "Soil action": "LIVE sensor on DEMO-A1 only",
+   "NDVI": "REAL DATA Sentinel-2",
+   "Ripe / crew": "SIMULATED",
+   "Drone": "REAL DATA ILLUSTRATIVE",
+   "MSPO": "KNOWLEDGE-BASED"
+  },
+  "m6": {
+   "h": 37,
+   "sh": 55,
+   "lines_shown": 2,
+   "text": "SIMULATED M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: TDS vs baseline +0.264, moisture +0.177, pH +0.167",
+   "title": "M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: TDS vs baseline +0.264, moisture +0.177, pH +0.167"
+  },
+  "links": [
+   "http://127.0.0.1:8897/harvester",
+   "http://127.0.0.1:8897/api/v1/evidence/export"
+  ],
+  "metric_hits": [
+   "92%",
+   "92%Would change to WATCH if pH < ",
+   "map  70%",
+   "mapData: Train D1 Kamal et al. 2024 (CC BY 4.0); test ",
+   "mapping + SHA-256 hash chainData: MS 2530 clauses",
+   "map-0.1 · last used: 2026-12-16 11:51:33",
+   "map Descals et al. (2024), CC BY 4.0 ·",
+   "map, 3 by 3 ",
+   "f100363f561a3d79e2e960a5f1  ",
+   "f103df757160d4d0c2a88  "
+  ],
+  "models_text": "M1 · Ripeness grading PROVISIONAL Grade a fresh fruit bunch from a camera image Input: Bunch photo (camera node) Method: EfficientNet-B0 (ImageNet) transfer learning; CAM heat-map Data: Train D1 Kamal et al. 2024 (CC BY 4.0); test D2 Rosbi 2024 Malaysia (CC BY 4.0) Version: m1-effb0-0.2-colab · last used: — Trained on Indonesian public-dataset photos, weaker on Malaysian bunches; a grader reviews ",
+  "requests_total": 51,
+  "external": [],
+  "token_header_to_other_origin": [],
+  "token_in_url_other_origin": [],
+  "errors": []
+ },
+ "normal1920": {
+  "label": "normal1920",
+  "url": "http://127.0.0.1:8897/",
+  "viewport": "1920x1080",
+  "rail": {
+   "mode": "LAPTOP offline backup",
+   "conn": "LIVE · 2 s poll",
+   "chain": "chain: 5 intact",
+   "nlp": "summaries: AI-PHRASED",
+   "models": "Models M1 PROVISIONAL M2 RULE-BASED M3 REAL DATA M4 REAL DATA M5 REAL DATA M6 SIMULATED M7 KNOWLEDGE-BASED F2 SIMULATED NLP AI-PHRASED",
+   "layer": "LIVE sensor on DEMO-A1 only",
+   "rec_age": "LIVE",
+   "brief_chip": "AI-PHRASED",
+   "banner": null,
+   "cam_lab": "PROVISIONAL",
+   "sat_lab": "REAL DATA",
+   "drone_lab": "REAL DATA ILLUSTRATIVE",
+   "m1": 1,
+   "buttons_disabled": []
+  },
+  "views": {
+   "overview": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 1062,
+    "empty_bottom_px": 18
+   },
+   "decisions": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 965,
+    "empty_bottom_px": 115
+   },
+   "field": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 687,
+    "empty_bottom_px": 393
+   },
+   "screening": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 814,
+    "empty_bottom_px": 266
+   },
+   "evidence": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 826,
+    "empty_bottom_px": 254
+   },
+   "models": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 1120,
+    "client_h": 987,
+    "v_scroll": true,
+    "h_overflow": false,
+    "cards_bottom": 1133,
+    "empty_bottom_px": -53
+   }
+  },
+  "anchors": {
+   "mode": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "flow-card": {
+    "view": "view-decisions",
+    "in_view": true,
+    "title": "Decisions"
+   },
+   "rec-card": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "cam-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "harvest-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "cascade-card": {
+    "view": "view-screening",
+    "in_view": true,
+    "title": "Screening"
+   },
+   "ev-card": {
+    "view": "view-evidence",
+    "in_view": true,
+    "title": "Evidence"
+   }
+  },
+  "layers": {
+   "Soil action": "LIVE sensor on DEMO-A1 only",
+   "NDVI": "REAL DATA Sentinel-2",
+   "Ripe / crew": "SIMULATED",
+   "Drone": "REAL DATA ILLUSTRATIVE",
+   "MSPO": "KNOWLEDGE-BASED"
+  },
+  "m6": {
+   "h": 70,
+   "sh": 70,
+   "lines_shown": 3,
+   "text": "SIMULATED M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: TDS vs baseline +0.264, moisture +0.177, pH +0.167",
+   "title": "M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: TDS vs baseline +0.264, moisture +0.177, pH +0.167"
+  },
+  "links": [
+   "http://127.0.0.1:8897/harvester",
+   "http://127.0.0.1:8897/api/v1/evidence/export"
+  ],
+  "metric_hits": [
+   "92%",
+   "92%Would change to WATCH if pH < ",
+   "map  70%",
+   "mapData: Train D1 Kamal et al. 2024 (CC BY 4.0); test ",
+   "mapping + SHA-256 hash chainData: MS 2530 clauses",
+   "map-0.1 · last used: 2026-12-16 11:51:33",
+   "map Descals et al. (2024), CC BY 4.0 ·",
+   "map, 3 by 3 ",
+   "f100363f561a3d79e2e960a5f1  ",
+   "f103df757160d4d0c2a88  "
+  ],
+  "models_text": "M1 · Ripeness grading PROVISIONAL Grade a fresh fruit bunch from a camera image Input: Bunch photo (camera node) Method: EfficientNet-B0 (ImageNet) transfer learning; CAM heat-map Data: Train D1 Kamal et al. 2024 (CC BY 4.0); test D2 Rosbi 2024 Malaysia (CC BY 4.0) Version: m1-effb0-0.2-colab · last used: — Trained on Indonesian public-dataset photos, weaker on Malaysian bunches; a grader reviews ",
+  "requests_total": 51,
+  "external": [],
+  "token_header_to_other_origin": [],
+  "token_in_url_other_origin": [],
+  "errors": []
+ },
+ "off1280": {
+  "label": "off1280",
+  "url": "http://127.0.0.1:8897/",
+  "viewport": "1280x720",
+  "rail": {
+   "mode": "LAPTOP",
+   "conn": "LIVE",
+   "chain": "chain: 2014 intact",
+   "nlp": "summaries: AI-PHRASED",
+   "models": "M1 PROVISIONAL M2 RULE-BASED M3 REAL DATA M4 REAL DATA M5 REAL DATA M6 SIMULATED M7 KNOWLEDGE-BASED F2 SIMULATED NLP AI-PHRASED",
+   "layer": "LIVE sensor on DEMO-A1 only",
+   "rec_age": "reading 4 min old",
+   "brief_chip": "AI-PHRASED",
+   "banner": null,
+   "cam_lab": "PROVISIONAL",
+   "sat_lab": "REAL DATA",
+   "drone_lab": "REAL DATA ILLUSTRATIVE",
+   "m1": 1,
+   "buttons_disabled": []
+  },
+  "views": {
+   "overview": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 705,
+    "empty_bottom_px": 15
+   },
+   "decisions": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 675,
+    "empty_bottom_px": 45
+   },
+   "field": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 664,
+    "empty_bottom_px": 56
+   },
+   "screening": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 624,
+    "empty_bottom_px": 96
+   },
+   "evidence": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 648,
+    "client_h": 648,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 680,
+    "empty_bottom_px": 40
+   },
+   "models": {
+    "on": true,
+    "view_h": 648,
+    "view_bottom": 720,
+    "scroll_h": 1093,
+    "client_h": 648,
+    "v_scroll": true,
+    "h_overflow": false,
+    "cards_bottom": 1103,
+    "empty_bottom_px": -383
+   }
+  },
+  "anchors": {
+   "mode": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "flow-card": {
+    "view": "view-decisions",
+    "in_view": true,
+    "title": "Decisions"
+   },
+   "rec-card": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "cam-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "harvest-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "cascade-card": {
+    "view": "view-screening",
+    "in_view": true,
+    "title": "Screening"
+   },
+   "ev-card": {
+    "view": "view-evidence",
+    "in_view": true,
+    "title": "Evidence"
+   }
+  },
+  "layers": {
+   "Soil action": "LIVE sensor on DEMO-A1 only",
+   "NDVI": "REAL DATA Sentinel-2",
+   "Ripe / crew": "SIMULATED",
+   "Drone": "REAL DATA ILLUSTRATIVE",
+   "MSPO": "KNOWLEDGE-BASED"
+  },
+  "m6": {
+   "h": 37,
+   "sh": 55,
+   "lines_shown": 2,
+   "text": "SIMULATED M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: pH +0.783, moisture +0.094",
+   "title": "M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: pH +0.783, moisture +0.094"
+  },
+  "links": [
+   "http://127.0.0.1:8897/harvester",
+   "http://127.0.0.1:8897/api/v1/evidence/export",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002014",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002013",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002012",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002011",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002010",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002009",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002008",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002007",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002006",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002005",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002004",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002003",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002002",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002001",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002000",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001999",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001998",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001997",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001996",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001995",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001994",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001993",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001992",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001991",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001990",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001989",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001988",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001987",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001986",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001985",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001984",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001983",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001982",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001981",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001980",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001979",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001978",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001977"
+  ],
+  "metric_hits": [
+   "91%",
+   "map  70%",
+   "f187ace1bev_00199712-16 11:54:45",
+   "f15d3aev_00199112-16 11:54:45",
+   "mapData: Train D1 Kamal et al. 2024 (CC BY 4.0); test ",
+   "mapping + SHA-256 hash chainData: MS 2530 clauses",
+   "map-0.1 · last used: 2026-12-16 11:54:45",
+   "map Descals et al. (2024), CC BY 4.0 ·",
+   "map, 3 by 3 ",
+   "f137fb2d5a9c8734fdc6b985e70ecd3a61a666446c99a789  ",
+   "f14e978c36b2716a6ef0c21d8d7132ae0  ",
+   "f199b6420abb41efbdb9a2e9555a515b9  "
+  ],
+  "models_text": "M1 · Ripeness grading PROVISIONAL Grade a fresh fruit bunch from a camera image Input: Bunch photo (camera node) Method: EfficientNet-B0 (ImageNet) transfer learning; CAM heat-map Data: Train D1 Kamal et al. 2024 (CC BY 4.0); test D2 Rosbi 2024 Malaysia (CC BY 4.0) Version: m1-effb0-0.2-colab · last used: 2026-12-16 11:54:38 Trained on Indonesian public-dataset photos, weaker on Malaysian bunches;",
+  "offline_rail": {
+   "mode": "LAPTOP",
+   "conn": "OFFLINE",
+   "chain": "chain: 2014 intact",
+   "nlp": "summaries: AI-PHRASED",
+   "models": "M1 PROVISIONAL M2 RULE-BASED M3 REAL DATA M4 REAL DATA M5 REAL DATA M6 SIMULATED M7 KNOWLEDGE-BASED F2 SIMULATED NLP AI-PHRASED",
+   "layer": "LIVE sensor on DEMO-A1 only",
+   "rec_age": "STALE",
+   "brief_chip": "AI-PHRASED",
+   "banner": "▲ Backend not reachable · showing the last data received at 11:57:59 UTC (8 s ago). Retrying every 2 s; actions are paused.",
+   "cam_lab": "PROVISIONAL",
+   "sat_lab": "REAL DATA",
+   "drone_lab": "REAL DATA ILLUSTRATIVE",
+   "m1": 1,
+   "buttons_disabled": []
+  },
+  "offline_rail_decisions": {
+   "mode": "LAPTOP",
+   "conn": "OFFLINE",
+   "chain": "chain: 2014 intact",
+   "nlp": "summaries: AI-PHRASED",
+   "models": "M1 PROVISIONAL M2 RULE-BASED M3 REAL DATA M4 REAL DATA M5 REAL DATA M6 SIMULATED M7 KNOWLEDGE-BASED F2 SIMULATED NLP AI-PHRASED",
+   "layer": "LIVE sensor on DEMO-A1 only",
+   "rec_age": "STALE",
+   "brief_chip": "AI-PHRASED",
+   "banner": "▲ Backend not reachable · showing the last data received at 11:57:59 UTC (10 s ago). Retrying every 2 s; actions are paused.",
+   "cam_lab": "PROVISIONAL",
+   "sat_lab": "REAL DATA",
+   "drone_lab": "REAL DATA ILLUSTRATIVE",
+   "m1": 1,
+   "buttons_disabled": []
+  },
+  "requests_total": 60,
+  "external": [],
+  "token_header_to_other_origin": [],
+  "token_in_url_other_origin": [],
+  "errors": [
+   "LOG error Failed to load resource: net::ERR_CONNECTION_REFUSED http://127.0.0.1:8897/api/v1/latest"
+  ]
+ },
+ "off1920": {
+  "label": "off1920",
+  "url": "http://127.0.0.1:8897/",
+  "viewport": "1920x1080",
+  "rail": {
+   "mode": "LAPTOP offline backup",
+   "conn": "LIVE · 2 s poll",
+   "chain": "chain: 2014 intact",
+   "nlp": "summaries: AI-PHRASED",
+   "models": "Models M1 PROVISIONAL M2 RULE-BASED M3 REAL DATA M4 REAL DATA M5 REAL DATA M6 SIMULATED M7 KNOWLEDGE-BASED F2 SIMULATED NLP AI-PHRASED",
+   "layer": "LIVE sensor on DEMO-A1 only",
+   "rec_age": "reading 3 min old",
+   "brief_chip": "AI-PHRASED",
+   "banner": null,
+   "cam_lab": "PROVISIONAL",
+   "sat_lab": "REAL DATA",
+   "drone_lab": "REAL DATA ILLUSTRATIVE",
+   "m1": 1,
+   "buttons_disabled": []
+  },
+  "views": {
+   "overview": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 1062,
+    "empty_bottom_px": 18
+   },
+   "decisions": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 965,
+    "empty_bottom_px": 115
+   },
+   "field": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 828,
+    "empty_bottom_px": 252
+   },
+   "screening": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 814,
+    "empty_bottom_px": 266
+   },
+   "evidence": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 987,
+    "client_h": 987,
+    "v_scroll": false,
+    "h_overflow": false,
+    "cards_bottom": 826,
+    "empty_bottom_px": 254
+   },
+   "models": {
+    "on": true,
+    "view_h": 987,
+    "view_bottom": 1080,
+    "scroll_h": 1120,
+    "client_h": 987,
+    "v_scroll": true,
+    "h_overflow": false,
+    "cards_bottom": 1133,
+    "empty_bottom_px": -53
+   }
+  },
+  "anchors": {
+   "mode": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "flow-card": {
+    "view": "view-decisions",
+    "in_view": true,
+    "title": "Decisions"
+   },
+   "rec-card": {
+    "view": "view-overview",
+    "in_view": true,
+    "title": "Estate"
+   },
+   "cam-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "harvest-card": {
+    "view": "view-field",
+    "in_view": true,
+    "title": "Harvest"
+   },
+   "cascade-card": {
+    "view": "view-screening",
+    "in_view": true,
+    "title": "Screening"
+   },
+   "ev-card": {
+    "view": "view-evidence",
+    "in_view": true,
+    "title": "Evidence"
+   }
+  },
+  "layers": {
+   "Soil action": "LIVE sensor on DEMO-A1 only",
+   "NDVI": "REAL DATA Sentinel-2",
+   "Ripe / crew": "SIMULATED",
+   "Drone": "REAL DATA ILLUSTRATIVE",
+   "MSPO": "KNOWLEDGE-BASED"
+  },
+  "m6": {
+   "h": 47,
+   "sh": 47,
+   "lines_shown": 2,
+   "text": "SIMULATED M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: pH +0.783, moisture +0.094",
+   "title": "M6 tree (m6-tree-0.1, simulated training data): agrees with rules · drivers: pH +0.783, moisture +0.094"
+  },
+  "links": [
+   "http://127.0.0.1:8897/harvester",
+   "http://127.0.0.1:8897/api/v1/evidence/export",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002014",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002013",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002012",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002011",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002010",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002009",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002008",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002007",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002006",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002005",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002004",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002003",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002002",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002001",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_002000",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001999",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001998",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001997",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001996",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001995",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001994",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001993",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001992",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001991",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001990",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001989",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001988",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001987",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001986",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001985",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001984",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001983",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001982",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001981",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001980",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001979",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001978",
+   "http://127.0.0.1:8897/api/v1/evidence/ev_001977"
+  ],
+  "metric_hits": [
+   "91%",
+   "map  70%",
+   "f187ace1bev_00199712-16 11:54:45",
+   "f15d3aev_00199112-16 11:54:45",
+   "mapData: Train D1 Kamal et al. 2024 (CC BY 4.0); test ",
+   "mapping + SHA-256 hash chainData: MS 2530 clauses",
+   "map-0.1 · last used: 2026-12-16 11:54:45",
+   "map Descals et al. (2024), CC BY 4.0 ·",
+   "map, 3 by 3 ",
+   "f137fb2d5a9c8734fdc6b985e70ecd3a61a666446c99a789  ",
+   "f14e978c36b2716a6ef0c21d8d7132ae0  ",
+   "f199b6420abb41efbdb9a2e9555a515b9  "
+  ],
+  "models_text": "M1 · Ripeness grading PROVISIONAL Grade a fresh fruit bunch from a camera image Input: Bunch photo (camera node) Method: EfficientNet-B0 (ImageNet) transfer learning; CAM heat-map Data: Train D1 Kamal et al. 2024 (CC BY 4.0); test D2 Rosbi 2024 Malaysia (CC BY 4.0) Version: m1-effb0-0.2-colab · last used: 2026-12-16 11:54:38 Trained on Indonesian public-dataset photos, weaker on Malaysian bunches;",
+  "offline_rail": {
+   "mode": "LAPTOP offline backup",
+   "conn": "OFFLINE",
+   "chain": "chain: 2014 intact",
+   "nlp": "summaries: AI-PHRASED",
+   "models": "Models M1 PROVISIONAL M2 RULE-BASED M3 REAL DATA M4 REAL DATA M5 REAL DATA M6 SIMULATED M7 KNOWLEDGE-BASED F2 SIMULATED NLP AI-PHRASED",
+   "layer": "LIVE sensor on DEMO-A1 only",
+   "rec_age": "STALE",
+   "brief_chip": "AI-PHRASED",
+   "banner": "▲ Backend not reachable · showing the last data received at 11:57:03 UTC (10 s ago). Retrying every 2 s; actions are paused.",
+   "cam_lab": "PROVISIONAL",
+   "sat_lab": "REAL DATA",
+   "drone_lab": "REAL DATA ILLUSTRATIVE",
+   "m1": 1,
+   "buttons_disabled": []
+  },
+  "offline_rail_decisions": {
+   "mode": "LAPTOP offline backup",
+   "conn": "OFFLINE",
+   "chain": "chain: 2014 intact",
+   "nlp": "summaries: AI-PHRASED",
+   "models": "Models M1 PROVISIONAL M2 RULE-BASED M3 REAL DATA M4 REAL DATA M5 REAL DATA M6 SIMULATED M7 KNOWLEDGE-BASED F2 SIMULATED NLP AI-PHRASED",
+   "layer": "LIVE sensor on DEMO-A1 only",
+   "rec_age": "STALE",
+   "brief_chip": "AI-PHRASED",
+   "banner": "▲ Backend not reachable · showing the last data received at 11:57:03 UTC (12 s ago). Retrying every 2 s; actions are paused.",
+   "cam_lab": "PROVISIONAL",
+   "sat_lab": "REAL DATA",
+   "drone_lab": "REAL DATA ILLUSTRATIVE",
+   "m1": 1,
+   "buttons_disabled": []
+  },
+  "requests_total": 61,
+  "external": [],
+  "token_header_to_other_origin": [],
+  "token_in_url_other_origin": [],
+  "errors": [
+   "LOG error Failed to load resource: net::ERR_CONNECTION_REFUSED http://127.0.0.1:8897/api/v1/latest"
+  ]
+ }
+}

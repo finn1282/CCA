@@ -56,6 +56,8 @@ class H(BaseHTTPRequestHandler):
         if m == "reject_effort" and has:
             return self._send(400, {"error": {"code": "invalid_request_error",
                                               "message": "Unrecognized request argument: reasoning_effort"}})
+        if m == "400_generic_then_ok" and has:
+            return self._send(400, {"error": {"code": "bad_request", "message": "invalid request"}})
         if m == "400_always":
             return self._send(400, {"error": {"code": "bad_request"}})
         if m == "400_then_500":
@@ -140,14 +142,28 @@ S["bodies"].clear()
 text, st = nlp._llm(dict(FACTS, confidence=0.5))
 chk("next call: field not sent, single request", len(S["bodies"]) == 1 and "reasoning_effort" not in S["bodies"][0] and st == "ok",
     f"{len(S['bodies'])} requests")
-chk("OBS: effort_refused is NOT exposed in status() / /models (cannot see that minimal effort was dropped)",
-    "effort_refused" not in json.dumps(nlp.status()), "not in status() keys")
+chk("P10a-m-2 fixed: status() reasoning_effort_sent false after the provider named the field",
+    nlp.status().get("reasoning_effort_sent") is False, nlp.status().get("reasoning_effort_sent"))
+reset()
+chk("status() reasoning_effort_sent true by default (key set)", nlp.status().get("reasoning_effort_sent") is True,
+    nlp.status().get("reasoning_effort_sent"))
+reset(SAWIT_LLM_REASONING_EFFORT="off")
+chk("status() reasoning_effort_sent false when off", nlp.status().get("reasoning_effort_sent") is False, "")
+reset(mode="400_generic_then_ok")
+text, st = nlp._llm(FACTS)
+chk("400 NOT naming the field, retry without it succeeds -> reply used, field then dropped (probe)",
+    len(S["bodies"]) == 2 and st == "ok" and nlp._state["effort_refused"] is True and nlp.status()["reasoning_effort_sent"] is False,
+    f"{len(S['bodies'])} req, {st}, refused {nlp._state['effort_refused']}")
 
 # 4. 400 for another reason while the field is sent: retried once without the field, then error; field disabled
 reset(mode="400_always")
 text, st = nlp._llm(FACTS)
 chk("400 (not about the field) with field sent -> 2 requests, then error -> template", len(S["bodies"]) == 2 and text is None and st.startswith("error:"), f"{len(S['bodies'])} req, {st}")
-chk("... and the field is then disabled for the process lifetime (observation)", nlp._state["effort_refused"] is True, nlp._state["effort_refused"])
+chk("P10a-m-2 fixed: ... and the field stays ON (400 had another cause, retry failed)",
+    nlp._state["effort_refused"] is False and nlp.status()["reasoning_effort_sent"] is True, nlp._state["effort_refused"])
+S["bodies"].clear()
+nlp._llm(dict(FACTS, confidence=0.3))
+chk("... next call still sends reasoning_effort", S["bodies"] and "reasoning_effort" in S["bodies"][0], "")
 reset(mode="400_always", SAWIT_LLM_REASONING_EFFORT="off")
 text, st = nlp._llm(FACTS)
 chk("400 with field not sent -> no retry", len(S["bodies"]) == 1 and st.startswith("error:"), f"{len(S['bodies'])} req, {st}")
@@ -218,7 +234,8 @@ chk("grafilab_check default max_tokens 1500", [b.get("max_tokens") for b in S["b
 reset(finish="length")
 rc, outp = gc({})
 chk("grafilab_check: cut-off -> NOTE printed", "cut off" in outp, [l for l in outp.splitlines() if "finish_reason" in l or "NOTE" in l][:3])
-chk("grafilab_check: cut-off still says 'placeholder check: accepted' (observation)", "placeholder check: accepted" in outp,
+chk("P10a-m-3 fixed: grafilab_check cut-off -> 'the app shows the template', no 'accepted'",
+    "the app shows the template" in outp and "placeholder check: accepted" not in outp,
     [l.strip()[:90] for l in outp.splitlines() if "placeholder check" in l])
 reset(mode="reject_effort")
 rc, outp = gc({})
