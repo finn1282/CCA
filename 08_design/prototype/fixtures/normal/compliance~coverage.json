@@ -8,7 +8,7 @@
    "evidence": "Dated soil readings (pH, moisture, nutrient proxy) per block with calibration ID",
    "ref": "MS 2530-3-2:2022 4.1.3.1 (MPOCC-P32)",
    "records": 21,
-   "last": "2026-12-16T10:10:50Z",
+   "last": "2026-12-16T10:28:41Z",
    "status": "evidenced"
   },
   {
@@ -17,7 +17,7 @@
    "evidence": "Fertilise / skip / lime decisions with the reason, approver and block",
    "ref": "MS 2530-3-2:2022 4.1.3.1 (MPOCC-P32)",
    "records": 2,
-   "last": "2026-12-16T10:10:48Z",
+   "last": "2026-12-16T10:28:38Z",
    "status": "evidenced"
   },
   {
@@ -26,7 +26,7 @@
    "evidence": "Avoided or reduced fertiliser rounds (skip_fertiliser) logged per block",
    "ref": "MS 2530-3-2:2022 4.5.4; MS 2530-4-1:2022 4.5.4 (mills) (MPOCC-P32; MPOCC-P41)",
    "records": 2,
-   "last": "2026-12-16T10:10:48Z",
+   "last": "2026-12-16T10:28:38Z",
    "status": "evidenced"
   },
   {
@@ -35,7 +35,7 @@
    "evidence": "Screening results (satellite/drone/ground) and follow-up actions",
    "ref": "MS 2530-3-2:2022 4.1.3.5 (MPOCC-P32)",
    "records": 1,
-   "last": "2026-12-16T10:10:49Z",
+   "last": "2026-12-16T10:28:40Z",
    "status": "evidenced"
   },
   {
@@ -53,7 +53,7 @@
    "evidence": "Every record tied to an estate block ID (geolocated) — EUDR-ready",
    "ref": "MS 2530-3-2:2022 4.2.2, 4.1.3.4; MS 2530-4-1:2022 4.2.2 (mill traceability) (MPOCC-P32; MPOCC-P41)",
    "records": 23,
-   "last": "2026-12-16T10:10:50Z",
+   "last": "2026-12-16T10:28:41Z",
    "status": "evidenced"
   },
   {
@@ -62,7 +62,7 @@
    "evidence": "Irrigation / drainage advice logged per block",
    "ref": "MS 2530-3-2:2022 4.5.5 (MPOCC-P32)",
    "records": 1,
-   "last": "2026-12-16T10:10:44Z",
+   "last": "2026-12-16T10:28:35Z",
    "status": "evidenced"
   },
   {
@@ -71,14 +71,14 @@
    "evidence": "Human approve/override records on AI recommendations",
    "ref": "MS 2530-3-2:2022 4.1.3 — records of implementation (MPOCC-P32)",
    "records": 1,
-   "last": "2026-12-16T10:10:45Z",
+   "last": "2026-12-16T10:28:35Z",
    "status": "evidenced"
   }
  ],
  "chain": {
   "ok": true,
   "checked": 23,
-  "head": "bdcd9d9c8d57a4e403b23dbe6c9cba8d68712fc80f4e37fe534b0925f425e0f3",
+  "head": "30970d87aeabafb6cfdad4f820ffd63309cd25a14fb3c73964264d8bca6f52ae",
   "message": "All 23 records intact (SHA-256 chain)",
   "cached": true
  }

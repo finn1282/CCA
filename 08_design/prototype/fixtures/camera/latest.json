@@ -1,33 +1,33 @@
 {
- "server_time": "2026-12-16T10:11:19Z",
+ "server_time": "2026-12-16T10:28:42Z",
  "mode": "local",
  "soil": [
   {
    "device_id": "sim-01",
    "block_id": "DEMO-A1",
-   "received_at": "2026-12-16T10:11:19Z",
-   "captured_at": "2026-12-16T10:11:19Z",
+   "received_at": "2026-12-16T10:28:42Z",
+   "captured_at": "2026-12-16T10:28:42Z",
    "buffered": false,
    "seq": 1,
    "reading": {
     "age_s": 0,
-    "air_rh_pct": 74.9,
-    "air_temp_c": 29.5,
+    "air_rh_pct": 77.4,
+    "air_temp_c": 29.9,
     "block_id": "DEMO-A1",
     "buffered": false,
     "cal_id": "2026-12-16",
-    "captured_at": "2026-12-16T10:11:19Z",
+    "captured_at": "2026-12-16T10:28:42Z",
     "device_id": "sim-01",
     "ec_derived": true,
-    "ec_us_cm": 1194.0,
+    "ec_us_cm": 1168.0,
     "fw_version": "sim-0.2.6",
-    "rssi_dbm": -57,
+    "rssi_dbm": -64,
     "seq": 1,
-    "soil_moisture_pct": 55.2,
-    "soil_ph": 4.99,
-    "soil_temp_c": 27.5,
-    "tds_ppm": 597.0,
-    "ts": "2026-12-16T10:11:19Z"
+    "soil_moisture_pct": 56.8,
+    "soil_ph": 5.01,
+    "soil_temp_c": 27.4,
+    "tds_ppm": 584.0,
+    "ts": "2026-12-16T10:28:42Z"
    },
    "recommendation": {
     "action": "ok",
@@ -64,43 +64,43 @@
       {
        "feature": "moisture",
        "threshold": 29.825,
-       "value": 55.2,
+       "value": 56.8,
        "went": ">"
       },
       {
        "feature": "moisture",
        "threshold": 80.311,
-       "value": 55.2,
+       "value": 56.8,
        "went": "<="
       },
       {
        "feature": "TDS vs baseline",
        "threshold": 1.302,
-       "value": 0.995,
+       "value": 0.973,
        "went": "<="
       },
       {
        "feature": "pH",
        "threshold": 4.095,
-       "value": 4.99,
+       "value": 5.01,
        "went": ">"
       },
       {
        "feature": "TDS vs baseline",
        "threshold": 0.699,
-       "value": 0.995,
+       "value": 0.973,
        "went": ">"
       },
       {
        "feature": "pH",
        "threshold": 6.519,
-       "value": 4.99,
+       "value": 5.01,
        "went": "<="
       },
       {
        "feature": "pH",
        "threshold": 4.28,
-       "value": 4.99,
+       "value": 5.01,
        "went": ">"
       }
      ],
@@ -136,34 +136,34 @@
  ],
  "ripeness": {
   "evidence_id": "ev_000024",
-  "created_at": "2026-12-16T10:11:19Z",
+  "created_at": "2026-12-16T10:28:42Z",
   "block_id": "DEMO-A1",
   "device_id": "cam-01",
   "image_url": "/media/images/ev_000024.jpg",
   "attention": {
-   "colour": "deep red",
-   "hot_fraction": 0.2,
-   "region": "centre"
+   "colour": "purple/dark",
+   "hot_fraction": 0.21,
+   "region": "lower-left"
   },
-  "confidence": 0.329,
-  "explanation": "Model attends to the centre of the image (top-20% heat), where the dominant colour is deep red; 33% underripe vs 30% unripe. Low confidence — send to grader for review.",
+  "confidence": 0.983,
+  "explanation": "Model attends to the lower-left of the image (top-20% heat), where the dominant colour is purple/dark; 98% underripe vs 1% unripe.",
   "harvest_advice": "Nearly ready — re-check next round (~10 days)",
   "heatmap_url": "/static/heatmaps/ev_000024.png",
   "label": "underripe",
   "model_version": "m1-effb0-0.2-colab",
-  "needs_review": true,
+  "needs_review": false,
   "probs": {
-   "overripe": 0.227,
-   "ripe": 0.147,
-   "underripe": 0.329,
-   "unripe": 0.297
+   "overripe": 0.002,
+   "ripe": 0.003,
+   "underripe": 0.983,
+   "unripe": 0.011
   }
  },
  "devices": [
   {
    "device_id": "sim-01",
-   "last_seen": "2026-12-16T10:11:19Z",
-   "last_rssi": -57,
+   "last_seen": "2026-12-16T10:28:42Z",
+   "last_rssi": -64,
    "fw_version": "sim-0.2.6",
    "tds_baseline": 600.0,
    "tds_margin": 0.3,
@@ -171,7 +171,7 @@
   },
   {
    "device_id": "cam-01",
-   "last_seen": "2026-12-16T10:11:19Z",
+   "last_seen": "2026-12-16T10:28:42Z",
    "last_rssi": null,
    "fw_version": null,
    "tds_baseline": null,

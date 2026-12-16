@@ -1,6 +1,6 @@
 {
  "evidence_id": "ev_000002",
- "created_at": "2026-12-16T10:10:42Z",
+ "created_at": "2026-12-16T10:28:33Z",
  "kind": "soil_recommendation",
  "device_id": "sim-01",
  "block_id": "DEMO-A1",
@@ -12,26 +12,26 @@
    "tds_cal_id": null,
    "tds_margin": null
   },
-  "captured_at": "2026-12-16T10:10:42Z",
+  "captured_at": "2026-12-16T10:28:33Z",
   "input": {
    "age_s": 0,
-   "air_rh_pct": 71.2,
-   "air_temp_c": 29.6,
+   "air_rh_pct": 75.1,
+   "air_temp_c": 29.5,
    "block_id": "DEMO-A1",
    "buffered": false,
    "cal_id": "2026-12-16",
-   "captured_at": "2026-12-16T10:10:42Z",
+   "captured_at": "2026-12-16T10:28:33Z",
    "device_id": "sim-01",
    "ec_derived": true,
-   "ec_us_cm": 1202.0,
+   "ec_us_cm": 1188.0,
    "fw_version": "sim-0.2.6",
-   "rssi_dbm": -70,
+   "rssi_dbm": -57,
    "seq": 2,
-   "soil_moisture_pct": 54.8,
-   "soil_ph": 4.96,
+   "soil_moisture_pct": 55.9,
+   "soil_ph": 4.99,
    "soil_temp_c": 27.4,
-   "tds_ppm": 601.0,
-   "ts": "2026-12-16T10:10:42Z"
+   "tds_ppm": 594.0,
+   "ts": "2026-12-16T10:28:33Z"
   },
   "output": {
    "action": "ok",
@@ -68,13 +68,13 @@
      {
       "feature": "moisture",
       "threshold": 29.825,
-      "value": 54.8,
+      "value": 55.9,
       "went": ">"
      },
      {
       "feature": "moisture",
       "threshold": 80.311,
-      "value": 54.8,
+      "value": 55.9,
       "went": "<="
      },
      {
@@ -86,7 +86,7 @@
      {
       "feature": "pH",
       "threshold": 4.095,
-      "value": 4.96,
+      "value": 4.99,
       "went": ">"
      },
      {
@@ -98,13 +98,13 @@
      {
       "feature": "pH",
       "threshold": 6.519,
-      "value": 4.96,
+      "value": 4.99,
       "went": "<="
      },
      {
       "feature": "pH",
       "threshold": 4.28,
-      "value": 4.96,
+      "value": 4.99,
       "went": ">"
      }
     ],
@@ -130,14 +130,14 @@
    "reason": "All readings within thresholds; TDS baseline not calibrated yet — nutrient rules skipped",
    "simulated": false
   },
-  "received_at": "2026-12-16T10:10:42Z",
+  "received_at": "2026-12-16T10:28:33Z",
   "rules_version": "INTERFACES-v0.2.6"
  },
  "mspo": [
   "TRACEABILITY",
   "SOIL_FERTILITY"
  ],
- "prev_hash": "aaa4b2417abee8db41760b75c5dca8dee4f3a9bbc9104129b454ca6213d85b2f",
- "hash": "36f58236fbb247fc73866a4b67c2aa64a46439e848e0a6a3b9b40391644d0f2f",
+ "prev_hash": "613cc8f8c7cdda5707e44c860865a9234e66d125c8e814dd9424fbdd9e432054",
+ "hash": "2df0f73b9bc2d22bc8013752e3efc258fa0399a9829dba2687f64156bfde47fc",
  "reviews": []
 }

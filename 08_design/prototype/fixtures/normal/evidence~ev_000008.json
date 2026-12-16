@@ -1,6 +1,6 @@
 {
  "evidence_id": "ev_000008",
- "created_at": "2026-12-16T10:10:44Z",
+ "created_at": "2026-12-16T10:28:35Z",
  "kind": "soil_recommendation",
  "device_id": "sim-01",
  "block_id": "DEMO-A1",
@@ -12,33 +12,33 @@
    "tds_cal_id": "2026-12-16",
    "tds_margin": 0.3
   },
-  "captured_at": "2026-12-16T10:10:44Z",
+  "captured_at": "2026-12-16T10:28:35Z",
   "input": {
    "age_s": 0,
-   "air_rh_pct": 80.3,
-   "air_temp_c": 29.6,
+   "air_rh_pct": 76.5,
+   "air_temp_c": 29.8,
    "block_id": "DEMO-A1",
    "buffered": false,
    "cal_id": "2026-12-16",
-   "captured_at": "2026-12-16T10:10:44Z",
+   "captured_at": "2026-12-16T10:28:35Z",
    "device_id": "sim-01",
    "ec_derived": true,
-   "ec_us_cm": 1214.0,
+   "ec_us_cm": 1178.0,
    "fw_version": "sim-0.2.6",
-   "rssi_dbm": -62,
+   "rssi_dbm": -66,
    "seq": 4,
-   "soil_moisture_pct": 29.3,
-   "soil_ph": 4.99,
-   "soil_temp_c": 27.2,
-   "tds_ppm": 607.0,
-   "ts": "2026-12-16T10:10:44Z"
+   "soil_moisture_pct": 28.9,
+   "soil_ph": 4.94,
+   "soil_temp_c": 27.5,
+   "tds_ppm": 589.0,
+   "ts": "2026-12-16T10:28:35Z"
   },
   "output": {
    "action": "irrigate",
    "actions": [
     {
      "action": "irrigate",
-     "reason": "Soil moisture 29.3% < 30% threshold (water deficit lowers yield [CARR2011])",
+     "reason": "Soil moisture 28.9% < 30% threshold (water deficit lowers yield [CARR2011])",
      "rule_id": "MOIST_LOW",
      "severity": "high"
     }
@@ -68,43 +68,43 @@
      {
       "feature": "moisture",
       "threshold": 29.825,
-      "value": 29.3,
+      "value": 28.9,
       "went": "<="
      },
      {
       "feature": "moisture",
       "threshold": 26.964,
-      "value": 29.3,
+      "value": 28.9,
       "went": ">"
      },
      {
       "feature": "TDS vs baseline",
       "threshold": 1.278,
-      "value": 1.012,
+      "value": 0.982,
       "went": "<="
      },
      {
       "feature": "TDS vs baseline",
       "threshold": 0.644,
-      "value": 1.012,
+      "value": 0.982,
       "went": ">"
      },
      {
       "feature": "pH",
       "threshold": 4.223,
-      "value": 4.99,
+      "value": 4.94,
       "went": ">"
      },
      {
       "feature": "moisture",
       "threshold": 28.517,
-      "value": 29.3,
+      "value": 28.9,
       "went": ">"
      },
      {
       "feature": "soil temp",
       "threshold": 29.674,
-      "value": 27.2,
+      "value": 27.5,
       "went": "<="
      }
     ],
@@ -125,10 +125,10 @@
     "IRRIGATE",
     "moist 29%<30%"
    ],
-   "reason": "Soil moisture 29.3% < 30% threshold (water deficit lowers yield [CARR2011])",
+   "reason": "Soil moisture 28.9% < 30% threshold (water deficit lowers yield [CARR2011])",
    "simulated": false
   },
-  "received_at": "2026-12-16T10:10:44Z",
+  "received_at": "2026-12-16T10:28:35Z",
   "rules_version": "INTERFACES-v0.2.6"
  },
  "mspo": [
@@ -136,12 +136,12 @@
   "SOIL_FERTILITY",
   "WATER_MGMT"
  ],
- "prev_hash": "f99ad913e0a7197bf52b40b949c62743cd25162ea3dd87f4e8bcfeda47d77244",
- "hash": "aa969d79a94e8f944906f6c3843815e8d8ecfc35851e0dffea2eac4cbeba6fe8",
+ "prev_hash": "e096614cd889071c2a42afa48499cbaf62e03bb036d2e61483cbd9d06f7b2d3d",
+ "hash": "34b88303396c365311939fe1d80c16ca39a6e8485fdabd815a9392d4805b4e7f",
  "reviews": [
   {
    "evidence_id": "ev_000009",
-   "created_at": "2026-12-16T10:10:45Z",
+   "created_at": "2026-12-16T10:28:35Z",
    "kind": "review",
    "device_id": "sim-01",
    "block_id": "DEMO-A1",
@@ -163,8 +163,8 @@
     "TRACEABILITY",
     "HUMAN_OVERSIGHT"
    ],
-   "prev_hash": "aa969d79a94e8f944906f6c3843815e8d8ecfc35851e0dffea2eac4cbeba6fe8",
-   "hash": "da11c97f0ebb9381e548f2a500049639f970d0be10702570ad703861e640ecd3"
+   "prev_hash": "34b88303396c365311939fe1d80c16ca39a6e8485fdabd815a9392d4805b4e7f",
+   "hash": "f60d1db27a1c69c31c8fee09397543f59ede81514162c6b98a8a2aa673997c23"
   }
  ]
 }

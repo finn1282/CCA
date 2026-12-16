@@ -1,10 +1,10 @@
 {
  "scope": "record",
  "evidence_id": "ev_000024",
- "text": "Block DEMO-A1: bunch graded underripe. Nearly ready — re-check next round (~10 days). Low confidence, send to a grader. The harvest schedule is simulated.",
+ "text": "Block DEMO-A1: bunch graded underripe. Nearly ready — re-check next round (~10 days). The harvest schedule is simulated.",
  "source": "template",
- "template": "Block DEMO-A1: bunch graded underripe. Nearly ready — re-check next round (~10 days). Low confidence, send to a grader. The harvest schedule is simulated.",
+ "template": "Block DEMO-A1: bunch graded underripe. Nearly ready — re-check next round (~10 days). The harvest schedule is simulated.",
  "status": "disabled",
  "cached": false,
- "summary_sha256": "7497dcf37dbc2f9f93a494f2f3be5a725ae0b7c64411e51460baf86587e09c38"
+ "summary_sha256": "2051b528cfcf6c33aef102b61e41cac1532c81a9c006d2fe092755205baef89e"
 }

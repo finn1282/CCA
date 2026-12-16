@@ -1,6 +1,6 @@
 {
  "evidence_id": "ev_000028",
- "created_at": "2026-12-16T10:11:20Z",
+ "created_at": "2026-12-16T10:28:43Z",
  "kind": "soil_recommendation",
  "device_id": "sim-01",
  "block_id": "DEMO-A1",
@@ -12,50 +12,50 @@
    "tds_cal_id": "2026-12-16",
    "tds_margin": 0.3
   },
-  "captured_at": "2026-12-16T10:11:20Z",
+  "captured_at": "2026-12-16T10:28:43Z",
   "input": {
    "age_s": 0,
-   "air_rh_pct": 77.4,
-   "air_temp_c": 29.9,
+   "air_rh_pct": 77.5,
+   "air_temp_c": 29.3,
    "block_id": "DEMO-A1",
    "buffered": false,
    "cal_id": "2026-12-16",
-   "captured_at": "2026-12-16T10:11:20Z",
+   "captured_at": "2026-12-16T10:28:43Z",
    "device_id": "sim-01",
    "ec_derived": true,
-   "ec_us_cm": 1250.0,
+   "ec_us_cm": 1270.0,
    "fw_version": "sim-0.2.6",
-   "rssi_dbm": -55,
+   "rssi_dbm": -58,
    "seq": 3,
-   "soil_moisture_pct": 51.9,
-   "soil_ph": 4.02,
+   "soil_moisture_pct": 52.8,
+   "soil_ph": 4.13,
    "soil_temp_c": 27.4,
-   "tds_ppm": 625.0,
-   "ts": "2026-12-16T10:11:20Z"
+   "tds_ppm": 635.0,
+   "ts": "2026-12-16T10:28:43Z"
   },
   "output": {
    "action": "watch",
    "actions": [
     {
      "action": "watch",
-     "reason": "Soil pH 4.02 in 4.0–4.2 watch band — re-test before next round [KANANG2026]",
+     "reason": "Soil pH 4.13 in 4.0–4.2 watch band — re-test before next round [KANANG2026]",
      "rule_id": "PH_LOW_WATCH",
      "severity": "low"
     }
    ],
-   "confidence": 0.51,
+   "confidence": 0.58,
    "counterfactual": "Would be OK if pH ≥ 4.2",
    "led": "amber",
    "method": "rules+ml",
    "ml": {
-    "agrees_with_rules": false,
+    "agrees_with_rules": true,
     "attributions": [
      {
-      "contribution": 0.226,
+      "contribution": 0.399,
       "feature": "pH"
      },
      {
-      "contribution": 0.121,
+      "contribution": 0.026,
       "feature": "TDS vs baseline"
      },
      {
@@ -68,54 +68,54 @@
      {
       "feature": "moisture",
       "threshold": 29.825,
-      "value": 51.9,
+      "value": 52.8,
       "went": ">"
      },
      {
       "feature": "moisture",
       "threshold": 80.311,
-      "value": 51.9,
+      "value": 52.8,
       "went": "<="
      },
      {
       "feature": "TDS vs baseline",
       "threshold": 1.302,
-      "value": 1.042,
+      "value": 1.058,
       "went": "<="
      },
      {
       "feature": "pH",
       "threshold": 4.095,
-      "value": 4.02,
-      "went": "<="
-     },
-     {
-      "feature": "pH",
-      "threshold": 3.952,
-      "value": 4.02,
+      "value": 4.13,
       "went": ">"
      },
      {
       "feature": "TDS vs baseline",
-      "threshold": 0.698,
-      "value": 1.042,
+      "threshold": 0.699,
+      "value": 1.058,
       "went": ">"
      },
      {
       "feature": "pH",
-      "threshold": 4.026,
-      "value": 4.02,
+      "threshold": 6.519,
+      "value": 4.13,
+      "went": "<="
+     },
+     {
+      "feature": "pH",
+      "threshold": 4.28,
+      "value": 4.13,
       "went": "<="
      }
     ],
     "probs": {
-     "drain": 0.009,
-     "fertilise": 0.009,
-     "irrigate": 0.009,
-     "lime": 0.546,
-     "ok": 0.028,
-     "skip_fertiliser": 0.0,
-     "watch": 0.398
+     "drain": 0.025,
+     "fertilise": 0.014,
+     "irrigate": 0.033,
+     "lime": 0.017,
+     "ok": 0.418,
+     "skip_fertiliser": 0.017,
+     "watch": 0.476
     },
     "simulated_training_data": true
    },
@@ -123,19 +123,19 @@
    "notes": [],
    "oled": [
     "WATCH",
-    "pH 4.02 watch"
+    "pH 4.13 watch"
    ],
-   "reason": "Soil pH 4.02 in 4.0–4.2 watch band — re-test before next round [KANANG2026]",
+   "reason": "Soil pH 4.13 in 4.0–4.2 watch band — re-test before next round [KANANG2026]",
    "simulated": false
   },
-  "received_at": "2026-12-16T10:11:20Z",
+  "received_at": "2026-12-16T10:28:43Z",
   "rules_version": "INTERFACES-v0.2.6"
  },
  "mspo": [
   "TRACEABILITY",
   "SOIL_FERTILITY"
  ],
- "prev_hash": "249d0e0fb764726267c8f5c442f2328f5bf22c7c4966ba108157311fa8afc5de",
- "hash": "9ef3eed8aebd39f5ed02ff78767fe6907babc991652090f9ad13052610372252",
+ "prev_hash": "7f60aef3484b2eaa6f32418331b8b3e33f0eaf12edc69200c4d840cd8a63bb41",
+ "hash": "f813bc7f4a1a3ab89f3279a77309db306700ca6e8b8d0630d5e7478f8489aa8e",
  "reviews": []
 }

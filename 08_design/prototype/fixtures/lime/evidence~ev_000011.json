@@ -1,6 +1,6 @@
 {
  "evidence_id": "ev_000011",
- "created_at": "2026-12-16T10:10:45Z",
+ "created_at": "2026-12-16T10:28:36Z",
  "kind": "soil_recommendation",
  "device_id": "sim-01",
  "block_id": "DEMO-A1",
@@ -12,26 +12,26 @@
    "tds_cal_id": "2026-12-16",
    "tds_margin": 0.3
   },
-  "captured_at": "2026-12-16T10:10:45Z",
+  "captured_at": "2026-12-16T10:28:36Z",
   "input": {
    "age_s": 0,
-   "air_rh_pct": 75.1,
-   "air_temp_c": 30.1,
+   "air_rh_pct": 76.9,
+   "air_temp_c": 30.4,
    "block_id": "DEMO-A1",
    "buffered": false,
    "cal_id": "2026-12-16",
-   "captured_at": "2026-12-16T10:10:45Z",
+   "captured_at": "2026-12-16T10:28:36Z",
    "device_id": "sim-01",
    "ec_derived": true,
-   "ec_us_cm": 1204.0,
+   "ec_us_cm": 1236.0,
    "fw_version": "sim-0.2.6",
-   "rssi_dbm": -72,
+   "rssi_dbm": -59,
    "seq": 2,
-   "soil_moisture_pct": 54.6,
+   "soil_moisture_pct": 55.8,
    "soil_ph": 4.97,
-   "soil_temp_c": 27.5,
-   "tds_ppm": 602.0,
-   "ts": "2026-12-16T10:10:45Z"
+   "soil_temp_c": 27.6,
+   "tds_ppm": 618.0,
+   "ts": "2026-12-16T10:28:36Z"
   },
   "output": {
    "action": "ok",
@@ -68,19 +68,19 @@
      {
       "feature": "moisture",
       "threshold": 29.825,
-      "value": 54.6,
+      "value": 55.8,
       "went": ">"
      },
      {
       "feature": "moisture",
       "threshold": 80.311,
-      "value": 54.6,
+      "value": 55.8,
       "went": "<="
      },
      {
       "feature": "TDS vs baseline",
       "threshold": 1.302,
-      "value": 1.003,
+      "value": 1.03,
       "went": "<="
      },
      {
@@ -92,7 +92,7 @@
      {
       "feature": "TDS vs baseline",
       "threshold": 0.699,
-      "value": 1.003,
+      "value": 1.03,
       "went": ">"
      },
      {
@@ -128,14 +128,14 @@
    "reason": "All readings within thresholds",
    "simulated": false
   },
-  "received_at": "2026-12-16T10:10:45Z",
+  "received_at": "2026-12-16T10:28:36Z",
   "rules_version": "INTERFACES-v0.2.6"
  },
  "mspo": [
   "TRACEABILITY",
   "SOIL_FERTILITY"
  ],
- "prev_hash": "40d7dd2867e7f455ea3dd7cd9475997f2d0727a66ae85ebb3578989cbbb814c9",
- "hash": "d208ac61119e131cc06df6bd9a30ba2cc904d712d556cbd70240b5c7a575452e",
+ "prev_hash": "0ccd99ef718b9fd19c6f62cdd5d3a93fcc24a8bbc323b56458efc6db9ce70977",
+ "hash": "82df72ed0d8d8fa4579f476960ae7c9695472889f042707866b89d859af0ca1e",
  "reviews": []
 }

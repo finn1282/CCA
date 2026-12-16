@@ -35,7 +35,7 @@
    "data": "Mimboro, P., Soeparno, H., Soewito, B. and Budiharto, W. (2026) UAV RGB Image Dataset for Object Detection of Ganoderma-Affected Oil Palm Trees. Mendeley Data, v2. doi:10.17632/s23jvbpnr3.2 (CC BY 4.0)",
    "version": "m34-yolov8n-0.1-colab",
    "status": "REAL DATA",
-   "last_used": "2026-12-16T10:10:49Z",
+   "last_used": "2026-12-16T10:28:40Z",
    "metrics": null,
    "caveat": "Survey tiles from another country shown against a demo block; screening, not diagnosis; YOLOv8n (Ultralytics, AGPL-3.0); fine-tuned weights distributed under AGPL-3.0; source: project repository"
   },
@@ -48,7 +48,7 @@
    "data": "Mimboro, P., Soeparno, H., Soewito, B. and Budiharto, W. (2026) UAV RGB Image Dataset for Object Detection of Ganoderma-Affected Oil Palm Trees. Mendeley Data, v2. doi:10.17632/s23jvbpnr3.2 (CC BY 4.0)",
    "version": "m34-yolov8n-0.1-colab",
    "status": "REAL DATA",
-   "last_used": "2026-12-16T10:10:49Z",
+   "last_used": "2026-12-16T10:28:40Z",
    "metrics": null,
    "caveat": "Illustrative tiles"
   },
@@ -74,7 +74,7 @@
    "data": "SIMULATED (rules on true state + sensor noise), n=20000, seed=42",
    "version": "m6-tree-0.1",
    "status": "SIMULATED",
-   "last_used": "2026-12-16T10:10:50Z",
+   "last_used": "2026-12-16T10:28:41Z",
    "metrics": null,
    "caveat": "Rules decide; the tree only tempers confidence and flags disagreement"
   },
@@ -87,7 +87,7 @@
    "data": "MS 2530 clauses",
    "version": "m7-map-0.1",
    "status": "KNOWLEDGE-BASED",
-   "last_used": "2026-12-16T10:10:50Z",
+   "last_used": "2026-12-16T10:28:41Z",
    "metrics": null,
    "caveat": "Shows evidence coverage, not certification"
   },
@@ -111,7 +111,7 @@
    "input": "Facts from the rules and models",
    "method": "Templates; optional LLM re-phrasing of the connecting words only (facts locked as placeholders)",
    "data": null,
-   "version": "p3-d99",
+   "version": "p4-d104",
    "status": "TEMPLATE",
    "last_used": null,
    "metrics": null,
@@ -121,7 +121,7 @@
  "nlp": {
   "enabled": false,
   "model": null,
-  "prompt_version": "p3-d99",
+  "prompt_version": "p4-d104",
   "label": "TEMPLATE",
   "state": "off",
   "last_error": null,

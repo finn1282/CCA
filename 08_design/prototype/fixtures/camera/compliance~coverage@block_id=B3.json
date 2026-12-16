@@ -78,7 +78,7 @@
  "chain": {
   "ok": true,
   "checked": 25,
-  "head": "7b492f9c7fcad46347dc310f405f2b8eadb2ef7aa0480351f8311ac52b79aa83",
+  "head": "7143b93f4b09367abedcda68a49f5ea3f553c3115705602b9ae01740e9fae013",
   "message": "All 25 records intact (SHA-256 chain)",
   "cached": true
  }

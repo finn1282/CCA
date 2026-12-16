@@ -54,8 +54,7 @@
     <section class="view on" id="view-overview" data-title="Estate" aria-label="Estate overview">
       <!-- D1 estate map: centrepiece -->
       <section class="card" id="map-card">
-        <div class="ch"><h2>Estate blocks</h2><span class="lab SIMULATED" title="Block layout, areas and crew are a simulated estate">SIMULATED estate</span>
-          <span class="end" id="layer-lab"></span></div>
+        <div class="ch"><h2>Estate blocks</h2><span class="lab SIMULATED" title="Block layout, areas and crew are a simulated estate">SIMULATED estate</span></div>
         <div class="maptools">
           <div class="seg" id="layers" role="tablist" aria-label="Map layer">
             <button role="tab" data-layer="soil" class="on" aria-selected="true">Soil action</button>
@@ -64,6 +63,7 @@
             <button role="tab" data-layer="drone">Drone</button>
             <button role="tab" data-layer="mspo">MSPO</button>
           </div>
+          <span class="layer-lab" id="layer-lab" title="Where the active layer's data comes from"></span>
         </div>
         <div id="map" class="blockmap" role="grid" aria-label="Estate block map, 3 by 3"></div>
         <div id="map-tip" class="maptip" role="tooltip"></div>

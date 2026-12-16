@@ -30,7 +30,7 @@
   "image": "/static/precomputed/drone/d4-test-01.jpg",
   "latest_live": {
    "evidence_id": "ev_000021",
-   "created_at": "2026-12-16T10:10:49Z",
+   "created_at": "2026-12-16T10:28:40Z",
    "palm_count": 5,
    "ganoderma_suspects": 1,
    "tile": "d4-test-01",

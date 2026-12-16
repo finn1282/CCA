@@ -1,45 +1,45 @@
 {
- "server_time": "2026-12-16T10:11:21Z",
+ "server_time": "2026-12-16T10:28:44Z",
  "mode": "local",
  "soil": [
   {
    "device_id": "sim-01",
    "block_id": "DEMO-A1",
-   "received_at": "2026-12-16T10:11:21Z",
-   "captured_at": "2026-12-16T10:11:21Z",
+   "received_at": "2026-12-16T10:28:44Z",
+   "captured_at": "2026-12-16T10:28:44Z",
    "buffered": false,
    "seq": 4,
    "reading": {
     "age_s": 0,
-    "air_rh_pct": 77.7,
+    "air_rh_pct": 79.2,
     "air_temp_c": 29.8,
     "block_id": "DEMO-A1",
     "buffered": false,
     "cal_id": "2026-12-16",
-    "captured_at": "2026-12-16T10:11:21Z",
+    "captured_at": "2026-12-16T10:28:44Z",
     "device_id": "sim-01",
     "ec_derived": true,
-    "ec_us_cm": 1270.0,
+    "ec_us_cm": 1242.0,
     "fw_version": "sim-0.2.6",
-    "rssi_dbm": -59,
+    "rssi_dbm": -68,
     "seq": 4,
-    "soil_moisture_pct": 50.9,
-    "soil_ph": 3.92,
-    "soil_temp_c": 27.4,
-    "tds_ppm": 635.0,
-    "ts": "2026-12-16T10:11:21Z"
+    "soil_moisture_pct": 52.9,
+    "soil_ph": 3.96,
+    "soil_temp_c": 27.3,
+    "tds_ppm": 621.0,
+    "ts": "2026-12-16T10:28:44Z"
    },
    "recommendation": {
     "action": "lime",
     "actions": [
      {
       "action": "lime",
-      "reason": "Soil pH 3.92 < 4.0 — strongly acidic, apply lime [KANANG2026]",
+      "reason": "Soil pH 3.96 < 4.0 — strongly acidic, apply lime [KANANG2026]",
       "rule_id": "PH_LIME",
       "severity": "high"
      }
     ],
-    "confidence": 0.82,
+    "confidence": 0.6,
     "counterfactual": "Would be OK if pH ≥ 4.2",
     "led": "red",
     "method": "rules+ml",
@@ -47,12 +47,16 @@
      "agrees_with_rules": true,
      "attributions": [
       {
-       "contribution": 0.783,
+       "contribution": 0.433,
        "feature": "pH"
       },
       {
-       "contribution": 0.094,
+       "contribution": 0.049,
        "feature": "moisture"
+      },
+      {
+       "contribution": -0.012,
+       "feature": "TDS vs baseline"
       }
      ],
      "model_version": "m6-tree-0.1",
@@ -60,54 +64,54 @@
       {
        "feature": "moisture",
        "threshold": 29.825,
-       "value": 50.9,
+       "value": 52.9,
        "went": ">"
       },
       {
        "feature": "moisture",
        "threshold": 80.311,
-       "value": 50.9,
+       "value": 52.9,
        "went": "<="
       },
       {
        "feature": "TDS vs baseline",
        "threshold": 1.302,
-       "value": 1.058,
+       "value": 1.035,
        "went": "<="
       },
       {
        "feature": "pH",
        "threshold": 4.095,
-       "value": 3.92,
+       "value": 3.96,
        "went": "<="
       },
       {
        "feature": "pH",
        "threshold": 3.952,
-       "value": 3.92,
-       "went": "<="
-      },
-      {
-       "feature": "moisture",
-       "threshold": 76.535,
-       "value": 50.9,
-       "went": "<="
-      },
-      {
-       "feature": "moisture",
-       "threshold": 31.78,
-       "value": 50.9,
+       "value": 3.96,
        "went": ">"
+      },
+      {
+       "feature": "TDS vs baseline",
+       "threshold": 0.698,
+       "value": 1.035,
+       "went": ">"
+      },
+      {
+       "feature": "pH",
+       "threshold": 4.026,
+       "value": 3.96,
+       "went": "<="
       }
      ],
      "probs": {
-      "drain": 0.001,
-      "fertilise": 0.008,
-      "irrigate": 0.008,
-      "lime": 0.953,
-      "ok": 0.001,
+      "drain": 0.009,
+      "fertilise": 0.009,
+      "irrigate": 0.009,
+      "lime": 0.546,
+      "ok": 0.028,
       "skip_fertiliser": 0.0,
-      "watch": 0.029
+      "watch": 0.398
      },
      "simulated_training_data": true
     },
@@ -115,9 +119,9 @@
     "notes": [],
     "oled": [
      "LIME",
-     "pH 3.92<4.0"
+     "pH 3.96<4.0"
     ],
-    "reason": "Soil pH 3.92 < 4.0 — strongly acidic, apply lime [KANANG2026]",
+    "reason": "Soil pH 3.96 < 4.0 — strongly acidic, apply lime [KANANG2026]",
     "simulated": false
    },
    "evidence_id": "ev_000029",
@@ -132,34 +136,34 @@
  ],
  "ripeness": {
   "evidence_id": "ev_000024",
-  "created_at": "2026-12-16T10:11:19Z",
+  "created_at": "2026-12-16T10:28:42Z",
   "block_id": "DEMO-A1",
   "device_id": "cam-01",
   "image_url": "/media/images/ev_000024.jpg",
   "attention": {
-   "colour": "deep red",
-   "hot_fraction": 0.2,
-   "region": "centre"
+   "colour": "purple/dark",
+   "hot_fraction": 0.21,
+   "region": "lower-left"
   },
-  "confidence": 0.329,
-  "explanation": "Model attends to the centre of the image (top-20% heat), where the dominant colour is deep red; 33% underripe vs 30% unripe. Low confidence — send to grader for review.",
+  "confidence": 0.983,
+  "explanation": "Model attends to the lower-left of the image (top-20% heat), where the dominant colour is purple/dark; 98% underripe vs 1% unripe.",
   "harvest_advice": "Nearly ready — re-check next round (~10 days)",
   "heatmap_url": "/static/heatmaps/ev_000024.png",
   "label": "underripe",
   "model_version": "m1-effb0-0.2-colab",
-  "needs_review": true,
+  "needs_review": false,
   "probs": {
-   "overripe": 0.227,
-   "ripe": 0.147,
-   "underripe": 0.329,
-   "unripe": 0.297
+   "overripe": 0.002,
+   "ripe": 0.003,
+   "underripe": 0.983,
+   "unripe": 0.011
   }
  },
  "devices": [
   {
    "device_id": "sim-01",
-   "last_seen": "2026-12-16T10:11:21Z",
-   "last_rssi": -59,
+   "last_seen": "2026-12-16T10:28:44Z",
+   "last_rssi": -68,
    "fw_version": "sim-0.2.6",
    "tds_baseline": 600.0,
    "tds_margin": 0.3,
@@ -167,7 +171,7 @@
   },
   {
    "device_id": "cam-01",
-   "last_seen": "2026-12-16T10:11:19Z",
+   "last_seen": "2026-12-16T10:28:42Z",
    "last_rssi": null,
    "fw_version": null,
    "tds_baseline": null,

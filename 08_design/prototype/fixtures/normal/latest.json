@@ -1,33 +1,33 @@
 {
- "server_time": "2026-12-16T10:11:12Z",
+ "server_time": "2026-12-16T10:28:41Z",
  "mode": "local",
  "soil": [
   {
    "device_id": "sim-01",
    "block_id": "DEMO-A1",
-   "received_at": "2026-12-16T10:10:50Z",
-   "captured_at": "2026-12-16T10:10:50Z",
+   "received_at": "2026-12-16T10:28:41Z",
+   "captured_at": "2026-12-16T10:28:41Z",
    "buffered": false,
    "seq": 2,
    "reading": {
     "age_s": 0,
-    "air_rh_pct": 75.4,
+    "air_rh_pct": 78.1,
     "air_temp_c": 30.2,
     "block_id": "DEMO-A1",
     "buffered": false,
     "cal_id": "2026-12-16",
-    "captured_at": "2026-12-16T10:10:50Z",
+    "captured_at": "2026-12-16T10:28:41Z",
     "device_id": "sim-01",
     "ec_derived": true,
-    "ec_us_cm": 1194.0,
+    "ec_us_cm": 1246.0,
     "fw_version": "sim-0.2.6",
-    "rssi_dbm": -64,
+    "rssi_dbm": -65,
     "seq": 2,
-    "soil_moisture_pct": 55.5,
-    "soil_ph": 5.02,
+    "soil_moisture_pct": 55.9,
+    "soil_ph": 4.93,
     "soil_temp_c": 27.5,
-    "tds_ppm": 597.0,
-    "ts": "2026-12-16T10:10:50Z"
+    "tds_ppm": 623.0,
+    "ts": "2026-12-16T10:28:41Z"
    },
    "recommendation": {
     "action": "ok",
@@ -40,7 +40,7 @@
      }
     ],
     "confidence": 0.92,
-    "counterfactual": "Would change to FERTILISE if TDS < 420 ppm",
+    "counterfactual": "Would change to SKIP_FERTILISER if TDS > 780 ppm",
     "led": "green",
     "method": "rules+ml",
     "ml": {
@@ -64,43 +64,43 @@
       {
        "feature": "moisture",
        "threshold": 29.825,
-       "value": 55.5,
+       "value": 55.9,
        "went": ">"
       },
       {
        "feature": "moisture",
        "threshold": 80.311,
-       "value": 55.5,
+       "value": 55.9,
        "went": "<="
       },
       {
        "feature": "TDS vs baseline",
        "threshold": 1.302,
-       "value": 0.995,
+       "value": 1.038,
        "went": "<="
       },
       {
        "feature": "pH",
        "threshold": 4.095,
-       "value": 5.02,
+       "value": 4.93,
        "went": ">"
       },
       {
        "feature": "TDS vs baseline",
        "threshold": 0.699,
-       "value": 0.995,
+       "value": 1.038,
        "went": ">"
       },
       {
        "feature": "pH",
        "threshold": 6.519,
-       "value": 5.02,
+       "value": 4.93,
        "went": "<="
       },
       {
        "feature": "pH",
        "threshold": 4.28,
-       "value": 5.02,
+       "value": 4.93,
        "went": ">"
       }
      ],
@@ -138,8 +138,8 @@
  "devices": [
   {
    "device_id": "sim-01",
-   "last_seen": "2026-12-16T10:10:50Z",
-   "last_rssi": -64,
+   "last_seen": "2026-12-16T10:28:41Z",
+   "last_rssi": -65,
    "fw_version": "sim-0.2.6",
    "tds_baseline": 600.0,
    "tds_margin": 0.3,

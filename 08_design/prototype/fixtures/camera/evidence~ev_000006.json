@@ -1,6 +1,6 @@
 {
  "evidence_id": "ev_000006",
- "created_at": "2026-12-16T10:10:43Z",
+ "created_at": "2026-12-16T10:28:34Z",
  "kind": "soil_recommendation",
  "device_id": "sim-01",
  "block_id": "DEMO-A1",
@@ -12,26 +12,26 @@
    "tds_cal_id": "2026-12-16",
    "tds_margin": 0.3
   },
-  "captured_at": "2026-12-16T10:10:43Z",
+  "captured_at": "2026-12-16T10:28:34Z",
   "input": {
    "age_s": 0,
-   "air_rh_pct": 80.1,
-   "air_temp_c": 29.8,
+   "air_rh_pct": 77.1,
+   "air_temp_c": 29.7,
    "block_id": "DEMO-A1",
    "buffered": false,
    "cal_id": "2026-12-16",
-   "captured_at": "2026-12-16T10:10:43Z",
+   "captured_at": "2026-12-16T10:28:34Z",
    "device_id": "sim-01",
    "ec_derived": true,
-   "ec_us_cm": 1194.0,
+   "ec_us_cm": 1228.0,
    "fw_version": "sim-0.2.6",
-   "rssi_dbm": -72,
+   "rssi_dbm": -56,
    "seq": 2,
-   "soil_moisture_pct": 38.5,
-   "soil_ph": 5.06,
-   "soil_temp_c": 27.2,
-   "tds_ppm": 597.0,
-   "ts": "2026-12-16T10:10:43Z"
+   "soil_moisture_pct": 37.4,
+   "soil_ph": 4.95,
+   "soil_temp_c": 27.3,
+   "tds_ppm": 614.0,
+   "ts": "2026-12-16T10:28:34Z"
   },
   "output": {
    "action": "ok",
@@ -68,43 +68,43 @@
      {
       "feature": "moisture",
       "threshold": 29.825,
-      "value": 38.5,
+      "value": 37.4,
       "went": ">"
      },
      {
       "feature": "moisture",
       "threshold": 80.311,
-      "value": 38.5,
+      "value": 37.4,
       "went": "<="
      },
      {
       "feature": "TDS vs baseline",
       "threshold": 1.302,
-      "value": 0.995,
+      "value": 1.023,
       "went": "<="
      },
      {
       "feature": "pH",
       "threshold": 4.095,
-      "value": 5.06,
+      "value": 4.95,
       "went": ">"
      },
      {
       "feature": "TDS vs baseline",
       "threshold": 0.699,
-      "value": 0.995,
+      "value": 1.023,
       "went": ">"
      },
      {
       "feature": "pH",
       "threshold": 6.519,
-      "value": 5.06,
+      "value": 4.95,
       "went": "<="
      },
      {
       "feature": "pH",
       "threshold": 4.28,
-      "value": 5.06,
+      "value": 4.95,
       "went": ">"
      }
     ],
@@ -128,14 +128,14 @@
    "reason": "All readings within thresholds",
    "simulated": false
   },
-  "received_at": "2026-12-16T10:10:43Z",
+  "received_at": "2026-12-16T10:28:34Z",
   "rules_version": "INTERFACES-v0.2.6"
  },
  "mspo": [
   "TRACEABILITY",
   "SOIL_FERTILITY"
  ],
- "prev_hash": "d3641e1472a913b0b940cc7da95f40fe9a11d8a991de601330cf00e9e07097ce",
- "hash": "4bf2a84278dc70e44fce5964388b98cda820f1fc5cddd6b4f6ddea3290ab8858",
+ "prev_hash": "8dcf045288aca601fcf944e682f4b3c427a68c0ed4ecad5f468b8f48d4c4992c",
+ "hash": "00b7d171596ecaba6c2066e2b2664fe51f18d95296ec6ff4baa3888d4ec327b2",
  "reviews": []
 }

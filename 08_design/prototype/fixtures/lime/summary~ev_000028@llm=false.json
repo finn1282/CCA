@@ -1,10 +1,10 @@
 {
  "scope": "record",
  "evidence_id": "ev_000028",
- "text": "Block DEMO-A1: keep watching. Reason: Soil pH 4.02 in 4.0–4.2 watch band — re-test before next round [KANANG2026]. Would be OK if pH ≥ 4.2. The fertiliser model disagrees, so a person should check it.",
+ "text": "Block DEMO-A1: keep watching. Reason: Soil pH 4.13 in 4.0–4.2 watch band — re-test before next round [KANANG2026]. Would be OK if pH ≥ 4.2.",
  "source": "template",
- "template": "Block DEMO-A1: keep watching. Reason: Soil pH 4.02 in 4.0–4.2 watch band — re-test before next round [KANANG2026]. Would be OK if pH ≥ 4.2. The fertiliser model disagrees, so a person should check it.",
+ "template": "Block DEMO-A1: keep watching. Reason: Soil pH 4.13 in 4.0–4.2 watch band — re-test before next round [KANANG2026]. Would be OK if pH ≥ 4.2.",
  "status": "disabled",
  "cached": false,
- "summary_sha256": "ea9c538b99254cf54e800dcb7d69bd5d3ed9d03da1ce4501f863725825444d81"
+ "summary_sha256": "6884cb0f1353e3ec8ebd4c3912fd8739f033a1c67cc9036d5cf6834e0d2c62ea"
 }

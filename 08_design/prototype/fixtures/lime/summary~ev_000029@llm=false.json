@@ -1,10 +1,10 @@
 {
  "scope": "record",
  "evidence_id": "ev_000029",
- "text": "Block DEMO-A1: apply lime. Reason: Soil pH 3.92 < 4.0 — strongly acidic, apply lime [KANANG2026]. Would be OK if pH ≥ 4.2.",
+ "text": "Block DEMO-A1: apply lime. Reason: Soil pH 3.96 < 4.0 — strongly acidic, apply lime [KANANG2026]. Would be OK if pH ≥ 4.2.",
  "source": "template",
- "template": "Block DEMO-A1: apply lime. Reason: Soil pH 3.92 < 4.0 — strongly acidic, apply lime [KANANG2026]. Would be OK if pH ≥ 4.2.",
+ "template": "Block DEMO-A1: apply lime. Reason: Soil pH 3.96 < 4.0 — strongly acidic, apply lime [KANANG2026]. Would be OK if pH ≥ 4.2.",
  "status": "disabled",
  "cached": false,
- "summary_sha256": "29af796280acaecca5715667dd52020ef7434409feea7ca7a6b9022ecccecc3f"
+ "summary_sha256": "744b7bf6df12097d1b2863bfeede9b0a6f11a82b5b23b1a8eaebc59daf5d84df"
 }

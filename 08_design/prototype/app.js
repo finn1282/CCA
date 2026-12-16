@@ -233,7 +233,7 @@ async function renderTimeline(fetchRows = true) {
   if (fetchRows) evRows = (await get("/evidence?limit=200")).reverse();   // oldest → newest
   const box = $("timeline"); const W = Math.max(300, box.clientWidth - 16);
   if (!box.clientWidth && !fetchRows) return;
-  const laneH = 22, left = 74, n = Math.max(evRows.length, 2), H = LANES.length * laneH + 10;
+  const laneH = 18, left = 74, n = Math.max(evRows.length, 2), H = LANES.length * laneH + 10;
   const laneOf = (k) => { const i = LANES.findIndex(([kk]) => kk === k); return i < 0 ? LANES.length - 1 : i; };
   let svg = `<svg viewBox="0 0 ${W} ${H}" height="${H}">`;
   LANES.forEach(([, name], i) => { const y = i * laneH + 14; svg += `<line class="laneline" x1="${left - 6}" x2="${W}" y1="${y}" y2="${y}"/><text class="lane" x="0" y="${y + 4}">${name}</text>`; });
@@ -275,7 +275,7 @@ function drawFlow(e) {
     steps.push(step("Reading", `<b>${esc(e.device_id)}</b> · ${esc(e.block_id)}<br>moisture ${inp.soil_moisture_pct ?? "—"}% · pH ${inp.soil_ph ?? "—"}<br>TDS ${inp.tds_ppm ?? "—"} ppm · ${inp.soil_temp_c ?? "—"} °C<br><span class="muted">captured ${esc(hhmmss(r.captured_at || inp.captured_at))}${inp.buffered ? " · buffered" : ""}${inp.age_s ? ` · age ${inp.age_s}s` : ""}</span>`));
     steps.push(step("Rules fired", `<ul class="path">${(o.actions || []).map((a) => `<li><b>${esc(a.rule_id)}</b> ${esc(a.reason)}</li>`).join("")}</ul>`, o.led));
     const ml = o.ml;
-    steps.push(step(`M6 tree ${lab("SIMULATED")}`, ml ? `<ul class="path">${(ml.path || []).map((p) => `<li>${esc(p.feature)} ${p.value ?? "—"} ${p.went} ${p.threshold}</li>`).join("") || "<li class='muted'>path not recorded (older record)</li>"}</ul>${ml.agrees_with_rules ? "✓ agrees with rules" : "<b>▲ DISAGREES</b> → review"}` : '<span class="muted">not run (missing input)</span>'));
+    steps.push(step(`M6 tree ${lab("SIMULATED")}`, ml ? `<ul class="path inline">${(ml.path || []).map((p) => `<li title="${esc(p.feature)} ${p.value} ${p.went} ${p.threshold}">${esc(p.feature.replace("TDS vs baseline", "TDS/base"))} ${p.value ?? "—"} ${p.went} ${p.threshold}</li>`).join("") || "<li class='muted'>path not recorded (older record)</li>"}</ul>${ml.agrees_with_rules ? "✓ agrees with rules" : "<b>▲ DISAGREES</b> → review"}` : '<span class="muted">not run (missing input)</span>'));
     steps.push(step("Recommendation", `<div class="act">${esc(pretty(o.action))}</div>confidence ${Math.round((o.confidence || 0) * 100)}%${o.simulated ? " " + lab("SIMULATED") : ""}<br><span class="muted">${esc(o.counterfactual || "")}</span>`, o.led));
   } else if (e.kind === "ripeness") {
     steps.push(step("Image", r.image ? `<img src="${esc(A.asset(r.image))}" alt="bunch photo">` : "—"));
@@ -426,7 +426,7 @@ function renderRipeness(r) {
   const rank = (k) => { const i = ORDER.indexOf(k); return i < 0 ? 99 : i; };
   const top = Object.entries(r.probs).sort((a, b) => b[1] - a[1])[0][0];
   $("cam-probs").innerHTML = Object.entries(r.probs).sort(([a], [b]) => rank(a) - rank(b)).map(([k, v]) =>
-    `<div class="bar ${k === top ? "top" : ""}"><span>${esc(k)}</span><div class="track"><div class="fill" style="width:0%" data-w="${(v * 100).toFixed(0)}"></div></div><span>${(v * 100).toFixed(0)}%</span></div>`).join("");
+    `<div class="bar ${k === top ? "best" : ""}"><span>${esc(k)}</span><div class="track"><div class="fill" style="width:0%" data-w="${(v * 100).toFixed(0)}"></div></div><span>${(v * 100).toFixed(0)}%</span></div>`).join("");
   requestAnimationFrame(() => $("cam-probs").querySelectorAll(".fill").forEach((f) => (f.style.width = f.dataset.w + "%")));
   $("cam-exp").textContent = r.explanation;
   $("cam-adv").innerHTML = `${lab("RULE-BASED")} M2 harvest advice: ${esc(r.harvest_advice)}`; $("cam-adv").classList.remove("hidden");
@@ -518,7 +518,7 @@ async function renderHarvest() {
     crewChart.data.datasets[1].data = need; crewChart.data.datasets[1].backgroundColor = need.map((_, i) => dim(actc, i));
     crewChart.update();
   }
-  if (mapLayer === "ripe" || mapLayer === "ndvi") renderMap();
+  renderMap();   // every layer uses the plan (tile hints, tooltip)
 }
 let crewT = null;
 $("crew").oninput = () => { $("crew-v").textContent = $("crew").value; clearTimeout(crewT); crewT = setTimeout(() => renderHarvest().catch(() => {}), 250); };
@@ -544,8 +544,8 @@ const zThreshold = () => (cascadeData && cascadeData.stage1_satellite ? cascadeD
 function cellFor(id) {   // → { s: ok|watch|act|none, big, small }
   const info = blockInfo(id);
   if (mapLayer === "soil") {
-    if (info.soil) return { s: LED2S[info.soil.recommendation.led] || "watch", big: pretty(info.soil.recommendation.action), small: "live sensor", live: true };
-    return { s: "none", big: "—", small: "no sensor" };
+    if (info.soil) { const a = pretty(info.soil.recommendation.action); return { s: LED2S[info.soil.recommendation.led] || "watch", big: a.charAt(0).toUpperCase() + a.slice(1), small: "live sensor", live: true }; }
+    return { s: "none", big: "—", small: "no sensor", hint: true };
   }
   if (mapLayer === "ndvi") {
     const z = info.z, th = zThreshold();
@@ -572,7 +572,7 @@ const LEGENDS = {
   mspo: () => `<span><i style="background:var(--ok)">✓</i>all criteria evidenced</span><span><i style="background:var(--watch)">◆</i>some</span><span><i style="background:var(--act)">▲</i>none</span>`,
 };
 const LAYER_LAB = {   // provenance of the active layer, always next to the map title
-  soil: () => `${lab("LIVE")} <span class="sub">node on DEMO-A1</span>`,
+  soil: () => `${lab("LIVE")} <span class="muted">sensor on DEMO-A1 only</span>`,
   ndvi: () => (satData && satData.blocks && !satData.simulated ? lab("REAL DATA") + ' <span class="sub">Sentinel-2</span>' : lab("SIMULATED") + ' <span class="sub">until the EE export exists</span>'),
   ripe: () => lab("SIMULATED"),
   drone: () => `${lab("REAL DATA")} ${lab("ILLUSTRATIVE")}`,
@@ -590,7 +590,7 @@ function renderMap() {
     return `<button class="blk s-${c.s}${id === selBlock ? " sel" : ""}${id === pulseBlock ? " pulse" : ""}${c.live ? " live" : ""}" data-b="${esc(id)}" data-i="${i}" role="gridcell"
       aria-pressed="${id === selBlock}" aria-label="Block ${esc(id)}: ${esc(c.big)} ${esc(c.small)} (${word})">
       <span class="id"><span>${esc(id)}</span><span class="gl" aria-hidden="true">${GLYPH[c.s]}</span></span>
-      <span class="big${c.big.length > 8 ? " long" : ""}">${esc(c.big)}</span><span class="small">${esc(c.small)}</span></button>`;
+      <span class="big${c.big.length > 8 ? " long" : ""}">${esc(c.big)}</span>${c.hint ? hintFor(id) : ""}<span class="small">${esc(c.small)}</span></button>`;
   }).join("");
   $("map-legend").innerHTML = LEGENDS[mapLayer]();
   $("layer-lab").innerHTML = LAYER_LAB[mapLayer]();
@@ -605,6 +605,13 @@ function renderMap() {
   });
   if (focused) { const f = $("map").querySelector(`[data-b="${focused}"]`); if (f) f.focus({ preventScroll: true }); }
   pulseBlock = null;
+}
+function hintFor(id) {   // soil layer, blocks without a sensor: the other layers at a glance (word + glyph, not colour only)
+  const info = blockInfo(id), th = zThreshold(), out = [];
+  if (info.z != null && info.z <= th) out.push(`<span style="--hc:var(--act)">▲ NDVI</span>`);
+  if (info.pb && info.pb.status !== "covered") out.push(`<span style="--hc:var(${info.pb.status === "partial" ? "--watch" : "--act"})">${info.pb.status === "partial" ? "◆" : "▲"} crew ${esc(info.pb.status)}</span>`);
+  const d = droneFor(id); if (d && d.n) out.push(`<span style="--hc:var(--act)">▲ drone</span>`);
+  return out.length ? `<span class="hint">${out.join("")}</span>` : "";
 }
 function showTip(el) {
   const id = el.dataset.b, info = blockInfo(id), pb = info.pb, d = droneFor(id), m = mspoByBlock && mspoByBlock[id];
@@ -697,7 +704,7 @@ async function renderCascade() {
   $("ndvi-chart").parentElement.classList.toggle("hidden", !months.length);
   $("ndvi-none").classList.toggle("hidden", !!months.length);
   renderGround();
-  if (mapLayer === "ndvi" || mapLayer === "drone") renderMap();
+  renderMap();
 }
 function renderGround() {
   if (!cascadeData || !cascadeData.available) return;
@@ -782,7 +789,7 @@ function setConn(ok) {
   const app = $("app"), ban = $("offline-banner");
   if (ok) {
     lastOk = Date.now(); failSince = 0;
-    $("conn").textContent = "LIVE · 2 s poll"; $("conn").className = "pill ok live";
+    $("conn").innerHTML = "LIVE<span class=\"more\">&nbsp;· 2 s poll</span>"; $("conn").className = "pill ok live";
     ban.classList.add("hidden"); app.classList.remove("has-banner", "is-offline");
     return;
   }
@@ -802,7 +809,7 @@ async function tick() {
     lastLatest = l; lastServerTime = l.server_time;
     setConn(true);
     const cloud = l.mode === "cloud";
-    $("mode").innerHTML = cloud ? "<b>CLOUD</b>&nbsp;Azure" : "<b>LAPTOP</b>&nbsp;offline backup";
+    $("mode").innerHTML = cloud ? "<b>CLOUD</b><span class=\"more\">&nbsp;Azure</span>" : "<b>LAPTOP</b><span class=\"more\">&nbsp;offline backup</span>";
     $("mode").title = cloud ? "Running on Azure App Service" : "Running on the laptop (LOCAL mode): works with no internet";
     $("mode").className = "pill mode " + (cloud ? "ok" : "warn");
     $("clock").textContent = hhmmss(l.server_time) + " UTC · " + l.evidence_count + " records";
