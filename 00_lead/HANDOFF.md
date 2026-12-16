@@ -47,7 +47,7 @@ Decisions through **D71**; **2026-12-13:** D67/D68 report wording applied + chec
 
 
 ### 2026-12-17 — D104 ROUND CLOSED, READY TO REDEPLOY — RESUME HERE
-Decisions through **D112**. Fix + redesign round done and verified (passes 10a/10b/10c, 0 open defects): NLP wording `p4-d104` (change list #1–#4, reasoning_effort minimal), new dashboard from `08_design/` integrated into `03_software/src/static/`, pytest **1016 / 1 skip**. Presentation re-split for **4 speakers** (D109/D111, lecturer confirmed) + animation; `DASHBOARD_URL` = Azure. **No rehearsal**: stakeholder tests end to end tonight (D111).
+Decisions through **D116** (v2 dashboard live on Azure, D116; private deck artifact D115). Fix + redesign round done and verified (passes 10a/10b/10c, 0 open defects): NLP wording `p4-d104` (change list #1–#4, reasoning_effort minimal), new dashboard from `08_design/` integrated into `03_software/src/static/`, pytest **1016 / 1 skip**. Presentation re-split for **4 speakers** (D109/D111, lecturer confirmed) + animation; `DASHBOARD_URL` = Azure. **No rehearsal**: stakeholder tests end to end tonight (D111).
 - **Tonight (stakeholder):** Azure B1 + Always On (DEPLOY_AZURE §10) → `bash deploy/make_package.sh` (must say `p4-d104`) → `az webapp deploy` → `/meta` p4-d104 → dashboard `?token=` → §6a evidence reset → devices (HW R-03 TDS AO first) → TDS baseline → full deck run with `config.local.js` token; laptop backup `.env` already has key + D102 values. Fill `[Member 1]…[Member 4]`, `[GroupNo]` in 06_presentation. Delete the resource group after the presentation.
 
 ### 2026-12-16 — COACHING: AZURE + EE + LLM KEY DONE — RESUME HERE
