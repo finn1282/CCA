@@ -121,7 +121,7 @@ function renderSoil(s, serverTime) {
   $("rec-block").textContent = `Block ${s.block_id} · ${LED2S[r.led] === "act" ? "▲ act now" : LED2S[r.led] === "watch" ? "◆ watch" : "✓ ok"}`;
   const pc = Math.round(r.confidence * 100);
   $("rec-conf").innerHTML = `confidence ${pc}%${r.needs_review ? ' · <span class="flag">⚑ needs review</span>' : ""}<div class="meter" aria-hidden="true"><i style="width:${pc}%"></i></div>`;
-  $("rec-reason").textContent = r.reason;
+  $("rec-reason").textContent = r.reason; $("rec-reason").title = r.reason;
   $("rec-actions").innerHTML = r.actions.map((a) =>
     `<li class="sev-${esc(a.severity)}"><span class="rid">${esc(a.rule_id)}</span><span><b>${esc(pretty(a.action))}</b> · ${esc(a.reason)}</span></li>`).join("") +
     (r.notes || []).map((n) => `<li class="sev-low"><span class="rid">NOTE</span><span>${esc(n)}</span></li>`).join("");
@@ -205,7 +205,7 @@ async function renderChart(device) {
         type: "line", plugins: [bandsPlugin],
         data: { labels, datasets: [{ label, data, borderColor: ink, borderWidth: 2.5, pointBackgroundColor: hollow, pointBorderColor: ink, pointRadius: 2.5, pointHoverRadius: 6, tension: 0.25, spanGaps: false }] },
         options: { animation: { duration: reduced ? 0 : 350 }, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
-          plugins: { legend: { display: false }, title: { display: true, text: title, padding: { bottom: 4 } }, bands: opts },
+          plugins: { legend: { display: false }, title: { display: true, text: title, padding: { top: 2, bottom: 12 } }, bands: opts   /* P10b-m-2: top y tick clear of the title */ },
           scales: { x: { ticks: { maxTicksLimit: 4, maxRotation: 0 }, grid: { display: false } }, y: { ticks: { maxTicksLimit: 4 }, ...(min != null ? { suggestedMin: min } : {}), ...(max != null ? { suggestedMax: max } : {}) } } },
       });
     } else {
@@ -345,7 +345,7 @@ async function renderModels() {
 let chainState = null;
 async function renderCoverage() {   // S-32: server caches verify by chain head (≤ 30 s)
   const c = await get("/compliance/coverage" + (selBlock ? `?block_id=${encodeURIComponent(selBlock)}` : ""));
-  chainState = c.chain;
+  chainState = c.chain; chainCheckedAt = lastServerTime;
   $("chain-chip").textContent = chainState.ok ? `chain: ${chainState.checked} intact` : `chain BROKEN at ${chainState.first_bad}`;
   $("chain-chip").className = "pill " + (chainState.ok ? "ok" : "bad");
   $("nav-chain-dot").classList.toggle("hidden", !!chainState.ok);
@@ -545,7 +545,7 @@ const zThreshold = () => (cascadeData && cascadeData.stage1_satellite ? cascadeD
 function cellFor(id) {   // → { s: ok|watch|act|none, big, small }
   const info = blockInfo(id);
   if (mapLayer === "soil") {
-    if (info.soil) { const a = pretty(info.soil.recommendation.action); return { s: LED2S[info.soil.recommendation.led] || "watch", big: a.charAt(0).toUpperCase() + a.slice(1), small: "live sensor", live: true }; }
+    if (info.soil) { const a = pretty(info.soil.recommendation.action); return { s: LED2S[info.soil.recommendation.led] || "watch", big: a.charAt(0).toUpperCase() + a.slice(1), small: isLive ? "live sensor" : "sensor · last data", live: isLive }; }
     return { s: "none", big: "—", small: "no sensor", hint: true };
   }
   if (mapLayer === "ndvi") {
@@ -573,7 +573,8 @@ const LEGENDS = {
   mspo: () => `<span><i style="background:var(--ok)">✓</i>all criteria evidenced</span><span><i style="background:var(--watch)">◆</i>some</span><span><i style="background:var(--act)">▲</i>none</span>`,
 };
 const LAYER_LAB = {   // provenance of the active layer, always next to the map title
-  soil: () => `${lab("LIVE")} <span class="muted">sensor on DEMO-A1 only</span>`,
+  soil: () => isLive ? `${lab("LIVE")} <span class="muted">sensor on DEMO-A1 only</span>`   // P10b-m-1: LIVE only when live
+    : `${lab("STALE")} <span class="muted">${lastServerTime ? `last data ${esc(hhmmss(lastServerTime))} UTC` : "no reading received yet"} · sensor on DEMO-A1 only</span>`,
   ndvi: () => (satData && satData.blocks && !satData.simulated ? lab("REAL DATA") + ' <span class="sub">Sentinel-2</span>' : lab("SIMULATED") + ' <span class="sub">until the EE export exists</span>'),
   ripe: () => lab("SIMULATED"),
   drone: () => `${lab("REAL DATA")} ${lab("ILLUSTRATIVE")}`,
@@ -785,9 +786,31 @@ async function renderBrief() {
 }
 
 // ---------- connection state: LIVE / STALE / OFFLINE (+ banner); mode CLOUD / LAPTOP
-let lastOk = 0, lastServerTime = null, failSince = 0;
+let lastOk = 0, lastServerTime = null, failSince = 0, isLive = false, chainCheckedAt = null;
+// P10b-m-1: while not live, no chip keeps a live/green look. The chain and summaries chips are greyed and say when
+// they were last true; the map's soil-layer pill says STALE. Their last live text comes back on the next good tick.
+function markChips(live) {
+  for (const id of ["chain-chip", "nlp-chip"]) {
+    const el = $(id);
+    if (live) {
+      if (el.dataset.liveText != null) { el.textContent = el.dataset.liveText; el.className = el.dataset.liveClass; }
+      delete el.dataset.liveText; delete el.dataset.liveClass;
+      continue;
+    }
+    if (el.dataset.liveText == null) { el.dataset.liveText = el.textContent; el.dataset.liveClass = el.className; }
+    const base = el.dataset.liveText;
+    el.textContent = id === "chain-chip"
+      ? (chainCheckedAt ? `chain: last checked ${hhmmss(chainCheckedAt)}` : "chain: not checked")
+      : (/…$/.test(base) ? "summaries: unknown (offline)" : `${base} (offline)`);
+    el.className = "pill stale";
+  }
+}
 function setConn(ok, err) {
   const app = $("app"), ban = $("offline-banner");
+  const was = isLive;
+  isLive = !!ok;
+  if (ok) markChips(true); else markChips(false);
+  if (was !== isLive && mapLayer === "soil") renderMap();          // soil layer pill + the live-sensor tile
   if (ok) {
     lastOk = Date.now(); failSince = 0;
     $("conn").innerHTML = "LIVE<span class=\"more\">&nbsp;· 2 s poll</span>"; $("conn").className = "pill ok live";

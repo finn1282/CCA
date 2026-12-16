@@ -464,4 +464,16 @@ details.card summary h2 { display: inline; font-size: var(--fs-lg); } details.ca
    two lines there (its full path and drivers stay in the Decisions flow, and in the tooltip). */
 @media (max-width: 1500px) {
   #rec-ml { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  /* P10b obs.: normal state overflowed 16 px; the headline reason folds to 1 line (each rule is listed in full below it) */
+  #rec-reason { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; overflow: hidden; }
+}
+/* P10b-m-1: a chip whose state is no longer live (OFFLINE / no data): grey, dashed, no coloured dot */
+.pill.stale { color: var(--muted); border-style: dashed; background: transparent; }
+/* P10b obs.: Harvest at 1920×1080 left a 250–390 px strip; both cards fill the height, the photo and crew chart grow */
+@media (min-width: 1501px) {
+  #view-field.on { align-content: stretch; }
+  #view-field #cam-card, #view-field #harvest-card { display: flex; flex-direction: column; }
+  #view-field .cam-grid { flex: 1 1 auto; }
+  #view-field .cam-grid .canvas-wrap canvas { width: min(100%, 34rem); }
+  #view-field #harvest-card .chart-wrap.tall { flex: 1 1 0; height: auto; min-height: 18rem; }
 }
